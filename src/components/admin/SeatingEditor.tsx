@@ -4,6 +4,7 @@ import type Konva from "konva";
 import {
   computeCapacity,
   formatRowLabel,
+  odsunDuplikatu,
   seatGridSize,
   uid,
   SEAT_GAP,
@@ -58,6 +59,14 @@ import {
 import { toast } from "sonner";
 
 type Tool = "select" | "sector" | "vip" | "standing" | "stage" | "entrance" | "label" | "seat";
+
+/** Šípky na klávesnici → smer posunu. Shift ich zhrubne na 10 px. */
+const SIPKY: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 const SHAPE_COLOR: Record<ShapeKind, string> = {
   sector: "#3b82f6",
@@ -409,13 +418,35 @@ export function SeatingEditor({
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "d") {
         e.preventDefault();
         duplicateSelected();
+      } else if (SIPKY[e.key]) {
+        if (!selectedIds.length) return;
+        // Inak by šípka posunula objekt aj odscrollovala stránku.
+        e.preventDefault();
+        const [sx, sy] = SIPKY[e.key];
+        // Shift = hrubší krok. Jeden pixel je na doladenie, desať na presun.
+        const krok = e.shiftKey ? 10 : 1;
+        posunVybrane(sx * krok, sy * krok);
       } else if (e.key === "Escape") {
         setSelectedIds([]);
         setTool("select");
       }
     };
+    // Držanie šípky posúva po pixeli, ale do histórie patrí jeden krok za
+    // celý presun — inak by „Späť" vracalo po pixeli a sto klikov by
+    // neurobilo nič viditeľné.
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (!SIPKY[e.key]) return;
+      setLayout((prev) => {
+        setTimeout(() => pushHistory(prev), 0);
+        return prev;
+      });
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedIds, hIdx, history]);
 
@@ -550,6 +581,33 @@ export function SeatingEditor({
     setSelectedIds([s.id]);
   };
 
+  /**
+   * Posun vybraných objektov. Používajú ho klávesové šípky; ťahanie myšou má
+   * vlastnú cestu v Konve.
+   *
+   * Krivková skupina sa posúva za stred — jej sedadlá sa z neho prepočítajú,
+   * takže presúvať ich po jednom by tvar oblúka rozsypalo.
+   */
+  const posunVybrane = (dx: number, dy: number) => {
+    if (!dx && !dy) return;
+    setLayout((prev) => {
+      const skupiny = new Set(
+        (prev.curveGroups ?? []).filter((g) => selectedIds.includes(g.id)).map((g) => g.id),
+      );
+      const noveSkupiny = (prev.curveGroups ?? []).map((g) =>
+        skupiny.has(g.id) ? { ...g, centerX: g.centerX + dx, centerY: g.centerY + dy } : g,
+      );
+      return {
+        ...prev,
+        curveGroups: noveSkupiny,
+        shapes: prev.shapes.map((s) => {
+          const vybrany = selectedIds.includes(s.id) || skupiny.has(s.curveGroupId ?? "");
+          return vybrany ? { ...s, x: s.x + dx, y: s.y + dy } : s;
+        }),
+      };
+    });
+  };
+
   const deleteSelected = () => {
     if (!selectedIds.length) return;
     setLayout((prev) => {
@@ -579,20 +637,31 @@ export function SeatingEditor({
       const selectedGroups = (prev.curveGroups ?? []).filter((group) =>
         selectedIds.includes(group.id),
       );
+      const idsVybranychSkupin = new Set(selectedGroups.map((g) => g.id));
+
+      // Kópia ide CELÁ vedľa predlohy. Pevné +20 znamenalo, že kópia bloku
+      // s dvanástimi radmi ležala skoro celá na pôvodných sedadlách a nedalo
+      // sa rozlíšiť, čo je nové. Posun sa počíta z obálky celého výberu,
+      // vrátane sedadiel krivkových skupín.
+      const vybraneTvary = prev.shapes.filter(
+        (s) => selectedIds.includes(s.id) || idsVybranychSkupin.has(s.curveGroupId ?? ""),
+      );
+      const { dx, dy } = odsunDuplikatu(vybraneTvary);
+
       selectedGroups.forEach((group) => {
         const nextGroup = {
           ...group,
           id: uid(),
           name: `${group.name} (kópia)`,
-          centerX: group.centerX + 30,
-          centerY: group.centerY + 30,
+          centerX: group.centerX + dx,
+          centerY: group.centerY + dy,
         };
         groupCopies.push(nextGroup);
         copies.push(...buildCurveGroupSeats(nextGroup));
       });
       prev.shapes.forEach((s) => {
         if (selectedIds.includes(s.id) && !s.curveGroupId) {
-          copies.push({ ...s, id: uid(), x: s.x + 20, y: s.y + 20 });
+          copies.push({ ...s, id: uid(), x: s.x + dx, y: s.y + dy });
         }
       });
       const next = {

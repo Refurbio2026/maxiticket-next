@@ -163,3 +163,40 @@ export function computeCapacity(shapes: Shape[]): number {
   }
   return total;
 }
+
+/**
+ * Obálka skupiny tvarov — najmenší obdĺžnik, do ktorého sa všetky zmestia.
+ */
+export function obalka(shapes: Shape[]): { x: number; y: number; width: number; height: number } {
+  if (!shapes.length) return { x: 0, y: 0, width: 0, height: 0 };
+  let x1 = Infinity;
+  let y1 = Infinity;
+  let x2 = -Infinity;
+  let y2 = -Infinity;
+  for (const s of shapes) {
+    const w = Number.isFinite(s.width) ? s.width : 0;
+    const h = Number.isFinite(s.height) ? s.height : 0;
+    x1 = Math.min(x1, s.x);
+    y1 = Math.min(y1, s.y);
+    x2 = Math.max(x2, s.x + w);
+    y2 = Math.max(y2, s.y + h);
+  }
+  return { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
+}
+
+/**
+ * Kam posunúť kópiu pri duplikovaní.
+ *
+ * PREČO NIE +20: pevné malé odsadenie znamená, že kópia bloku s dvanástimi
+ * radmi leží skoro celá na predlohe — sedadlá sa prekrývajú a nedá sa
+ * rozlíšiť, čo je nové. Kópia preto ide celá VEDĽA predlohy: o šírku
+ * označeného kusa plus medzeru.
+ *
+ * Vracia aj `dy` (nula), aby sa dal smer zmeniť na jednom mieste.
+ */
+export function odsunDuplikatu(shapes: Shape[], medzera = 24): { dx: number; dy: number } {
+  const o = obalka(shapes);
+  // Prázdny alebo nulový výber by inak vrátil kópiu presne na predlohu.
+  const dx = o.width > 0 ? o.width + medzera : 40;
+  return { dx, dy: 0 };
+}
