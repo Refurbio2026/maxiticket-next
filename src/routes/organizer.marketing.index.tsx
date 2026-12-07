@@ -8,8 +8,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ReklamnyUcet } from "@/components/marketing/ReklamnyUcet";
 import { MarketingPodujatia } from "@/components/marketing/MarketingPodujatia";
-import { OdkazDoReklamy, ZadatVydavky } from "@/components/marketing/KampanNastroje";
+import { KampanSuhrn, OdkazDoReklamy, ZadatVydavky } from "@/components/marketing/KampanNastroje";
+import { KampanFormular } from "@/components/marketing/KampanFormular";
 import { PLATFORMY } from "@/lib/zdroj/kampan";
 import { useI18n } from "@/hooks/use-i18n";
 import { useEvents, type EventRecord } from "@/hooks/use-events";
@@ -17,8 +19,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   listAdAccounts,
-  upsertAdAccount,
-  deleteAdAccount,
   getPixelSettings as fetchPixelSettings,
   updatePixelSettings,
   listCampaigns,
@@ -37,8 +37,6 @@ import {
   Megaphone,
   Sparkles,
   RefreshCw,
-  Plug,
-  Unplug,
   TrendingUp,
   Target,
   MousePointerClick,
@@ -55,8 +53,6 @@ import {
   Wand2,
   Settings2,
   Info as InfoIkona,
-  Facebook,
-  ChromeIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { LucideIcon } from "lucide-react";
@@ -72,39 +68,12 @@ function MarketingCenter() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const fetchAccounts = useServerFn(listAdAccounts);
-  const saveAccount = useServerFn(upsertAdAccount);
-  const removeAccount = useServerFn(deleteAdAccount);
   const fetchPixels = useServerFn(fetchPixelSettings);
   const savePixels = useServerFn(updatePixelSettings);
   const fetchCampaigns = useServerFn(listCampaigns);
   const changeStatus = useServerFn(setCampaignStatusFn);
   const removeCampaign = useServerFn(deleteCampaignFn);
   const refreshMarketing = () => qc.invalidateQueries({ queryKey: ["marketing"] });
-
-  /**
-   * Pripojenie reklamného účtu je zatiaľ evidencia — skutočné OAuth s Google
-   * Ads ani Meta nemáme, takže sa len založí riadok s ukážkovým číslom účtu.
-   */
-  const connectAccount = async (platform: "google" | "meta") => {
-    await saveAccount({
-      data: {
-        platform,
-        account_id:
-          platform === "google"
-            ? `${Math.floor(100 + Math.random() * 899)}-${Math.floor(100 + Math.random() * 899)}-${Math.floor(1000 + Math.random() * 8999)}`
-            : `act_${Math.floor(100000000 + Math.random() * 899999999)}`,
-        account_name: platform === "google" ? "eticketo.eu – Google Ads" : "eticketo.eu – Meta Ads",
-        status: "connected",
-      },
-    });
-    refreshMarketing();
-  };
-
-  const disconnectAccount = async (id?: string) => {
-    if (!id) return;
-    await removeAccount({ data: { id } });
-    refreshMarketing();
-  };
 
   // Hooky musia bežať pri každom renderi, takže guard na neprihláseného
   // používateľa je až pod nimi (react-hooks/rules-of-hooks).
@@ -177,27 +146,6 @@ function MarketingCenter() {
 
   if (!user) return <div className="p-6">{t("orgMktList.loginRequired")}</div>;
 
-  // Stránka očakáva tvar z pôvodného localStorage modelu.
-  const googleRow = adAccounts.find((a) => a.platform === "google" && a.status === "connected");
-  const metaRow = adAccounts.find((a) => a.platform === "meta" && a.status === "connected");
-  const google = googleRow
-    ? {
-        ...googleRow,
-        customer_id: googleRow.account_id,
-        account_name: googleRow.account_name ?? "",
-        last_sync_at: googleRow.last_sync_at ?? googleRow.connected_at,
-      }
-    : undefined;
-  const meta = metaRow
-    ? {
-        ...metaRow,
-        ad_account_id: metaRow.account_id,
-        business_account_id: metaRow.business_account_id ?? "",
-        pixel_id: metaRow.pixel_id ?? "",
-        page_name: metaRow.page_name ?? "",
-        last_sync_at: metaRow.last_sync_at ?? metaRow.connected_at,
-      }
-    : undefined;
   const pixels = {
     organizer_id: user.id,
     updated_at: pixelRow?.updated_at ?? new Date().toISOString(),
@@ -248,8 +196,9 @@ function MarketingCenter() {
           <TabsTrigger value="campaigns">
             {t("orgMktList.tabCampaigns", { count: campaigns.length })}
           </TabsTrigger>
-          <TabsTrigger value="google">Google Ads</TabsTrigger>
           <TabsTrigger value="meta">Meta Ads</TabsTrigger>
+          <TabsTrigger value="google">Google Ads</TabsTrigger>
+          <TabsTrigger value="tiktok">TikTok Ads</TabsTrigger>
           <TabsTrigger value="podujatia">{t("mktEv.nadpis")}</TabsTrigger>
           <TabsTrigger value="pixels">{t("orgMktList.tabPixels")}</TabsTrigger>
           <TabsTrigger value="automation">{t("orgMktList.tabAutomation")}</TabsTrigger>
@@ -329,152 +278,15 @@ function MarketingCenter() {
         </TabsContent>
 
         {/* GOOGLE ADS */}
-        <TabsContent value="google" className="space-y-4">
-          <Card className="p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="rounded-lg bg-primary/10 p-3">
-                  <ChromeIcon className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold">Google Ads</h3>
-                  <p className="text-sm text-muted-foreground">{t("orgMktList.googleDesc")}</p>
-                </div>
-              </div>
-              {google ? (
-                <Badge className="gap-1 bg-emerald-500/15 text-emerald-600">
-                  {t("orgMktList.connectedDot")}
-                </Badge>
-              ) : (
-                <Badge variant="outline">{t("orgMktList.notConnected")}</Badge>
-              )}
-            </div>
-
-            {google ? (
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Info label="Customer ID" value={google.customer_id} />
-                <Info label={t("orgMktList.infoAccount")} value={google.account_name} />
-                <Info
-                  label={t("orgMktList.infoCredit")}
-                  value={`€${google.credit_eur.toFixed(2)}`}
-                />
-                <Info
-                  label={t("orgMktList.infoLastSync")}
-                  value={new Date(google.last_sync_at).toLocaleString("sk-SK")}
-                />
-                <Info
-                  label={t("orgMktList.infoActiveCampaigns")}
-                  value={campaigns
-                    .filter((c) => c.platform === "google" && c.status === "active")
-                    .length.toString()}
-                />
-                <Info
-                  label={t("orgMktList.infoConnectedSince")}
-                  value={new Date(google.connected_at).toLocaleDateString("sk-SK")}
-                />
-              </div>
-            ) : null}
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {google ? (
-                <>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      refreshMarketing();
-                      toast.success(t("orgMktList.toastSynced"));
-                    }}
-                    className="gap-2"
-                  >
-                    <RefreshCw className="h-4 w-4" /> {t("orgMktList.sync")}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      void disconnectAccount(googleRow?.id);
-                      toast(t("orgMktList.toastDisconnected"));
-                    }}
-                    className="gap-2"
-                  >
-                    <Unplug className="h-4 w-4" /> {t("orgMktList.disconnect")}
-                  </Button>
-                </>
-              ) : (
-                <Button
-                  onClick={() => {
-                    void connectAccount("google");
-                    toast.success(t("orgMktList.toastGoogleConnected"));
-                  }}
-                  className="gap-2"
-                >
-                  <Plug className="h-4 w-4" /> {t("orgMktList.connectGoogle")}
-                </Button>
-              )}
-            </div>
-          </Card>
-        </TabsContent>
-
-        {/* META ADS */}
+        {/* Reklamné účty — evidencia skutočného ID a odkaz do konzoly. */}
         <TabsContent value="meta" className="space-y-4">
-          <Card className="p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="rounded-lg bg-primary/10 p-3">
-                  <Facebook className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold">Meta Ads (Facebook / Instagram)</h3>
-                  <p className="text-sm text-muted-foreground">{t("orgMktList.metaDesc")}</p>
-                </div>
-              </div>
-              {meta ? (
-                <Badge className="gap-1 bg-emerald-500/15 text-emerald-600">
-                  {t("orgMktList.connectedDot")}
-                </Badge>
-              ) : (
-                <Badge variant="outline">{t("orgMktList.notConnected")}</Badge>
-              )}
-            </div>
-
-            {meta ? (
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <Info label="Business Account" value={meta.business_account_id} />
-                <Info label="Ad Account" value={meta.ad_account_id} />
-                <Info label="Pixel ID" value={meta.pixel_id} />
-                <Info label={t("orgMktList.infoPage")} value={meta.page_name} />
-                <Info label={t("orgMktList.infoCredit")} value={`€${meta.credit_eur.toFixed(2)}`} />
-                <Info
-                  label={t("orgMktList.infoLastSync")}
-                  value={new Date(meta.last_sync_at).toLocaleString("sk-SK")}
-                />
-              </div>
-            ) : null}
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {meta ? (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    void disconnectAccount(metaRow?.id);
-                    toast(t("orgMktList.toastDisconnected"));
-                  }}
-                  className="gap-2"
-                >
-                  <Unplug className="h-4 w-4" /> {t("orgMktList.disconnect")}
-                </Button>
-              ) : (
-                <Button
-                  onClick={() => {
-                    void connectAccount("meta");
-                    toast.success(t("orgMktList.toastMetaConnected"));
-                  }}
-                  className="gap-2"
-                >
-                  <Plug className="h-4 w-4" /> {t("orgMktList.connectMeta")}
-                </Button>
-              )}
-            </div>
-          </Card>
+          <ReklamnyUcet platforma="meta" ucty={adAccounts} onChanged={refreshMarketing} />
+        </TabsContent>
+        <TabsContent value="google" className="space-y-4">
+          <ReklamnyUcet platforma="google" ucty={adAccounts} onChanged={refreshMarketing} />
+        </TabsContent>
+        <TabsContent value="tiktok" className="space-y-4">
+          <ReklamnyUcet platforma="tiktok" ucty={adAccounts} onChanged={refreshMarketing} />
         </TabsContent>
 
         {/* PIXELS */}
@@ -556,15 +368,6 @@ function KPI({
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border bg-muted/30 p-3">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-1 font-mono text-sm">{value}</div>
-    </div>
-  );
-}
-
 function Empty({ text }: { text: string }) {
   return <div className="py-8 text-center text-sm text-muted-foreground">{text}</div>;
 }
@@ -643,6 +446,12 @@ function CampaignRow({ c }: { c: Campaign }) {
   const removeCampaign = useServerFn(deleteCampaignFn);
   const refresh = () => qc.invalidateQueries({ queryKey: ["marketing"] });
   const { t } = useI18n();
+  const kampanNastroje = {
+    ...c,
+    event_id: c.event_id || null,
+    utm_campaign: c.utm_campaign ?? null,
+    ...c.metrics,
+  };
   return (
     <Card className="p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -753,26 +562,50 @@ function CampaignRow({ c }: { c: Campaign }) {
         />
         <Metric icon={TrendingUp} label="ROAS" value={`${c.metrics.roas.toFixed(2)}×`} accent />
       </div>
+      <div className="mt-3">
+        <KampanSuhrn
+          c={{
+            budget_eur: c.budget_eur,
+            budget_type: c.budget_type ?? "total",
+            starts_on: c.starts_on ?? null,
+            ends_on: c.ends_on ?? null,
+            spend_eur: c.metrics.spend_eur,
+            ads_manager_url: c.ads_manager_url ?? null,
+            post_url: c.post_url ?? null,
+            audience_note: c.audience_note ?? null,
+          }}
+        />
+      </div>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1">
-          <OdkazDoReklamy
-            c={{
-              ...c,
-              event_id: c.event_id || null,
-              utm_campaign: c.utm_campaign ?? null,
-              ...c.metrics,
-            }}
-          />
+          <OdkazDoReklamy c={kampanNastroje} />
         </div>
-        <ZadatVydavky
-          c={{
-            ...c,
-            event_id: c.event_id || null,
-            utm_campaign: c.utm_campaign ?? null,
-            ...c.metrics,
-          }}
-          onSaved={refresh}
-        />
+        <div className="flex gap-2">
+          <KampanFormular
+            kampan={{
+              id: c.id,
+              event_id: c.event_id || null,
+              platform: c.platform,
+              name: c.name,
+              status: c.status,
+              budget_eur: c.budget_eur,
+              budget_type: c.budget_type ?? "total",
+              starts_on: c.starts_on ?? null,
+              ends_on: c.ends_on ?? null,
+              ads_manager_url: c.ads_manager_url ?? null,
+              post_url: c.post_url ?? null,
+              audience_note: c.audience_note ?? null,
+              utm_campaign: c.utm_campaign ?? null,
+            }}
+            onSaved={refresh}
+            tlacidlo={(otvor) => (
+              <Button size="sm" variant="outline" onClick={otvor}>
+                {t("kampanForm.upravit")}
+              </Button>
+            )}
+          />
+          <ZadatVydavky c={kampanNastroje} onSaved={refresh} />
+        </div>
       </div>
     </Card>
   );

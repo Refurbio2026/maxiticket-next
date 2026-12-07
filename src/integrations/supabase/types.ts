@@ -534,6 +534,7 @@ export type Database = {
       };
       platform_settings: {
         Row: {
+          social_links: Json;
           transfer_bank_name: string | null;
           transfer_days_to_cancel: number;
           transfer_days_to_reminder: number;
@@ -547,6 +548,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          social_links?: Json;
           transfer_bank_name?: string | null;
           transfer_days_to_cancel?: number;
           transfer_days_to_reminder?: number;
@@ -560,6 +562,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          social_links?: Json;
           transfer_bank_name?: string | null;
           transfer_days_to_cancel?: number;
           transfer_days_to_reminder?: number;
@@ -2632,6 +2635,12 @@ export type Database = {
       };
       ad_campaigns: {
         Row: {
+          starts_on: string | null;
+          ends_on: string | null;
+          budget_type: string;
+          ads_manager_url: string | null;
+          post_url: string | null;
+          audience_note: string | null;
           audience: Json;
           utm_campaign: string | null;
           auto_generated: boolean;
@@ -2653,6 +2662,12 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          starts_on?: string | null;
+          ends_on?: string | null;
+          budget_type?: string;
+          ads_manager_url?: string | null;
+          post_url?: string | null;
+          audience_note?: string | null;
           audience?: Json;
           utm_campaign?: string | null;
           auto_generated?: boolean;
@@ -2674,6 +2689,12 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          starts_on?: string | null;
+          ends_on?: string | null;
+          budget_type?: string;
+          ads_manager_url?: string | null;
+          post_url?: string | null;
+          audience_note?: string | null;
           audience?: Json;
           utm_campaign?: string | null;
           auto_generated?: boolean;

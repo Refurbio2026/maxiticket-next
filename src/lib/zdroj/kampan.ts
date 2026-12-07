@@ -73,3 +73,39 @@ export function odkazDoReklamy(
 export function roas(trzba: number, vydavky: number): number | null {
   return vydavky > 0 ? trzba / vydavky : null;
 }
+
+/** Počet dní kampane vrátane prvého a posledného. `null` bez dátumov. */
+export function trvanieDni(od: string | null | undefined, doDna: string | null | undefined) {
+  if (!od || !doDna) return null;
+  const a = Date.parse(`${od}T12:00:00Z`);
+  const b = Date.parse(`${doDna}T12:00:00Z`);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return null;
+  return Math.round((b - a) / 86_400_000) + 1;
+}
+
+/**
+ * Celkový rozpočet kampane. Pri dennom rozpočte = denná suma × počet dní;
+ * bez dátumov sa celkový nedá určiť (`null`).
+ */
+export function celkovyRozpocet(
+  typ: "daily" | "total",
+  suma: number,
+  od?: string | null,
+  doDna?: string | null,
+): number | null {
+  if (typ === "total") return suma;
+  const dni = trvanieDni(od, doDna);
+  return dni === null ? null : Math.round(suma * dni * 100) / 100;
+}
+
+/** Stav kampane podľa dátumov voči dnešku (YYYY-MM-DD). */
+export function stavTrvania(
+  od: string | null | undefined,
+  doDna: string | null | undefined,
+  dnes: string,
+): { faza: "pred" | "bezi" | "skoncila" | "nezname"; zostavaDni: number | null } {
+  if (!od || !doDna) return { faza: "nezname", zostavaDni: null };
+  if (dnes < od) return { faza: "pred", zostavaDni: trvanieDni(od, doDna) };
+  if (dnes > doDna) return { faza: "skoncila", zostavaDni: 0 };
+  return { faza: "bezi", zostavaDni: trvanieDni(dnes, doDna) };
+}

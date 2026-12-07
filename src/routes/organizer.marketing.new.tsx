@@ -4,9 +4,9 @@ import { z } from "zod";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/hooks/use-i18n";
 import { useEvents } from "@/hooks/use-events";
-import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { listAdAccounts, upsertCampaign } from "@/lib/marketing.functions";
+import { upsertCampaign } from "@/lib/marketing.functions";
+import { celkovyRozpocet, PLATFORMY, trvanieDni } from "@/lib/zdroj/kampan";
 import {
   generateCreative,
   defaultAudience,
@@ -71,7 +71,6 @@ function WizardPage() {
   const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const fetchAccounts = useServerFn(listAdAccounts);
   const saveCampaign = useServerFn(upsertCampaign);
   const search = Route.useSearch();
   // Hooky musia bežať pri každom renderi, takže guard na neprihláseného
@@ -82,6 +81,11 @@ function WizardPage() {
   const [platform, setPlatform] = useState<Platform>("google");
   const [eventId, setEventId] = useState<string>(search.eventId ?? events[0]?.id ?? "");
   const [budget, setBudget] = useState<number>(20);
+  const [budgetType, setBudgetType] = useState<"daily" | "total">("daily");
+  const [startsOn, setStartsOn] = useState(() => new Date().toISOString().slice(0, 10));
+  const [endsOn, setEndsOn] = useState("");
+  const [adsUrl, setAdsUrl] = useState("");
+  const [postUrl, setPostUrl] = useState("");
   const [goal, setGoal] = useState<CampaignGoal>("sales");
   const [audience, setAudience] = useState(defaultAudience());
   const [creative, setCreative] = useState(() =>
@@ -92,20 +96,7 @@ function WizardPage() {
 
   const event = events.find((e) => e.id === eventId);
 
-  // Reklamné účty aj kampane sú v databáze — kampaň založená na jednom
-  // počítači sa tak zobrazí aj na druhom a admin ju vidí tiež.
-  // Hook musí byť NAD skorým returnom, inak sa poradie hookov medzi
-  // rendermi rozíde a React spadne.
-  const { data: adAccounts = [] } = useQuery({
-    queryKey: ["ad-accounts", user?.id ?? null],
-    enabled: !!user,
-    queryFn: () => fetchAccounts({ data: {} }),
-  });
-
   if (!user) return <div className="p-6">{t("orgMktNew.loginRequired")}</div>;
-
-  const google = adAccounts.find((a) => a.platform === "google" && a.status === "connected");
-  const meta = adAccounts.find((a) => a.platform === "meta" && a.status === "connected");
 
   const regenerate = () => {
     if (!event) return;
@@ -115,23 +106,22 @@ function WizardPage() {
 
   const launch = async () => {
     if (!event) return toast.error(t("orgMktNew.toastSelectEvent"));
-    const platformConnected = platform === "google" ? !!google : !!meta;
-    if (!platformConnected) {
-      toast.error(
-        t("orgMktNew.toastAccountNotConnected", {
-          platform: platform === "google" ? "Google Ads" : "Meta Ads",
-        }),
-      );
-      return;
-    }
+    // Účet v reklamnom systéme sa nepripája cez API — kampaň sa spúšťa
+    // v Ads Manageri a tu sa eviduje a meria. Pripojenie preto nepodmieňuje nič.
+    if (endsOn && startsOn && endsOn < startsOn) return toast.error(t("kampanForm.chybaDatumy"));
     try {
       await saveCampaign({
         data: {
           event_id: event.id,
           platform,
-          name: `${event.title} · ${platform === "google" ? "Google" : "Meta"}`,
+          name: `${event.title} · ${PLATFORMY[platform]}`,
           goal,
           budget_eur: budget,
+          budget_type: budgetType,
+          starts_on: startsOn || null,
+          ends_on: endsOn || null,
+          ads_manager_url: adsUrl.trim() || null,
+          post_url: postUrl.trim() || null,
           status: "active",
           audience: audience as unknown as Record<string, unknown>,
           creative: creative as unknown as Record<string, unknown>,
@@ -220,18 +210,24 @@ function WizardPage() {
             )}
             <div className="space-y-2">
               <Label>{t("orgMktNew.labelPlatform")}</Label>
-              <div className="grid grid-cols-2 gap-2">
-                <PlatformBtn
-                  active={platform === "google"}
-                  onClick={() => setPlatform("google")}
-                  title="Google Ads"
-                  sub={google ? t("orgMktNew.connected") : t("orgMktNew.notConnected")}
-                />
+              <div className="grid grid-cols-3 gap-2">
                 <PlatformBtn
                   active={platform === "meta"}
                   onClick={() => setPlatform("meta")}
                   title="Meta Ads"
-                  sub={meta ? t("orgMktNew.connected") : t("orgMktNew.notConnected")}
+                  sub="Facebook, Instagram"
+                />
+                <PlatformBtn
+                  active={platform === "google"}
+                  onClick={() => setPlatform("google")}
+                  title="Google Ads"
+                  sub="Vyhľadávanie, YouTube"
+                />
+                <PlatformBtn
+                  active={platform === "tiktok"}
+                  onClick={() => setPlatform("tiktok")}
+                  title="TikTok Ads"
+                  sub="TikTok"
                 />
               </div>
             </div>
@@ -253,14 +249,78 @@ function WizardPage() {
                 </button>
               ))}
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs">{t("orgMktNew.customBudget")}</Label>
-              <Input
-                type="number"
-                min={1}
-                value={budget}
-                onChange={(e) => setBudget(Math.max(1, +e.target.value || 1))}
-              />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs">{t("orgMktNew.customBudget")}</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  value={budget}
+                  onChange={(e) => setBudget(Math.max(1, +e.target.value || 1))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">{t("kampanForm.druhRozpoctu")}</Label>
+                <Select
+                  value={budgetType}
+                  onValueChange={(v) => setBudgetType(v as "daily" | "total")}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="daily">{t("kampanForm.denny")}</SelectItem>
+                    <SelectItem value="total">{t("kampanForm.celkovy")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">{t("kampanForm.od")}</Label>
+                <Input type="date" value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">{t("kampanForm.do")}</Label>
+                <Input
+                  type="date"
+                  value={endsOn}
+                  min={startsOn || undefined}
+                  onChange={(e) => setEndsOn(e.target.value)}
+                />
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {(() => {
+                const dni = trvanieDni(startsOn, endsOn);
+                const celkom = celkovyRozpocet(budgetType, budget, startsOn, endsOn);
+                return [
+                  dni !== null ? t("kampanForm.trvanie", { n: dni }) : null,
+                  celkom !== null
+                    ? t("kampanForm.celkom", { suma: `${celkom.toLocaleString("sk-SK")} €` })
+                    : t("kampanForm.celkomNeznamy"),
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+              })()}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs">{t("kampanForm.adsManager")}</Label>
+                <Input
+                  inputMode="url"
+                  value={adsUrl}
+                  onChange={(e) => setAdsUrl(e.target.value)}
+                  placeholder="https://"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">{t("kampanForm.prispevok")}</Label>
+                <Input
+                  inputMode="url"
+                  value={postUrl}
+                  onChange={(e) => setPostUrl(e.target.value)}
+                  placeholder="https://"
+                />
+              </div>
             </div>
           </div>
         )}

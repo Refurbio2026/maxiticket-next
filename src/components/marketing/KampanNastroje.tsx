@@ -3,7 +3,7 @@
 //  • zápis výdavkov, zobrazení a klikov z reklamného systému.
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Copy, Loader2, PencilLine } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, PencilLine } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,7 @@ import {
 import { useI18n } from "@/hooks/use-i18n";
 import { errorMessage } from "@/lib/error-message";
 import { ulozVysledkyKampane } from "@/lib/marketing.functions";
-import { odkazDoReklamy, type Platforma } from "@/lib/zdroj/kampan";
+import { celkovyRozpocet, odkazDoReklamy, stavTrvania, type Platforma } from "@/lib/zdroj/kampan";
 
 type Kampan = {
   id: string;
@@ -154,5 +154,94 @@ export function ZadatVydavky({ c, onSaved }: { c: Kampan; onSaved: () => void })
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/** Trvanie, čerpanie rozpočtu a odkazy kampane. */
+export function KampanSuhrn({
+  c,
+}: {
+  c: {
+    budget_eur: number;
+    budget_type: "daily" | "total";
+    starts_on: string | null;
+    ends_on: string | null;
+    spend_eur: number;
+    ads_manager_url: string | null;
+    post_url: string | null;
+    audience_note: string | null;
+  };
+}) {
+  const { t } = useI18n();
+  const dnes = new Date().toISOString().slice(0, 10);
+  const celkom = celkovyRozpocet(c.budget_type, c.budget_eur, c.starts_on, c.ends_on);
+  const stav = stavTrvania(c.starts_on, c.ends_on, dnes);
+  const pct = celkom && celkom > 0 ? Math.min(100, Math.round((c.spend_eur / celkom) * 100)) : null;
+  const datum = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("sk-SK");
+  const eurF = (n: number) =>
+    `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
+  return (
+    <div className="space-y-1.5 text-xs text-muted-foreground">
+      <div className="flex flex-wrap gap-x-3 gap-y-1">
+        {c.starts_on && c.ends_on ? (
+          <span>
+            {datum(c.starts_on)} – {datum(c.ends_on)}
+            {stav.faza === "bezi" && ` · ${t("kampanForm.zostava", { n: stav.zostavaDni ?? 0 })}`}
+            {stav.faza === "pred" && ` · ${t("kampanForm.zacne")}`}
+            {stav.faza === "skoncila" && ` · ${t("kampanForm.skoncila")}`}
+          </span>
+        ) : (
+          <span>{t("kampanForm.bezDatumov")}</span>
+        )}
+        <span>
+          {c.budget_type === "daily"
+            ? t("kampanForm.dennyRozpocet", { suma: eurF(c.budget_eur) })
+            : t("kampanForm.celkovyRozpocet", { suma: eurF(c.budget_eur) })}
+          {c.budget_type === "daily" && celkom !== null && ` (${eurF(celkom)})`}
+        </span>
+      </div>
+      {pct !== null && (
+        <div>
+          <div className="flex justify-between">
+            <span>
+              {t("kampanForm.minute", { suma: eurF(c.spend_eur), celkom: eurF(celkom!) })}
+            </span>
+            <span>{pct} %</span>
+          </div>
+          <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-muted">
+            <div
+              className={`h-full rounded-full ${pct >= 100 ? "bg-destructive" : "bg-primary"}`}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        </div>
+      )}
+      {(c.ads_manager_url || c.post_url) && (
+        <div className="flex flex-wrap gap-x-3">
+          {c.ads_manager_url && (
+            <a
+              href={c.ads_manager_url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="inline-flex items-center gap-1 text-primary hover:underline"
+            >
+              <ExternalLink className="h-3 w-3" /> {t("kampanForm.otvoritAds")}
+            </a>
+          )}
+          {c.post_url && (
+            <a
+              href={c.post_url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="inline-flex items-center gap-1 text-primary hover:underline"
+            >
+              <ExternalLink className="h-3 w-3" /> {t("kampanForm.otvoritPrispevok")}
+            </a>
+          )}
+        </div>
+      )}
+      {c.audience_note && <p className="whitespace-pre-line">{c.audience_note}</p>}
+    </div>
   );
 }

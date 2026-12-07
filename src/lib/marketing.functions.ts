@@ -53,6 +53,12 @@ export type CampaignRecord = {
   /** Predané vstupenky v týchto nákupoch. */
   tickets: number;
   utm_campaign: string | null;
+  budget_type: "daily" | "total";
+  starts_on: string | null;
+  ends_on: string | null;
+  ads_manager_url: string | null;
+  post_url: string | null;
+  audience_note: string | null;
   auto_generated: boolean;
   created_at: string;
 };
@@ -311,33 +317,67 @@ export const listCampaigns = createServerFn({ method: "POST" })
       revenue_eur: meranie.get(kluc(c.organizer_id, c.utm_campaign))?.trzba ?? 0,
       tickets: meranie.get(kluc(c.organizer_id, c.utm_campaign))?.vstupenky ?? 0,
       utm_campaign: c.utm_campaign,
+      budget_type: (c.budget_type as "daily" | "total") ?? "total",
+      starts_on: c.starts_on,
+      ends_on: c.ends_on,
+      ads_manager_url: c.ads_manager_url,
+      post_url: c.post_url,
+      audience_note: c.audience_note,
       auto_generated: c.auto_generated,
       created_at: c.created_at,
     }));
   });
 
-const CampaignInput = z.object({
-  id: z.string().uuid().optional(),
-  organizer_id: z.string().uuid().optional(),
-  event_id: z.string().uuid().optional().nullable(),
-  platform: z.enum(["google", "meta", "tiktok"]),
-  // Prázdne = vygeneruje sa z názvu. Vlastné, keď už kampaň beží s iným
-  // označením v odkaze.
-  utm_campaign: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(TVAR_UTM, "Označenie kampane: len malé písmená bez diakritiky, čísla, bodka, - a _")
-    .optional()
-    .nullable(),
-  name: z.string().min(1).max(300),
-  goal: z.enum(["sales", "traffic", "remarketing", "awareness"]).default("sales"),
-  budget_eur: z.number().nonnegative().default(0),
-  status: z.enum(["draft", "active", "paused", "ended"]).default("draft"),
-  audience: z.record(z.string(), z.any()).default({}),
-  creative: z.record(z.string(), z.any()).default({}),
-  auto_generated: z.boolean().default(false),
-});
+const DenAleboNic = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Dátum v tvare RRRR-MM-DD")
+  .nullable()
+  .optional()
+  .or(z.literal("").transform(() => null));
+const HttpsAleboNic = z
+  .string()
+  .trim()
+  .max(1000)
+  .regex(/^https:\/\//i, "Odkaz musí začínať https://")
+  .nullable()
+  .optional()
+  .or(z.literal("").transform(() => null));
+
+const CampaignInput = z
+  .object({
+    id: z.string().uuid().optional(),
+    organizer_id: z.string().uuid().optional(),
+    event_id: z.string().uuid().optional().nullable(),
+    platform: z.enum(["google", "meta", "tiktok"]),
+    // Prázdne = vygeneruje sa z názvu. Vlastné, keď už kampaň beží s iným
+    // označením v odkaze.
+    utm_campaign: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(TVAR_UTM, "Označenie kampane: len malé písmená bez diakritiky, čísla, bodka, - a _")
+      .optional()
+      .nullable(),
+    name: z.string().min(1).max(300),
+    // Bez predvolených hodnôt: pri úprave sa mení len to, čo prišlo. Inak by
+    // úprava dátumov z adminu vymazala cielenie a text reklamy organizátora.
+    goal: z.enum(["sales", "traffic", "remarketing", "awareness"]).optional(),
+    budget_eur: z.number().nonnegative().max(10_000_000).optional(),
+    budget_type: z.enum(["daily", "total"]).optional(),
+    starts_on: DenAleboNic,
+    ends_on: DenAleboNic,
+    ads_manager_url: HttpsAleboNic,
+    post_url: HttpsAleboNic,
+    audience_note: z.string().trim().max(1000).nullable().optional(),
+    status: z.enum(["draft", "active", "paused", "ended"]).optional(),
+    audience: z.record(z.string(), z.any()).optional(),
+    creative: z.record(z.string(), z.any()).optional(),
+    auto_generated: z.boolean().optional(),
+  })
+  .refine(
+    (v) => !v.starts_on || !v.ends_on || v.ends_on >= v.starts_on,
+    "Koniec kampane je pred jej začiatkom.",
+  );
 
 export type CampaignInputData = z.input<typeof CampaignInput>;
 
@@ -380,17 +420,30 @@ export const upsertCampaign = createServerFn({ method: "POST" })
         throw new Error("Podujatie nepatrí organizátorovi kampane");
       }
     }
+    // Len polia, ktoré prišli — `undefined` sa do zápisu nedostane.
+    const volitelne = Object.fromEntries(
+      Object.entries({
+        goal: data.goal,
+        budget_eur: data.budget_eur,
+        budget_type: data.budget_type,
+        starts_on: data.starts_on,
+        ends_on: data.ends_on,
+        ads_manager_url: data.ads_manager_url,
+        post_url: data.post_url,
+        audience_note: data.audience_note === undefined ? undefined : data.audience_note || null,
+        status: data.status,
+        audience: data.audience,
+        creative: data.creative,
+        auto_generated: data.auto_generated,
+      }).filter(([, v]) => v !== undefined),
+    );
     const row = {
       organizer_id: organizerId,
-      event_id: data.event_id || null,
+      // Pri úprave bez podujatia v požiadavke sa väzba nemení.
+      ...(data.event_id !== undefined || !data.id ? { event_id: data.event_id || null } : {}),
       platform: data.platform,
       name: data.name.trim(),
-      goal: data.goal,
-      budget_eur: data.budget_eur,
-      status: data.status,
-      audience: data.audience as never,
-      creative: data.creative as never,
-      auto_generated: data.auto_generated,
+      ...volitelne,
       updated_at: new Date().toISOString(),
       ...(data.utm_campaign ? { utm_campaign: data.utm_campaign } : {}),
     };

@@ -49,3 +49,29 @@ describe("roas", () => {
     expect(roas(300, 100)).toBe(3);
   });
 });
+
+describe("trvanie a rozpočet kampane", async () => {
+  const { trvanieDni, celkovyRozpocet, stavTrvania } = await import("./kampan");
+  it("trvanie vrátane oboch dní, aj cez zmenu času", () => {
+    expect(trvanieDni("2026-12-01", "2026-12-01")).toBe(1);
+    expect(trvanieDni("2026-10-20", "2026-10-30")).toBe(11);
+    expect(trvanieDni("2026-12-10", "2026-12-01")).toBeNull();
+    expect(trvanieDni(null, "2026-12-01")).toBeNull();
+  });
+  it("denný rozpočet × dni, celkový ostáva", () => {
+    expect(celkovyRozpocet("daily", 20, "2026-12-01", "2026-12-10")).toBe(200);
+    expect(celkovyRozpocet("daily", 20, null, null)).toBeNull();
+    expect(celkovyRozpocet("total", 300, null, null)).toBe(300);
+  });
+  it("fáza kampane voči dnešku", () => {
+    expect(stavTrvania("2026-12-10", "2026-12-20", "2026-12-07")).toEqual({
+      faza: "pred",
+      zostavaDni: 11,
+    });
+    expect(stavTrvania("2026-12-01", "2026-12-10", "2026-12-07")).toEqual({
+      faza: "bezi",
+      zostavaDni: 4,
+    });
+    expect(stavTrvania("2026-11-01", "2026-11-10", "2026-12-07").faza).toBe("skoncila");
+  });
+});

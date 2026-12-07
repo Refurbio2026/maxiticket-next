@@ -84,6 +84,12 @@ export type Campaign = {
   metrics: CampaignMetrics;
   /** Označenie kampane v odkaze do reklamy (utm_campaign). */
   utm_campaign?: string | null;
+  budget_type?: "daily" | "total";
+  starts_on?: string | null;
+  ends_on?: string | null;
+  ads_manager_url?: string | null;
+  post_url?: string | null;
+  audience_note?: string | null;
   created_at: string;
   auto_generated?: boolean;
 };

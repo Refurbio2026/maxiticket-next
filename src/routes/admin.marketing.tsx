@@ -14,26 +14,12 @@ import {
 import { Check, Copy, Loader2, Megaphone, Plug, Plus, Rss } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import {
-  listCampaigns,
-  listAdAccounts,
-  upsertCampaign,
-  type CampaignStatus,
-} from "@/lib/marketing.functions";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { OdkazDoReklamy, ZadatVydavky } from "@/components/marketing/KampanNastroje";
+import { listCampaigns, listAdAccounts, type CampaignStatus } from "@/lib/marketing.functions";
+import { KampanSuhrn, OdkazDoReklamy, ZadatVydavky } from "@/components/marketing/KampanNastroje";
+import { SocialneSieteAdmin } from "@/components/marketing/SocialneSieteAdmin";
+import { KampanFormular } from "@/components/marketing/KampanFormular";
 import { PLATFORMY, roas, type Platforma } from "@/lib/zdroj/kampan";
 import { useEvents } from "@/hooks/use-events";
-import { errorMessage } from "@/lib/error-message";
 
 export const Route = createFileRoute("/admin/marketing")({
   head: () => ({ meta: [{ title: "Reklamné kampane · eticketo.eu Admin" }] }),
@@ -72,6 +58,12 @@ function Page() {
   const celkovyRoas = roas(revenue, spend);
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ["campaigns"] });
+  // Kampaň sa zakladá k podujatiu v predaji; patrí jeho organizátorovi.
+  const { data: vsetkyPodujatia = [] } = useEvents({ scope: "all" });
+  const dnes = new Date().toISOString().slice(0, 10);
+  const ponukaPodujati = vsetkyPodujatia
+    .filter((e) => e.status === "published" && (e.event_date ?? "") >= dnes)
+    .sort((a, b) => (a.event_date ?? "").localeCompare(b.event_date ?? ""));
 
   return (
     <div className="space-y-6">
@@ -85,7 +77,15 @@ function Page() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <NovaKampan onSaved={refresh} />
+          <KampanFormular
+            podujatia={ponukaPodujati}
+            onSaved={refresh}
+            tlacidlo={(otvor) => (
+              <Button onClick={otvor} className="gap-1.5">
+                <Plus className="size-4" /> Nová kampaň
+              </Button>
+            )}
+          />
           <Select value={status} onValueChange={(v) => setStatus(v as CampaignStatus | "all")}>
             <SelectTrigger className="w-52">
               <SelectValue />
@@ -111,6 +111,8 @@ function Page() {
           value={celkovyRoas === null ? "—" : `${celkovyRoas.toFixed(2)}×`}
         />
       </div>
+
+      <SocialneSieteAdmin />
 
       <Feedy />
 
@@ -180,7 +182,7 @@ function Page() {
             <tbody>
               {rows.map((c) => (
                 <Fragment key={c.id}>
-                  <tr className={c.utm_campaign ? "" : "border-b border-border/30 last:border-0"}>
+                  <tr>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 font-medium">
                         <Megaphone className="size-3.5 text-muted-foreground shrink-0" />
@@ -228,16 +230,28 @@ function Page() {
                       </Badge>
                     </td>
                     <td className="px-4 py-3">
-                      <ZadatVydavky c={c} onSaved={refresh} />
+                      <div className="flex gap-1.5">
+                        <KampanFormular
+                          kampan={{ ...c, platform: c.platform as Platforma }}
+                          onSaved={refresh}
+                          tlacidlo={(otvor) => (
+                            <Button size="sm" variant="outline" onClick={otvor}>
+                              Upraviť
+                            </Button>
+                          )}
+                        />
+                        <ZadatVydavky c={c} onSaved={refresh} />
+                      </div>
                     </td>
                   </tr>
-                  {c.utm_campaign && (
-                    <tr className="border-b border-border/30 last:border-0">
-                      <td colSpan={11} className="px-4 pb-3 pt-0">
+                  <tr className="border-b border-border/30 last:border-0">
+                    <td colSpan={11} className="px-4 pb-3 pt-0">
+                      <div className="grid gap-3 lg:grid-cols-2">
+                        <KampanSuhrn c={c} />
                         <OdkazDoReklamy c={c} />
-                      </td>
-                    </tr>
-                  )}
+                      </div>
+                    </td>
+                  </tr>
                 </Fragment>
               ))}
             </tbody>
@@ -355,133 +369,5 @@ function Stat({ label, value }: { label: string; value: string }) {
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="font-display text-xl font-bold mt-0.5">{value}</div>
     </Card>
-  );
-}
-
-/** Nová kampaň k podujatiu. Patrí organizátorovi podujatia, nie adminovi. */
-function NovaKampan({ onSaved }: { onSaved: () => void }) {
-  const uloz = useServerFn(upsertCampaign);
-  const { data: podujatia = [] } = useEvents({ scope: "all" });
-  const [otvorene, setOtvorene] = useState(false);
-  const [eventId, setEventId] = useState("");
-  const [platforma, setPlatforma] = useState<Platforma>("meta");
-  const [nazov, setNazov] = useState("");
-  const [rozpocet, setRozpocet] = useState("0");
-  const [utm, setUtm] = useState("");
-  const [uklada, setUklada] = useState(false);
-
-  const dnes = new Date().toISOString().slice(0, 10);
-  const ponuka = podujatia
-    .filter((e) => e.status === "published" && (e.event_date ?? "") >= dnes)
-    .sort((a, b) => (a.event_date ?? "").localeCompare(b.event_date ?? ""));
-
-  const odosli = async () => {
-    const e = ponuka.find((x) => x.id === eventId);
-    if (!e) return toast.error("Vyber podujatie.");
-    setUklada(true);
-    try {
-      await uloz({
-        data: {
-          event_id: e.id,
-          platform: platforma,
-          name: nazov.trim() || `${e.title} · ${PLATFORMY[platforma]}`,
-          budget_eur: Math.max(0, Number(rozpocet.replace(",", ".")) || 0),
-          status: "active",
-          utm_campaign: utm.trim() || null,
-        },
-      });
-      toast.success("Kampaň založená — skopíruj odkaz do reklamy.");
-      setOtvorene(false);
-      setNazov("");
-      setUtm("");
-      onSaved();
-    } catch (err) {
-      toast.error(errorMessage(err));
-    } finally {
-      setUklada(false);
-    }
-  };
-
-  return (
-    <>
-      <Button onClick={() => setOtvorene(true)} className="gap-1.5">
-        <Plus className="size-4" /> Nová kampaň
-      </Button>
-      <Dialog open={otvorene} onOpenChange={setOtvorene}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Nová kampaň</DialogTitle>
-            <DialogDescription>
-              Po uložení dostaneš odkaz s UTM. Ten vlož do reklamy — nákupy z neho sa kampani
-              pripíšu samy.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div>
-              <Label className="text-xs">Podujatie</Label>
-              <Select value={eventId} onValueChange={setEventId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Vyber podujatie v predaji" />
-                </SelectTrigger>
-                <SelectContent>
-                  {ponuka.map((e) => (
-                    <SelectItem key={e.id} value={e.id}>
-                      {e.title} · {e.event_date}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label className="text-xs">Platforma</Label>
-              <Select value={platforma} onValueChange={(v) => setPlatforma(v as Platforma)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(PLATFORMY) as Platforma[]).map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {PLATFORMY[p]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label className="text-xs">Názov (nepovinné)</Label>
-              <Input
-                value={nazov}
-                onChange={(e) => setNazov(e.target.value)}
-                placeholder="napr. Predpredaj – Instagram stories"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="text-xs">Rozpočet (€)</Label>
-                <Input
-                  inputMode="decimal"
-                  value={rozpocet}
-                  onChange={(e) => setRozpocet(e.target.value)}
-                />
-              </div>
-              <div>
-                <Label className="text-xs">Označenie UTM (nepovinné)</Label>
-                <Input
-                  value={utm}
-                  onChange={(e) => setUtm(e.target.value)}
-                  placeholder="vygeneruje sa"
-                />
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button onClick={odosli} disabled={uklada || !eventId}>
-              {uklada && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
-              Založiť kampaň
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
   );
 }
