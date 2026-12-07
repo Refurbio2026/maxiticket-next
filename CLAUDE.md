@@ -634,9 +634,11 @@ staršie objednávky), nie „priamo".
 admina aj organizátora — predané/kapacita, obsadenosť, tržba, zobrazenia, konverzia, priebeh po
 dňoch, export do Excelu (`xlsx.server.ts`, vlastný zapisovač nad `fflate`) a PDF. Súčty robí
 databáza (`predaj_podujati`, `navstevy_podujati`) — v Node by ich orezal limit 1000 riadkov.
-Kapacita sa počíta ako v `submitOrder`. **Pozor:** berie aj `paid`/`refunded` bez `paid_at`,
-lebo 84 objednávok z pokladne prenesených 1. 9. 2026 má `paid_at` prázdne; report predajov
-a vyúčtovanie ich nevidia.
+Kapacita sa počíta ako v `submitOrder`. **Pozor:** berie aj `paid`/`refunded` bez `paid_at`.
+Hromadný prenos z pokladne (1. 9. 2026 22:02) zanechal 84 objednávok bez `paid_at`; 78 skutočným
+predajom sa 7. 12. doplnil čas prenosu (s internou poznámkou v `order_notes`). Bez dátumu
+zostali 4 testovacie (DEMO, Scan test) a 2 na RND označené `free` so sumou 15 390 € — tie
+report predajov ani vyúčtovanie nevidia, kým sa nerozhodne, čo sú.
 
 **Návštevnosť** (`event_views`, `lib/navstevnost/`) — anonymný súčet zobrazení detailu podujatia
 za deň, bez cookies a bez IP. Počítajú sa zobrazenia, nie unikátni ľudia; roboty sa filtrujú
