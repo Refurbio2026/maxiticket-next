@@ -144,7 +144,7 @@ function Page() {
             Ponuka, z ktorej sa vyberá pri zakladaní podujatia, a podľa ktorej sa filtruje katalóg.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setEditing({ ...emptyForm })}>
             <Plus className="size-4 mr-1.5" /> Pridať kategóriu
           </Button>

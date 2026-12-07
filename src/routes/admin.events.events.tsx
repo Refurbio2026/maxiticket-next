@@ -138,7 +138,7 @@ function Page() {
           <h1 className="font-display text-3xl font-bold tracking-tight">Podujatia</h1>
           <p className="text-muted-foreground mt-1">Všetky podujatia v systéme.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={seedTest} className="gap-1.5">
             <Sparkles className="size-4" /> Test koncert s mapou sedenia
           </Button>

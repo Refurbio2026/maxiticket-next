@@ -44,7 +44,7 @@ function AdminLayout() {
       >
         <div className="flex min-h-screen w-full bg-background text-foreground">
           <AdminSidebar />
-          <SidebarInset className="flex flex-1 flex-col">
+          <SidebarInset className="flex min-w-0 flex-1 flex-col">
             <AdminTopbar />
             <main className="flex-1 p-4 md:p-6 lg:p-8">
               <Outlet />

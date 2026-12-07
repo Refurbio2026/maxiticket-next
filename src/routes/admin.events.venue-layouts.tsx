@@ -106,7 +106,7 @@ function VenueLayoutsPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {layouts.length > 0 && activeId && (
             <Select value={activeId} onValueChange={setActiveId}>
               <SelectTrigger className="h-8 w-56 text-xs">

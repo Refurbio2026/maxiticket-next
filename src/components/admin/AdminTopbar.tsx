@@ -1,9 +1,11 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Bell, Search, ChevronRight, Settings, LogOut, User } from "lucide-react";
+import { Bell, ChevronRight, Settings, LogOut, User } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getOperationsHealth } from "@/lib/health.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -82,6 +84,15 @@ export function AdminTopbar() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const segments = path.split("/").filter(Boolean);
   const { user, signOut } = useAuth();
+  const nacitajPrevadzku = useServerFn(getOperationsHealth);
+  const prevadzka = useQuery({
+    queryKey: ["prevadzka-zvoncek"],
+    queryFn: () => nacitajPrevadzku({ data: { hours: 72 } }),
+    refetchInterval: 5 * 60_000,
+    staleTime: 60_000,
+    enabled: user?.role === "admin",
+  });
+  const zavady = prevadzka.data?.zavady ?? [];
   const navigate = useNavigate();
 
   const initials = (user?.full_name || user?.email || "AD")
@@ -129,67 +140,79 @@ export function AdminTopbar() {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="ml-auto flex items-center gap-2">
-        <div className="relative hidden lg:block">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Hľadať podujatia, organizátorov, objednávky…"
-            className="h-9 w-[320px] pl-9 bg-muted/40 border-border/50 focus-visible:ring-primary/40"
-          />
-          <kbd className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 select-none items-center gap-1 rounded border border-border/60 bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-flex">
-            ⌘K
-          </kbd>
-        </div>
-
+      <div className="ml-auto flex min-w-0 items-center gap-2">
         <ThemeToggle className="h-9 w-9" />
 
+        {/* Upozornenia = skutočné zistenia z Prevádzky. Predtým tu bolo
+            natvrdo „7" a vymyslené správy (MeloFest, SCAN-04 offline). */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative h-9 w-9">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative h-9 w-9"
+              aria-label="Upozornenia"
+            >
               <Bell className="h-4 w-4" />
-              <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 bg-primary text-[10px] font-bold text-primary-foreground">
-                7
-              </Badge>
+              {zavady.length > 0 && (
+                <Badge
+                  className={`absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 text-[10px] font-bold ${
+                    zavady.some((z) => z.uroven === "chyba")
+                      ? "bg-destructive text-destructive-foreground"
+                      : "bg-primary text-primary-foreground"
+                  }`}
+                >
+                  {zavady.length}
+                </Badge>
+              )}
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
-            <DropdownMenuLabel>Upozornenia</DropdownMenuLabel>
+          <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
+            <DropdownMenuLabel>Prevádzka</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {[
-              { t: "Nová refundácia čaká na schválenie", s: "pred 2 min", c: "bg-primary" },
-              {
-                t: "Organizátor MeloFest dosiahol limit predaja",
-                s: "pred 14 min",
-                c: "bg-accent",
-              },
-              {
-                t: "Bankový výpis spárovaný (98 položiek)",
-                s: "pred 1 h",
-                c: "bg-muted-foreground",
-              },
-              { t: "Zariadenie SCAN-04 offline", s: "pred 3 h", c: "bg-destructive" },
-            ].map((n, i) => (
-              <DropdownMenuItem key={i} className="flex flex-col items-start gap-1 py-3">
-                <div className="flex w-full items-start gap-2">
-                  <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.c}`} />
-                  <div className="flex-1 text-sm">{n.t}</div>
-                </div>
-                <span className="ml-3.5 text-xs text-muted-foreground">{n.s}</span>
-              </DropdownMenuItem>
-            ))}
+            {zavady.length === 0 ? (
+              <div className="px-2 py-3 text-sm text-muted-foreground">
+                {prevadzka.isLoading ? "Načítavam…" : "Všetko beží bez zistených problémov."}
+              </div>
+            ) : (
+              zavady.slice(0, 6).map((z, i) => (
+                <DropdownMenuItem key={i} asChild className="py-3">
+                  <Link to="/admin/system/health" className="flex flex-col items-start gap-1">
+                    <div className="flex w-full items-start gap-2">
+                      <span
+                        className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                          z.uroven === "chyba" ? "bg-destructive" : "bg-primary"
+                        }`}
+                      />
+                      <div className="flex-1 text-sm">
+                        {z.nazov}
+                        {z.pocet > 0 && ` (${z.pocet})`}
+                      </div>
+                    </div>
+                    <span className="ml-3.5 line-clamp-2 text-xs text-muted-foreground">
+                      {z.detail}
+                    </span>
+                  </Link>
+                </DropdownMenuItem>
+              ))
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link to="/admin/system/health">Otvoriť Prevádzku</Link>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-2 rounded-lg border border-border/40 bg-muted/30 px-2 py-1 hover:bg-muted/60 transition">
+            <button className="flex min-w-0 items-center gap-2 rounded-lg border border-border/40 bg-muted/30 px-2 py-1 hover:bg-muted/60 transition">
               <Avatar className="h-7 w-7">
                 <AvatarFallback className="bg-gradient-flame text-primary-foreground text-xs font-bold">
                   {initials}
                 </AvatarFallback>
               </Avatar>
-              <div className="hidden text-left leading-tight md:block">
-                <div className="text-xs font-semibold">
+              <div className="hidden min-w-0 text-left leading-tight md:block">
+                <div className="max-w-[10rem] truncate text-xs font-semibold">
                   {user?.full_name || user?.email || "Admin"}
                 </div>
                 <div className="text-[10px] text-muted-foreground">
@@ -207,9 +230,11 @@ export function AdminTopbar() {
                 Profil
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Settings className="mr-2 h-4 w-4" />
-              Nastavenia
+            <DropdownMenuItem asChild>
+              <Link to="/admin/system/payments">
+                <Settings className="mr-2 h-4 w-4" />
+                Nastavenia systému
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem

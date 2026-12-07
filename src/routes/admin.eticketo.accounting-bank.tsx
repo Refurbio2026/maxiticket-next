@@ -323,9 +323,14 @@ function Page() {
                     <span className="truncate">{a.bank_name}</span>
                   </div>
                   <div className="text-xs text-muted-foreground truncate">{a.account_name}</div>
-                  <div className="font-mono text-[11px] text-muted-foreground mt-1">{a.iban}</div>
+                  <div className="font-mono text-[11px] text-muted-foreground mt-1 break-all">
+                    {a.iban}
+                  </div>
                 </div>
-                <Badge variant={a.connected ? "default" : "outline"} className="text-[10px]">
+                <Badge
+                  variant={a.connected ? "default" : "outline"}
+                  className="shrink-0 text-[10px]"
+                >
                   {a.connected ? "pripojený" : "ručne"}
                 </Badge>
               </div>

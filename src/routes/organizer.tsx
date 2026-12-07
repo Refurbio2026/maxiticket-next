@@ -42,30 +42,36 @@ function OrganizerLayout() {
       >
         <div className="flex min-h-screen w-full bg-background text-foreground">
           <OrganizerSidebar />
-          <SidebarInset className="flex flex-1 flex-col">
+          <SidebarInset className="flex min-w-0 flex-1 flex-col">
             <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/40 bg-background/80 px-4 backdrop-blur-xl md:px-6">
               <SidebarTrigger className="-ml-1" />
-              <div className="ml-auto flex items-center gap-2">
+              <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
                 <ThemeToggle />
                 <Button asChild className="bg-gradient-flame text-primary-foreground shadow-glow">
-                  <Link to="/organizer/pos">
-                    <ShoppingCart className="size-4 mr-2" /> {t("organizer.pos")}
+                  <Link to="/organizer/pos" aria-label={t("organizer.pos")}>
+                    <ShoppingCart className="size-4 sm:mr-2" />
+                    <span className="hidden sm:inline">{t("organizer.pos")}</span>
                   </Link>
                 </Button>
-                <Button asChild variant="ghost" size="sm">
-                  <Link to="/account">
-                    <User className="size-4 mr-1.5" /> {user.full_name || user.email}
+                <Button asChild variant="ghost" size="sm" className="min-w-0">
+                  <Link to="/account" title={user.full_name || user.email}>
+                    <User className="size-4 shrink-0 sm:mr-1.5" />
+                    <span className="hidden max-w-[12rem] truncate md:inline">
+                      {user.full_name || user.email}
+                    </span>
                   </Link>
                 </Button>
                 <Button
                   variant="ghost"
                   size="sm"
+                  aria-label={t("organizer.signOut")}
                   onClick={async () => {
                     await signOut();
                     navigate({ to: "/login", replace: true });
                   }}
                 >
-                  <LogOut className="size-4 mr-1.5" /> {t("organizer.signOut")}
+                  <LogOut className="size-4 sm:mr-1.5" />
+                  <span className="hidden sm:inline">{t("organizer.signOut")}</span>
                 </Button>
               </div>
             </header>

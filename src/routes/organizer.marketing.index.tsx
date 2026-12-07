@@ -207,7 +207,7 @@ function MarketingCenter() {
       </div>
 
       <Tabs defaultValue="dashboard" className="space-y-4">
-        <TabsList>
+        <TabsList className="h-auto max-w-full flex-wrap justify-start">
           <TabsTrigger value="dashboard">{t("orgMktList.tabDashboard")}</TabsTrigger>
           <TabsTrigger value="campaigns">
             {t("orgMktList.tabCampaigns", { count: campaigns.length })}

@@ -113,7 +113,7 @@ function LoginPage() {
             <Flame className="size-5 text-primary-foreground" />
           </div>
           <span className="font-display text-xl font-bold">
-            eticketo<span className="text-gradient-flame">.sk</span>
+            eticketo<span className="text-gradient-flame">.eu</span>
           </span>
         </Link>
 

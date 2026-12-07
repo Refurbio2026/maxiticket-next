@@ -177,7 +177,7 @@ function ClosingPage() {
           </h1>
           <p className="text-muted-foreground mt-1">{t("orgPosClosing.subtitle")}</p>
         </div>
-        <div className="flex gap-2 items-end">
+        <div className="flex flex-wrap gap-2 items-end">
           <div>
             <div className="text-xs text-muted-foreground mb-1">{t("orgPosClosing.dateLabel")}</div>
             <Input
