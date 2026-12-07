@@ -2,22 +2,37 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { listOrderNotes } from "@/lib/order-notes.functions";
+import {
+  deleteOrderNote,
+  listOrderNotes,
+  upsertOrderNote,
+  type OrderNote,
+} from "@/lib/order-notes.functions";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { plural } from "@/lib/plural";
 import { OrderNotesDialog, type OrderNotesTarget } from "@/components/admin/OrderNotesDialog";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2, StickyNote, Search, Pin } from "lucide-react";
+import { Loader2, StickyNote, Search, Pin, PinOff, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/sales/notes")({
   head: () => ({ meta: [{ title: "Poznámky · eticketo.eu Admin" }] }),
   component: Page,
 });
 
+const idRiadku = (n: OrderNote) => n.id;
+
 function Page() {
   const fetchNotes = useServerFn(listOrderNotes);
+  const zmaz = useServerFn(deleteOrderNote);
+  const uloz = useServerFn(upsertOrderNote);
   const [search, setSearch] = useState("");
   const [applied, setApplied] = useState("");
   const [target, setTarget] = useState<OrderNotesTarget | null>(null);
@@ -29,6 +44,9 @@ function Page() {
 
   const notes = q.data ?? [];
   const pinned = notes.filter((n) => n.pinned).length;
+  const vyber = useVyber(notes, idRiadku);
+  const pripni = (n: OrderNote, pin: boolean) =>
+    uloz({ data: { id: n.id, order_id: n.order_id, body: n.body, pinned: pin } }).then(() => {});
 
   return (
     <div className="space-y-6">
@@ -56,6 +74,11 @@ function Page() {
             onBlur={() => setApplied(search)}
           />
         </div>
+        {notes.length > 0 && (
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <VyberVsetky vyber={vyber} /> Označiť všetky
+          </label>
+        )}
         <div className="text-sm text-muted-foreground">
           {notes.length} {plural(notes.length, "poznámka", "poznámky", "poznámok")}
           {pinned > 0 && ` · ${pinned} ${plural(pinned, "pripnutá", "pripnuté", "pripnutých")}`}
@@ -96,7 +119,10 @@ function Page() {
               }
             >
               <div className="flex items-start justify-between gap-4">
-                <p className="text-sm whitespace-pre-line flex-1">{n.body}</p>
+                <div className="pt-0.5" onClick={(e) => e.stopPropagation()}>
+                  <VyberRiadok vyber={vyber} id={n.id} />
+                </div>
+                <p className="text-sm whitespace-pre-line flex-1 min-w-0">{n.body}</p>
                 {n.pinned && (
                   <Badge variant="outline" className="text-[10px] gap-1 shrink-0">
                     <Pin className="size-2.5" /> pripnuté
@@ -126,6 +152,48 @@ function Page() {
       </div>
 
       <OrderNotesDialog target={target} onClose={() => setTarget(null)} />
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(n) => `#${n.order_short} ${n.body.slice(0, 40)}`}
+        onHotovo={() => q.refetch()}
+        export={{
+          subor: "poznamky-k-objednavkam",
+          stlpce: [
+            { nazov: "Objednávka", hodnota: (n) => n.order_short },
+            { nazov: "Zákazník", hodnota: (n) => n.customer_name || n.customer_email },
+            { nazov: "Podujatie", hodnota: (n) => n.event_title },
+            { nazov: "Poznámka", hodnota: (n) => n.body },
+            { nazov: "Pripnutá", hodnota: (n) => (n.pinned ? "áno" : "nie") },
+            { nazov: "Autor", hodnota: (n) => n.author_name },
+            { nazov: "Vytvorená", hodnota: (n) => n.created_at },
+          ],
+        }}
+        akcie={[
+          {
+            id: "pripnut",
+            nazov: "Pripnúť",
+            ikona: <Pin className="size-3.5" />,
+            spusti: (n) => pripni(n, true),
+          },
+          {
+            id: "odopnut",
+            nazov: "Odopnúť",
+            ikona: <PinOff className="size-3.5" />,
+            spusti: (n) => pripni(n, false),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) => `Zmazať ${n} poznámok? Zmazanie sa nedá vrátiť.`,
+            spusti: async (n) => {
+              await zmaz({ data: { id: n.id } });
+            },
+          },
+        ]}
+      />
     </div>
   );
 }

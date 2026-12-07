@@ -2,6 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -59,6 +65,13 @@ function lastMonth() {
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   return { from: iso(from), to: iso(to) };
 }
+
+const idRiadku = (s: SettlementRow) => s.id;
+const STAV: Record<SettlementRow["status"], string> = {
+  draft: "koncept",
+  approved: "na úhradu",
+  paid: "vyplatený",
+};
 
 function Page() {
   const qc = useQueryClient();
@@ -149,6 +162,11 @@ function Page() {
   });
 
   const rows = settlements.data ?? [];
+  const vyber = useVyber(rows, idRiadku);
+  const obnovProtokoly = () => {
+    qc.invalidateQueries({ queryKey: ["settlements"] });
+    qc.invalidateQueries({ queryKey: ["admin-organizers"] });
+  };
   const p = preview.data;
 
   return (
@@ -192,6 +210,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
+                <th className="w-8 px-4 py-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="px-4 py-3 font-medium">Organizátor</th>
                 <th className="px-4 py-3 font-medium">Obdobie</th>
                 <th className="px-4 py-3 font-medium text-right">Vstupenky</th>
@@ -207,20 +228,23 @@ function Page() {
             <tbody>
               {settlements.isLoading && (
                 <tr>
-                  <td colSpan={10} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={11} className="px-4 py-10 text-center text-muted-foreground">
                     <Loader2 className="mx-auto size-5 animate-spin" />
                   </td>
                 </tr>
               )}
               {!settlements.isLoading && rows.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={11} className="px-4 py-10 text-center text-muted-foreground">
                     Zatiaľ žiadny protokol. Vytvor prvý tlačidlom hore.
                   </td>
                 </tr>
               )}
               {rows.map((s) => (
                 <tr key={s.id} className="border-b border-border/30 last:border-0">
+                  <td className="px-4 py-3">
+                    <VyberRiadok vyber={vyber} id={s.id} />
+                  </td>
                   <td className="px-4 py-3">
                     <div className="font-medium">{s.organizer_name}</div>
                     {s.event_title && (
@@ -292,6 +316,59 @@ function Page() {
           </table>
         </div>
       </Card>
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(s) =>
+          `${s.organizer_name} ${fmtDate(s.period_from)} – ${fmtDate(s.period_to)}`
+        }
+        onHotovo={obnovProtokoly}
+        export={{
+          subor: "vyuctovacie-protokoly",
+          stlpce: [
+            { nazov: "Organizátor", hodnota: (s) => s.organizer_name },
+            { nazov: "Podujatie", hodnota: (s) => s.event_title },
+            { nazov: "Od", hodnota: (s) => s.period_from },
+            { nazov: "Do", hodnota: (s) => s.period_to },
+            { nazov: "Vstupenky", hodnota: (s) => s.tickets_sold },
+            { nazov: "Hrubá tržba", hodnota: (s) => s.gross_amount },
+            { nazov: "Refundácie", hodnota: (s) => s.refunded_amount },
+            { nazov: "Provízia %", hodnota: (s) => s.commission_rate },
+            { nazov: "Provízia", hodnota: (s) => s.commission_amount },
+            { nazov: "Náklady", hodnota: (s) => s.costs_amount },
+            { nazov: "Na výplatu", hodnota: (s) => s.net_amount },
+            { nazov: "Stav", hodnota: (s) => STAV[s.status] ?? s.status },
+            { nazov: "Vyplatené", hodnota: (s) => s.paid_at },
+            { nazov: "Referencia platby", hodnota: (s) => s.payout_reference },
+            { nazov: "Faktúra", hodnota: (s) => s.invoice_number },
+          ],
+        }}
+        akcie={[
+          {
+            id: "schvalit",
+            nazov: "Schváliť",
+            ikona: <Check className="size-3.5" />,
+            potvrdenie: (n) =>
+              `Schváliť ${n} protokolov na úhradu? Schváliť sa dá len koncept; ostatné sa preskočia.`,
+            spusti: async (s) => {
+              // Rovnako ako tlačidlo v riadku — to sa ukazuje len pri koncepte.
+              if (s.status !== "draft") throw new Error("Schváliť sa dá len koncept");
+              await doStatus({ data: { id: s.id, status: "approved" } });
+            },
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} protokolov? Vyplatený protokol sa zmazať nedá; náklady zo zmazaných sa vrátia medzi nevyúčtované.`,
+            spusti: async (s) => {
+              await doDelete({ data: { id: s.id } });
+            },
+          },
+        ]}
+      />
 
       {/* --- nový protokol s náhľadom prepočtu --- */}
       <Dialog open={creating} onOpenChange={setCreating}>

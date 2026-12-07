@@ -24,7 +24,23 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, Search, Loader2, Music, ExternalLink } from "lucide-react";
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  Search,
+  Loader2,
+  Music,
+  ExternalLink,
+  Eye,
+  EyeOff,
+} from "lucide-react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/data/performers")({
@@ -54,6 +70,8 @@ const emptyForm: Form = {
   active: true,
   event_ids: [],
 };
+
+const idRiadku = (p: PerformerRecord) => p.id;
 
 function Page() {
   const qc = useQueryClient();
@@ -119,6 +137,22 @@ function Page() {
       [p.name, p.genre, p.city].some((v) => (v ?? "").toLowerCase().includes(needle)),
     );
   }, [performers.data, q]);
+  const vyber = useVyber(rows, idRiadku);
+  // Skrytie / zobrazenie: bez `event_ids`, takže zostava podujatí ostane.
+  const nastavAktivneho = async (p: PerformerRecord, active: boolean) => {
+    await savePerformer({
+      data: {
+        id: p.id,
+        name: p.name,
+        genre: p.genre,
+        city: p.city,
+        bio: p.bio,
+        image_url: p.image_url,
+        website: p.website,
+        active,
+      },
+    });
+  };
 
   const toForm = (p: PerformerRecord): Form => ({
     id: p.id,
@@ -193,6 +227,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
+                <th className="w-8 p-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="text-left p-3">Meno</th>
                 <th className="text-left p-3">Žáner</th>
                 <th className="text-left p-3">Mesto</th>
@@ -204,6 +241,9 @@ function Page() {
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id} className="border-b border-border/20 hover:bg-muted/10 align-top">
+                  <td className="p-3">
+                    <VyberRiadok vyber={vyber} id={p.id} />
+                  </td>
                   <td className="p-3 font-medium">
                     <div className="flex items-center gap-2">
                       {p.image_url ? (
@@ -272,6 +312,50 @@ function Page() {
           </table>
         </Card>
       )}
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(p) => p.name}
+        onHotovo={invalidate}
+        export={{
+          subor: "ucinkujuci",
+          stlpce: [
+            { nazov: "Meno", hodnota: (p) => p.name },
+            { nazov: "Žáner", hodnota: (p) => p.genre },
+            { nazov: "Mesto", hodnota: (p) => p.city },
+            { nazov: "Web", hodnota: (p) => p.website },
+            { nazov: "Podujatí", hodnota: (p) => p.events_count },
+            { nazov: "Nadchádzajúce", hodnota: (p) => p.upcoming_count },
+            { nazov: "Aktívny", hodnota: (p) => (p.active ? "áno" : "nie") },
+          ],
+        }}
+        akcie={[
+          {
+            id: "skryt",
+            nazov: "Skryť",
+            ikona: <EyeOff className="size-3.5" />,
+            spusti: (p) => nastavAktivneho(p, false),
+          },
+          {
+            id: "zobrazit",
+            nazov: "Zobraziť",
+            ikona: <Eye className="size-3.5" />,
+            spusti: (p) => nastavAktivneho(p, true),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} účinkujúcich? Toho, kto je priradený k podujatiu, server nezmaže, len skryje.`,
+            spusti: async (p) => {
+              const r = await removePerformer({ data: { id: p.id } });
+              return r.deactivated ? "Skrytí namiesto zmazania (sú na podujatiach)" : undefined;
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">

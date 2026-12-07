@@ -2,6 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -18,7 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   listPriceCategories,
   upsertPriceCategory,
@@ -47,6 +53,8 @@ const emptyForm: Form = {
   sort_order: "100",
   active: true,
 };
+
+const idRiadku = (c: PriceCategoryRecord) => c.id;
 
 function Page() {
   const qc = useQueryClient();
@@ -99,6 +107,20 @@ function Page() {
   });
 
   const rows = categories.data ?? [];
+  const vyber = useVyber(rows, idRiadku);
+  // Skrytie / zobrazenie: ostatné polia sa pošlú tak, ako zóna má — mení sa len `active`.
+  const nastavAktivnu = async (c: PriceCategoryRecord, active: boolean) => {
+    await saveCategory({
+      data: {
+        id: c.id,
+        name: c.name,
+        color: c.color ?? null,
+        description: c.description ?? null,
+        sort_order: c.sort_order,
+        active,
+      },
+    });
+  };
 
   const toForm = (c: PriceCategoryRecord): Form => ({
     id: c.id,
@@ -141,6 +163,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
+                <th className="w-8 px-4 py-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="px-4 py-3 font-medium">Zóna</th>
                 <th className="px-4 py-3 font-medium">Popis</th>
                 <th className="px-4 py-3 font-medium">Farba v mape</th>
@@ -151,6 +176,9 @@ function Page() {
             <tbody>
               {rows.map((c) => (
                 <tr key={c.id} className="border-b border-border/30 last:border-0">
+                  <td className="px-4 py-3">
+                    <VyberRiadok vyber={vyber} id={c.id} />
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2 font-medium">
                       <span
@@ -198,6 +226,51 @@ function Page() {
           </table>
         )}
       </Card>
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(c) => c.name}
+        onHotovo={invalidate}
+        export={{
+          subor: "cenove-zony",
+          stlpce: [
+            { nazov: "Zóna", hodnota: (c) => c.name },
+            { nazov: "Slug", hodnota: (c) => c.slug },
+            { nazov: "Popis", hodnota: (c) => c.description },
+            { nazov: "Farba", hodnota: (c) => c.color },
+            { nazov: "Poradie", hodnota: (c) => c.sort_order },
+            { nazov: "Aktívna", hodnota: (c) => (c.active ? "áno" : "nie") },
+          ],
+        }}
+        akcie={[
+          {
+            id: "skryt",
+            nazov: "Skryť",
+            ikona: <EyeOff className="size-3.5" />,
+            spusti: (c) => nastavAktivnu(c, false),
+          },
+          {
+            id: "zobrazit",
+            nazov: "Zobraziť",
+            ikona: <Eye className="size-3.5" />,
+            spusti: (c) => nastavAktivnu(c, true),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} cenových zón? Zónu, ktorú používa podujatie, server nezmaže, len deaktivuje.`,
+            spusti: async (c) => {
+              const r = await removeCategory({ data: { id: c.id } });
+              return r.deactivated
+                ? "Deaktivované namiesto zmazania (používa ich podujatie)"
+                : undefined;
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>

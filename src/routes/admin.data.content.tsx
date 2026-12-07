@@ -22,7 +22,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, Loader2, FileCode, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, FileCode, ExternalLink, Eye, EyeOff } from "lucide-react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/data/content")({
@@ -50,6 +56,8 @@ const emptyForm: Form = {
   show_in_footer: true,
   sort_order: "100",
 };
+
+const idRiadku = (p: SitePage) => p.id;
 
 function Page() {
   const qc = useQueryClient();
@@ -103,6 +111,23 @@ function Page() {
   });
 
   const rows = pages.data ?? [];
+  const vyber = useVyber(rows, idRiadku);
+  // Zverejnenie / skrytie: pošle sa celá stránka, mení sa len `published`.
+  // Prázdnu stránku server zverejniť odmietne.
+  const nastavZverejnenie = async (p: SitePage, published: boolean) => {
+    await savePage({
+      data: {
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        body: p.body,
+        meta_description: p.meta_description,
+        published,
+        show_in_footer: p.show_in_footer,
+        sort_order: p.sort_order,
+      },
+    });
+  };
   const empty = rows.filter((p) => !p.body.trim()).length;
 
   const toForm = (p: SitePage): Form => ({
@@ -162,6 +187,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
+                <th className="w-8 p-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="text-left p-3">Názov</th>
                 <th className="text-left p-3">Adresa</th>
                 <th className="text-left p-3">Stav</th>
@@ -173,6 +201,9 @@ function Page() {
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id} className="border-b border-border/20 hover:bg-muted/10">
+                  <td className="p-3">
+                    <VyberRiadok vyber={vyber} id={p.id} />
+                  </td>
                   <td className="p-3 font-medium">{p.title}</td>
                   <td className="p-3 font-mono text-xs text-muted-foreground">/p/{p.slug}</td>
                   <td className="p-3 space-x-1 whitespace-nowrap">
@@ -225,6 +256,48 @@ function Page() {
           </table>
         </Card>
       )}
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(p) => p.title}
+        onHotovo={invalidate}
+        export={{
+          subor: "obsahove-stranky",
+          stlpce: [
+            { nazov: "Názov", hodnota: (p) => p.title },
+            { nazov: "Adresa", hodnota: (p) => `/p/${p.slug}` },
+            { nazov: "Na webe", hodnota: (p) => (p.published ? "áno" : "nie") },
+            { nazov: "V pätičke", hodnota: (p) => (p.show_in_footer ? "áno" : "nie") },
+            { nazov: "Poradie", hodnota: (p) => p.sort_order },
+            { nazov: "Bez textu", hodnota: (p) => (p.body.trim() ? "" : "áno") },
+            { nazov: "Upravené", hodnota: (p) => p.updated_at },
+          ],
+        }}
+        akcie={[
+          {
+            id: "zverejnit",
+            nazov: "Zverejniť",
+            ikona: <Eye className="size-3.5" />,
+            spusti: (p) => nastavZverejnenie(p, true),
+          },
+          {
+            id: "skryt",
+            nazov: "Skryť z webu",
+            ikona: <EyeOff className="size-3.5" />,
+            spusti: (p) => nastavZverejnenie(p, false),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) => `Zmazať ${n} obsahových stránok? Odkazy na ne prestanú fungovať.`,
+            spusti: async (p) => {
+              await removePage({ data: { id: p.id } });
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto">

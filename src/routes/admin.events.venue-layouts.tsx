@@ -8,6 +8,7 @@ import {
   toLayoutInput,
 } from "@/hooks/use-layouts";
 import { emptyLayout, type HallLayout } from "@/lib/layout-types";
+import type { LayoutSummary } from "@/lib/layouts.functions";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -16,7 +17,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ChevronRight, Loader2, Plus, Trash2, LayoutGrid } from "lucide-react";
+import { ChevronRight, List, Loader2, Plus, Trash2, LayoutGrid } from "lucide-react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 
 const SeatingEditor = lazy(() =>
@@ -27,6 +34,8 @@ export const Route = createFileRoute("/admin/events/venue-layouts")({
   head: () => ({ meta: [{ title: "Editor hál · eticketo.eu Admin" }] }),
   component: VenueLayoutsPage,
 });
+
+const idRiadku = (l: LayoutSummary) => l.id;
 
 function VenueLayoutsPage() {
   const [mounted, setMounted] = useState(false);
@@ -41,6 +50,10 @@ function VenueLayoutsPage() {
   const active: HallLayout | null = activeLayout ?? null;
 
   useEffect(() => setMounted(true), []);
+
+  // Zoznam všetkých rozložení s označovaním — editor ukazuje vždy len jedno.
+  const [zoznamOtvoreny, setZoznamOtvoreny] = useState(false);
+  const vyber = useVyber(layouts, idRiadku);
 
   // Prvá sála sa už nezakladá automaticky — v databáze by sa tak tvorili
   // prázdne záznamy pri každom otvorení editora. Používateľ ju vytvorí sám.
@@ -108,6 +121,17 @@ function VenueLayoutsPage() {
               </SelectContent>
             </Select>
           )}
+          {layouts.length > 0 && (
+            <Button
+              size="sm"
+              variant={zoznamOtvoreny ? "secondary" : "ghost"}
+              onClick={() => setZoznamOtvoreny((v) => !v)}
+              className="gap-1.5 h-8"
+            >
+              <List className="h-3.5 w-3.5" />
+              Zoznam ({layouts.length})
+            </Button>
+          )}
           <Button size="sm" variant="outline" onClick={createNew} className="gap-1.5 h-8">
             <Plus className="h-3.5 w-3.5" />
             Nové rozloženie
@@ -124,6 +148,77 @@ function VenueLayoutsPage() {
           )}
         </div>
       </header>
+
+      {zoznamOtvoreny && (
+        <div className="max-h-[45vh] shrink-0 overflow-auto border-b border-border/40 bg-card/40">
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-card text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="w-8 px-4 py-2">
+                  <VyberVsetky vyber={vyber} />
+                </th>
+                <th className="px-4 py-2 font-medium">Rozloženie</th>
+                <th className="px-4 py-2 font-medium">Mesto</th>
+                <th className="px-4 py-2 font-medium text-right">Kapacita</th>
+                <th className="px-4 py-2 font-medium">Upravené</th>
+              </tr>
+            </thead>
+            <tbody>
+              {layouts.map((l) => (
+                <tr
+                  key={l.id}
+                  className={`cursor-pointer border-b border-border/20 hover:bg-muted/20 ${
+                    l.id === activeId ? "bg-primary/5" : ""
+                  }`}
+                  onClick={() => setActiveId(l.id)}
+                >
+                  <td className="px-4 py-2">
+                    <VyberRiadok vyber={vyber} id={l.id} />
+                  </td>
+                  <td className="px-4 py-2 font-medium">{l.name}</td>
+                  <td className="px-4 py-2 text-muted-foreground">{l.city || "—"}</td>
+                  <td className="px-4 py-2 text-right tabular-nums">{l.capacity ?? "—"}</td>
+                  <td className="px-4 py-2 text-xs text-muted-foreground whitespace-nowrap">
+                    {new Date(l.updated_at).toLocaleDateString("sk-SK")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(l) => l.name}
+        onHotovo={() => {
+          // Otvorená sála mohla byť zmazaná — editor si vyberie prvú zostávajúcu.
+          if (activeId && vyber.oznacene.has(activeId)) setActiveId(null);
+        }}
+        export={{
+          subor: "rozlozenia-sal",
+          stlpce: [
+            { nazov: "Rozloženie", hodnota: (l) => l.name },
+            { nazov: "Typ", hodnota: (l) => l.type },
+            { nazov: "Mesto", hodnota: (l) => l.city },
+            { nazov: "Kapacita", hodnota: (l) => l.capacity },
+            { nazov: "Upravené", hodnota: (l) => l.updated_at },
+          ],
+        }}
+        akcie={[
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} rozložení sál? Podujatia, ktoré ich používajú, prídu o mapu sedadiel.`,
+            spusti: async (l) => {
+              await del.mutateAsync(l.id);
+            },
+          },
+        ]}
+      />
 
       {/* Editor canvas */}
       <div className="flex-1 min-h-0">

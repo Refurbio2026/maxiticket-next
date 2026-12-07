@@ -2,6 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -51,6 +57,8 @@ const emptyForm: Form = {
   default_layout_id: NO_LAYOUT,
 };
 
+const idRiadku = (v: VenueRecord) => v.id;
+
 function Page() {
   const qc = useQueryClient();
   const fetchVenues = useServerFn(listVenues);
@@ -99,6 +107,7 @@ function Page() {
   });
 
   const rows = venues.data ?? [];
+  const vyber = useVyber(rows, idRiadku);
 
   return (
     <div className="space-y-6">
@@ -122,6 +131,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
+                <th className="w-8 px-4 py-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="px-4 py-3 font-medium">Miesto</th>
                 <th className="px-4 py-3 font-medium">Adresa</th>
                 <th className="px-4 py-3 font-medium">Predvolená sála</th>
@@ -132,20 +144,23 @@ function Page() {
             <tbody>
               {venues.isLoading && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
                     <Loader2 className="mx-auto size-5 animate-spin" />
                   </td>
                 </tr>
               )}
               {!venues.isLoading && rows.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
                     Zatiaľ žiadne miesto. Pridaj prvé tlačidlom hore.
                   </td>
                 </tr>
               )}
               {rows.map((v: VenueRecord) => (
                 <tr key={v.id} className="border-b border-border/30 last:border-0">
+                  <td className="px-4 py-3">
+                    <VyberRiadok vyber={vyber} id={v.id} />
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2 font-medium">
                       <MapPin className="size-3.5 text-muted-foreground" />
@@ -204,6 +219,36 @@ function Page() {
           </table>
         </div>
       </Card>
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(v) => `${v.name} (${v.city})`}
+        onHotovo={() => qc.invalidateQueries({ queryKey: ["venues"] })}
+        export={{
+          subor: "miesta-konania",
+          stlpce: [
+            { nazov: "Miesto", hodnota: (v) => v.name },
+            { nazov: "Mesto", hodnota: (v) => v.city },
+            { nazov: "Adresa", hodnota: (v) => v.address },
+            { nazov: "Predvolená sála", hodnota: (v) => v.default_layout_name },
+            { nazov: "Podujatí", hodnota: (v) => v.events_count },
+            { nazov: "Poznámka", hodnota: (v) => v.note },
+          ],
+        }}
+        akcie={[
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} miest konania? Miesto, na ktorom sú podujatia, server zmazať odmietne.`,
+            spusti: async (v) => {
+              await removeVenue({ data: { id: v.id } });
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent>

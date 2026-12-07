@@ -162,6 +162,18 @@ export const deleteLayout = createServerFn({ method: "POST" })
     if (existing.owner_id !== context.userId && !(await isAdmin(context.userId))) {
       throw new Error("Forbidden: sála patrí inému organizátorovi");
     }
+    // Podujatie má na rozloženie väzbu `on delete set null`: zmazanie by mu
+    // ticho odpojilo mapu sály a predané sedadlá (seat_id = <tvar>::rXcY)
+    // by ostali bez mapy. Preto sa používané rozloženie nezmaže.
+    const { count } = await supabaseAdmin
+      .from("events")
+      .select("id", { count: "exact", head: true })
+      .eq("venue_layout_id", data.id);
+    if ((count ?? 0) > 0) {
+      throw new Error(
+        `Sálu používa ${count} ${count === 1 ? "podujatie" : count! < 5 ? "podujatia" : "podujatí"} — najprv im nastav iné rozloženie.`,
+      );
+    }
     const { error } = await supabaseAdmin.from("venue_layouts").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };

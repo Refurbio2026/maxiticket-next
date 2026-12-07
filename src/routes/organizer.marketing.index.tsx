@@ -12,6 +12,13 @@ import { ReklamnyUcet } from "@/components/marketing/ReklamnyUcet";
 import { MarketingPodujatia } from "@/components/marketing/MarketingPodujatia";
 import { KampanSuhrn, OdkazDoReklamy, ZadatVydavky } from "@/components/marketing/KampanNastroje";
 import { KampanFormular } from "@/components/marketing/KampanFormular";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+  type Vyber,
+} from "@/components/admin/HromadneAkcie";
 import { PLATFORMY } from "@/lib/zdroj/kampan";
 import { useI18n } from "@/hooks/use-i18n";
 import { useEvents, type EventRecord } from "@/hooks/use-events";
@@ -50,12 +57,15 @@ import {
   Pause,
   Play,
   Trash2,
+  Square,
   Wand2,
   Settings2,
   Info as InfoIkona,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { LucideIcon } from "lucide-react";
+
+const idKampane = (c: Campaign) => c.id;
 
 export const Route = createFileRoute("/organizer/marketing/")({
   head: () => ({ meta: [{ title: "Marketing Center · eticketo.eu" }] }),
@@ -125,6 +135,12 @@ function MarketingCenter() {
       })),
     [campaignRows],
   );
+  // Hook musí byť nad skorým returnom pre neprihláseného.
+  const vyber = useVyber(campaigns, idKampane);
+  const nastavStav = (s: Campaign["status"]) => async (c: Campaign) => {
+    if (c.status === s) return t("orgMktBulk.uzVStave");
+    await changeStatus({ data: { id: c.id, status: s } });
+  };
 
   const totals = useMemo(() => {
     return campaigns.reduce(
@@ -273,8 +289,74 @@ function MarketingCenter() {
               <Empty text={t("orgMktList.emptyCampaigns")} />
             </Card>
           ) : (
-            campaigns.map((c) => <CampaignRow key={c.id} c={c} />)
+            <>
+              <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                <VyberVsetky vyber={vyber} /> {t("hromadne.oznacitVsetko")}
+              </label>
+              {campaigns.map((c) => (
+                <CampaignRow key={c.id} c={c} vyber={vyber} />
+              ))}
+            </>
           )}
+          <HromadnaLista
+            vyber={vyber}
+            nazovRiadku={(c) => c.name}
+            onHotovo={refreshMarketing}
+            export={{
+              subor: "kampane",
+              stlpce: [
+                { nazov: t("orgMktBulk.colName"), hodnota: (c) => c.name },
+                { nazov: t("orgMktBulk.colEvent"), hodnota: (c) => c.event_title },
+                { nazov: t("orgMktBulk.colPlatform"), hodnota: (c) => PLATFORMY[c.platform] },
+                { nazov: t("orgMktBulk.colStatus"), hodnota: (c) => c.status },
+                { nazov: "UTM", hodnota: (c) => c.utm_campaign },
+                { nazov: t("orgMktBulk.colStart"), hodnota: (c) => c.starts_on },
+                { nazov: t("orgMktBulk.colEnd"), hodnota: (c) => c.ends_on },
+                { nazov: t("orgMktBulk.colBudget"), hodnota: (c) => c.budget_eur },
+                { nazov: t("orgMktBulk.colSpend"), hodnota: (c) => c.metrics.spend_eur },
+                { nazov: t("orgMktBulk.colImpressions"), hodnota: (c) => c.metrics.impressions },
+                { nazov: t("orgMktBulk.colClicks"), hodnota: (c) => c.metrics.clicks },
+                { nazov: t("orgMktBulk.colPurchases"), hodnota: (c) => c.metrics.conversions },
+                { nazov: t("orgMktBulk.colTickets"), hodnota: (c) => c.metrics.tickets_sold },
+                { nazov: t("orgMktBulk.colRevenue"), hodnota: (c) => c.metrics.revenue_eur },
+                {
+                  nazov: "ROAS",
+                  hodnota: (c) => (c.metrics.spend_eur > 0 ? c.metrics.roas.toFixed(2) : ""),
+                },
+              ],
+            }}
+            akcie={[
+              {
+                id: "spustit",
+                nazov: t("orgMktBulk.spustit"),
+                ikona: <Play className="size-3.5" />,
+                spusti: nastavStav("active"),
+              },
+              {
+                id: "pozastavit",
+                nazov: t("orgMktBulk.pozastavit"),
+                ikona: <Pause className="size-3.5" />,
+                spusti: nastavStav("paused"),
+              },
+              {
+                id: "ukoncit",
+                nazov: t("orgMktBulk.ukoncit"),
+                ikona: <Square className="size-3.5" />,
+                potvrdenie: (n) => t("orgMktBulk.potvrdUkoncit", { n }),
+                spusti: nastavStav("ended"),
+              },
+              {
+                id: "zmazat",
+                nazov: t("hromadne.zmazat"),
+                ikona: <Trash2 className="size-3.5" />,
+                nebezpecna: true,
+                potvrdenie: (n) => t("orgMktBulk.potvrdZmazat", { n }),
+                spusti: async (c) => {
+                  await removeCampaign({ data: { id: c.id } });
+                },
+              },
+            ]}
+          />
         </TabsContent>
 
         {/* GOOGLE ADS */}
@@ -439,7 +521,7 @@ function EventPromoCard({
   );
 }
 
-function CampaignRow({ c }: { c: Campaign }) {
+function CampaignRow({ c, vyber }: { c: Campaign; vyber: Vyber<Campaign> }) {
   // Vlastné volania servera — komponent je mimo rozsahu hookov nad ním.
   const qc = useQueryClient();
   const changeStatus = useServerFn(setCampaignStatusFn);
@@ -457,6 +539,7 @@ function CampaignRow({ c }: { c: Campaign }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
+            <VyberRiadok vyber={vyber} id={c.id} />
             <Badge variant="outline" className="capitalize">
               {PLATFORMY[c.platform]}
             </Badge>

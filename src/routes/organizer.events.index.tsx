@@ -12,8 +12,24 @@ import {
 import { EventFormDialog } from "@/components/events/EventFormDialog";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Eye, Trash2, CheckCircle2, FileText, Calendar, MapPin, Pencil } from "lucide-react";
+import {
+  Plus,
+  Eye,
+  EyeOff,
+  Trash2,
+  CheckCircle2,
+  FileText,
+  Calendar,
+  MapPin,
+  Pencil,
+} from "lucide-react";
 import { toast } from "sonner";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 
 export const Route = createFileRoute("/organizer/events/")({
   head: () => ({ meta: [{ title: "Moje podujatia · eticketo.eu" }] }),
@@ -25,6 +41,8 @@ export const Route = createFileRoute("/organizer/events/")({
   component: OrganizerEvents,
 });
 
+const idRiadku = (e: EventRecord) => e.id;
+
 function OrganizerEvents() {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -34,6 +52,12 @@ function OrganizerEvents() {
   const { data: events = [] } = useEvents({ scope: "mine" });
   const upsert = useUpsertEvent();
   const del = useDeleteEvent();
+  const vyber = useVyber(events, idRiadku);
+  const nastavStav = (stav: "draft" | "published") => async (e: EventRecord) => {
+    if (e.status === "cancelled") return t("orgEventsBulk.preskoceneZrusene");
+    if (e.status === stav) return t("orgEventsBulk.uzVStave");
+    await upsert.mutateAsync(toEventInput(e, { status: stav }));
+  };
   // Úprava beží v tom istom formulári ako v adminovi; `event: null` = nové podujatie.
   const [dialog, setDialog] = useState<{ open: boolean; event: EventRecord | null }>({
     open: false,
@@ -94,75 +118,123 @@ function OrganizerEvents() {
           <p className="text-sm text-muted-foreground mt-1">{t("orgEventsList.emptyHint")}</p>
         </Card>
       ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {events.map((e) => (
-            <Card key={e.id} className="overflow-hidden bg-card/60 border-border/50 flex flex-col">
-              <div
-                className="aspect-video bg-muted bg-cover bg-center"
-                style={e.image_url ? { backgroundImage: `url(${e.image_url})` } : undefined}
-              />
-              <div className="p-5 space-y-2 flex-1 flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                      e.status === "published"
-                        ? "bg-primary/15 text-primary border-primary/30"
-                        : "bg-muted text-muted-foreground border-border/50"
-                    }`}
-                  >
-                    {e.status === "published"
-                      ? t("orgEventsList.statusPublished")
-                      : t("orgEventsList.statusDraft")}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{e.category}</span>
-                </div>
-                <h3 className="font-display font-semibold text-lg leading-tight">{e.title}</h3>
-                <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <Calendar className="size-3.5" /> {e.event_date} · {e.event_time}
-                </div>
-                <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <MapPin className="size-3.5" /> {e.venue}, {e.city}
-                </div>
-                <div className="flex flex-wrap gap-2 mt-auto pt-3">
-                  {e.status === "published" && (
-                    <Button asChild variant="ghost" size="sm">
-                      <Link to="/events/$id" params={{ id: e.id }}>
-                        <Eye className="size-3.5 mr-1.5" /> {t("orgEventsList.view")}
-                      </Link>
-                    </Button>
-                  )}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setDialog({ open: true, event: e })}
-                  >
-                    <Pencil className="size-3.5 mr-1.5" /> {t("orgEventsList.edit")}
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => togglePublish(e)}>
-                    {e.status === "published" ? (
-                      <>
-                        <FileText className="size-3.5 mr-1.5" /> {t("orgEventsList.hide")}
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="size-3.5 mr-1.5" /> {t("orgEventsList.publish")}
-                      </>
+        <>
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <VyberVsetky vyber={vyber} /> {t("hromadne.oznacitVsetko")}
+          </label>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {events.map((e) => (
+              <Card
+                key={e.id}
+                className="overflow-hidden bg-card/60 border-border/50 flex flex-col"
+              >
+                <div
+                  className="aspect-video bg-muted bg-cover bg-center"
+                  style={e.image_url ? { backgroundImage: `url(${e.image_url})` } : undefined}
+                />
+                <div className="p-5 space-y-2 flex-1 flex flex-col">
+                  <div className="flex items-center gap-2">
+                    <VyberRiadok vyber={vyber} id={e.id} />
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                        e.status === "published"
+                          ? "bg-primary/15 text-primary border-primary/30"
+                          : "bg-muted text-muted-foreground border-border/50"
+                      }`}
+                    >
+                      {e.status === "published"
+                        ? t("orgEventsList.statusPublished")
+                        : t("orgEventsList.statusDraft")}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{e.category}</span>
+                  </div>
+                  <h3 className="font-display font-semibold text-lg leading-tight">{e.title}</h3>
+                  <div className="text-xs text-muted-foreground flex items-center gap-1.5">
+                    <Calendar className="size-3.5" /> {e.event_date} · {e.event_time}
+                  </div>
+                  <div className="text-xs text-muted-foreground flex items-center gap-1.5">
+                    <MapPin className="size-3.5" /> {e.venue}, {e.city}
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-auto pt-3">
+                    {e.status === "published" && (
+                      <Button asChild variant="ghost" size="sm">
+                        <Link to="/events/$id" params={{ id: e.id }}>
+                          <Eye className="size-3.5 mr-1.5" /> {t("orgEventsList.view")}
+                        </Link>
+                      </Button>
                     )}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => remove(e.id)}
-                    className="text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="size-3.5 mr-1.5" /> {t("orgEventsList.delete")}
-                  </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setDialog({ open: true, event: e })}
+                    >
+                      <Pencil className="size-3.5 mr-1.5" /> {t("orgEventsList.edit")}
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => togglePublish(e)}>
+                      {e.status === "published" ? (
+                        <>
+                          <FileText className="size-3.5 mr-1.5" /> {t("orgEventsList.hide")}
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="size-3.5 mr-1.5" /> {t("orgEventsList.publish")}
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => remove(e.id)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="size-3.5 mr-1.5" /> {t("orgEventsList.delete")}
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </Card>
-          ))}
-        </div>
+              </Card>
+            ))}
+          </div>
+        </>
       )}
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(e) => e.title}
+        export={{
+          subor: "podujatia",
+          stlpce: [
+            { nazov: t("orgEventsBulk.colTitle"), hodnota: (e) => e.title },
+            { nazov: t("orgEventsBulk.colCategory"), hodnota: (e) => e.category },
+            { nazov: t("orgEventsBulk.colDate"), hodnota: (e) => e.event_date },
+            { nazov: t("orgEventsBulk.colTime"), hodnota: (e) => e.event_time },
+            { nazov: t("orgEventsBulk.colVenue"), hodnota: (e) => e.venue },
+            { nazov: t("orgEventsBulk.colCity"), hodnota: (e) => e.city },
+            {
+              nazov: t("orgEventsBulk.colStatus"),
+              hodnota: (e) =>
+                e.status === "published"
+                  ? t("orgEventsList.statusPublished")
+                  : t("orgEventsList.statusDraft"),
+            },
+          ],
+        }}
+        akcie={[
+          {
+            id: "zverejnit",
+            nazov: t("orgEventsList.publish"),
+            ikona: <Eye className="size-3.5" />,
+            potvrdenie: (n) => t("orgEventsBulk.potvrdZverejnit", { n }),
+            spusti: nastavStav("published"),
+          },
+          {
+            id: "skryt",
+            nazov: t("orgEventsList.hide"),
+            ikona: <EyeOff className="size-3.5" />,
+            potvrdenie: (n) => t("orgEventsBulk.potvrdSkryt", { n }),
+            spusti: nastavStav("draft"),
+          },
+        ]}
+      />
 
       <EventFormDialog
         mode="organizer"

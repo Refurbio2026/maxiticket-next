@@ -2,6 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -82,6 +88,10 @@ const emptyAccount: AccountForm = {
   balance: "0",
   connected: false,
 };
+
+const idUctu = (a: BankAccountRecord) => a.id;
+const idPohybu = (t: BankTransactionRecord) => t.id;
+const idZdroja = (z: ZdrojRecord) => z.id;
 
 function Page() {
   const qc = useQueryClient();
@@ -183,6 +193,9 @@ function Page() {
 
   const accountRows = accounts.data ?? [];
   const txRows = transactions.data ?? [];
+  const vyberUctov = useVyber(accountRows, idUctu);
+  // Pohyby sa len exportujú — sú to záznamy z banky, nemažú sa ani hromadne.
+  const vyberPohybov = useVyber(txRows, idPohybu);
   const unmatchedTotal = accountRows.reduce((s, a) => s + a.unmatched_count, 0);
 
   return (
@@ -285,6 +298,11 @@ function Page() {
         </DialogContent>
       </Dialog>
 
+      {accountRows.length > 1 && (
+        <label className="flex w-fit cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+          <VyberVsetky vyber={vyberUctov} /> Označiť všetky účty
+        </label>
+      )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {accounts.isLoading ? (
           <Card className="p-6 bg-card/60 border-border/50 sm:col-span-2 lg:col-span-3 text-center">
@@ -300,6 +318,7 @@ function Page() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 font-medium">
+                    <VyberRiadok vyber={vyberUctov} id={a.id} />
                     <Landmark className="size-4 text-muted-foreground shrink-0" />
                     <span className="truncate">{a.bank_name}</span>
                   </div>
@@ -398,6 +417,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
+                <th className="w-8 px-4 py-3">
+                  <VyberVsetky vyber={vyberPohybov} />
+                </th>
                 <th className="px-4 py-3 font-medium">Dátum</th>
                 <th className="px-4 py-3 font-medium">Protistrana</th>
                 <th className="px-4 py-3 font-medium">VS</th>
@@ -409,6 +431,9 @@ function Page() {
             <tbody>
               {txRows.map((t) => (
                 <tr key={t.id} className="border-b border-border/30 last:border-0">
+                  <td className="px-4 py-3">
+                    <VyberRiadok vyber={vyberPohybov} id={t.id} />
+                  </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{t.booked_at}</td>
                   <td className="px-4 py-3">
                     <div className="truncate max-w-[240px]">{t.counterparty_name || "—"}</div>
@@ -489,6 +514,47 @@ function Page() {
           </table>
         )}
       </Card>
+
+      <HromadnaLista
+        vyber={vyberUctov}
+        nazovRiadku={(a) => `${a.bank_name} ${a.iban ?? a.psp_key ?? ""}`.trim()}
+        onHotovo={invalidate}
+        export={{
+          subor: "bankove-ucty",
+          stlpce: [
+            { nazov: "Banka", hodnota: (a) => a.bank_name },
+            { nazov: "Názov účtu", hodnota: (a) => a.account_name },
+            { nazov: "IBAN", hodnota: (a) => a.iban },
+            { nazov: "Mena", hodnota: (a) => a.currency },
+            { nazov: "Zostatok", hodnota: (a) => a.balance },
+            { nazov: "Pohybov", hodnota: (a) => a.transactions_count },
+            { nazov: "Nespárovaných", hodnota: (a) => a.unmatched_count },
+            { nazov: "Pripojený", hodnota: (a) => (a.connected ? "áno" : "nie") },
+          ],
+        }}
+        akcie={[]}
+      />
+
+      <HromadnaLista
+        vyber={vyberPohybov}
+        nazovRiadku={(t) => `${t.booked_at} ${t.counterparty_name ?? ""} ${t.amount}`}
+        export={{
+          subor: "bankove-pohyby",
+          stlpce: [
+            { nazov: "Dátum", hodnota: (t) => t.booked_at },
+            { nazov: "Suma", hodnota: (t) => t.amount },
+            { nazov: "Mena", hodnota: (t) => t.currency },
+            { nazov: "Protistrana", hodnota: (t) => t.counterparty_name },
+            { nazov: "IBAN protistrany", hodnota: (t) => t.counterparty_iban },
+            { nazov: "VS", hodnota: (t) => t.variable_symbol },
+            { nazov: "Správa", hodnota: (t) => t.message },
+            { nazov: "Stav", hodnota: (t) => t.status },
+            { nazov: "Objednávka", hodnota: (t) => t.matched_order_short },
+            { nazov: "Dôvod kontroly", hodnota: (t) => t.review_reason },
+            { nazov: "Poznámka", hodnota: (t) => t.note },
+          ],
+        }}
+      />
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
@@ -823,6 +889,23 @@ function ZdrojeCard({
   });
 
   const riadky: ZdrojRecord[] = zdroje.data ?? [];
+  const vyberZdrojov = useVyber(riadky, idZdroja);
+  // Celý zdroj ako je, mení sa len zapnutie; prázdny kľúč = ponechať uložený.
+  const nastavZapnutie = async (z: ZdrojRecord, enabled: boolean) => {
+    await uloz({
+      data: {
+        id: z.id,
+        account_id: z.account_id,
+        name: z.name,
+        kind: z.kind as "api" | "upload" | "manual",
+        provider: z.provider,
+        enabled,
+        window_days: z.window_days,
+        config: z.config ?? {},
+        secret: "",
+      },
+    });
+  };
   const vyber = POSKYTOVATELIA.find((p) => p.id === form?.provider);
 
   return (
@@ -871,6 +954,7 @@ function ZdrojeCard({
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 text-sm font-medium">
+                    <VyberRiadok vyber={vyberZdrojov} id={z.id} />
                     {z.name}
                     <Badge variant="outline" className="text-[10px]">
                       {POSKYTOVATELIA.find((p) => p.id === z.provider)?.nazov ?? z.provider}
@@ -932,6 +1016,54 @@ function ZdrojeCard({
         </div>
       )}
 
+      {riadky.length > 1 && (
+        <label className="flex w-fit cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+          <VyberVsetky vyber={vyberZdrojov} /> Označiť všetky zdroje
+        </label>
+      )}
+      <HromadnaLista
+        vyber={vyberZdrojov}
+        nazovRiadku={(z) => z.name}
+        onHotovo={obnov}
+        export={{
+          subor: "zdroje-vypisov",
+          stlpce: [
+            { nazov: "Názov", hodnota: (z) => z.name },
+            { nazov: "Poskytovateľ", hodnota: (z) => z.provider },
+            {
+              nazov: "Účet",
+              hodnota: (z) => accounts.find((a) => a.id === z.account_id)?.iban ?? z.account_id,
+            },
+            { nazov: "Zapnutý", hodnota: (z) => (z.enabled ? "áno" : "nie") },
+            { nazov: "Okno (dni)", hodnota: (z) => z.window_days },
+            { nazov: "Naposledy stiahnuté", hodnota: (z) => z.last_success_at },
+            { nazov: "Posledná chyba", hodnota: (z) => z.last_error },
+          ],
+        }}
+        akcie={[
+          {
+            id: "vypnut",
+            nazov: "Vypnúť",
+            spusti: (z) => nastavZapnutie(z, false),
+          },
+          {
+            id: "zapnut",
+            nazov: "Zapnúť",
+            spusti: (z) => nastavZapnutie(z, true),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} zdrojov výpisov? Už stiahnuté pohyby ostanú; nové sa prestanú sťahovať.`,
+            spusti: async (z) => {
+              await zmaz({ data: { id: z.id } });
+            },
+          },
+        ]}
+      />
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>

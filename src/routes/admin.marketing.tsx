@@ -11,10 +11,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Check, Copy, Loader2, Megaphone, Plug, Plus, Rss } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Loader2,
+  Megaphone,
+  Pause,
+  Play,
+  Plug,
+  Plus,
+  Rss,
+  Square,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { listCampaigns, listAdAccounts, type CampaignStatus } from "@/lib/marketing.functions";
+import {
+  deleteCampaign,
+  listCampaigns,
+  listAdAccounts,
+  setCampaignStatus,
+  type CampaignRecord,
+  type CampaignStatus,
+} from "@/lib/marketing.functions";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { KampanSuhrn, OdkazDoReklamy, ZadatVydavky } from "@/components/marketing/KampanNastroje";
 import { SocialneSieteAdmin } from "@/components/marketing/SocialneSieteAdmin";
 import { KampanFormular } from "@/components/marketing/KampanFormular";
@@ -36,9 +61,13 @@ const STATUS_LABEL: Record<CampaignStatus, string> = {
   ended: "ukončená",
 };
 
+const idRiadku = (c: CampaignRecord) => c.id;
+
 function Page() {
   const fetchCampaigns = useServerFn(listCampaigns);
   const fetchAccounts = useServerFn(listAdAccounts);
+  const zmenStav = useServerFn(setCampaignStatus);
+  const zmaz = useServerFn(deleteCampaign);
   const [status, setStatus] = useState<CampaignStatus | "all">("all");
 
   const campaigns = useQuery({
@@ -51,6 +80,11 @@ function Page() {
   });
 
   const rows = campaigns.data ?? [];
+  const vyber = useVyber(rows, idRiadku);
+  const nastavStav = (s: CampaignStatus) => async (c: CampaignRecord) => {
+    if (c.status === s) return "Už bola v tomto stave";
+    await zmenStav({ data: { id: c.id, status: s } });
+  };
   const accountRows = accounts.data ?? [];
   const spend = rows.reduce((s, c) => s + c.spend_eur, 0);
   const revenue = rows.reduce((s, c) => s + c.revenue_eur, 0);
@@ -166,6 +200,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
+                <th className="w-8 px-4 py-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="px-4 py-3 font-medium">Kampaň</th>
                 <th className="px-4 py-3 font-medium">Organizátor</th>
                 <th className="px-4 py-3 font-medium">Podujatie</th>
@@ -183,6 +220,9 @@ function Page() {
               {rows.map((c) => (
                 <Fragment key={c.id}>
                   <tr>
+                    <td className="px-4 py-3">
+                      <VyberRiadok vyber={vyber} id={c.id} />
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 font-medium">
                         <Megaphone className="size-3.5 text-muted-foreground shrink-0" />
@@ -245,7 +285,7 @@ function Page() {
                     </td>
                   </tr>
                   <tr className="border-b border-border/30 last:border-0">
-                    <td colSpan={11} className="px-4 pb-3 pt-0">
+                    <td colSpan={12} className="px-4 pb-3 pt-0">
                       <div className="grid gap-3 lg:grid-cols-2">
                         <KampanSuhrn c={c} />
                         <OdkazDoReklamy c={c} />
@@ -258,6 +298,80 @@ function Page() {
           </table>
         )}
       </Card>
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(c) => c.name}
+        onHotovo={refresh}
+        export={{
+          subor: "kampane",
+          stlpce: [
+            { nazov: "Kampaň", hodnota: (c) => c.name },
+            { nazov: "Organizátor", hodnota: (c) => c.organizer_name },
+            { nazov: "Podujatie", hodnota: (c) => c.event_title },
+            {
+              nazov: "Platforma",
+              hodnota: (c) => PLATFORMY[c.platform as Platforma] ?? c.platform,
+            },
+            { nazov: "Stav", hodnota: (c) => STATUS_LABEL[c.status] },
+            { nazov: "UTM kampaň", hodnota: (c) => c.utm_campaign },
+            { nazov: "Začiatok", hodnota: (c) => c.starts_on },
+            { nazov: "Koniec", hodnota: (c) => c.ends_on },
+            {
+              nazov: "Druh rozpočtu",
+              hodnota: (c) => (c.budget_type === "daily" ? "denný" : "celkový"),
+            },
+            { nazov: "Rozpočet €", hodnota: (c) => c.budget_eur },
+            { nazov: "Výdavky €", hodnota: (c) => c.spend_eur },
+            { nazov: "Zobrazenia", hodnota: (c) => c.impressions },
+            { nazov: "Kliky", hodnota: (c) => c.clicks },
+            { nazov: "Nákupy (merané)", hodnota: (c) => c.conversions },
+            { nazov: "Vstupenky (merané)", hodnota: (c) => c.tickets },
+            { nazov: "Tržba € (meraná)", hodnota: (c) => c.revenue_eur },
+            {
+              nazov: "ROAS",
+              hodnota: (c) => {
+                const r = roas(c.revenue_eur, c.spend_eur);
+                return r === null ? "" : r.toFixed(2);
+              },
+            },
+            { nazov: "Ads Manager", hodnota: (c) => c.ads_manager_url },
+            { nazov: "Príspevok", hodnota: (c) => c.post_url },
+          ],
+        }}
+        akcie={[
+          {
+            id: "spustit",
+            nazov: "Spustiť",
+            ikona: <Play className="size-3.5" />,
+            spusti: nastavStav("active"),
+          },
+          {
+            id: "pozastavit",
+            nazov: "Pozastaviť",
+            ikona: <Pause className="size-3.5" />,
+            spusti: nastavStav("paused"),
+          },
+          {
+            id: "ukoncit",
+            nazov: "Ukončiť",
+            ikona: <Square className="size-3.5" />,
+            potvrdenie: (n) => `Označiť ${n} kampaní ako ukončené?`,
+            spusti: nastavStav("ended"),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} kampaní? Objednávky ostanú, ale ich výsledky už nebude kam priradiť.`,
+            spusti: async (c) => {
+              await zmaz({ data: { id: c.id } });
+            },
+          },
+        ]}
+      />
     </div>
   );
 }

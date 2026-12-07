@@ -37,6 +37,12 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { History, KeyRound, Pencil, Plus, Power, Trash2, Users } from "lucide-react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/organizer/pos/cashiers")({
@@ -62,6 +68,8 @@ const EMPTY_FORM: FormState = {
   permissions: ["sale", "open_register", "close_register", "view_sales"],
 };
 
+const idRiadku = (c: Cashier) => c.id;
+
 function CashiersPage() {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -75,6 +83,18 @@ function CashiersPage() {
   const [resetFor, setResetFor] = useState<Cashier | null>(null);
   const [newPin, setNewPin] = useState("");
   const [historyFor, setHistoryFor] = useState<Cashier | null>(null);
+  const vyber = useVyber(list, idRiadku);
+  // Celý záznam ako je, mení sa len stav — rovnako ako tlačidlo v riadku.
+  const nastavStav = async (c: Cashier, status: "active" | "inactive") => {
+    await saveCashier.mutateAsync({
+      id: c.id,
+      first_name: c.first_name,
+      last_name: c.last_name,
+      display_name: c.display_name,
+      status,
+      permissions: c.permissions,
+    });
+  };
 
   const startCreate = () => {
     setEditing(null);
@@ -222,6 +242,9 @@ function CashiersPage() {
             <table className="w-full text-sm">
               <thead className="text-xs text-muted-foreground border-b border-border/50">
                 <tr>
+                  <th className="w-8 py-2 pr-2">
+                    <VyberVsetky vyber={vyber} />
+                  </th>
                   <th className="text-left py-2">{t("orgPosCashiers.thCashier")}</th>
                   <th className="text-left">{t("orgPosCashiers.thDisplayName")}</th>
                   <th className="text-left">{t("orgPosCashiers.thPermissions")}</th>
@@ -235,6 +258,9 @@ function CashiersPage() {
                   const count = sales.filter((s) => s.cashier_id === c.id).length;
                   return (
                     <tr key={c.id} className="border-b border-border/30">
+                      <td className="py-2 pr-2">
+                        <VyberRiadok vyber={vyber} id={c.id} />
+                      </td>
                       <td className="py-2">
                         <div className="font-medium">
                           {c.first_name} {c.last_name}
@@ -340,6 +366,58 @@ function CashiersPage() {
       </Card>
 
       {/* Create / edit dialog */}
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(c) => c.display_name}
+        export={{
+          subor: "pokladnici",
+          stlpce: [
+            {
+              nazov: t("orgPosCashiers.thCashier"),
+              hodnota: (c) => `${c.first_name} ${c.last_name}`,
+            },
+            { nazov: t("orgPosCashiers.thDisplayName"), hodnota: (c) => c.display_name },
+            { nazov: t("orgPosCashiers.thPermissions"), hodnota: (c) => c.permissions.join(", ") },
+            {
+              nazov: t("orgPosCashiers.thStatus"),
+              hodnota: (c) =>
+                c.status === "active"
+                  ? t("orgPosCashiers.bulkActive")
+                  : t("orgPosCashiers.bulkInactive"),
+            },
+            {
+              nazov: t("orgPosCashiers.thSales"),
+              hodnota: (c) => sales.filter((s) => s.cashier_id === c.id).length,
+            },
+          ],
+        }}
+        akcie={[
+          {
+            id: "deaktivovat",
+            nazov: t("orgPosCashiers.bulkDeactivate"),
+            ikona: <Power className="size-3.5" />,
+            spusti: (c) => nastavStav(c, "inactive"),
+          },
+          {
+            id: "aktivovat",
+            nazov: t("orgPosCashiers.bulkActivate"),
+            ikona: <Power className="size-3.5" />,
+            spusti: (c) => nastavStav(c, "active"),
+          },
+          {
+            id: "zmazat",
+            nazov: t("hromadne.zmazat"),
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) => t("orgPosCashiers.bulkConfirmDelete", { n }),
+            spusti: async (c) => {
+              const r = await removeCashier.mutateAsync(c.id);
+              return r.deactivated ? t("orgPosCashiers.bulkDeactivatedNote") : undefined;
+            },
+          },
+        ]}
+      />
+
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>

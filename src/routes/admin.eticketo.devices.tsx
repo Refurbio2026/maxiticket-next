@@ -2,6 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -24,7 +30,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Pencil, Plus, Trash2, Scan, CreditCard, Printer, Monitor } from "lucide-react";
+import {
+  Loader2,
+  Pencil,
+  Plus,
+  Trash2,
+  Scan,
+  CreditCard,
+  Printer,
+  Monitor,
+  Power,
+  PowerOff,
+} from "lucide-react";
 import {
   listDevices,
   upsertDevice,
@@ -101,6 +118,8 @@ function lastSeen(iso: string | null): string {
   return new Date(iso).toLocaleDateString("sk-SK");
 }
 
+const idRiadku = (d: DeviceRecord) => d.id;
+
 function Page() {
   const qc = useQueryClient();
   const fetchDevices = useServerFn(listDevices);
@@ -158,6 +177,23 @@ function Page() {
         (d.location || "").toLowerCase().includes(needle),
     );
   }, [devices.data, search]);
+  const vyber = useVyber(rows, idRiadku);
+  const obnov = () => qc.invalidateQueries({ queryKey: ["devices"] });
+  // Celý záznam ako je, mení sa len stav — upsert inak nastaví predvolené hodnoty.
+  const nastavStav = (d: DeviceRecord, status: "active" | "inactive") =>
+    saveDevice({
+      data: {
+        id: d.id,
+        name: d.name,
+        device_type: d.device_type,
+        serial_number: d.serial_number,
+        location: d.location,
+        event_id: d.event_id,
+        status,
+        note: d.note,
+        organizer_id: d.organizer_id,
+      },
+    }).then(() => undefined);
 
   return (
     <div className="space-y-6">
@@ -208,6 +244,9 @@ function Page() {
             <table className="w-full text-sm">
               <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
+                  <th className="w-8 px-4 py-3">
+                    <VyberVsetky vyber={vyber} />
+                  </th>
                   <th className="px-4 py-3 font-medium">Zariadenie</th>
                   <th className="px-4 py-3 font-medium">Typ</th>
                   <th className="px-4 py-3 font-medium">Podujatie</th>
@@ -222,6 +261,9 @@ function Page() {
                   const Icon = TYPE_ICON[d.device_type];
                   return (
                     <tr key={d.id} className="border-b border-border/30 last:border-0">
+                      <td className="px-4 py-3">
+                        <VyberRiadok vyber={vyber} id={d.id} />
+                      </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2 font-medium">
                           <Icon className="size-3.5 text-muted-foreground" />
@@ -278,6 +320,54 @@ function Page() {
           </div>
         </Card>
       )}
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(d) => d.name}
+        onHotovo={obnov}
+        export={{
+          subor: "zariadenia",
+          stlpce: [
+            { nazov: "Názov", hodnota: (d) => d.name },
+            { nazov: "Typ", hodnota: (d) => d.device_type },
+            { nazov: "Sériové číslo", hodnota: (d) => d.serial_number },
+            { nazov: "Umiestnenie", hodnota: (d) => d.location },
+            { nazov: "Organizátor", hodnota: (d) => d.organizer_name },
+            { nazov: "Podujatie", hodnota: (d) => d.event_title },
+            { nazov: "Skeny", hodnota: (d) => d.scans_count },
+            { nazov: "Naposledy", hodnota: (d) => d.last_seen_at },
+            {
+              nazov: "Stav",
+              hodnota: (d) => (d.status === "active" ? "v prevádzke" : "odstavené"),
+            },
+          ],
+        }}
+        akcie={[
+          {
+            id: "odstavit",
+            nazov: "Odstaviť",
+            ikona: <PowerOff className="size-3.5" />,
+            spusti: (d) => nastavStav(d, "inactive"),
+          },
+          {
+            id: "zapnut",
+            nazov: "Do prevádzky",
+            ikona: <Power className="size-3.5" />,
+            spusti: (d) => nastavStav(d, "active"),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} zariadení? Skeny, ktoré nimi prešli, ostanú — meno čítačky je zapísané pri skene.`,
+            spusti: async (d) => {
+              await removeDevice({ data: { id: d.id } });
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent>

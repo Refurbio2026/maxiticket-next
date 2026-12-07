@@ -30,6 +30,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { KeyRound, Loader2, Pencil, Plus, Power, Trash2 } from "lucide-react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/pos/cashiers")({
@@ -64,6 +70,10 @@ const EMPTY_FORM: FormState = {
   permissions: ["sale", "open_register", "close_register", "view_sales"],
 };
 
+const idRiadku = (c: PosCashierRecord) => c.id;
+
+const NAZVY_OPRAVNENI = (p: string[]) => p.join(", ");
+
 function AdminPosCashiersPage() {
   const fetchOrganizers = useServerFn(listOrganizers);
   // Prázdny výber = prehľad naprieč všetkými; zakladať sa dá až po výbere.
@@ -76,6 +86,20 @@ function AdminPosCashiersPage() {
   const { data: list = [], isLoading } = usePosCashiers(organizerId || undefined);
   const saveCashier = useUpsertCashier();
   const removeCashier = useDeleteCashier();
+
+  const vyber = useVyber(list, idRiadku);
+  // Celý záznam ako je, mení sa len stav — rovnako ako tlačidlo v riadku.
+  const nastavStav = async (c: PosCashierRecord, status: "active" | "inactive") => {
+    await saveCashier.mutateAsync({
+      id: c.id,
+      organizer_id: c.organizer_id,
+      first_name: c.first_name,
+      last_name: c.last_name,
+      display_name: c.display_name,
+      status,
+      permissions: c.permissions,
+    });
+  };
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<PosCashierRecord | null>(null);
@@ -241,6 +265,9 @@ function AdminPosCashiersPage() {
             <table className="w-full text-sm">
               <thead className="text-xs text-muted-foreground border-b border-border/50">
                 <tr>
+                  <th className="w-8 py-2 pr-2">
+                    <VyberVsetky vyber={vyber} />
+                  </th>
                   <th className="text-left py-2">Meno</th>
                   <th className="text-left">Organizátor</th>
                   <th className="text-left">Stav</th>
@@ -252,6 +279,9 @@ function AdminPosCashiersPage() {
               <tbody>
                 {list.map((c) => (
                   <tr key={c.id} className="border-b border-border/30">
+                    <td className="py-2 pr-2">
+                      <VyberRiadok vyber={vyber} id={c.id} />
+                    </td>
                     <td className="py-2 font-medium">
                       {c.display_name}
                       <div className="text-xs text-muted-foreground font-normal">
@@ -330,6 +360,49 @@ function AdminPosCashiersPage() {
           </div>
         )}
       </Card>
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(c) => c.display_name}
+        export={{
+          subor: "pokladnici",
+          stlpce: [
+            { nazov: "Zobrazované meno", hodnota: (c) => c.display_name },
+            { nazov: "Meno", hodnota: (c) => c.first_name },
+            { nazov: "Priezvisko", hodnota: (c) => c.last_name },
+            { nazov: "Organizátor", hodnota: (c) => c.organizer_name || c.organizer_id },
+            { nazov: "Stav", hodnota: (c) => (c.status === "active" ? "aktívny" : "neaktívny") },
+            { nazov: "Otvorená smena", hodnota: (c) => (c.open_session_id ? "áno" : "nie") },
+            { nazov: "Oprávnenia", hodnota: (c) => NAZVY_OPRAVNENI(c.permissions) },
+          ],
+        }}
+        akcie={[
+          {
+            id: "deaktivovat",
+            nazov: "Deaktivovať",
+            ikona: <Power className="size-3.5" />,
+            spusti: (c) => nastavStav(c, "inactive"),
+          },
+          {
+            id: "aktivovat",
+            nazov: "Aktivovať",
+            ikona: <Power className="size-3.5" />,
+            spusti: (c) => nastavStav(c, "active"),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} pokladníkov? Pokladníka, ktorý už predával, server nezmaže, len deaktivuje — doklad musí vedieť, kto ho vystavil.`,
+            spusti: async (c) => {
+              const r = await removeCashier.mutateAsync(c.id);
+              return r.deactivated ? "Deaktivovaní namiesto zmazania (majú predaje)" : undefined;
+            },
+          },
+        ]}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">

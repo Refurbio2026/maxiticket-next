@@ -31,6 +31,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, Plus, Pencil, Trash2, Wallet, Lock } from "lucide-react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/eticketo/costs")({
@@ -67,6 +73,8 @@ const emptyForm = (): Form => ({
   cost_date: today(),
   note: "",
 });
+
+const idRiadku = (c: OrganizerCost) => c.id;
 
 function Page() {
   const qc = useQueryClient();
@@ -139,6 +147,7 @@ function Page() {
   });
 
   const rows = costs.data?.rows ?? [];
+  const vyber = useVyber(rows, idRiadku);
 
   const toForm = (c: OrganizerCost): Form => ({
     id: c.id,
@@ -236,6 +245,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
+                <th className="w-8 p-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="text-left p-3">Dátum</th>
                 <th className="text-left p-3">Organizátor</th>
                 <th className="text-left p-3">Položka</th>
@@ -248,6 +260,9 @@ function Page() {
             <tbody>
               {rows.map((c) => (
                 <tr key={c.id} className="border-b border-border/20 hover:bg-muted/10 align-top">
+                  <td className="p-3">
+                    <VyberRiadok vyber={vyber} id={c.id} />
+                  </td>
                   <td className="p-3 whitespace-nowrap text-xs">{c.cost_date}</td>
                   <td className="p-3">{c.organizer_name}</td>
                   <td className="p-3 max-w-[260px]">
@@ -300,6 +315,37 @@ function Page() {
           </table>
         )}
       </Card>
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(c) => `${c.title} (${c.organizer_name})`}
+        onHotovo={invalidate}
+        export={{
+          subor: "naklady-organizatorov",
+          stlpce: [
+            { nazov: "Dátum", hodnota: (c) => c.cost_date },
+            { nazov: "Organizátor", hodnota: (c) => c.organizer_name },
+            { nazov: "Položka", hodnota: (c) => c.title },
+            { nazov: "Poznámka", hodnota: (c) => c.note },
+            { nazov: "Podujatie", hodnota: (c) => c.event_title ?? "všetky" },
+            { nazov: "Suma", hodnota: (c) => c.amount },
+            { nazov: "Stav", hodnota: (c) => (c.settled ? "vo vyúčtovaní" : "nevyúčtované") },
+          ],
+        }}
+        akcie={[
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} nákladov? Náklad zahrnutý vo vyúčtovaní server nezmaže — organizátor ho už odsúhlasil.`,
+            spusti: async (c) => {
+              await removeCost({ data: { id: c.id } });
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>

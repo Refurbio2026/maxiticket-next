@@ -3,6 +3,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+  type Vyber,
+} from "@/components/admin/HromadneAkcie";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -77,6 +85,23 @@ function toForm(d: EventDateWithEvent): Form {
   };
 }
 
+const idRiadku = (d: EventDateWithEvent) => d.id;
+
+/** Zaškrtávacie pole v hlavičke tabuľky jedného podujatia — označí len jeho termíny. */
+function VyberSkupiny({ vyber, ids }: { vyber: Vyber<EventDateWithEvent>; ids: string[] }) {
+  const oznacenych = ids.filter((id) => vyber.jeOznaceny(id)).length;
+  const vsetky = ids.length > 0 && oznacenych === ids.length;
+  return (
+    <Checkbox
+      checked={vsetky ? true : oznacenych > 0 ? "indeterminate" : false}
+      aria-label="Označiť termíny podujatia"
+      onCheckedChange={() => {
+        for (const id of ids) if (vsetky || !vyber.jeOznaceny(id)) vyber.prepni(id);
+      }}
+    />
+  );
+}
+
 function Page() {
   const qc = useQueryClient();
   const fetchDates = useServerFn(listAllEventDates);
@@ -93,19 +118,22 @@ function Page() {
     queryFn: () => fetchDates({ data: { when, search: search || undefined } }),
   });
 
+  // Formulár → vstup servera; používa úprava, tlačidlo v riadku aj hromadná zmena.
+  const ulozFormular = (form: Form) =>
+    saveDate({
+      data: {
+        id: form.id,
+        event_id: form.event_id,
+        event_date: form.event_date,
+        event_time: form.event_time,
+        status: form.status,
+        total_tickets: form.total_tickets ? Number(form.total_tickets) : null,
+        note: form.note || null,
+      },
+    });
+
   const saveMutation = useMutation({
-    mutationFn: (form: Form) =>
-      saveDate({
-        data: {
-          id: form.id,
-          event_id: form.event_id,
-          event_date: form.event_date,
-          event_time: form.event_time,
-          status: form.status,
-          total_tickets: form.total_tickets ? Number(form.total_tickets) : null,
-          note: form.note || null,
-        },
-      }),
+    mutationFn: ulozFormular,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["event-dates"] });
       qc.invalidateQueries({ queryKey: ["events"] });
@@ -126,6 +154,7 @@ function Page() {
   });
 
   const rows = useMemo(() => dates.data ?? [], [dates.data]);
+  const vyber = useVyber(rows, idRiadku);
 
   // Termíny zoskupené po podujatiach — organizátor rozmýšľa v predstaveniach,
   // nie v samostatných dátumoch.
@@ -195,6 +224,12 @@ function Page() {
         </Card>
       )}
 
+      {rows.length > 0 && (
+        <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+          <VyberVsetky vyber={vyber} /> Označiť všetky termíny vo výbere
+        </label>
+      )}
+
       {grouped.map(([eventId, list]) => (
         <Card key={eventId} className="bg-card/60 border-border/50 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/50 px-4 py-3">
@@ -220,6 +255,9 @@ function Page() {
             <table className="w-full text-sm">
               <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
+                  <th className="w-8 px-4 py-3">
+                    <VyberSkupiny vyber={vyber} ids={list.map((d) => d.id)} />
+                  </th>
                   <th className="px-4 py-3 font-medium">Termín</th>
                   <th className="px-4 py-3 font-medium">Stav</th>
                   <th className="px-4 py-3 font-medium text-right">Kapacita</th>
@@ -232,6 +270,9 @@ function Page() {
               <tbody>
                 {list.map((d) => (
                   <tr key={d.id} className="border-b border-border/30 last:border-0">
+                    <td className="px-4 py-3">
+                      <VyberRiadok vyber={vyber} id={d.id} />
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 font-medium">
                         <CalendarClock className="size-3.5 text-muted-foreground" />
@@ -323,6 +364,51 @@ function Page() {
           </div>
         </Card>
       ))}
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(d) => `${d.event_title} — ${formatDate(d.event_date)} ${d.event_time}`}
+        onHotovo={() => {
+          qc.invalidateQueries({ queryKey: ["event-dates"] });
+          qc.invalidateQueries({ queryKey: ["events"] });
+        }}
+        export={{
+          subor: "terminy-podujati",
+          stlpce: [
+            { nazov: "Podujatie", hodnota: (d) => d.event_title },
+            { nazov: "Miesto", hodnota: (d) => [d.venue, d.city].filter(Boolean).join(", ") },
+            { nazov: "Dátum", hodnota: (d) => d.event_date },
+            { nazov: "Čas", hodnota: (d) => d.event_time },
+            { nazov: "Stav", hodnota: (d) => (d.status === "cancelled" ? "zrušený" : "v predaji") },
+            { nazov: "Kapacita", hodnota: (d) => d.total_tickets },
+            { nazov: "Predané", hodnota: (d) => d.sold },
+            { nazov: "Držané", hodnota: (d) => d.reserved },
+            { nazov: "Tržba", hodnota: (d) => d.revenue },
+            { nazov: "Poznámka", hodnota: (d) => d.note },
+          ],
+        }}
+        akcie={[
+          {
+            id: "obnovit",
+            nazov: "Vrátiť do predaja",
+            ikona: <RotateCcw className="size-3.5" />,
+            spusti: async (d) => {
+              await ulozFormular({ ...toForm(d), status: "on_sale" });
+            },
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} termínov? Termín s objednávkami ani posledný termín podujatia server nezmaže.`,
+            spusti: async (d) => {
+              await removeDate({ data: { id: d.id } });
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent>

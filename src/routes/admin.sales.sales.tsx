@@ -25,13 +25,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, RefreshCw, ExternalLink, Search, Undo2, StickyNote } from "lucide-react";
+import { Loader2, RefreshCw, ExternalLink, Search, Undo2, StickyNote, Mail } from "lucide-react";
 import { listAdminOrders, type AdminOrderRow } from "@/lib/admin-stats.functions";
 import { refundOrder } from "@/lib/refunds.functions";
 import { listRefundReasons } from "@/lib/refund-reasons.functions";
 import { countOrderNotes } from "@/lib/order-notes.functions";
 import { OrderNotesDialog, type OrderNotesTarget } from "@/components/admin/OrderNotesDialog";
 import { errorMessage } from "@/lib/error-message";
+import { resendTicketsEmail } from "@/lib/payments.functions";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 
 export const Route = createFileRoute("/admin/sales/sales")({
   head: () => ({ meta: [{ title: "Predaj · eticketo.eu Admin" }] }),
@@ -52,8 +59,11 @@ const STATUSES: { value: string; label: string; cls?: string }[] = [
   { value: "expired", label: "Expirované" },
 ];
 
+const idRiadku = (r: AdminOrderRow) => r.id;
+
 function Page() {
   const fetchOrders = useServerFn(listAdminOrders);
+  const posliZnova = useServerFn(resendTicketsEmail);
   const doRefund = useServerFn(refundOrder);
   const fetchReasons = useServerFn(listRefundReasons);
   const reasons = useQuery({
@@ -81,6 +91,9 @@ function Page() {
   });
 
   const rows = q.data || [];
+  // Objednávky sa nikdy nemažú — sú to účtovné záznamy. Hromadne len export
+  // a opätovné odoslanie vstupeniek.
+  const vyber = useVyber(rows, idRiadku);
 
   // Počty poznámok pre práve zobrazené objednávky — bez toho by nebolo vidieť,
   // kde už niekto niečo zapísal.
@@ -205,6 +218,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border/40 text-xs uppercase tracking-wider text-muted-foreground">
+                <th className="w-8 p-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="text-left p-3 font-medium">ID</th>
                 <th className="text-left p-3 font-medium">Podujatie</th>
                 <th className="text-left p-3 font-medium">Zákazník</th>
@@ -219,19 +235,19 @@ function Page() {
             <tbody>
               {q.isLoading ? (
                 <tr>
-                  <td colSpan={9} className="p-10 text-center text-muted-foreground">
+                  <td colSpan={10} className="p-10 text-center text-muted-foreground">
                     <Loader2 className="size-5 inline animate-spin mr-2" /> Načítavam…
                   </td>
                 </tr>
               ) : q.isError ? (
                 <tr>
-                  <td colSpan={9} className="p-10 text-center text-destructive">
+                  <td colSpan={10} className="p-10 text-center text-destructive">
                     {q.error?.message || "Chyba"}
                   </td>
                 </tr>
               ) : rows.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="p-10 text-center text-muted-foreground">
+                  <td colSpan={10} className="p-10 text-center text-muted-foreground">
                     Žiadne objednávky.
                   </td>
                 </tr>
@@ -240,6 +256,9 @@ function Page() {
                   const st = STATUSES.find((s) => s.value === r.status);
                   return (
                     <tr key={r.id} className="border-b border-border/20 hover:bg-muted/30">
+                      <td className="p-3">
+                        <VyberRiadok vyber={vyber} id={r.id} />
+                      </td>
                       <td className="p-3 font-mono text-xs">{r.id.slice(0, 8).toUpperCase()}</td>
                       <td className="p-3 max-w-[220px] truncate">{r.event_title || "—"}</td>
                       <td className="p-3">
@@ -438,6 +457,45 @@ function Page() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(r) => `${r.id.slice(0, 8).toUpperCase()} ${r.customer_email ?? ""}`.trim()}
+        onHotovo={() => q.refetch()}
+        export={{
+          subor: "objednavky",
+          stlpce: [
+            { nazov: "Číslo", hodnota: (r) => r.id.slice(0, 8).toUpperCase() },
+            { nazov: "ID", hodnota: (r) => r.id },
+            { nazov: "Podujatie", hodnota: (r) => r.event_title },
+            { nazov: "Zákazník", hodnota: (r) => r.customer_name },
+            { nazov: "E-mail", hodnota: (r) => r.customer_email },
+            { nazov: "Suma", hodnota: (r) => r.total_amount },
+            { nazov: "Vrátené", hodnota: (r) => r.refunded_amount },
+            { nazov: "Mena", hodnota: (r) => r.currency },
+            { nazov: "Ks", hodnota: (r) => r.qty },
+            {
+              nazov: "Stav",
+              hodnota: (r) => STATUSES.find((x) => x.value === r.status)?.label ?? r.status,
+            },
+            { nazov: "Faktúra", hodnota: (r) => r.invoice_number },
+            { nazov: "Vytvorená", hodnota: (r) => r.created_at },
+            { nazov: "Zaplatená", hodnota: (r) => r.paid_at },
+          ],
+        }}
+        akcie={[
+          {
+            id: "znova-poslat",
+            nazov: "Znova poslať vstupenky",
+            ikona: <Mail className="size-3.5" />,
+            potvrdenie: (n) =>
+              `Poslať ${n} zákazníkom vstupenky e-mailom znova? Nezaplatené objednávky sa preskočia.`,
+            spusti: async (r) => {
+              if (r.status !== "paid") return "Preskočené (nie je zaplatená)";
+              await posliZnova({ data: { order_id: r.id } });
+            },
+          },
+        ]}
+      />
     </div>
   );
 }

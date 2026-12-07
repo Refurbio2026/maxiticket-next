@@ -24,7 +24,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, Loader2, FolderTree } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, FolderTree, Eye, EyeOff } from "lucide-react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/data/groups")({
@@ -50,6 +56,8 @@ const emptyForm: Form = {
   active: true,
   event_ids: [],
 };
+
+const idRiadku = (g: EventGroupRecord) => g.id;
 
 function Page() {
   const qc = useQueryClient();
@@ -106,6 +114,20 @@ function Page() {
   });
 
   const rows = groups.data ?? [];
+  const vyber = useVyber(rows, idRiadku);
+  // Skrytie / zobrazenie: bez `event_ids`, takže zloženie skupiny ostane.
+  const nastavAktivnu = async (g: EventGroupRecord, active: boolean) => {
+    await saveGroup({
+      data: {
+        id: g.id,
+        name: g.name,
+        description: g.description,
+        image_url: g.image_url,
+        sort_order: g.sort_order,
+        active,
+      },
+    });
+  };
 
   const toForm = (g: EventGroupRecord): Form => ({
     id: g.id,
@@ -170,6 +192,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
+                <th className="w-8 p-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="text-left p-3">Názov</th>
                 <th className="text-left p-3">Slug</th>
                 <th className="text-left p-3">Podujatia</th>
@@ -180,6 +205,9 @@ function Page() {
             <tbody>
               {rows.map((g) => (
                 <tr key={g.id} className="border-b border-border/20 hover:bg-muted/10 align-top">
+                  <td className="p-3">
+                    <VyberRiadok vyber={vyber} id={g.id} />
+                  </td>
                   <td className="p-3 font-medium">
                     {g.name}
                     {!g.active && (
@@ -237,6 +265,49 @@ function Page() {
           </table>
         </Card>
       )}
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(g) => g.name}
+        onHotovo={invalidate}
+        export={{
+          subor: "skupiny-podujati",
+          stlpce: [
+            { nazov: "Názov", hodnota: (g) => g.name },
+            { nazov: "Slug", hodnota: (g) => g.slug },
+            { nazov: "Popis", hodnota: (g) => g.description },
+            { nazov: "Podujatí", hodnota: (g) => g.events_count },
+            { nazov: "Poradie", hodnota: (g) => g.sort_order },
+            { nazov: "Aktívna", hodnota: (g) => (g.active ? "áno" : "nie") },
+          ],
+        }}
+        akcie={[
+          {
+            id: "skryt",
+            nazov: "Skryť",
+            ikona: <EyeOff className="size-3.5" />,
+            spusti: (g) => nastavAktivnu(g, false),
+          },
+          {
+            id: "zobrazit",
+            nazov: "Zobraziť",
+            ikona: <Eye className="size-3.5" />,
+            spusti: (g) => nastavAktivnu(g, true),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} skupín? Skupinu s podujatiami server nezmaže, len skryje.`,
+            spusti: async (g) => {
+              const r = await removeGroup({ data: { id: g.id } });
+              return r.deactivated ? "Skryté namiesto zmazania (majú podujatia)" : undefined;
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">

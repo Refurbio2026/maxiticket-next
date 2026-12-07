@@ -32,6 +32,12 @@ import {
   type AppRole,
 } from "@/lib/users.functions";
 import { useAuth } from "@/hooks/use-auth";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 
 export const Route = createFileRoute("/admin/system/users")({
   head: () => ({ meta: [{ title: "Používatelia · eticketo.eu Admin" }] }),
@@ -54,6 +60,8 @@ const fmtDate = (s: string | null) =>
   s
     ? new Date(s).toLocaleDateString("sk-SK", { day: "numeric", month: "short", year: "numeric" })
     : "—";
+
+const idRiadku = (u: AdminUserRow) => u.id;
 
 function Page() {
   const qc = useQueryClient();
@@ -102,6 +110,9 @@ function Page() {
   });
 
   const users = q.data ?? [];
+  // Hromadne len export. Role sa prideľujú po jednom — hromadná zmena by
+  // mohla omylom odobrať prístup viacerým ľuďom naraz.
+  const vyber = useVyber(users, idRiadku);
 
   return (
     <div className="space-y-6">
@@ -164,6 +175,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
+                <th className="w-8 px-4 py-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="px-4 py-3 font-medium">Používateľ</th>
                 <th className="px-4 py-3 font-medium">Role</th>
                 <th className="px-4 py-3 font-medium text-right">Podujatia</th>
@@ -175,20 +189,23 @@ function Page() {
             <tbody>
               {q.isLoading && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
                     <Loader2 className="mx-auto size-5 animate-spin" />
                   </td>
                 </tr>
               )}
               {!q.isLoading && users.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
                     Žiadny účet nezodpovedá filtru.
                   </td>
                 </tr>
               )}
               {users.map((u: AdminUserRow) => (
                 <tr key={u.id} className="border-b border-border/30 last:border-0">
+                  <td className="px-4 py-3">
+                    <VyberRiadok vyber={vyber} id={u.id} />
+                  </td>
                   <td className="px-4 py-3">
                     <div className="font-medium">{u.full_name || "—"}</div>
                     <div className="text-xs text-muted-foreground">{u.email}</div>
@@ -315,6 +332,22 @@ function Page() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(u) => u.email}
+        export={{
+          subor: "pouzivatelia",
+          stlpce: [
+            { nazov: "Meno", hodnota: (u) => u.full_name },
+            { nazov: "E-mail", hodnota: (u) => u.email },
+            { nazov: "Role", hodnota: (u) => u.roles.map((r) => ROLE_LABEL[r]).join(", ") },
+            { nazov: "Podujatí", hodnota: (u) => u.events_count },
+            { nazov: "Registrovaný", hodnota: (u) => u.created_at },
+            { nazov: "Naposledy prihlásený", hodnota: (u) => u.last_sign_in_at },
+          ],
+        }}
+      />
     </div>
   );
 }

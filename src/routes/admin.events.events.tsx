@@ -12,16 +12,40 @@ import { EventFormDialog } from "@/components/events/EventFormDialog";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Plus, Sparkles, ExternalLink, QrCode, Loader2, Pencil, Ban } from "lucide-react";
+import {
+  Plus,
+  Sparkles,
+  ExternalLink,
+  QrCode,
+  Loader2,
+  Pencil,
+  Ban,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import { CancelEventDialog } from "@/components/events/CancelEventDialog";
 import { useServerFn } from "@tanstack/react-start";
 import { renderEventTicketsPdf } from "@/lib/ticket-pdf.functions";
 import { downloadBase64 } from "@/lib/download";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 
 export const Route = createFileRoute("/admin/events/events")({
   head: () => ({ meta: [{ title: "Podujatia · eticketo.eu Admin" }] }),
   component: Page,
 });
+
+const idRiadku = (e: EventRecord) => e.id;
+
+const STAV: Record<string, string> = {
+  published: "Publikované",
+  cancelled: "Zrušené",
+  draft: "Koncept",
+};
 
 function Page() {
   // Admin vidí všetky podujatia vrátane konceptov (vynucuje to server podľa roly).
@@ -37,6 +61,7 @@ function Page() {
   const [qrLoading, setQrLoading] = useState<string | null>(null);
   const [zrusit, setZrusit] = useState<EventRecord | null>(null);
   const renderPdf = useServerFn(renderEventTicketsPdf);
+  const vyber = useVyber(events, idRiadku);
 
   const downloadQrs = async (e: EventRecord) => {
     setQrLoading(e.id);
@@ -138,6 +163,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
+                <th className="w-8 p-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="text-left p-3">Názov</th>
                 <th className="text-left p-3">Kategória</th>
                 <th className="text-left p-3">Dátum</th>
@@ -149,6 +177,9 @@ function Page() {
             <tbody>
               {events.map((e) => (
                 <tr key={e.id} className="border-b border-border/20 hover:bg-muted/10">
+                  <td className="p-3">
+                    <VyberRiadok vyber={vyber} id={e.id} />
+                  </td>
                   <td className="p-3 font-medium">{e.title}</td>
                   <td className="p-3 text-muted-foreground">{e.category}</td>
                   <td className="p-3 text-muted-foreground">
@@ -251,6 +282,54 @@ function Page() {
           </table>
         </Card>
       )}
+
+      {/* Hromadné akcie. Zrušenie podujatia s vracaním peňazí sa hromadne
+          zámerne nerobí — každé treba posúdiť zvlášť (CancelEventDialog). */}
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(e) => e.title}
+        export={{
+          subor: "podujatia",
+          stlpce: [
+            { nazov: "Názov", hodnota: (e) => e.title },
+            { nazov: "Kategória", hodnota: (e) => e.category },
+            { nazov: "Dátum", hodnota: (e) => e.event_date },
+            { nazov: "Čas", hodnota: (e) => e.event_time },
+            { nazov: "Termínov", hodnota: (e) => e.dates?.length ?? 1 },
+            { nazov: "Miesto", hodnota: (e) => e.venue },
+            { nazov: "Mesto", hodnota: (e) => e.city },
+            { nazov: "Stav", hodnota: (e) => STAV[e.status] ?? e.status },
+            { nazov: "Typ predaja", hodnota: (e) => e.sale_type },
+            { nazov: "ID", hodnota: (e) => e.id },
+          ],
+        }}
+        akcie={[
+          {
+            id: "zverejnit",
+            nazov: "Publikovať",
+            ikona: <Eye className="size-3.5" />,
+            potvrdenie: (n) =>
+              `Publikovať ${n} podujatí? Zrušené podujatia sa preskočia — zrušenie sa takto nevracia.`,
+            spusti: async (e) => {
+              if (e.status === "cancelled") return "Preskočené (zrušené podujatie)";
+              if (e.status === "published") return "Už bolo publikované";
+              await upsert.mutateAsync(toEventInput(e, { status: "published" }));
+            },
+          },
+          {
+            id: "koncept",
+            nazov: "Stiahnuť do konceptu",
+            ikona: <EyeOff className="size-3.5" />,
+            potvrdenie: (n) =>
+              `Stiahnuť ${n} podujatí z predaja do konceptu? Zmiznú z katalógu, vydané vstupenky ostávajú platné.`,
+            spusti: async (e) => {
+              if (e.status === "cancelled") return "Preskočené (zrušené podujatie)";
+              if (e.status === "draft") return "Už bolo v koncepte";
+              await upsert.mutateAsync(toEventInput(e, { status: "draft" }));
+            },
+          },
+        ]}
+      />
 
       <CancelEventDialog event={zrusit} onOpenChange={(o) => !o && setZrusit(null)} />
 

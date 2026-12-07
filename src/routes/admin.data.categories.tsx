@@ -24,7 +24,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, Eye, CalendarPlus, Loader2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, CalendarPlus, Loader2 } from "lucide-react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/data/categories")({
@@ -41,6 +47,8 @@ type Form = {
 };
 
 const emptyForm: Form = { name: "", description: "", sort_order: "100", active: true };
+
+const idRiadku = (c: EventCategoryRecord) => c.id;
 
 function Page() {
   const navigate = useNavigate();
@@ -98,6 +106,20 @@ function Page() {
   });
 
   const rows = categories.data ?? [];
+  const vyber = useVyber(rows, idRiadku);
+  // Pri hromadnej úprave obsahu (napr. skrytie) sa ostatné polia prepíšu
+  // tým istým, čo kategória má — mení sa len `active`.
+  const nastavAktivnu = async (c: EventCategoryRecord, active: boolean) => {
+    await saveCategory({
+      data: {
+        id: c.id,
+        name: c.name,
+        description: c.description ?? null,
+        sort_order: c.sort_order,
+        active,
+      },
+    });
+  };
 
   const toForm = (c: EventCategoryRecord): Form => ({
     id: c.id,
@@ -152,6 +174,9 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
+                <th className="w-8 p-3">
+                  <VyberVsetky vyber={vyber} />
+                </th>
                 <th className="text-left p-3">Názov</th>
                 <th className="text-left p-3">Slug</th>
                 <th className="text-left p-3">Popis</th>
@@ -163,6 +188,9 @@ function Page() {
             <tbody>
               {rows.map((c) => (
                 <tr key={c.id} className="border-b border-border/20 hover:bg-muted/10">
+                  <td className="p-3">
+                    <VyberRiadok vyber={vyber} id={c.id} />
+                  </td>
                   <td className="p-3 font-medium">
                     {c.name}
                     {!c.active && (
@@ -206,6 +234,49 @@ function Page() {
           </table>
         </Card>
       )}
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(c) => c.name}
+        onHotovo={invalidate}
+        export={{
+          subor: "kategorie-podujati",
+          stlpce: [
+            { nazov: "Názov", hodnota: (c) => c.name },
+            { nazov: "Slug", hodnota: (c) => c.slug },
+            { nazov: "Popis", hodnota: (c) => c.description },
+            { nazov: "Poradie", hodnota: (c) => c.sort_order },
+            { nazov: "Podujatí", hodnota: (c) => c.events_count },
+            { nazov: "Aktívna", hodnota: (c) => (c.active ? "áno" : "nie") },
+          ],
+        }}
+        akcie={[
+          {
+            id: "skryt",
+            nazov: "Skryť",
+            ikona: <EyeOff className="size-3.5" />,
+            spusti: (c) => nastavAktivnu(c, false),
+          },
+          {
+            id: "zobrazit",
+            nazov: "Zobraziť",
+            ikona: <Eye className="size-3.5" />,
+            spusti: (c) => nastavAktivnu(c, true),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} kategórií? Kategóriu, ktorú používa podujatie, server nezmaže, len skryje.`,
+            spusti: async (c) => {
+              const r = await removeCategory({ data: { id: c.id } });
+              return r.deactivated ? "Skryté namiesto zmazania (používa ich podujatie)" : undefined;
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>

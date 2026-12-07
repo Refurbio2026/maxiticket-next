@@ -2,6 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -110,6 +116,8 @@ function usability(c: CouponRecord): { label: string; tone: "ok" | "warn" | "off
   return { label: "aktívny", tone: "ok" };
 }
 
+const idRiadku = (c: CouponRecord) => c.id;
+
 function Page() {
   const qc = useQueryClient();
   const fetchCoupons = useServerFn(listCoupons);
@@ -133,24 +141,28 @@ function Page() {
     enabled: !!detail,
   });
 
+  // Jedno miesto, kde sa formulár mení na vstup servera — používa ho úprava,
+  // tlačidlo pozastaviť v riadku aj hromadná zmena stavu.
+  const ulozFormular = (form: Form) =>
+    saveCoupon({
+      data: {
+        id: form.id,
+        code: form.code,
+        event_id: form.event_id === ALL_EVENTS ? null : form.event_id,
+        discount_type: form.discount_type,
+        discount_value: Number(form.discount_value) || 0,
+        max_uses: form.max_uses ? Number(form.max_uses) : null,
+        max_uses_per_email: form.max_uses_per_email ? Number(form.max_uses_per_email) : null,
+        min_order_amount: form.min_order_amount ? Number(form.min_order_amount) : 0,
+        valid_from: form.valid_from || null,
+        valid_until: form.valid_until || null,
+        status: form.status,
+        note: form.note || null,
+      },
+    });
+
   const saveMutation = useMutation({
-    mutationFn: (form: Form) =>
-      saveCoupon({
-        data: {
-          id: form.id,
-          code: form.code,
-          event_id: form.event_id === ALL_EVENTS ? null : form.event_id,
-          discount_type: form.discount_type,
-          discount_value: Number(form.discount_value) || 0,
-          max_uses: form.max_uses ? Number(form.max_uses) : null,
-          max_uses_per_email: form.max_uses_per_email ? Number(form.max_uses_per_email) : null,
-          min_order_amount: form.min_order_amount ? Number(form.min_order_amount) : 0,
-          valid_from: form.valid_from || null,
-          valid_until: form.valid_until || null,
-          status: form.status,
-          note: form.note || null,
-        },
-      }),
+    mutationFn: ulozFormular,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["coupons"] });
       toast.success("Kupón uložený");
@@ -179,6 +191,7 @@ function Page() {
         (c.note || "").toLowerCase().includes(needle),
     );
   }, [coupons.data, search]);
+  const vyber = useVyber(rows, idRiadku);
 
   const totals = useMemo(
     () => ({
@@ -237,6 +250,9 @@ function Page() {
             <table className="w-full text-sm">
               <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
+                  <th className="w-8 px-4 py-3">
+                    <VyberVsetky vyber={vyber} />
+                  </th>
                   <th className="px-4 py-3 font-medium">Kód</th>
                   <th className="px-4 py-3 font-medium">Platí na</th>
                   <th className="px-4 py-3 font-medium text-right">Zľava</th>
@@ -252,6 +268,9 @@ function Page() {
                   const state = usability(c);
                   return (
                     <tr key={c.id} className="border-b border-border/30 last:border-0">
+                      <td className="px-4 py-3">
+                        <VyberRiadok vyber={vyber} id={c.id} />
+                      </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2 font-mono font-semibold">
                           <Tag className="size-3.5 text-muted-foreground" />
@@ -355,6 +374,59 @@ function Page() {
           </div>
         </Card>
       )}
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(c) => c.code}
+        onHotovo={() => qc.invalidateQueries({ queryKey: ["coupons"] })}
+        export={{
+          subor: "kupony",
+          stlpce: [
+            { nazov: "Kód", hodnota: (c) => c.code },
+            { nazov: "Organizátor", hodnota: (c) => c.organizer_name ?? "platforma" },
+            { nazov: "Podujatie", hodnota: (c) => c.event_title ?? "všetky" },
+            { nazov: "Druh", hodnota: (c) => (c.discount_type === "percent" ? "%" : "€") },
+            { nazov: "Hodnota", hodnota: (c) => c.discount_value },
+            { nazov: "Zostatok", hodnota: (c) => c.remaining_amount },
+            { nazov: "Platí od", hodnota: (c) => c.valid_from },
+            { nazov: "Platí do", hodnota: (c) => c.valid_until },
+            { nazov: "Použité", hodnota: (c) => c.used_count },
+            { nazov: "Max. použití", hodnota: (c) => c.max_uses },
+            { nazov: "Rozdané €", hodnota: (c) => c.discount_total },
+            { nazov: "Stav", hodnota: (c) => usability(c).label },
+            { nazov: "Poznámka", hodnota: (c) => c.note },
+          ],
+        }}
+        akcie={[
+          {
+            id: "pozastavit",
+            nazov: "Pozastaviť",
+            ikona: <Ban className="size-3.5" />,
+            spusti: async (c) => {
+              await ulozFormular({ ...toForm(c), status: "paused" });
+            },
+          },
+          {
+            id: "spustit",
+            nazov: "Znovu spustiť",
+            ikona: <RotateCcw className="size-3.5" />,
+            spusti: async (c) => {
+              await ulozFormular({ ...toForm(c), status: "active" });
+            },
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} kupónov? Kupón, ktorý už niekto použil, server nezmaže — taký pozastav.`,
+            spusti: async (c) => {
+              await removeCoupon({ data: { id: c.id } });
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent className="max-w-2xl">

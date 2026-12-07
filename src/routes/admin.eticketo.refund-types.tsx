@@ -2,6 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import {
+  HromadnaLista,
+  useVyber,
+  VyberRiadok,
+  VyberVsetky,
+} from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -18,7 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader2, Pencil, Plus, Trash2, RotateCcw } from "lucide-react";
+import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2, RotateCcw } from "lucide-react";
 import {
   listRefundReasons,
   upsertRefundReason,
@@ -76,6 +82,8 @@ function slugify(name: string): string {
     .slice(0, 60);
 }
 
+const idRiadku = (r: RefundReasonRecord) => r.id;
+
 function Page() {
   const qc = useQueryClient();
   const fetchReasons = useServerFn(listRefundReasons);
@@ -121,6 +129,22 @@ function Page() {
   });
 
   const rows = reasons.data ?? [];
+  const vyber = useVyber(rows, idRiadku);
+  // Pošle sa celý záznam, mení sa len `active`.
+  const nastavAktivny = async (r: RefundReasonRecord, active: boolean) => {
+    await saveReason({
+      data: {
+        id: r.id,
+        code: r.code,
+        name: r.name,
+        description: r.description,
+        requires_note: r.requires_note,
+        organizer_fault: r.organizer_fault,
+        active,
+        sort_order: r.sort_order,
+      },
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -158,6 +182,9 @@ function Page() {
             <table className="w-full text-sm">
               <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
+                  <th className="w-8 px-4 py-3">
+                    <VyberVsetky vyber={vyber} />
+                  </th>
                   <th className="px-4 py-3 font-medium">Dôvod</th>
                   <th className="px-4 py-3 font-medium">Kód</th>
                   <th className="px-4 py-3 font-medium">Na vrub</th>
@@ -169,6 +196,9 @@ function Page() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className="border-b border-border/30 last:border-0">
+                    <td className="px-4 py-3">
+                      <VyberRiadok vyber={vyber} id={r.id} />
+                    </td>
                     <td className="px-4 py-3">
                       <div className="font-medium">
                         {r.name}
@@ -236,6 +266,56 @@ function Page() {
           </div>
         </Card>
       )}
+
+      <HromadnaLista
+        vyber={vyber}
+        nazovRiadku={(r) => r.name}
+        onHotovo={() => qc.invalidateQueries({ queryKey: ["refund-reasons"] })}
+        export={{
+          subor: "dovody-refundacie",
+          stlpce: [
+            { nazov: "Dôvod", hodnota: (r) => r.name },
+            { nazov: "Kód", hodnota: (r) => r.code },
+            { nazov: "Popis", hodnota: (r) => r.description },
+            {
+              nazov: "Na vrub",
+              hodnota: (r) => (r.organizer_fault ? "organizátora" : "platformy"),
+            },
+            { nazov: "Vyžaduje poznámku", hodnota: (r) => (r.requires_note ? "áno" : "nie") },
+            { nazov: "Použité", hodnota: (r) => r.used_count },
+            { nazov: "V ponuke", hodnota: (r) => (r.active ? "áno" : "nie") },
+          ],
+        }}
+        akcie={[
+          {
+            id: "skryt",
+            nazov: "Skryť z ponuky",
+            ikona: <EyeOff className="size-3.5" />,
+            spusti: (r) => nastavAktivny(r, false),
+          },
+          {
+            id: "zobrazit",
+            nazov: "Vrátiť do ponuky",
+            ikona: <Eye className="size-3.5" />,
+            spusti: (r) => nastavAktivny(r, true),
+          },
+          {
+            id: "zmazat",
+            nazov: "Zmazať",
+            ikona: <Trash2 className="size-3.5" />,
+            nebezpecna: true,
+            potvrdenie: (n) =>
+              `Zmazať ${n} dôvodov? Dôvody, ktoré sa už použili, sa nezmažú — tie radšej skry, nech ostanú v histórii.`,
+            spusti: async (r) => {
+              // Rovnaké pravidlo ako tlačidlo v riadku: použitý dôvod sa nemaže.
+              if (r.used_count > 0) {
+                throw new Error("dôvod sa už použil — radšej ho skry, nech ostane v histórii");
+              }
+              await removeReason({ data: { id: r.id } });
+            },
+          },
+        ]}
+      />
 
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent>
