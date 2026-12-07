@@ -46,7 +46,7 @@ function Page() {
         <h1 className="font-display text-3xl font-bold tracking-tight">{t("mktEv.nadpis")}</h1>
         <p className="text-muted-foreground mt-1 text-sm">{t("mktEv.popis")}</p>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <Card className="p-3 bg-card/60 border-border/50 lg:max-h-[75vh] lg:overflow-y-auto">
           <Input
             value={hladaj}

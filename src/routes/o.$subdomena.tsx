@@ -89,7 +89,7 @@ function Page() {
 
       <main className="mx-auto max-w-7xl space-y-12 px-4 py-12">
         {(o.bio || o.website || links.length > 0) && (
-          <section className="grid gap-5 lg:grid-cols-[2fr_1fr]">
+          <section className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             {o.bio && (
               <Card className="p-6 bg-card/60 border-border/50">
                 <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground/80">

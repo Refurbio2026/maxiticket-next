@@ -161,7 +161,7 @@ function Page() {
       )}
 
       {active && draft && (
-        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <Card className="bg-card/60 border-border/50 p-5 space-y-4">
             <div className="space-y-2">
               <Label>Predmet</Label>

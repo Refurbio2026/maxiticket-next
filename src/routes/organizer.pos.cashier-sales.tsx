@@ -134,43 +134,45 @@ function CashierSalesPage() {
             </Button>
           </div>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="text-xs text-muted-foreground border-b border-border/50">
-              <tr>
-                <th className="text-left py-2">{t("orgPosCashierSales.colCashier")}</th>
-                <th className="text-right">{t("orgPosCashierSales.colSales")}</th>
-                <th className="text-right">{t("orgPosCashierSales.colCash")}</th>
-                <th className="text-right">{t("orgPosCashierSales.colCard")}</th>
-                <th className="text-right">{t("orgPosCashierSales.colTotal")}</th>
-                <th className="text-right">{t("orgPosCashierSales.colVoid")}</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.cashier.id} className="border-b border-border/30">
-                  <td className="py-2">
-                    <div className="font-medium">{r.cashier.display_name}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {r.cashier.first_name} {r.cashier.last_name}
-                    </div>
-                  </td>
-                  <td className="text-right">{r.count}</td>
-                  <td className="text-right">€{r.cash.toFixed(2)}</td>
-                  <td className="text-right">€{r.card.toFixed(2)}</td>
-                  <td className="text-right font-semibold">€{r.total.toFixed(2)}</td>
-                  <td className="text-right">
-                    {r.voids > 0 ? <Badge variant="destructive">{r.voids}</Badge> : "0"}
-                  </td>
-                  <td className="text-right">
-                    <Button size="sm" variant="ghost" onClick={() => setDetail(r.cashier)}>
-                      <Eye className="size-3.5 mr-1.5" /> {t("orgPosCashierSales.detail")}
-                    </Button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-xs text-muted-foreground border-b border-border/50">
+                <tr>
+                  <th className="text-left py-2">{t("orgPosCashierSales.colCashier")}</th>
+                  <th className="text-right">{t("orgPosCashierSales.colSales")}</th>
+                  <th className="text-right">{t("orgPosCashierSales.colCash")}</th>
+                  <th className="text-right">{t("orgPosCashierSales.colCard")}</th>
+                  <th className="text-right">{t("orgPosCashierSales.colTotal")}</th>
+                  <th className="text-right">{t("orgPosCashierSales.colVoid")}</th>
+                  <th></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.cashier.id} className="border-b border-border/30">
+                    <td className="py-2">
+                      <div className="font-medium">{r.cashier.display_name}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {r.cashier.first_name} {r.cashier.last_name}
+                      </div>
+                    </td>
+                    <td className="text-right">{r.count}</td>
+                    <td className="text-right">€{r.cash.toFixed(2)}</td>
+                    <td className="text-right">€{r.card.toFixed(2)}</td>
+                    <td className="text-right font-semibold">€{r.total.toFixed(2)}</td>
+                    <td className="text-right">
+                      {r.voids > 0 ? <Badge variant="destructive">{r.voids}</Badge> : "0"}
+                    </td>
+                    <td className="text-right">
+                      <Button size="sm" variant="ghost" onClick={() => setDetail(r.cashier)}>
+                        <Eye className="size-3.5 mr-1.5" /> {t("orgPosCashierSales.detail")}
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
 
@@ -221,41 +223,43 @@ function CashierSalesPage() {
               {t("orgPosCashierSales.noSales")}
             </p>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="text-xs text-muted-foreground border-b border-border/50">
-                <tr>
-                  <th className="text-left py-2">{t("orgPosCashierSales.colReceipt")}</th>
-                  <th className="text-left">{t("orgPosCashierSales.colTime")}</th>
-                  <th className="text-left">{t("orgPosCashierSales.colEvent")}</th>
-                  <th className="text-left">{t("orgPosCashierSales.colPayment")}</th>
-                  <th className="text-right">{t("orgPosCashierSales.colAmount")}</th>
-                  <th className="text-left">{t("orgPosCashierSales.colStatus")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {detailSales.map((s) => (
-                  <tr key={s.id} className="border-b border-border/30">
-                    <td className="py-2 font-mono text-xs">{s.receipt_number}</td>
-                    <td className="text-xs">
-                      {new Date(s.created_at).toLocaleTimeString("sk-SK")}
-                    </td>
-                    <td className="truncate max-w-[200px]">{s.event_title}</td>
-                    <td className="capitalize">{s.payment_method}</td>
-                    <td className="text-right">€{s.total.toFixed(2)}</td>
-                    <td>
-                      <Badge
-                        variant={s.status === "paid" ? "default" : "destructive"}
-                        className="text-[10px]"
-                      >
-                        {s.status === "paid"
-                          ? t("orgPosCashierSales.paid")
-                          : t("orgPosCashierSales.void")}
-                      </Badge>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground border-b border-border/50">
+                  <tr>
+                    <th className="text-left py-2">{t("orgPosCashierSales.colReceipt")}</th>
+                    <th className="text-left">{t("orgPosCashierSales.colTime")}</th>
+                    <th className="text-left">{t("orgPosCashierSales.colEvent")}</th>
+                    <th className="text-left">{t("orgPosCashierSales.colPayment")}</th>
+                    <th className="text-right">{t("orgPosCashierSales.colAmount")}</th>
+                    <th className="text-left">{t("orgPosCashierSales.colStatus")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {detailSales.map((s) => (
+                    <tr key={s.id} className="border-b border-border/30">
+                      <td className="py-2 font-mono text-xs">{s.receipt_number}</td>
+                      <td className="text-xs">
+                        {new Date(s.created_at).toLocaleTimeString("sk-SK")}
+                      </td>
+                      <td className="truncate max-w-[200px]">{s.event_title}</td>
+                      <td className="capitalize">{s.payment_method}</td>
+                      <td className="text-right">€{s.total.toFixed(2)}</td>
+                      <td>
+                        <Badge
+                          variant={s.status === "paid" ? "default" : "destructive"}
+                          className="text-[10px]"
+                        >
+                          {s.status === "paid"
+                            ? t("orgPosCashierSales.paid")
+                            : t("orgPosCashierSales.void")}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </DialogContent>
       </Dialog>

@@ -364,26 +364,28 @@ function Page() {
                       V tomto období nemá organizátor žiadny zaplatený predaj.
                     </p>
                   ) : (
-                    <table className="w-full text-sm">
-                      <thead className="text-left text-xs uppercase tracking-wider text-muted-foreground">
-                        <tr>
-                          <th className="py-1 font-medium">Podujatie</th>
-                          <th className="py-1 font-medium text-right">Objednávky</th>
-                          <th className="py-1 font-medium text-right">Vstupenky</th>
-                          <th className="py-1 font-medium text-right">Tržba</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {p.lines.map((l) => (
-                          <tr key={l.event_id} className="border-t border-border/30">
-                            <td className="py-1.5">{l.title}</td>
-                            <td className="py-1.5 text-right tabular-nums">{l.orders}</td>
-                            <td className="py-1.5 text-right tabular-nums">{l.tickets}</td>
-                            <td className="py-1.5 text-right tabular-nums">{fmtEur(l.gross)}</td>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead className="text-left text-xs uppercase tracking-wider text-muted-foreground">
+                          <tr>
+                            <th className="py-1 font-medium">Podujatie</th>
+                            <th className="py-1 font-medium text-right">Objednávky</th>
+                            <th className="py-1 font-medium text-right">Vstupenky</th>
+                            <th className="py-1 font-medium text-right">Tržba</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {p.lines.map((l) => (
+                            <tr key={l.event_id} className="border-t border-border/30">
+                              <td className="py-1.5">{l.title}</td>
+                              <td className="py-1.5 text-right tabular-nums">{l.orders}</td>
+                              <td className="py-1.5 text-right tabular-nums">{l.tickets}</td>
+                              <td className="py-1.5 text-right tabular-nums">{fmtEur(l.gross)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                   {p.cost_lines.length > 0 && (
                     <div className="rounded-lg border border-border/40 p-3">

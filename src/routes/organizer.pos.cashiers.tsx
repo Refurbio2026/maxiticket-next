@@ -479,39 +479,41 @@ function CashiersPage() {
               {t("orgPosCashiers.noSales")}
             </p>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="text-xs text-muted-foreground border-b border-border/50">
-                <tr>
-                  <th className="text-left py-2">{t("orgPosCashiers.hThReceipt")}</th>
-                  <th className="text-left">{t("orgPosCashiers.hThDate")}</th>
-                  <th className="text-left">{t("orgPosCashiers.hThEvent")}</th>
-                  <th className="text-left">{t("orgPosCashiers.hThPayment")}</th>
-                  <th className="text-right">{t("orgPosCashiers.hThTotal")}</th>
-                  <th className="text-left">{t("orgPosCashiers.hThStatus")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {historySales.map((s) => (
-                  <tr key={s.id} className="border-b border-border/30">
-                    <td className="py-2 font-mono text-xs">{s.receipt_number}</td>
-                    <td className="text-xs">{new Date(s.created_at).toLocaleString("sk-SK")}</td>
-                    <td className="truncate max-w-[200px]">{s.event_title}</td>
-                    <td className="capitalize">{s.payment_method}</td>
-                    <td className="text-right">€{s.total.toFixed(2)}</td>
-                    <td>
-                      <Badge
-                        variant={s.status === "paid" ? "default" : "destructive"}
-                        className="text-[10px]"
-                      >
-                        {s.status === "paid"
-                          ? t("orgPosCashiers.statusPaid")
-                          : t("orgPosCashiers.statusVoid")}
-                      </Badge>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground border-b border-border/50">
+                  <tr>
+                    <th className="text-left py-2">{t("orgPosCashiers.hThReceipt")}</th>
+                    <th className="text-left">{t("orgPosCashiers.hThDate")}</th>
+                    <th className="text-left">{t("orgPosCashiers.hThEvent")}</th>
+                    <th className="text-left">{t("orgPosCashiers.hThPayment")}</th>
+                    <th className="text-right">{t("orgPosCashiers.hThTotal")}</th>
+                    <th className="text-left">{t("orgPosCashiers.hThStatus")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {historySales.map((s) => (
+                    <tr key={s.id} className="border-b border-border/30">
+                      <td className="py-2 font-mono text-xs">{s.receipt_number}</td>
+                      <td className="text-xs">{new Date(s.created_at).toLocaleString("sk-SK")}</td>
+                      <td className="truncate max-w-[200px]">{s.event_title}</td>
+                      <td className="capitalize">{s.payment_method}</td>
+                      <td className="text-right">€{s.total.toFixed(2)}</td>
+                      <td>
+                        <Badge
+                          variant={s.status === "paid" ? "default" : "destructive"}
+                          className="text-[10px]"
+                        >
+                          {s.status === "paid"
+                            ? t("orgPosCashiers.statusPaid")
+                            : t("orgPosCashiers.statusVoid")}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </DialogContent>
       </Dialog>

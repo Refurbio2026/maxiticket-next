@@ -351,7 +351,7 @@ function CheckoutPage() {
 
       <Stepper current={2} />
 
-      <div className="grid lg:grid-cols-[1fr_360px] gap-8 mt-6">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-8 mt-6">
         <div className="space-y-6">
           <div>
             <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">Pokladňa</h1>

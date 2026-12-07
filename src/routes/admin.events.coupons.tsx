@@ -528,7 +528,7 @@ function Page() {
               Kupón zatiaľ nikto nepoužil.
             </p>
           ) : (
-            <div className="max-h-96 overflow-y-auto">
+            <div className="max-h-96 overflow-auto">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs uppercase tracking-wider text-muted-foreground">
                   <tr>

@@ -201,6 +201,10 @@
     background: var(--background);
     color: var(--foreground);
     font-feature-settings: "ss01", "cv11";
+    /* Dlhý reťazec bez medzier (e-mail, odkaz, IBAN, názov súboru) sa zalomí
+       namiesto toho, aby pretiekol z karty. Bežné slová to neovplyvní —
+       zalamuje sa len to, čo by sa inak nezmestilo. */
+    overflow-wrap: break-word;
   }
   h1,
   h2,

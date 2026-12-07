@@ -1243,7 +1243,7 @@ export function SeatingEditor({
           <DialogHeader>
             <DialogTitle>Pridať zakrivený rad sedadiel</DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-3 gap-3 py-2">
+          <div className="grid grid-cols-2 gap-3 py-2 sm:grid-cols-3">
             <Field label="Počet radov">
               <Input
                 type="number"

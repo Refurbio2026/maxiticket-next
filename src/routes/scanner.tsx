@@ -545,7 +545,7 @@ function ScannerPage() {
           </div>
         </div>
 
-        <div className="grid md:grid-cols-[1.2fr_1fr] gap-6">
+        <div className="grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-6">
           <Card className="overflow-hidden border-border/60 bg-card">
             <div className="relative aspect-square sm:aspect-video bg-black">
               {scanning ? (
@@ -711,7 +711,7 @@ function ScannerPage() {
                           {last.message && <Badge variant="outline">{last.message}</Badge>}
                         </div>
                         {last.ticket && (
-                          <dl className="mt-3 grid grid-cols-[110px_1fr] gap-x-3 gap-y-1 text-sm">
+                          <dl className="mt-3 grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
                             {last.ticket.seat_label && (
                               <>
                                 <dt className="text-muted-foreground">Sedadlo</dt>

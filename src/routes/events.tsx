@@ -255,7 +255,7 @@ function EventsPage() {
           )}
         </div>
 
-        <div className="grid lg:grid-cols-[260px_1fr] gap-8">
+        <div className="grid lg:grid-cols-[260px_minmax(0,1fr)] gap-8">
           <aside className="hidden lg:block">
             <Card className="p-5 bg-card/60 border-border/50 sticky top-24">{filterPanel}</Card>
           </aside>
