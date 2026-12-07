@@ -10,6 +10,7 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   CalendarClock,
   CheckCircle2,
+  Download,
   ExternalLink,
   FileImage,
   Link2,
@@ -38,9 +39,19 @@ import {
 } from "@/components/ui/select";
 import { useI18n } from "@/hooks/use-i18n";
 import { errorMessage } from "@/lib/error-message";
-import { KANALY, STAVY, TYPY } from "@/lib/event-marketing";
+import {
+  BUCKET_MATERIALOV,
+  KANALY,
+  MAX_MATERIAL_BYTES,
+  STAVY,
+  TYPY,
+  TYPY_MATERIALOV,
+} from "@/lib/event-marketing";
+import { supabase } from "@/integrations/supabase/client";
 import {
   listMarketingPodujatia,
+  odkazNaMaterial,
+  pripravNahratieMaterialu,
   ulozMarketingPolozku,
   zmazMarketingPolozku,
   type MarketingPolozka,
@@ -114,6 +125,18 @@ export function MarketingPodujatia({ eventId }: { eventId: string }) {
   const [form, setForm] = useState<Formular | null>(null);
   const [filter, setFilter] = useState<Typ | "vsetko">("vsetko");
   const [uklada, setUklada] = useState(false);
+  const [subor, setSubor] = useState<File | null>(null);
+  const pripravNahratie = useServerFn(pripravNahratieMaterialu);
+  const odkazNa = useServerFn(odkazNaMaterial);
+
+  const stiahni = async (p: MarketingPolozka) => {
+    try {
+      const { url } = await odkazNa({ data: { id: p.id, event_id: eventId } });
+      window.open(url, "_blank", "noopener");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
 
   const zoznam = useMemo(
     () => (polozky.data ?? []).filter((p) => filter === "vsetko" || p.typ === filter),
@@ -124,8 +147,22 @@ export function MarketingPodujatia({ eventId }: { eventId: string }) {
   const odosli = async () => {
     if (!form) return;
     if (!form.nazov.trim()) return toast.error(t("mktEv.chybaNazov"));
+    if (subor && !TYPY_MATERIALOV[subor.type]) return toast.error(t("mktEv.zlyTypSuboru"));
+    if (subor && subor.size > MAX_MATERIAL_BYTES) return toast.error(t("mktEv.privelkySubor"));
     setUklada(true);
     try {
+      // Súbor ide priamo do úložiska cez jednorazový odkaz od servera.
+      let nahrany: { cesta: string; nazov: string; typ: string; velkost: number } | null = null;
+      if (subor && !form.id) {
+        const { cesta, token } = await pripravNahratie({
+          data: { event_id: eventId, typ: subor.type, velkost: subor.size },
+        });
+        const { error } = await supabase.storage
+          .from(BUCKET_MATERIALOV)
+          .uploadToSignedUrl(cesta, token, subor, { contentType: subor.type });
+        if (error) throw new Error(error.message);
+        nahrany = { cesta, nazov: subor.name.slice(0, 200), typ: subor.type, velkost: subor.size };
+      }
       await uloz({
         data: {
           ...form,
@@ -134,8 +171,10 @@ export function MarketingPodujatia({ eventId }: { eventId: string }) {
           url: form.url.trim() || null,
           datum: form.datum || null,
           poznamka: form.poznamka.trim() || null,
+          subor: nahrany,
         },
       });
+      setSubor(null);
       toast.success(t("mktEv.ulozene"));
       setForm(null);
       qc.invalidateQueries({ queryKey: kluc });
@@ -352,6 +391,17 @@ export function MarketingPodujatia({ eventId }: { eventId: string }) {
               />
             </div>
           </div>
+          {form.typ === "material" && !form.id && (
+            <div>
+              <Label className="text-xs">{t("mktEv.suborLabel")}</Label>
+              <Input
+                type="file"
+                accept={Object.keys(TYPY_MATERIALOV).join(",")}
+                onChange={(e) => setSubor(e.target.files?.[0] ?? null)}
+              />
+              <p className="mt-1 text-[11px] text-muted-foreground">{t("mktEv.suborNapoveda")}</p>
+            </div>
+          )}
           <div>
             <Label className="text-xs">{t("mktEv.poznamkaLabel")}</Label>
             <Textarea
@@ -362,7 +412,13 @@ export function MarketingPodujatia({ eventId }: { eventId: string }) {
             />
           </div>
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setForm(null)}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setForm(null);
+                setSubor(null);
+              }}
+            >
               {t("mktEv.zrusit")}
             </Button>
             <Button onClick={odosli} disabled={uklada}>
@@ -417,6 +473,23 @@ export function MarketingPodujatia({ eventId }: { eventId: string }) {
                         ` · ${new Date(`${p.datum}T12:00:00`).toLocaleDateString("sk-SK")}`}
                       {p.autor && ` · ${p.autor}`}
                     </div>
+                    {p.subor && (
+                      <button
+                        type="button"
+                        onClick={() => stiahni(p)}
+                        className="mt-0.5 inline-flex max-w-full items-center gap-1 text-xs text-primary hover:underline"
+                      >
+                        <Download className="size-3 shrink-0" />
+                        <span className="truncate">{p.subor.nazov}</span>
+                        <span className="shrink-0 text-muted-foreground">
+                          (
+                          {(p.subor.velkost / 1024 / 1024).toLocaleString("sk-SK", {
+                            maximumFractionDigits: 1,
+                          })}{" "}
+                          MB)
+                        </span>
+                      </button>
+                    )}
                     {p.url && (
                       <a
                         href={p.url}

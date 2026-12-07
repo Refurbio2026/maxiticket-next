@@ -2501,6 +2501,10 @@ export type Database = {
           stav: string;
           poznamka: string | null;
           author_id: string | null;
+          subor_cesta: string | null;
+          subor_nazov: string | null;
+          subor_typ: string | null;
+          subor_velkost: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -2515,6 +2519,10 @@ export type Database = {
           stav?: string;
           poznamka?: string | null;
           author_id?: string | null;
+          subor_cesta?: string | null;
+          subor_nazov?: string | null;
+          subor_typ?: string | null;
+          subor_velkost?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -2529,6 +2537,10 @@ export type Database = {
           stav?: string;
           poznamka?: string | null;
           author_id?: string | null;
+          subor_cesta?: string | null;
+          subor_nazov?: string | null;
+          subor_typ?: string | null;
+          subor_velkost?: number | null;
           created_at?: string;
           updated_at?: string;
         };
