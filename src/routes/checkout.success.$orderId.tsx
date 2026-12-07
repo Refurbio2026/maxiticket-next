@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { KonverziaNakupu } from "@/components/site/KonverziaNakupu";
+import { MeraniaOrganizatora } from "@/components/site/MeraniaOrganizatora";
+import { znovaPoslatVstupenky } from "@/lib/ticket-resend.functions";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { QRCodeSVG } from "qrcode.react";
@@ -154,18 +156,31 @@ function SuccessPage() {
     }
   };
 
-  const sendEmail = () => {
+  const posliZnova = useServerFn(znovaPoslatVstupenky);
+  const sendEmail = async () => {
     if (!order?.customer_email) {
       toast.error("Pri objednávke nebol uvedený email");
       return;
     }
+    if (!t) {
+      toast.error("Na opätovné odoslanie otvor odkaz z potvrdenia objednávky.");
+      return;
+    }
     setSending(true);
-    setTimeout(() => {
+    try {
+      const r = await posliZnova({ data: { order_id: orderId, access_token: t } });
+      if (r.ok) {
+        toast.success(`${r.sprava} Adresa: ${order.customer_email}`, {
+          description: "Skontroluj si aj priečinok spam.",
+        });
+      } else {
+        toast.error(r.sprava);
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "E-mail sa nepodarilo odoslať");
+    } finally {
       setSending(false);
-      toast.success(`Vstupenky odoslané na ${order.customer_email}`, {
-        description: "Skontroluj si aj priečinok spam.",
-      });
-    }, 900);
+    }
   };
 
   return (
@@ -177,6 +192,16 @@ function SuccessPage() {
         objednavka={order?.id}
         suma={order ? Number(order.total_amount) : undefined}
         mena="EUR"
+      />
+      {/* Nákup aj pre meracie kódy organizátora — len zaplatená objednávka
+          a len po súhlase s marketingom. */}
+      <MeraniaOrganizatora
+        eventId={order?.status === "paid" ? order.event_id : undefined}
+        nakup={
+          order?.status === "paid"
+            ? { objednavka: order.id, suma: Number(order.total_amount), mena: "EUR" }
+            : undefined
+        }
       />
       <Navbar />
       <main className="mx-auto max-w-3xl px-4 pt-28 pb-20">

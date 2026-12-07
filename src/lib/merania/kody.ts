@@ -112,18 +112,26 @@ export function gtmSkript(id: string): string {
   );
 }
 
-/** Skript Meta Pixelu. Spúšťa sa len po súhlase s marketingom. */
+/** Načítanie knižnice fbq — bez inicializácie pixelu; opakovane neškodí. */
+const META_ZAKLAD =
+  "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?" +
+  "n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;" +
+  "n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;" +
+  "t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}" +
+  "(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');";
+
+/**
+ * Skript Meta Pixelu. Spúšťa sa len po súhlase s marketingom.
+ *
+ * `trackSingle`, nie `track`: na stránke podujatia môže bežať aj pixel
+ * organizátora a `track` by poslal udalosť VŠETKÝM inicializovaným pixelom —
+ * organizátor by tak dostával údaje o návštevách cudzích podujatí.
+ */
 export function metaSkript(id: string): string {
   const bezpecne = overId("metaPixel", id);
   if (!bezpecne) return "";
-  return (
-    "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?" +
-    "n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;" +
-    "n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;" +
-    "t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}" +
-    "(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');" +
-    `fbq('init',${JSON.stringify(bezpecne)});fbq('track','PageView');`
-  );
+  const i = JSON.stringify(bezpecne);
+  return META_ZAKLAD + `fbq('init',${i});fbq('trackSingle',${i},'PageView');`;
 }
 
 /** Skript TikTok Pixelu. Spúšťa sa len po súhlase s marketingom. */
@@ -180,7 +188,8 @@ export function kodNakupu(m: Merania, n: Nakup): string {
   }
   if (o.metaPixel) {
     riadky.push(
-      `if(window.fbq){fbq('track','Purchase',{value:${suma},currency:${JSON.stringify(mena)}},` +
+      `if(window.fbq){fbq('trackSingle',${JSON.stringify(o.metaPixel)},'Purchase',` +
+        `{value:${suma},currency:${JSON.stringify(mena)}},` +
         `{eventID:${JSON.stringify(n.objednavka)}});}`,
     );
   }
@@ -193,4 +202,99 @@ export function kodNakupu(m: Merania, n: Nakup): string {
     );
   }
   return riadky.join("");
+}
+
+// --- Meracie kódy organizátora --------------------------------------------
+//
+// Organizátor si v Marketingu vyplní vlastné GA4, Google Ads a Meta Pixel
+// (`pixel_settings`). Vkladajú sa LEN na stránku jeho podujatia a na
+// potvrdenie nákupu jeho podujatia, a LEN po súhlase s cookies — je to
+// meranie treťou stranou a lišta súhlasu ho výslovne spomína.
+//
+// ZÁMERNE BEZ TAG MANAGERA: kontajner GTM vie spustiť ľubovoľný JavaScript
+// a organizátor by ho mal na našom webe vrátane platby. Tvar ID sa overuje
+// rovnako ako pri platformových kódoch.
+//
+// Udalosti sa posielajú cielene (`send_to`, `trackSingle`), aby kód
+// organizátora nedostával návštevy cudzích podujatí.
+
+export type MeraniaOrganizatora = Pick<
+  Merania,
+  "ga4" | "googleAds" | "konverznaNavestie" | "metaPixel"
+>;
+
+export function overMeraniaOrganizatora(m: MeraniaOrganizatora): MeraniaOrganizatora {
+  return {
+    ga4: overId("ga4", m.ga4),
+    googleAds: overId("googleAds", m.googleAds),
+    konverznaNavestie: overId("konverznaNavestie", m.konverznaNavestie),
+    metaPixel: overId("metaPixel", m.metaPixel),
+  };
+}
+
+/**
+ * Zobrazenie stránky podujatia pre kódy organizátora. Predpokladá, že
+ * `gtag` (Consent Mode) je už pripravený — komponent ho vloží pred týmto.
+ */
+export function kodZobrazeniaOrganizatora(
+  m: MeraniaOrganizatora,
+  povolene: { analytika: boolean; marketing: boolean },
+): string {
+  const o = overMeraniaOrganizatora(m);
+  const r: string[] = [];
+  // `send_page_view: false` + vlastná udalosť so `send_to`: bez toho by
+  // config posielal zobrazenia aj pri ďalších prechodoch po webe.
+  if (povolene.analytika && o.ga4) {
+    r.push(`gtag('config',${JSON.stringify(o.ga4)},{send_page_view:false});`);
+    r.push(`gtag('event','page_view',{send_to:${JSON.stringify(o.ga4)}});`);
+  }
+  if (povolene.marketing && o.googleAds) {
+    r.push(`gtag('config',${JSON.stringify(o.googleAds)},{send_page_view:false});`);
+  }
+  if (povolene.marketing && o.metaPixel) {
+    const i = JSON.stringify(o.metaPixel);
+    r.push(META_ZAKLAD + `fbq('init',${i});fbq('trackSingle',${i},'PageView');`);
+  }
+  return r.join("");
+}
+
+/** Nákup pre kódy organizátora — rovnaké číslo objednávky ako platforma. */
+export function kodNakupuOrganizatora(
+  m: MeraniaOrganizatora,
+  n: Nakup,
+  povolene: { analytika: boolean; marketing: boolean },
+): string {
+  const o = overMeraniaOrganizatora(m);
+  const mena = JSON.stringify((n.mena || "EUR").toUpperCase());
+  const suma = Math.round(n.suma * 100) / 100;
+  const obj = JSON.stringify(n.objednavka);
+  const r: string[] = [];
+  // Po návrate z platobnej brány je stránka načítaná nanovo a cieľ ešte nie
+  // je nakonfigurovaný — bez configu by sa udalosť so `send_to` stratila.
+  if (povolene.marketing && o.ga4) {
+    r.push(`gtag('config',${JSON.stringify(o.ga4)},{send_page_view:false});`);
+  }
+  if (povolene.marketing && o.googleAds) {
+    r.push(`gtag('config',${JSON.stringify(o.googleAds)},{send_page_view:false});`);
+  }
+  if (povolene.marketing && o.ga4) {
+    r.push(
+      `gtag('event','purchase',{transaction_id:${obj},value:${suma},currency:${mena},` +
+        `send_to:${JSON.stringify(o.ga4)}});`,
+    );
+  }
+  if (povolene.marketing && o.googleAds && o.konverznaNavestie) {
+    r.push(
+      `gtag('event','conversion',{send_to:${JSON.stringify(`${o.googleAds}/${o.konverznaNavestie}`)},` +
+        `value:${suma},currency:${mena},transaction_id:${obj}});`,
+    );
+  }
+  if (povolene.marketing && o.metaPixel) {
+    const i = JSON.stringify(o.metaPixel);
+    r.push(
+      META_ZAKLAD +
+        `fbq('init',${i});fbq('trackSingle',${i},'Purchase',{value:${suma},currency:${mena}},{eventID:${obj}});`,
+    );
+  }
+  return r.join("");
 }

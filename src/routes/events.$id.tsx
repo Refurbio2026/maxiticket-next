@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { zapocitajZobrazenie } from "@/lib/navstevnost/navstevnost.functions";
 import { prvyRaz } from "@/lib/navstevnost/prehliadac";
+import { MeraniaOrganizatora } from "@/components/site/MeraniaOrganizatora";
 import { useEvent, type EventRecord } from "@/hooks/use-events";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { CakackaBox } from "@/components/events/CakackaBox";
@@ -627,6 +628,8 @@ function EventDetail() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {/* Meracie kódy organizátora — len po súhlase s cookies. */}
+      <MeraniaOrganizatora eventId={publikovane ? id : undefined} />
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 pt-28 pb-20">
         <Link

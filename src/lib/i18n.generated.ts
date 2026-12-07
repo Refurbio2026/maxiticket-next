@@ -205,9 +205,9 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgMktList.notConnected": "Nepripojené",
     "orgMktList.pause": "Pauza",
     "orgMktList.pixelDesc":
-      "Nastav GA4, GTM, Google Ads konverzie a Meta Pixel. Použité v predajnom flow.",
+      "Nastav GA4, Google Ads konverzie a Meta Pixel. Vkladajú sa na stránky tvojich podujatí a na potvrdenie nákupu — len po súhlase návštevníka s cookies.",
     "orgMktList.pixelNotYet":
-      "Meracie kódy sa uložia, ale na verejný web sa zatiaľ nevkladajú — skripty tretích strán sa v EÚ nesmú spustiť bez súhlasu návštevníka a lištu so súhlasom ešte nemáme. Dovtedy sa tu nič nemeria.",
+      "Tag Manager sa na web nevkladá: kontajner GTM vie spustiť ľubovoľný skript a na stránke s platbou to nedovolíme. Zadaj GA4, Google Ads a Meta Pixel priamo.",
     "orgMktList.pixelTitle": "Pixel tracking a analytika",
     "orgMktList.saveSettings": "Uložiť nastavenia",
     "orgMktList.start": "Spustiť",
@@ -843,9 +843,9 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgMktList.notConnected": "Not connected",
     "orgMktList.pause": "Pause",
     "orgMktList.pixelDesc":
-      "Set up GA4, GTM, Google Ads conversions and Meta Pixel. Used in the sales flow.",
+      "Set up GA4, Google Ads conversions and Meta Pixel. They run on your event pages and the purchase confirmation — only after the visitor accepts cookies.",
     "orgMktList.pixelNotYet":
-      "The tracking IDs are saved, but they are not injected into the public site yet — in the EU third-party scripts may not run without the visitor's consent, and we have no consent banner yet. Until then nothing is measured here.",
+      "Tag Manager is not added to the site: a GTM container can run any script and we do not allow that on the payment page. Enter GA4, Google Ads and Meta Pixel directly.",
     "orgMktList.pixelTitle": "Pixel tracking and analytics",
     "orgMktList.saveSettings": "Save settings",
     "orgMktList.start": "Start",
@@ -1482,9 +1482,9 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgMktList.notConnected": "Nicht verbunden",
     "orgMktList.pause": "Pause",
     "orgMktList.pixelDesc":
-      "Richte GA4, GTM, Google Ads-Conversions und Meta Pixel ein. Wird im Verkaufsablauf verwendet.",
+      "GA4, Google-Ads-Conversions und Meta Pixel einrichten. Sie laufen auf deinen Veranstaltungsseiten und der Kaufbestätigung — nur nach Cookie-Zustimmung.",
     "orgMktList.pixelNotYet":
-      "Die Mess-IDs werden gespeichert, aber noch nicht auf der öffentlichen Website eingebunden — in der EU dürfen Skripte Dritter ohne Einwilligung der Besucher nicht laufen, und ein Einwilligungsbanner haben wir noch nicht. Bis dahin wird hier nichts gemessen.",
+      "Der Tag Manager wird nicht eingebunden: Ein GTM-Container kann beliebige Skripte ausführen, das erlauben wir auf der Zahlungsseite nicht. Trage GA4, Google Ads und Meta Pixel direkt ein.",
     "orgMktList.pixelTitle": "Pixel-Tracking und Analytik",
     "orgMktList.saveSettings": "Einstellungen speichern",
     "orgMktList.start": "Starten",
@@ -2125,9 +2125,9 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgMktList.notConnected": "Nincs csatlakoztatva",
     "orgMktList.pause": "Szünet",
     "orgMktList.pixelDesc":
-      "Állítsd be a GA4-et, GTM-et, Google Ads konverziókat és a Meta Pixelt. Az értékesítési folyamatban használatos.",
+      "Állítsd be a GA4-et, a Google Ads konverziókat és a Meta Pixelt. Az eseményoldalaidon és a vásárlás visszaigazolásán futnak — csak a látogató cookie-hozzájárulása után.",
     "orgMktList.pixelNotYet":
-      "A mérőkódokat elmentjük, de a nyilvános oldalra egyelőre nem kerülnek be — az EU-ban harmadik féltől származó szkriptek a látogató hozzájárulása nélkül nem futhatnak, és hozzájárulási sávunk még nincs. Addig itt semmi sem mérhető.",
+      "A Tag Manager nem kerül az oldalra: egy GTM-konténer bármilyen szkriptet futtathat, ezt a fizetési oldalon nem engedjük. Add meg közvetlenül a GA4-et, a Google Adst és a Meta Pixelt.",
     "orgMktList.pixelTitle": "Pixelkövetés és analitika",
     "orgMktList.saveSettings": "Beállítások mentése",
     "orgMktList.start": "Indítás",

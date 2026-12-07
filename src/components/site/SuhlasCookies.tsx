@@ -70,13 +70,13 @@ export function SuhlasCookies() {
                 <Riadok nazov={KATEGORIE.nutne} popis="Prihlásenie, košík, bezpečnosť." vzdy />
                 <Riadok
                   nazov={KATEGORIE.analytika}
-                  popis="Google Analytics — koľko ľudí prišlo a odkiaľ."
+                  popis="Google Analytics — koľko ľudí prišlo a odkiaľ. Na stránke podujatia aj Google Analytics jeho organizátora."
                   hodnota={volba.analytika}
                   onZmena={(v) => setVolba((x) => ({ ...x, analytika: v }))}
                 />
                 <Riadok
                   nazov={KATEGORIE.marketing}
-                  popis="Google Ads, Meta Pixel a TikTok Pixel — vyhodnotenie reklamy a remarketing. Pri nákupe odošleme Meta a TikToku aj zahašovaný e-mail, aby sa nákup dal priradiť reklame."
+                  popis="Google Ads, Meta Pixel a TikTok Pixel — vyhodnotenie reklamy a remarketing. Na stránke podujatia aj Google Ads a Meta Pixel jeho organizátora. Pri nákupe odošleme Meta a TikToku aj zahašovaný e-mail, aby sa nákup dal priradiť reklame."
                   hodnota={volba.marketing}
                   onZmena={(v) => setVolba((x) => ({ ...x, marketing: v }))}
                 />

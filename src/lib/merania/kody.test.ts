@@ -111,7 +111,9 @@ describe("spúšťacie skripty", () => {
   });
 
   it("Meta posiela PageView hneď po inicializácii", () => {
-    expect(metaSkript(PLATNE.metaPixel)).toContain("fbq('track','PageView')");
+    expect(metaSkript(PLATNE.metaPixel)).toContain(
+      `fbq('trackSingle',"${PLATNE.metaPixel}",'PageView')`,
+    );
   });
 });
 
@@ -164,5 +166,50 @@ describe("konverzia nákupu", () => {
     // Kontrola, že sme si nezmiešali zodpovednosti: kód sa poskladá vždy,
     // o tom, či sa spustí, rozhoduje `smieSa` na strane volajúceho.
     expect(googleConsent(precitajSuhlas(zapisSuhlas(VSETKO_NIE))).ad_storage).toBe("denied");
+  });
+});
+
+describe("meracie kódy organizátora", () => {
+  const org = {
+    ga4: "G-ORG12345",
+    googleAds: "AW-987654321",
+    konverznaNavestie: "orgLabel_1",
+    metaPixel: "999888777666555",
+  };
+  const vsetko = { analytika: true, marketing: true };
+
+  it("bez Tag Managera a s overením tvaru", async () => {
+    const { overMeraniaOrganizatora } = await import("./kody");
+    expect(overMeraniaOrganizatora({ ...org, ga4: 'G-X");alert(1);("' } as never)).toMatchObject({
+      ga4: null,
+      metaPixel: org.metaPixel,
+    });
+    expect(Object.keys(overMeraniaOrganizatora(org))).not.toContain("gtm");
+  });
+
+  it("zobrazenie ide cielene, nie všetkým pixelom", async () => {
+    const { kodZobrazeniaOrganizatora } = await import("./kody");
+    const kod = kodZobrazeniaOrganizatora(org, vsetko);
+    expect(kod).toContain(`send_page_view:false`);
+    expect(kod).toContain(`gtag('event','page_view',{send_to:"G-ORG12345"})`);
+    expect(kod).toContain(`fbq('trackSingle',"999888777666555",'PageView')`);
+    expect(kod).not.toMatch(/fbq\('track',/);
+  });
+
+  it("bez súhlasu nič, s analytikou len GA4", async () => {
+    const { kodZobrazeniaOrganizatora } = await import("./kody");
+    expect(kodZobrazeniaOrganizatora(org, { analytika: false, marketing: false })).toBe("");
+    const len = kodZobrazeniaOrganizatora(org, { analytika: true, marketing: false });
+    expect(len).toContain("G-ORG12345");
+    expect(len).not.toContain("fbq");
+    expect(len).not.toContain("AW-");
+  });
+
+  it("nákup s číslom objednávky a configom pred udalosťou", async () => {
+    const { kodNakupuOrganizatora } = await import("./kody");
+    const kod = kodNakupuOrganizatora(org, { objednavka: "o-1", suma: 25 }, vsetko);
+    expect(kod.indexOf("gtag('config'")).toBeLessThan(kod.indexOf("'purchase'"));
+    expect(kod).toContain(`send_to:"AW-987654321/orgLabel_1"`);
+    expect(kod).toContain(`{eventID:"o-1"}`);
   });
 });
