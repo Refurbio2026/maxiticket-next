@@ -89,6 +89,27 @@ const sk: Dict = {
   "prehlad.zleObdobie": "Začiatok obdobia musí byť pred jeho koncom.",
   "prehlad.dalsie": "Zobraziť ďalších {{n}}",
   "prehlad.menej": "Zobraziť menej",
+  "newsletter.nadpis": "Novinky o podujatiach e-mailom",
+  "newsletter.placeholder": "tvoj@email.sk",
+  "newsletter.odoslat": "Prihlásiť",
+  "newsletter.suhlas":
+    "Prihlásením súhlasím so zasielaním noviniek o podujatiach a ponúk od eticketo.eu. Súhlas môžem kedykoľvek odvolať odkazom v každom e-maile.",
+  "newsletter.skontrolujEmail":
+    "Skontroluj si e-mail a prihlásenie potvrď kliknutím na odkaz. Kým nepotvrdíš, nič ti posielať nebudeme.",
+  "newsletter.chyba": "Prihlásenie sa nepodarilo. Skús to prosím znova.",
+  "newsletter.privelaPokusov": "Priveľa pokusov. Skús to prosím neskôr.",
+  "newsletter.mailPredmet": "Potvrď prihlásenie na novinky eticketo.eu",
+  "newsletter.mailText":
+    "Niekto (dúfame, že ty) prihlásil túto adresu na novinky o podujatiach z eticketo.eu. Prihlásenie potvrdíš kliknutím na tlačidlo:",
+  "newsletter.mailTlacidlo": "Potvrdiť prihlásenie",
+  "newsletter.mailIgnoruj":
+    "Ak si sa neprihlasoval, tento e-mail ignoruj — bez potvrdenia ti nič posielať nebudeme.",
+  "newsletter.potvrdeneNadpis": "Prihlásenie potvrdené",
+  "newsletter.potvrdeneText":
+    "Ďakujeme. Novinky o podujatiach ti budeme posielať e-mailom; odhlásiť sa môžeš odkazom v každom z nich.",
+  "newsletter.chybaNadpis": "Odkaz nie je platný",
+  "newsletter.chybaText": "Odkaz je neúplný alebo neplatný. Skús sa prihlásiť znova v pätke webu.",
+  "newsletter.naPodujatia": "Na podujatia",
   "mktEv.nadpis": "Marketing podujatia",
   "mktEv.popis":
     "Príspevky, kampane, materiály od organizátora, odkazy a plán propagácie na jednom mieste. Nákupy podľa zdroja a výsledky kampaní sa počítajú samy.",
@@ -227,6 +248,28 @@ const en: Dict = {
   "prehlad.zleObdobie": "The period must start before it ends.",
   "prehlad.dalsie": "Show {{n}} more",
   "prehlad.menej": "Show less",
+  "newsletter.nadpis": "Event news by e-mail",
+  "newsletter.placeholder": "you@example.com",
+  "newsletter.odoslat": "Subscribe",
+  "newsletter.suhlas":
+    "By subscribing I agree to receive news about events and offers from eticketo.eu. I can withdraw my consent at any time via the link in every e-mail.",
+  "newsletter.skontrolujEmail":
+    "Check your inbox and confirm the subscription via the link. We won't send anything until you confirm.",
+  "newsletter.chyba": "Subscription failed. Please try again.",
+  "newsletter.privelaPokusov": "Too many attempts. Please try again later.",
+  "newsletter.mailPredmet": "Confirm your eticketo.eu newsletter subscription",
+  "newsletter.mailText":
+    "Someone (hopefully you) subscribed this address to event news from eticketo.eu. Confirm by clicking the button:",
+  "newsletter.mailTlacidlo": "Confirm subscription",
+  "newsletter.mailIgnoruj":
+    "If you didn't subscribe, ignore this e-mail — without confirmation we won't send you anything.",
+  "newsletter.potvrdeneNadpis": "Subscription confirmed",
+  "newsletter.potvrdeneText":
+    "Thank you. We'll send you event news by e-mail; you can unsubscribe via the link in each one.",
+  "newsletter.chybaNadpis": "The link is not valid",
+  "newsletter.chybaText":
+    "The link is incomplete or invalid. Try subscribing again in the site footer.",
+  "newsletter.naPodujatia": "To events",
   "mktEv.nadpis": "Event marketing",
   "mktEv.popis":
     "Posts, campaigns, materials from the organizer, links and the promotion plan in one place. Purchases by source and campaign results are calculated automatically.",
@@ -366,6 +409,28 @@ const de: Dict = {
   "prehlad.zleObdobie": "Der Zeitraum muss vor seinem Ende beginnen.",
   "prehlad.dalsie": "{{n}} weitere anzeigen",
   "prehlad.menej": "Weniger anzeigen",
+  "newsletter.nadpis": "Veranstaltungsnews per E-Mail",
+  "newsletter.placeholder": "du@beispiel.de",
+  "newsletter.odoslat": "Anmelden",
+  "newsletter.suhlas":
+    "Mit der Anmeldung stimme ich dem Erhalt von Veranstaltungsnews und Angeboten von eticketo.eu zu. Die Einwilligung kann ich jederzeit über den Link in jeder E-Mail widerrufen.",
+  "newsletter.skontrolujEmail":
+    "Prüfe dein Postfach und bestätige die Anmeldung über den Link. Bis dahin senden wir nichts.",
+  "newsletter.chyba": "Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
+  "newsletter.privelaPokusov": "Zu viele Versuche. Bitte später erneut versuchen.",
+  "newsletter.mailPredmet": "Bestätige deine eticketo.eu-Newsletter-Anmeldung",
+  "newsletter.mailText":
+    "Jemand (hoffentlich du) hat diese Adresse für Veranstaltungsnews von eticketo.eu angemeldet. Bestätige per Klick:",
+  "newsletter.mailTlacidlo": "Anmeldung bestätigen",
+  "newsletter.mailIgnoruj":
+    "Wenn du dich nicht angemeldet hast, ignoriere diese E-Mail — ohne Bestätigung senden wir nichts.",
+  "newsletter.potvrdeneNadpis": "Anmeldung bestätigt",
+  "newsletter.potvrdeneText":
+    "Danke. Wir senden dir Veranstaltungsnews per E-Mail; abmelden kannst du dich über den Link in jeder Nachricht.",
+  "newsletter.chybaNadpis": "Der Link ist ungültig",
+  "newsletter.chybaText":
+    "Der Link ist unvollständig oder ungültig. Melde dich erneut in der Fußzeile an.",
+  "newsletter.naPodujatia": "Zu den Veranstaltungen",
   "mktEv.nadpis": "Veranstaltungsmarketing",
   "mktEv.popis":
     "Beiträge, Kampagnen, Materialien vom Veranstalter, Links und Werbeplan an einem Ort. Käufe nach Quelle und Kampagnenergebnisse werden automatisch berechnet.",
@@ -506,6 +571,27 @@ const hu: Dict = {
   "prehlad.zleObdobie": "Az időszak kezdete nem lehet a vége után.",
   "prehlad.dalsie": "További {{n}} megjelenítése",
   "prehlad.menej": "Kevesebb",
+  "newsletter.nadpis": "Eseményhírek e-mailben",
+  "newsletter.placeholder": "te@pelda.hu",
+  "newsletter.odoslat": "Feliratkozás",
+  "newsletter.suhlas":
+    "A feliratkozással hozzájárulok, hogy az eticketo.eu híreket és ajánlatokat küldjön az eseményekről. A hozzájárulást bármikor visszavonhatom az e-mailekben található linkkel.",
+  "newsletter.skontrolujEmail":
+    "Nézd meg a postafiókodat, és erősítsd meg a feliratkozást a linkkel. Addig nem küldünk semmit.",
+  "newsletter.chyba": "A feliratkozás nem sikerült. Próbáld újra.",
+  "newsletter.privelaPokusov": "Túl sok próbálkozás. Próbáld később.",
+  "newsletter.mailPredmet": "Erősítsd meg az eticketo.eu hírlevél-feliratkozást",
+  "newsletter.mailText":
+    "Valaki (reméljük, te) feliratkoztatta ezt a címet az eticketo.eu eseményhíreire. Erősítsd meg a gombra kattintva:",
+  "newsletter.mailTlacidlo": "Feliratkozás megerősítése",
+  "newsletter.mailIgnoruj":
+    "Ha nem te iratkoztál fel, hagyd figyelmen kívül ezt az e-mailt — megerősítés nélkül nem küldünk semmit.",
+  "newsletter.potvrdeneNadpis": "Feliratkozás megerősítve",
+  "newsletter.potvrdeneText":
+    "Köszönjük. E-mailben küldjük az eseményhíreket; mindegyikben található leiratkozási link.",
+  "newsletter.chybaNadpis": "A link érvénytelen",
+  "newsletter.chybaText": "A link hiányos vagy érvénytelen. Iratkozz fel újra az oldal alján.",
+  "newsletter.naPodujatia": "Az eseményekhez",
   "mktEv.nadpis": "Esemény marketing",
   "mktEv.popis":
     "Bejegyzések, kampányok, a szervező anyagai, linkek és a promóciós terv egy helyen. A forrás szerinti vásárlások és a kampányeredmények automatikusan számolódnak.",

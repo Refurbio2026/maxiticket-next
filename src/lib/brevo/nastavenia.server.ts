@@ -65,13 +65,14 @@ export async function brevoStav(): Promise<{ pripravene: boolean; detail: string
       .from("newsletter_subscribers")
       .select("id", { count: "exact", head: true });
   }
-  const [aktivni, caka, odhlaseni, chyby] = await Promise.all([
-    pocet((q) => q.is("unsubscribed_at", null)),
+  const [aktivni, nepotvrdeni, caka, odhlaseni, chyby] = await Promise.all([
+    pocet((q) => q.is("unsubscribed_at", null).not("confirmed_at", "is", null)),
+    pocet((q) => q.is("unsubscribed_at", null).is("confirmed_at", null)),
     pocet((q) => q.eq("brevo_dirty", true)),
     pocet((q) => q.not("unsubscribed_at", "is", null)),
     pocet((q) => q.eq("brevo_dirty", true).not("brevo_error", "is", null)),
   ]);
-  const cisla = `Odberatelia: ${aktivni}, odhlásení: ${odhlaseni}, čaká na prenos: ${caka}${chyby ? ` (z toho ${chyby} s chybou)` : ""}.`;
+  const cisla = `Odberatelia: ${aktivni}, nepotvrdení (z webu): ${nepotvrdeni}, odhlásení: ${odhlaseni}, čaká na prenos: ${caka}${chyby ? ` (z toho ${chyby} s chybou)` : ""}.`;
   const webhook = webhookAdresa();
   const navod = webhook
     ? ` Webhook pre odhlásenia (Brevo → Settings → Webhooks → Marketing, udalosti Unsubscribed a Marked as spam): ${webhook}`

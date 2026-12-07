@@ -50,6 +50,8 @@ export async function synchronizujNewsletter(): Promise<{
     .from("newsletter_subscribers")
     .select("id, email, first_name, last_name, consent_at, unsubscribed_at")
     .eq("brevo_dirty", true)
+    // Nepotvrdený odber z webu do Breva nejde; odhlásenie áno vždy.
+    .or("confirmed_at.not.is.null,unsubscribed_at.not.is.null")
     .order("updated_at")
     .limit(DAVKA);
   if (error) throw new Error(error.message);

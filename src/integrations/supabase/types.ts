@@ -2546,6 +2546,8 @@ export type Database = {
           source_order_id: string | null;
           unsubscribed_at: string | null;
           brevo_dirty: boolean;
+          confirmed_at: string | null;
+          confirm_sent_at: string | null;
           brevo_synced_at: string | null;
           brevo_error: string | null;
           created_at: string;
@@ -2562,6 +2564,8 @@ export type Database = {
           source_order_id?: string | null;
           unsubscribed_at?: string | null;
           brevo_dirty?: boolean;
+          confirmed_at?: string | null;
+          confirm_sent_at?: string | null;
           brevo_synced_at?: string | null;
           brevo_error?: string | null;
           created_at?: string;
@@ -2578,6 +2582,8 @@ export type Database = {
           source_order_id?: string | null;
           unsubscribed_at?: string | null;
           brevo_dirty?: boolean;
+          confirmed_at?: string | null;
+          confirm_sent_at?: string | null;
           brevo_synced_at?: string | null;
           brevo_error?: string | null;
           created_at?: string;

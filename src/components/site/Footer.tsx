@@ -3,6 +3,7 @@ import { UDALOST_OTVOR } from "@/lib/merania/prehliadac";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listFooterPages } from "@/lib/site-pages.functions";
+import { NewsletterPrihlasenie } from "./NewsletterPrihlasenie";
 import { useI18n } from "@/hooks/use-i18n";
 import { Wordmark } from "@/components/site/Wordmark";
 import { PREVADZKOVATEL, identifikaciaJedenRiadok } from "@/lib/kontakt";
@@ -58,6 +59,7 @@ export function Footer() {
             </Link>
 
             <p className="mt-5 text-sm text-muted-foreground max-w-sm">{t("footer.tagline")}</p>
+            <NewsletterPrihlasenie />
           </div>
 
           {cols.map((c) => (

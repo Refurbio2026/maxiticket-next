@@ -20,6 +20,8 @@ export async function ulozSuhlasNewsletter(o: {
     // Nový výslovný súhlas platí aj po skoršom odhlásení — človek ho práve
     // vedome dal znova.
     unsubscribed_at: null,
+    // Súhlas pri nákupe je potvrdený rovno — na tento e-mail chodia vstupenky.
+    confirmed_at: new Date().toISOString(),
     brevo_dirty: true,
   };
 
