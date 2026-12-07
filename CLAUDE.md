@@ -648,13 +648,24 @@ podľa User-Agent.
 `odkazDoReklamy`; Meta dostane `{{site_source_name}}`, takže sa rozlíši FB a IG). Nákupy, vstupenky
 a tržbu `listCampaigns` **meria z objednávok** (len objednávky na podujatia organizátora
 kampane); ručne sa zadávajú len výdavky, zobrazenia a kliky (`ulozVysledkyKampane`).
+Kampaň má `starts_on`/`ends_on`, `budget_type` (`daily`/`total`), odkaz do Ads Managera a na
+príspevok; formulár je `components/marketing/KampanFormular.tsx`. `upsertCampaign` mení len
+polia, ktoré prišli. Reklamné účty sú **evidencia skutočného ID** (`ReklamnyUcet.tsx`), API
+Google/Meta/TikTok sa nevolá. Profily eticketo.eu na sieťach sú v
+`platform_settings.social_links` (`socialne-siete.ts` púšťa len https na doménu siete) a
+v pätke ako ikony.
 
 **Hlásenie nákupov zo servera** (`merania/konverzie*.ts`) — Meta Conversions API a TikTok Events
 API z `dokoncZaplatenu`, **len pri `orders.marketing_consent`**. `event_id` = id objednávky,
 rovnaké ako `eventID` pixelu, takže platforma nákup nezaráta dvakrát. Osobné údaje len ako SHA-256.
 Chyby idú do `conversion_logs` a na Prehľad prevádzky. Pri pridaní merača zvýš `VERZIA_SUHLASU`.
 
-**Newsletter / Brevo** (`lib/brevo/`) — pole pri nákupe je **predvolene nezaškrtnuté**, súhlas sa
+**Meracie kódy organizátora** (`pixel_settings`, `MeraniaOrganizatora.tsx`) — len na stránke jeho
+podujatia a na potvrdení nákupu, po súhlase; **bez GTM** (ľubovoľný skript na stránke s platbou).
+Udalosti cielene (`send_to`, `fbq('trackSingle')`) — `fbq('track')` by šiel všetkým pixelom.
+
+**Newsletter / Brevo** (`lib/brevo/`) — prihlásenie v pätke je **double opt-in**
+(`newsletter.functions.ts`, `/newsletter/potvrdit`, do Breva len `confirmed_at`). Pole pri nákupe je **predvolene nezaškrtnuté**, súhlas sa
 ukladá s presným znením (`newsletter_subscribers.consent_text`). Cron (`newsletter-brevo`) prenáša
 riadky s `brevo_dirty` aj so segmentmi (`newsletter_segmenty`); odhlásenie vracia webhook
 `/api/public/brevo/webhook?key=…` (kľúč je HMAC zo serverového tajomstva, adresa je v admine).
@@ -662,7 +673,12 @@ Odhláseného nemaž — riadok drží dôkaz, že súhlas bol odvolaný.
 
 **Marketing podujatia** (`event_marketing_items`, `event-marketing.functions.ts`,
 `/admin/events/marketing`, záložka v `/organizer/marketing`) — denník príspevkov, kampaní,
-materiálov (len odkazy, súbory neukladáme), odkazov, poznámok a plánu + nákupy podľa zdroja.
+materiálov, odkazov, poznámok a plánu + nákupy podľa zdroja. Súbory (do 100 MB) idú do
+súkromného bucketu `marketing-materialy` cez podpísaný upload odkaz, sťahujú sa cez 15-min odkaz.
+
+**Hromadné čítanie:** PostgREST vracia najviac 1000 riadkov a `.limit()` nad to ticho oreže;
+`in()` ide cez URL. Na súčty a zoznamy používaj `vsetkyStrany` / `vsetkyPreHodnoty`
+z `db-davky.server.ts` (stránkuje, dávky po 100, chybu nezamlčí).
 
 ## Prehľad prevádzky
 
