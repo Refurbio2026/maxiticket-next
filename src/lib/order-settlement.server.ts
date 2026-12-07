@@ -13,6 +13,7 @@ import { fakturacnySystem } from "./invoicing/index.server";
 import { dovodNefakturovania, firemneUdaje, maSaFakturovat } from "./invoicing/types";
 import { newSignedTicket } from "./qr-token.server";
 import { sendTicketsEmail } from "./ticket-mail.server";
+import { posliKonverzieNakupu } from "./merania/konverzie.server";
 import { releaseCouponForOrder } from "./coupons.server";
 import { errorMessage } from "./error-message";
 import { objednavkySVstupenkou } from "./tickets-by-order.server";
@@ -207,6 +208,14 @@ async function dokoncZaplatenu(order: Objednavka): Promise<void> {
     await sendTicketsEmail(order.id);
   } catch (e) {
     console.error("Odoslanie vstupeniek zlyhalo pre objednávku", order.id, e);
+  }
+
+  // Nákup do Meta / TikToku zo servera — len so súhlasom zákazníka. Rovnako
+  // ako e-mail nesmie zhodiť doúčtovanie; chyby idú do conversion_logs.
+  try {
+    await posliKonverzieNakupu(order.id);
+  } catch (e) {
+    console.error("Hlásenie nákupu reklamným platformám zlyhalo", order.id, e);
   }
 }
 

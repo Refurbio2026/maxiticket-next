@@ -7,6 +7,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { popisKanala } from "@/lib/zdroj/zdroj";
 
 export type SalesReportRow = {
   key: string;
@@ -27,7 +28,7 @@ export type SalesReportResult = {
   timeline: { day: string; net: number; orders: number }[];
 };
 
-export type SalesReportGroup = "event" | "organizer" | "channel" | "day" | "category";
+export type SalesReportGroup = "event" | "organizer" | "channel" | "day" | "category" | "source";
 
 async function assertAdmin(userId: string) {
   const { data } = await supabaseAdmin
@@ -46,7 +47,9 @@ export const salesReport = createServerFn({ method: "POST" })
       .object({
         from: z.string().optional().nullable(),
         to: z.string().optional().nullable(),
-        group_by: z.enum(["event", "organizer", "channel", "day", "category"]).default("event"),
+        group_by: z
+          .enum(["event", "organizer", "channel", "day", "category", "source"])
+          .default("event"),
         organizer_id: z.string().uuid().optional().nullable(),
       })
       .parse(input ?? {}),
@@ -56,7 +59,9 @@ export const salesReport = createServerFn({ method: "POST" })
 
     let q = supabaseAdmin
       .from("orders")
-      .select("id, event_id, channel, total_amount, refunded_amount, paid_at")
+      .select(
+        "id, event_id, channel, total_amount, refunded_amount, paid_at, source_channel, source_paid",
+      )
       .not("paid_at", "is", null)
       .order("paid_at", { ascending: true })
       .limit(5000);
@@ -188,6 +193,8 @@ type OrderRef = {
   total_amount: number;
   refunded_amount: number;
   paid_at: string | null;
+  source_channel: string | null;
+  source_paid: boolean | null;
 };
 
 function bucketOf(
@@ -210,6 +217,15 @@ function bucketOf(
       };
     case "day":
       return { key: day, label: day, sublabel: null };
+    case "source": {
+      // Pokladňa zdroj nemá — predáva sa pri pulte, nie z odkazu.
+      if (o.channel === "pos") return { key: "pos", label: "Pokladňa", sublabel: null };
+      if (!o.source_channel) {
+        return { key: "nezistene", label: "Nezistené", sublabel: "pred zavedením merania" };
+      }
+      const key = `${o.source_channel}:${o.source_paid ? "1" : "0"}`;
+      return { key, label: popisKanala(o.source_channel, o.source_paid), sublabel: null };
+    }
     case "category": {
       const c = e?.category || "—";
       return { key: c, label: c, sublabel: null };

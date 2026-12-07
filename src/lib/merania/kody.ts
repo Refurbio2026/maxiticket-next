@@ -1,4 +1,4 @@
-// Meracie kódy Google a Meta — čisté skladanie a kontrola.
+// Meracie kódy Google, Meta a TikTok — čisté skladanie a kontrola.
 //
 // BEZPEČNOSŤ JE TU HLAVNÁ VEC. Identifikátory zadáva človek v administrácii
 // a končia vo vnútri `<script>` na každej stránke. Keby sa vkladali tak,
@@ -14,6 +14,7 @@
 //   konverzia      abcDEF_ghIJ         (návestie, A–Z a–z 0–9 _ -)
 //   GTM            GTM-XXXXXXX
 //   Meta Pixel     15 číslic (býva 15–16)
+//   TikTok Pixel   20 znakov A–Z0–9 (napr. C4ABCDEFGHIJKLMNOPQR)
 
 export const VZORY = {
   ga4: /^G-[A-Z0-9]{8,12}$/,
@@ -21,6 +22,7 @@ export const VZORY = {
   konverznaNavestie: /^[A-Za-z0-9_-]{6,40}$/,
   gtm: /^GTM-[A-Z0-9]{5,10}$/,
   metaPixel: /^[0-9]{10,20}$/,
+  tiktokPixel: /^[A-Z0-9]{16,24}$/,
 } as const;
 
 export type TypKodu = keyof typeof VZORY;
@@ -38,6 +40,7 @@ export type Merania = {
   googleAds?: string | null;
   konverznaNavestie?: string | null;
   metaPixel?: string | null;
+  tiktokPixel?: string | null;
 };
 
 /** Prefiltrované nastavenia — čo neprejde kontrolou, akoby nebolo. */
@@ -48,13 +51,14 @@ export function overMerania(m: Merania): Merania {
     googleAds: overId("googleAds", m.googleAds),
     konverznaNavestie: overId("konverznaNavestie", m.konverznaNavestie),
     metaPixel: overId("metaPixel", m.metaPixel),
+    tiktokPixel: overId("tiktokPixel", m.tiktokPixel),
   };
 }
 
 /** Je vôbec čo spúšťať? */
 export function maCoMerat(m: Merania): boolean {
   const o = overMerania(m);
-  return !!(o.ga4 || o.gtm || o.googleAds || o.metaPixel);
+  return !!(o.ga4 || o.gtm || o.googleAds || o.metaPixel || o.tiktokPixel);
 }
 
 /**
@@ -122,6 +126,24 @@ export function metaSkript(id: string): string {
   );
 }
 
+/** Skript TikTok Pixelu. Spúšťa sa len po súhlase s marketingom. */
+export function tiktokSkript(id: string): string {
+  const bezpecne = overId("tiktokPixel", id);
+  if (!bezpecne) return "";
+  return (
+    "!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];" +
+    'ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];' +
+    "ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};" +
+    "for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);" +
+    "ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};" +
+    'ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";' +
+    "ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};" +
+    'n=d.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;' +
+    'e=d.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};' +
+    `ttq.load(${JSON.stringify(bezpecne)});ttq.page();}(window,document,'ttq');`
+  );
+}
+
 export type Nakup = {
   /** Číslo objednávky — bez neho by sa konverzia počítala viackrát. */
   objednavka: string;
@@ -160,6 +182,14 @@ export function kodNakupu(m: Merania, n: Nakup): string {
     riadky.push(
       `if(window.fbq){fbq('track','Purchase',{value:${suma},currency:${JSON.stringify(mena)}},` +
         `{eventID:${JSON.stringify(n.objednavka)}});}`,
+    );
+  }
+  // event_id = číslo objednávky — ten istý, aký posiela server (Events API),
+  // takže TikTok oba záznamy spojí do jedného nákupu.
+  if (o.tiktokPixel) {
+    riadky.push(
+      `if(window.ttq){ttq.track('CompletePayment',{value:${suma},currency:${JSON.stringify(mena)},` +
+        `content_type:'product'},{event_id:${JSON.stringify(n.objednavka)}});}`,
     );
   }
   return riadky.join("");

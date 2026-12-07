@@ -23,7 +23,7 @@ export type Kategoria = keyof typeof KATEGORIE;
  * sa tým stane neplatným a človek sa spýta znova. Bez toho by nový nástroj
  * bežal na základe súhlasu, ktorý sa ho netýkal.
  */
-export const VERZIA_SUHLASU = 1;
+export const VERZIA_SUHLASU = 2; // 2: pribudol TikTok Pixel (7. 12. 2026)
 
 export type Suhlas = {
   verzia: number;

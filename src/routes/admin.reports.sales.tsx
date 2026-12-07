@@ -27,6 +27,7 @@ const GROUPS: { value: SalesReportGroup; label: string; head: string }[] = [
   { value: "organizer", label: "Po organizátoroch", head: "Organizátor" },
   { value: "channel", label: "Po kanáloch predaja", head: "Kanál" },
   { value: "category", label: "Po kategóriách", head: "Kategória" },
+  { value: "source", label: "Podľa zdroja návštevy", head: "Zdroj" },
   { value: "day", label: "Po dňoch", head: "Deň" },
 ];
 

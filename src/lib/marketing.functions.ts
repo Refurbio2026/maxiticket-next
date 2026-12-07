@@ -1,15 +1,17 @@
 // Reklamné kampane, reklamné účty a meracie kódy.
 //
-// Napojenie na Google Ads a Meta je zatiaľ **evidencia, nie integrácia** —
-// žiadne API sa nevolá, takže výkonnostné čísla sú tie, ktoré niekto zapíše.
-// Dôležité je, že kampaň už nežije v localStorage jedného prehliadača.
+// Napojenie na Google Ads, Meta a TikTok je zatiaľ **evidencia, nie
+// integrácia** — žiadne API sa nevolá. Výdavky, zobrazenia a kliky preto
+// zapisuje človek. NÁKUPY A TRŽBU ale nie: tie sa počítajú z objednávok podľa
+// `utm_campaign`, ktorý nesie odkaz v reklame (viď zdroj/kampan.ts).
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
+import { novaUtmKampane, TVAR_UTM } from "@/lib/zdroj/kampan";
 
-export type AdPlatform = "google" | "meta";
+export type AdPlatform = "google" | "meta" | "tiktok";
 export type CampaignStatus = "draft" | "active" | "paused" | "ended";
 
 export type AdAccountRecord = {
@@ -44,8 +46,13 @@ export type CampaignRecord = {
   impressions: number;
   clicks: number;
   spend_eur: number;
+  /** Nákupy (objednávky) s utm_campaign tejto kampane — merané, nie zapísané. */
   conversions: number;
+  /** Tržba z týchto nákupov po refundáciách — meraná. */
   revenue_eur: number;
+  /** Predané vstupenky v týchto nákupoch. */
+  tickets: number;
+  utm_campaign: string | null;
   auto_generated: boolean;
   created_at: string;
 };
@@ -109,7 +116,7 @@ export const upsertAdAccount = createServerFn({ method: "POST" })
       .object({
         id: z.string().uuid().optional(),
         organizer_id: z.string().uuid().optional(),
-        platform: z.enum(["google", "meta"]),
+        platform: z.enum(["google", "meta", "tiktok"]),
         account_id: z.string().min(1).max(120),
         account_name: z.string().max(200).optional().nullable(),
         business_account_id: z.string().max(120).optional().nullable(),
@@ -135,7 +142,14 @@ export const upsertAdAccount = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     };
     if (data.id) {
-      const { error } = await supabaseAdmin.from("ad_accounts").update(row).eq("id", data.id);
+      // Len vlastný účet — inak by sa dal prepísať cudzí, stačilo poznať id.
+      const { data: zmenene, error } = await supabaseAdmin
+        .from("ad_accounts")
+        .update(row)
+        .eq("id", data.id)
+        .eq("organizer_id", row.organizer_id)
+        .select("id");
+      if (!error && (zmenene?.length ?? 0) === 0) throw new Error("Reklamný účet sa nenašiel");
       if (error) throw new Error(error.message);
       return { id: data.id };
     }
@@ -273,7 +287,11 @@ export const listCampaigns = createServerFn({ method: "POST" })
     type Joined = (typeof rows extends (infer R)[] ? R : never) & {
       events?: { title?: string } | null;
     };
-    return ((rows || []) as unknown as Joined[]).map((c) => ({
+    const zoznam = (rows || []) as unknown as Joined[];
+    const meranie = await zmerajKampane(
+      zoznam.map((c) => ({ organizer_id: c.organizer_id, utm_campaign: c.utm_campaign })),
+    );
+    return zoznam.map((c) => ({
       id: c.id,
       organizer_id: c.organizer_id,
       organizer_name: names.get(c.organizer_id) || null,
@@ -289,8 +307,10 @@ export const listCampaigns = createServerFn({ method: "POST" })
       impressions: c.impressions,
       clicks: c.clicks,
       spend_eur: Number(c.spend_eur),
-      conversions: c.conversions,
-      revenue_eur: Number(c.revenue_eur),
+      conversions: meranie.get(kluc(c.organizer_id, c.utm_campaign))?.nakupy ?? 0,
+      revenue_eur: meranie.get(kluc(c.organizer_id, c.utm_campaign))?.trzba ?? 0,
+      tickets: meranie.get(kluc(c.organizer_id, c.utm_campaign))?.vstupenky ?? 0,
+      utm_campaign: c.utm_campaign,
       auto_generated: c.auto_generated,
       created_at: c.created_at,
     }));
@@ -300,7 +320,16 @@ const CampaignInput = z.object({
   id: z.string().uuid().optional(),
   organizer_id: z.string().uuid().optional(),
   event_id: z.string().uuid().optional().nullable(),
-  platform: z.enum(["google", "meta"]),
+  platform: z.enum(["google", "meta", "tiktok"]),
+  // Prázdne = vygeneruje sa z názvu. Vlastné, keď už kampaň beží s iným
+  // označením v odkaze.
+  utm_campaign: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(TVAR_UTM, "Označenie kampane: len malé písmená bez diakritiky, čísla, bodka, - a _")
+    .optional()
+    .nullable(),
   name: z.string().min(1).max(300),
   goal: z.enum(["sales", "traffic", "remarketing", "awareness"]).default("sales"),
   budget_eur: z.number().nonnegative().default(0),
@@ -316,7 +345,41 @@ export const upsertCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => CampaignInput.parse(input))
   .handler(async ({ data, context }): Promise<{ id: string }> => {
-    const organizerId = await resolveOrganizer(context.userId, data.organizer_id);
+    const admin = await isAdmin(context.userId);
+    let organizerId: string;
+    if (data.id) {
+      // Úprava: vlastník sa berie z existujúcej kampane, nie z požiadavky.
+      // Predtým sa update robil len podľa id, takže organizátor vedel
+      // prepísať cudziu kampaň.
+      const { data: c } = await supabaseAdmin
+        .from("ad_campaigns")
+        .select("organizer_id")
+        .eq("id", data.id)
+        .maybeSingle();
+      if (!c) throw new Error("Kampaň sa nenašla");
+      organizerId = await resolveOrganizer(context.userId, c.organizer_id);
+    } else if (admin && !data.organizer_id && data.event_id) {
+      // Admin zakladá kampaň k podujatiu — patrí organizátorovi podujatia.
+      const { data: e } = await supabaseAdmin
+        .from("events")
+        .select("organizer_id")
+        .eq("id", data.event_id)
+        .maybeSingle();
+      if (!e) throw new Error("Podujatie sa nenašlo");
+      organizerId = e.organizer_id;
+    } else {
+      organizerId = await resolveOrganizer(context.userId, data.organizer_id);
+    }
+    if (data.event_id) {
+      const { data: e } = await supabaseAdmin
+        .from("events")
+        .select("organizer_id")
+        .eq("id", data.event_id)
+        .maybeSingle();
+      if (!e || e.organizer_id !== organizerId) {
+        throw new Error("Podujatie nepatrí organizátorovi kampane");
+      }
+    }
     const row = {
       organizer_id: organizerId,
       event_id: data.event_id || null,
@@ -329,18 +392,28 @@ export const upsertCampaign = createServerFn({ method: "POST" })
       creative: data.creative as never,
       auto_generated: data.auto_generated,
       updated_at: new Date().toISOString(),
+      ...(data.utm_campaign ? { utm_campaign: data.utm_campaign } : {}),
     };
     if (data.id) {
-      const { error } = await supabaseAdmin.from("ad_campaigns").update(row).eq("id", data.id);
-      if (error) throw new Error(error.message);
+      const { error } = await supabaseAdmin
+        .from("ad_campaigns")
+        .update(row)
+        .eq("id", data.id)
+        .eq("organizer_id", organizerId);
+      if (error) throw new Error(chybaUtm(error));
       return { id: data.id };
     }
     const { data: created, error } = await supabaseAdmin
       .from("ad_campaigns")
-      .insert(row)
+      .insert({
+        ...row,
+        utm_campaign: data.utm_campaign || novaUtmKampane(data.name, crypto.randomUUID()),
+      })
       .select("id")
       .single();
-    if (error || !created) throw new Error(error?.message || "Kampaň sa nepodarilo uložiť");
+    if (error || !created) {
+      throw new Error(error ? chybaUtm(error) : "Kampaň sa nepodarilo uložiť");
+    }
     return { id: created.id };
   });
 
@@ -385,3 +458,122 @@ export const deleteCampaign = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+/**
+ * Výsledky kampane, ktoré pozná len reklamný systém: výdavky, zobrazenia,
+ * kliky. Prepisuje ich človek z Google Ads / Meta / TikTok, kým sa API nevolá.
+ */
+export const ulozVysledkyKampane = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        spend_eur: z.number().nonnegative().max(10_000_000),
+        impressions: z.number().int().nonnegative(),
+        clicks: z.number().int().nonnegative(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: c } = await supabaseAdmin
+      .from("ad_campaigns")
+      .select("organizer_id")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (!c) throw new Error("Kampaň sa nenašla");
+    await resolveOrganizer(context.userId, c.organizer_id);
+    const { error } = await supabaseAdmin
+      .from("ad_campaigns")
+      .update({
+        spend_eur: Math.round(data.spend_eur * 100) / 100,
+        impressions: data.impressions,
+        clicks: data.clicks,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+function chybaUtm(error: { message: string; code?: string }): string {
+  if (error.code === "23505") return "Kampaň s týmto označením už existuje.";
+  return error.message;
+}
+
+const kluc = (organizerId: string, utm: string | null) => `${organizerId}|${utm ?? ""}`;
+
+type Meranie = { nakupy: number; vstupenky: number; trzba: number };
+
+/**
+ * Nákupy, vstupenky a tržba kampaní z objednávok podľa utm_campaign.
+ *
+ * Počítajú sa LEN objednávky na podujatia organizátora kampane — inak by si
+ * organizátor mohol nastaviť cudzie označenie a čítať tržby iného.
+ * Tržba je po odpočítaní refundácií, plne vrátená objednávka nie je nákup.
+ */
+async function zmerajKampane(
+  kampane: { organizer_id: string; utm_campaign: string | null }[],
+): Promise<Map<string, Meranie>> {
+  const out = new Map<string, Meranie>();
+  const utm = [...new Set(kampane.map((k) => k.utm_campaign).filter((x): x is string => !!x))];
+  if (utm.length === 0) return out;
+
+  type Obj = {
+    id: string;
+    utm_campaign: string | null;
+    status: string;
+    total_amount: number;
+    refunded_amount: number | null;
+    events: { organizer_id: string } | null;
+  };
+  const objednavky: Obj[] = [];
+  for (let i = 0; i < utm.length; i += 50) {
+    for (let od = 0; ; od += 1000) {
+      const { data, error } = await supabaseAdmin
+        .from("orders")
+        .select(
+          "id, utm_campaign, status, total_amount, refunded_amount, events!inner(organizer_id)",
+        )
+        .in("utm_campaign", utm.slice(i, i + 50))
+        .in("status", ["paid", "refunded"])
+        .order("id")
+        .range(od, od + 999);
+      if (error) throw new Error(error.message);
+      objednavky.push(...((data || []) as unknown as Obj[]));
+      if (!data || data.length < 1000) break;
+    }
+  }
+
+  const vstupenky = new Map<string, number>();
+  const ids = objednavky.map((o) => o.id);
+  for (let i = 0; i < ids.length; i += 100) {
+    for (let od = 0; ; od += 1000) {
+      const { data, error } = await supabaseAdmin
+        .from("tickets")
+        .select("order_id")
+        .in("order_id", ids.slice(i, i + 100))
+        .is("refunded_at", null)
+        .order("id")
+        .range(od, od + 999);
+      if (error) throw new Error(error.message);
+      for (const t of data || []) {
+        vstupenky.set(t.order_id, (vstupenky.get(t.order_id) ?? 0) + 1);
+      }
+      if (!data || data.length < 1000) break;
+    }
+  }
+
+  for (const o of objednavky) {
+    const org = o.events?.organizer_id;
+    if (!org) continue;
+    const k = kluc(org, o.utm_campaign);
+    const x = out.get(k) ?? { nakupy: 0, vstupenky: 0, trzba: 0 };
+    if (o.status !== "refunded") x.nakupy += 1;
+    x.vstupenky += vstupenky.get(o.id) ?? 0;
+    x.trzba =
+      Math.round((x.trzba + Number(o.total_amount) - Number(o.refunded_amount ?? 0)) * 100) / 100;
+    out.set(k, x);
+  }
+  return out;
+}

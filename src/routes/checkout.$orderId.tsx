@@ -38,6 +38,8 @@ import { VyhladajFirmu } from "@/components/checkout/VyhladajFirmu";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/error-message";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/hooks/use-i18n";
+import { konverziaPreObjednavku, zdrojPreObjednavku } from "@/lib/zdroj/prehliadac";
 
 /** Hodnota v prepínači platby, ktorá neznamená bránu, ale prevod na účet. */
 const PREVOD = "prevod";
@@ -74,6 +76,9 @@ function CheckoutPage() {
 
   // Firemné údaje na faktúru. Kto nekupuje na firmu, nič z toho nevidí.
   const [naFirmu, setNaFirmu] = useState(false);
+  // Newsletter: predvolene NEzaškrtnuté — súhlas musí byť vedomý úkon.
+  const [newsletter, setNewsletter] = useState(false);
+  const { t, lang } = useI18n();
   const [firma, setFirma] = useState({
     name: "",
     ico: "",
@@ -275,6 +280,12 @@ function CheckoutPage() {
                   zip: adresa.psc.trim(),
                 }
               : { method: "email" as const },
+          // Odkiaľ zákazník prišiel (UTM, Facebook, newsletter…).
+          zdroj: zdrojPreObjednavku(),
+          // Súhlas s marketingom → server nahlási nákup aj Meta a TikToku.
+          ...konverziaPreObjednavku(),
+          newsletter,
+          jazyk: lang,
         },
       });
 
@@ -463,6 +474,10 @@ function CheckoutPage() {
               <span className="text-muted-foreground">
                 Súhlasím s obchodnými podmienkami a so spracovaním osobných údajov.
               </span>
+            </label>
+            <label className="flex items-start gap-3 mt-3 text-sm cursor-pointer">
+              <Checkbox checked={newsletter} onCheckedChange={(v) => setNewsletter(!!v)} />
+              <span className="text-muted-foreground">{t("checkout.newsletterSuhlas")}</span>
             </label>
           </Card>
 

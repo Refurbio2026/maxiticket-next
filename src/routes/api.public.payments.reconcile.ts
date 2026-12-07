@@ -18,6 +18,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { dopytajCakajuce } from "@/lib/order-settlement.server";
 import { posliPripomienky } from "@/lib/reminders.server";
 import { upovedomCakajucich } from "@/lib/waitlist.server";
+import { synchronizujNewsletter } from "@/lib/brevo/sync.server";
 import { vybavLehotyPrevodov } from "@/lib/prevod.server";
 import { sparujTransakcie } from "@/lib/bank/matching.server";
 import { stiahniZoZdrojov, upracOriginaly } from "@/lib/bank/ingest/index.server";
@@ -86,6 +87,10 @@ async function handler({ request }: { request: Request }) {
   const prevody = await spustiUlohu("prevod-lehoty", () => vybavLehotyPrevodov());
   const pripomienky = await spustiUlohu("pripomienky", () => posliPripomienky(1));
   const cakacka = await spustiUlohu("cakacka", () => upovedomCakajucich());
+  // Odberatelia newslettera do Breva (a odhlásení von zo zoznamu).
+  const newsletter = await spustiUlohu("newsletter-brevo", () => synchronizujNewsletter(), {
+    ttlMinut: 15,
+  });
   // Brána môže vrátenie peňazí zamietnuť aj dodatočne; bez tohto kroku by
   // sme o tom nevedeli a zákazníkovi už tvrdili, že peniaze odišli.
   const refundy = await spustiUlohu("kontrola-refundov", () => skontrolujRefundy(7));
@@ -104,6 +109,7 @@ async function handler({ request }: { request: Request }) {
     prevody,
     pripomienky,
     cakacka,
+    newsletter,
     refundy,
     retencia,
     logy,

@@ -76,7 +76,7 @@ export function SuhlasCookies() {
                 />
                 <Riadok
                   nazov={KATEGORIE.marketing}
-                  popis="Google Ads a Meta Pixel — vyhodnotenie reklamy a remarketing."
+                  popis="Google Ads, Meta Pixel a TikTok Pixel — vyhodnotenie reklamy a remarketing. Pri nákupe odošleme Meta a TikToku aj zahašovaný e-mail, aby sa nákup dal priradiť reklame."
                   hodnota={volba.marketing}
                   onZmena={(v) => setVolba((x) => ({ ...x, marketing: v }))}
                 />

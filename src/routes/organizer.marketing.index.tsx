@@ -1,6 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { MarketingPodujatia } from "@/components/marketing/MarketingPodujatia";
+import { OdkazDoReklamy, ZadatVydavky } from "@/components/marketing/KampanNastroje";
+import { PLATFORMY } from "@/lib/zdroj/kampan";
 import { useI18n } from "@/hooks/use-i18n";
 import { useEvents, type EventRecord } from "@/hooks/use-events";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -99,6 +109,7 @@ function MarketingCenter() {
   // Hooky musia bežať pri každom renderi, takže guard na neprihláseného
   // používateľa je až pod nimi (react-hooks/rules-of-hooks).
   const { data: events = [] } = useEvents({ scope: "mine" });
+  const [mktEventId, setMktEventId] = useState("");
 
   // Kampane aj reklamné účty sú v databáze; server ich vracia sploštené,
   // tu ich prevedieme na tvar, s ktorým už táto stránka pracuje.
@@ -134,8 +145,8 @@ function MarketingCenter() {
           spend_eur: c.spend_eur,
           conversions: c.conversions,
           revenue_eur: c.revenue_eur,
-          // Konverzia v ticketingu = predaná vstupenka.
-          tickets_sold: c.conversions,
+          // Nákupy aj vstupenky sú merané z objednávok podľa utm_campaign.
+          tickets_sold: c.tickets,
           // Odvodené ukazovatele sa nikde neukladajú — počítajú sa z čísel vyššie.
           ctr: c.impressions > 0 ? (c.clicks / c.impressions) * 100 : 0,
           cpc: c.clicks > 0 ? c.spend_eur / c.clicks : 0,
@@ -239,6 +250,7 @@ function MarketingCenter() {
           </TabsTrigger>
           <TabsTrigger value="google">Google Ads</TabsTrigger>
           <TabsTrigger value="meta">Meta Ads</TabsTrigger>
+          <TabsTrigger value="podujatia">{t("mktEv.nadpis")}</TabsTrigger>
           <TabsTrigger value="pixels">{t("orgMktList.tabPixels")}</TabsTrigger>
           <TabsTrigger value="automation">{t("orgMktList.tabAutomation")}</TabsTrigger>
         </TabsList>
@@ -495,6 +507,23 @@ function MarketingCenter() {
             </div>
           </Card>
         </TabsContent>
+        {/* MARKETING PODUJATIA — denník propagácie a výsledky */}
+        <TabsContent value="podujatia" className="space-y-4">
+          <p className="text-sm text-muted-foreground">{t("mktEv.popis")}</p>
+          <Select value={mktEventId} onValueChange={setMktEventId}>
+            <SelectTrigger className="max-w-md">
+              <SelectValue placeholder={t("mktEv.vyberPodujatie")} />
+            </SelectTrigger>
+            <SelectContent>
+              {events.map((e) => (
+                <SelectItem key={e.id} value={e.id}>
+                  {e.title} · {e.event_date}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {mktEventId && <MarketingPodujatia eventId={mktEventId} />}
+        </TabsContent>
       </Tabs>
     </div>
   );
@@ -620,7 +649,7 @@ function CampaignRow({ c }: { c: Campaign }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="capitalize">
-              {c.platform === "google" ? "Google Ads" : "Meta Ads"}
+              {PLATFORMY[c.platform]}
             </Badge>
             <Badge
               className={
@@ -723,6 +752,27 @@ function CampaignRow({ c }: { c: Campaign }) {
           value={c.metrics.tickets_sold.toString()}
         />
         <Metric icon={TrendingUp} label="ROAS" value={`${c.metrics.roas.toFixed(2)}×`} accent />
+      </div>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start">
+        <div className="min-w-0 flex-1">
+          <OdkazDoReklamy
+            c={{
+              ...c,
+              event_id: c.event_id || null,
+              utm_campaign: c.utm_campaign ?? null,
+              ...c.metrics,
+            }}
+          />
+        </div>
+        <ZadatVydavky
+          c={{
+            ...c,
+            event_id: c.event_id || null,
+            utm_campaign: c.utm_campaign ?? null,
+            ...c.metrics,
+          }}
+          onSaved={refresh}
+        />
       </div>
     </Card>
   );

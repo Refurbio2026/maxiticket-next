@@ -1,6 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { SuhlasCookies } from "@/components/site/SuhlasCookies";
 import { Merania } from "@/components/site/Merania";
+import { useEffect } from "react";
+import { zachytZdroj } from "@/lib/zdroj/prehliadac";
 import {
   Outlet,
   Link,
@@ -147,6 +149,12 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  // Odkiaľ návštevník prišiel (UTM, Facebook, newsletter…) — zapamätá sa
+  // k objednávke. Hneď pri príchode, kým je v adrese pôvodný odkaz.
+  useEffect(() => {
+    zachytZdroj();
+  }, []);
 
   return (
     <Providers queryClient={queryClient}>

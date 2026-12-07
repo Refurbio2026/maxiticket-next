@@ -3,6 +3,8 @@ import { sZonou } from "@/lib/datum-zona";
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { zapocitajZobrazenie } from "@/lib/navstevnost/navstevnost.functions";
+import { prvyRaz } from "@/lib/navstevnost/prehliadac";
 import { useEvent, type EventRecord } from "@/hooks/use-events";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { CakackaBox } from "@/components/events/CakackaBox";
@@ -288,6 +290,15 @@ function EventDetail() {
   // zatiaľ ostávajú v localStorage (migrujú sa v neskoršej fáze).
   const { data: eventData, isLoading } = useEvent(id);
   const event = eventData ?? undefined;
+
+  // Návštevnosť podujatia: anonymný súčet zobrazení za deň, bez cookies.
+  // Len publikované — náhľad konceptu organizátorom nie je návšteva.
+  const zapocitaj = useServerFn(zapocitajZobrazenie);
+  const publikovane = event?.status === "published";
+  useEffect(() => {
+    if (!publikovane || !prvyRaz(id)) return;
+    zapocitaj({ data: { event_id: id } }).catch(() => {});
+  }, [id, publikovane, zapocitaj]);
   // Zoznam sál sa ťahá len vtedy, keď podujatie nemá priradenú sálu a treba ju
   // dohľadať podľa názvu miesta — je to stovky položiek a na detaile podujatia
   // by to bola zbytočná záťaž. Samotný plán prichádza cez `useLayout` nižšie.

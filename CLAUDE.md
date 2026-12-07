@@ -196,7 +196,7 @@ prišla až po vystavení protokolu. Pripnuté náklady prepočet nevidí (majú
 sa do porovnania pripočítavajú späť.
 
 `sales-reports.functions.ts` + `/admin/reports/sales` je ten istý základ (zaplatené objednávky)
-zoskupený piatimi spôsobmi — podujatie, organizátor, kanál, kategória, deň. Filter podľa
+zoskupený šiestimi spôsobmi — podujatie, organizátor, kanál, kategória, deň a zdroj návštevy. Filter podľa
 organizátora sa uplatňuje **až po načítaní**: objednávka o organizátorovi nevie, vlastníkom je
 podujatie.
 
@@ -619,6 +619,48 @@ Všetko beží z jednej routy `GET /api/public/payments/reconcile` chránenej
 Zlyhanie pripomienok ani čakačky **nesmie zhodiť dopytovací sken** — ten rieši peniaze.
 Každý beh si necháva odtlačok v `system_heartbeats`, z ktorého Prevádzka pozná, či cron
 vôbec beží.
+
+## Štatistiky a marketing (7. 12. 2026)
+
+**Zdroj nákupu** (`lib/zdroj/`) — prehliadač pri príchode zachytí UTM, `gclid`/`fbclid`/`ttclid`
+a doménu odkazujúcej stránky (`zachytZdroj` v `__root`), `submitOrder` ich uloží do
+`orders.source_channel`, `source_paid`, `utm_*`, `referrer_host`, `click_id*`. **Kanál určuje
+server** (`stlpceZdroja`), klient posiela len surové údaje. Pravidlo je posledný nepriamy zdroj;
+`fbclid` nie je reklama (Facebook ho pridáva ku každému odkazu). Bez súhlasu s cookies sa zdroj
+drží len v pamäti stránky a identifikátor kliknutia sa neposiela. `NULL` = nezistené (pokladňa,
+staršie objednávky), nie „priamo".
+
+**Prehľad podujatí** (`prehlad-podujati.*`, `components/stats/PrehladPodujati.tsx`) na dashboarde
+admina aj organizátora — predané/kapacita, obsadenosť, tržba, zobrazenia, konverzia, priebeh po
+dňoch, export do Excelu (`xlsx.server.ts`, vlastný zapisovač nad `fflate`) a PDF. Súčty robí
+databáza (`predaj_podujati`, `navstevy_podujati`) — v Node by ich orezal limit 1000 riadkov.
+Kapacita sa počíta ako v `submitOrder`. **Pozor:** berie aj `paid`/`refunded` bez `paid_at`,
+lebo 84 objednávok z pokladne prenesených 1. 9. 2026 má `paid_at` prázdne; report predajov
+a vyúčtovanie ich nevidia.
+
+**Návštevnosť** (`event_views`, `lib/navstevnost/`) — anonymný súčet zobrazení detailu podujatia
+za deň, bez cookies a bez IP. Počítajú sa zobrazenia, nie unikátni ľudia; roboty sa filtrujú
+podľa User-Agent.
+
+**Kampane** — `ad_campaigns.utm_campaign` ide do odkazu v reklame (`zdroj/kampan.ts`,
+`odkazDoReklamy`; Meta dostane `{{site_source_name}}`, takže sa rozlíši FB a IG). Nákupy, vstupenky
+a tržbu `listCampaigns` **meria z objednávok** (len objednávky na podujatia organizátora
+kampane); ručne sa zadávajú len výdavky, zobrazenia a kliky (`ulozVysledkyKampane`).
+
+**Hlásenie nákupov zo servera** (`merania/konverzie*.ts`) — Meta Conversions API a TikTok Events
+API z `dokoncZaplatenu`, **len pri `orders.marketing_consent`**. `event_id` = id objednávky,
+rovnaké ako `eventID` pixelu, takže platforma nákup nezaráta dvakrát. Osobné údaje len ako SHA-256.
+Chyby idú do `conversion_logs` a na Prehľad prevádzky. Pri pridaní merača zvýš `VERZIA_SUHLASU`.
+
+**Newsletter / Brevo** (`lib/brevo/`) — pole pri nákupe je **predvolene nezaškrtnuté**, súhlas sa
+ukladá s presným znením (`newsletter_subscribers.consent_text`). Cron (`newsletter-brevo`) prenáša
+riadky s `brevo_dirty` aj so segmentmi (`newsletter_segmenty`); odhlásenie vracia webhook
+`/api/public/brevo/webhook?key=…` (kľúč je HMAC zo serverového tajomstva, adresa je v admine).
+Odhláseného nemaž — riadok drží dôkaz, že súhlas bol odvolaný.
+
+**Marketing podujatia** (`event_marketing_items`, `event-marketing.functions.ts`,
+`/admin/events/marketing`, záložka v `/organizer/marketing`) — denník príspevkov, kampaní,
+materiálov (len odkazy, súbory neukladáme), odkazov, poznámok a plánu + nákupy podľa zdroja.
 
 ## Prehľad prevádzky
 

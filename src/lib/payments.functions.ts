@@ -22,6 +22,36 @@ import { sadzbaPodujatia } from "./dph.server";
 import { lehotaPrevodu, nastaveniePrevodu, posliPlatobneUdaje } from "./prevod.server";
 import { cenaPostovneho } from "./posta/eph.server";
 import { cenaDorucenia, normalizujPsc, prvaChyba, skontrolujDorucenie } from "./posta/postovne";
+import { stlpceZdroja } from "./zdroj/zdroj";
+import { getRequest } from "@tanstack/react-start/server";
+import { ulozSuhlasNewsletter } from "./brevo/odberatelia.server";
+import { translate } from "./i18n";
+
+/**
+ * Súhlas a údaje na spárovanie nákupu s reklamou. Bez súhlasu sa neuloží
+ * nič okrem samotného „nie" — ani user-agent, ani cookie.
+ */
+function stlpceKonverzie(
+  suhlas: boolean | undefined,
+  k: { fbp?: string | null; ttp?: string | null } | null | undefined,
+) {
+  if (!suhlas) return { marketing_consent: suhlas === false ? false : null };
+  let ua: string | null = null;
+  try {
+    ua = getRequest()?.headers.get("user-agent")?.slice(0, 400) ?? null;
+  } catch {
+    ua = null;
+  }
+  const tvar = /^[A-Za-z0-9._-]{6,200}$/;
+  return {
+    marketing_consent: true,
+    conversion_context: {
+      fbp: k?.fbp && tvar.test(k.fbp) ? k.fbp : null,
+      ttp: k?.ttp && tvar.test(k.ttp) ? k.ttp : null,
+      user_agent: ua,
+    },
+  };
+}
 
 /** Zaráta pokus; pri prekročení limitu vyhodí zrozumiteľnú chybu. */
 async function enforceRateLimit(
@@ -166,6 +196,23 @@ export const submitOrder = createServerFn({ method: "POST" })
         payment_method: z.enum(["gateway", "transfer"]).default("gateway"),
         // Doručenie vstupeniek. Chýbajúce = e-mailom, ako doteraz.
         delivery: DeliverySchema.optional().nullable(),
+        // Odkiaľ zákazník prišiel. Surové údaje — kanál si určí server.
+        // Nepovinné a nikdy nezhodí objednávku: čo nesedí, zahodí sa.
+        zdroj: z.unknown().optional().nullable(),
+        // Súhlas s marketingovými cookies v čase nákupu. Len s ním server
+        // nahlási nákup Meta a TikToku (merania/konverzie.server.ts).
+        marketing_suhlas: z.boolean().optional(),
+        // Výslovný súhlas s newsletterom (pole pri nákupe je predvolene
+        // prázdne). Jazyk určuje, aké presné znenie súhlasu sa uloží.
+        newsletter: z.boolean().optional(),
+        jazyk: z.enum(["sk", "en", "de", "hu"]).optional(),
+        konverzia: z
+          .object({
+            fbp: z.string().max(200).nullable().optional(),
+            ttp: z.string().max(200).nullable().optional(),
+          })
+          .optional()
+          .nullable(),
       })
       .parse(input),
   )
@@ -517,6 +564,9 @@ export const submitOrder = createServerFn({ method: "POST" })
         payment_vs: prevodVs,
         transfer_due_at: naPrevod ? expiresAt : null,
         expires_at: expiresAt,
+        ...stlpceZdroja(data.zdroj),
+        ...stlpceKonverzie(data.marketing_suhlas, data.konverzia),
+        newsletter_consent: data.newsletter === true,
       })
       .select()
       .single();
@@ -604,6 +654,23 @@ export const submitOrder = createServerFn({ method: "POST" })
     // rozpadnúť na kapacite alebo sedadlách.
     if (naPrevod && prevod) {
       await posliPlatobneUdaje(order.id);
+    }
+
+    // Súhlas s newsletterom — až pri kompletnej objednávke. Zlyhanie zápisu
+    // nesmie zhodiť nákup; súhlas sa vtedy radšej neuloží, než by zákazník
+    // prišiel o vstupenky.
+    if (data.newsletter === true) {
+      try {
+        await ulozSuhlasNewsletter({
+          email: data.customer.email,
+          first_name: data.customer.first_name.trim() || null,
+          last_name: data.customer.last_name.trim() || null,
+          consent_text: translate(data.jazyk ?? "sk", "checkout.newsletterSuhlas"),
+          orderId: order.id,
+        });
+      } catch (e) {
+        console.error("Súhlas s newsletterom sa nepodarilo uložiť", order.id, e);
+      }
     }
 
     return {

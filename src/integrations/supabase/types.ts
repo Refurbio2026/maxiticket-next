@@ -197,6 +197,20 @@ export type Database = {
         Row: {
           previous_vs: number[];
           delivery_method: string;
+          source_channel: string | null;
+          source_paid: boolean | null;
+          utm_source: string | null;
+          utm_medium: string | null;
+          utm_campaign: string | null;
+          utm_content: string | null;
+          utm_term: string | null;
+          referrer_host: string | null;
+          click_id_type: string | null;
+          click_id: string | null;
+          marketing_consent: boolean | null;
+          newsletter_consent: boolean | null;
+          conversion_context: Json | null;
+          conversions_sent_at: string | null;
           delivery_fee: number;
           delivery_name: string | null;
           delivery_street: string | null;
@@ -262,6 +276,20 @@ export type Database = {
         Insert: {
           previous_vs?: number[];
           delivery_method?: string;
+          source_channel?: string | null;
+          source_paid?: boolean | null;
+          utm_source?: string | null;
+          utm_medium?: string | null;
+          utm_campaign?: string | null;
+          utm_content?: string | null;
+          utm_term?: string | null;
+          referrer_host?: string | null;
+          click_id_type?: string | null;
+          click_id?: string | null;
+          marketing_consent?: boolean | null;
+          newsletter_consent?: boolean | null;
+          conversion_context?: Json | null;
+          conversions_sent_at?: string | null;
           delivery_fee?: number;
           delivery_name?: string | null;
           delivery_street?: string | null;
@@ -327,6 +355,20 @@ export type Database = {
         Update: {
           previous_vs?: number[];
           delivery_method?: string;
+          source_channel?: string | null;
+          source_paid?: boolean | null;
+          utm_source?: string | null;
+          utm_medium?: string | null;
+          utm_campaign?: string | null;
+          utm_content?: string | null;
+          utm_term?: string | null;
+          referrer_host?: string | null;
+          click_id_type?: string | null;
+          click_id?: string | null;
+          marketing_consent?: boolean | null;
+          newsletter_consent?: boolean | null;
+          conversion_context?: Json | null;
+          conversions_sent_at?: string | null;
           delivery_fee?: number;
           delivery_name?: string | null;
           delivery_street?: string | null;
@@ -2447,9 +2489,133 @@ export type Database = {
         };
         Relationships: [];
       };
+      event_marketing_items: {
+        Row: {
+          id: string;
+          event_id: string;
+          typ: string;
+          kanal: string | null;
+          nazov: string;
+          url: string | null;
+          datum: string | null;
+          stav: string;
+          poznamka: string | null;
+          author_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          event_id: string;
+          typ: string;
+          kanal?: string | null;
+          nazov: string;
+          url?: string | null;
+          datum?: string | null;
+          stav?: string;
+          poznamka?: string | null;
+          author_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          event_id?: string;
+          typ?: string;
+          kanal?: string | null;
+          nazov?: string;
+          url?: string | null;
+          datum?: string | null;
+          stav?: string;
+          poznamka?: string | null;
+          author_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      newsletter_subscribers: {
+        Row: {
+          id: string;
+          email: string;
+          first_name: string | null;
+          last_name: string | null;
+          consent_at: string;
+          consent_text: string;
+          source: string;
+          source_order_id: string | null;
+          unsubscribed_at: string | null;
+          brevo_dirty: boolean;
+          brevo_synced_at: string | null;
+          brevo_error: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          email: string;
+          first_name?: string | null;
+          last_name?: string | null;
+          consent_at?: string;
+          consent_text: string;
+          source?: string;
+          source_order_id?: string | null;
+          unsubscribed_at?: string | null;
+          brevo_dirty?: boolean;
+          brevo_synced_at?: string | null;
+          brevo_error?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          email?: string;
+          first_name?: string | null;
+          last_name?: string | null;
+          consent_at?: string;
+          consent_text?: string;
+          source?: string;
+          source_order_id?: string | null;
+          unsubscribed_at?: string | null;
+          brevo_dirty?: boolean;
+          brevo_synced_at?: string | null;
+          brevo_error?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      conversion_logs: {
+        Row: {
+          id: string;
+          order_id: string | null;
+          platform: string;
+          status: string;
+          detail: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          order_id?: string | null;
+          platform: string;
+          status: string;
+          detail?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          order_id?: string | null;
+          platform?: string;
+          status?: string;
+          detail?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       ad_campaigns: {
         Row: {
           audience: Json;
+          utm_campaign: string | null;
           auto_generated: boolean;
           budget_eur: number;
           clicks: number;
@@ -2470,6 +2636,7 @@ export type Database = {
         };
         Insert: {
           audience?: Json;
+          utm_campaign?: string | null;
           auto_generated?: boolean;
           budget_eur?: number;
           clicks?: number;
@@ -2490,6 +2657,7 @@ export type Database = {
         };
         Update: {
           audience?: Json;
+          utm_campaign?: string | null;
           auto_generated?: boolean;
           budget_eur?: number;
           clicks?: number;
@@ -3071,6 +3239,37 @@ export type Database = {
       };
     };
     Functions: {
+      newsletter_segmenty: {
+        Args: { p_emails: string[] };
+        Returns: {
+          email: string;
+          nakupy: number;
+          posledny_nakup: string | null;
+          kategorie: string | null;
+          mesta: string | null;
+        }[];
+      };
+      zapocitaj_zobrazenie: {
+        Args: { p_event_id: string };
+        Returns: undefined;
+      };
+      navstevy_podujati: {
+        Args: { p_event_ids: string[]; p_od: string; p_do: string };
+        Returns: { event_id: string; spolu: number; obdobie: number; dni: Json }[];
+      };
+      predaj_podujati: {
+        Args: { p_event_ids: string[]; p_od: string; p_do: string };
+        Returns: {
+          event_id: string;
+          vstupenky_spolu: number;
+          objednavky_spolu: number;
+          trzba_spolu: number;
+          vstupenky_obdobie: number;
+          objednavky_obdobie: number;
+          trzba_obdobie: number;
+          dni: Json;
+        }[];
+      };
       om_navrhni_mapovanie: {
         Args: Record<PropertyKey, never>;
         Returns: number;

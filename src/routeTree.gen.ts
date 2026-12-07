@@ -69,6 +69,7 @@ import { Route as AdminEticketoTicketsRouteImport } from './routes/admin.eticket
 import { Route as AdminEventsCouponsRouteImport } from './routes/admin.events.coupons'
 import { Route as AdminEventsDatesRouteImport } from './routes/admin.events.dates'
 import { Route as AdminEventsEventsRouteImport } from './routes/admin.events.events'
+import { Route as AdminEventsMarketingRouteImport } from './routes/admin.events.marketing'
 import { Route as AdminEventsVenueLayoutsRouteImport } from './routes/admin.events.venue-layouts'
 import { Route as AdminEventsVenuesRouteImport } from './routes/admin.events.venues'
 import { Route as AdminFinancePaymentsRouteImport } from './routes/admin.finance.payments'
@@ -104,6 +105,7 @@ import { Route as OrganizerPosClosingRouteImport } from './routes/organizer.pos.
 import { Route as OrganizerPosDevicesRouteImport } from './routes/organizer.pos.devices'
 import { Route as OrganizerPosFiscalRouteImport } from './routes/organizer.pos.fiscal'
 import { Route as OrganizerPosSalesRouteImport } from './routes/organizer.pos.sales'
+import { Route as ApiPublicBrevoWebhookRouteImport } from './routes/api.public.brevo.webhook'
 import { Route as ApiPublicEventsByTokenRouteImport } from './routes/api.public.events.by-token'
 import { Route as ApiPublicPaymentsReconcileRouteImport } from './routes/api.public.payments.reconcile'
 import { Route as ApiPublicTicketsTicketIdDotpkpassRouteImport } from './routes/api.public.tickets.$ticketId[.]pkpass'
@@ -426,6 +428,11 @@ const AdminEventsEventsRoute = AdminEventsEventsRouteImport.update({
   path: '/events/events',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEventsMarketingRoute = AdminEventsMarketingRouteImport.update({
+  id: '/events/marketing',
+  path: '/events/marketing',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminEventsVenueLayoutsRoute = AdminEventsVenueLayoutsRouteImport.update({
   id: '/events/venue-layouts',
   path: '/events/venue-layouts',
@@ -603,6 +610,11 @@ const OrganizerPosSalesRoute = OrganizerPosSalesRouteImport.update({
   path: '/pos/sales',
   getParentRoute: () => OrganizerRoute,
 } as any)
+const ApiPublicBrevoWebhookRoute = ApiPublicBrevoWebhookRouteImport.update({
+  id: '/api/public/brevo/webhook',
+  path: '/api/public/brevo/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEventsByTokenRoute = ApiPublicEventsByTokenRouteImport.update({
   id: '/api/public/events/by-token',
   path: '/api/public/events/by-token',
@@ -739,6 +751,7 @@ export interface FileRoutesByFullPath {
   '/admin/events/coupons': typeof AdminEventsCouponsRoute
   '/admin/events/dates': typeof AdminEventsDatesRoute
   '/admin/events/events': typeof AdminEventsEventsRoute
+  '/admin/events/marketing': typeof AdminEventsMarketingRoute
   '/admin/events/venue-layouts': typeof AdminEventsVenueLayoutsRoute
   '/admin/events/venues': typeof AdminEventsVenuesRoute
   '/admin/finance/payments': typeof AdminFinancePaymentsRoute
@@ -774,6 +787,7 @@ export interface FileRoutesByFullPath {
   '/organizer/events/': typeof OrganizerEventsIndexRoute
   '/organizer/marketing/': typeof OrganizerMarketingIndexRoute
   '/organizer/pos/': typeof OrganizerPosIndexRoute
+  '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
   '/api/public/tickets/$ticketId.pkpass': typeof ApiPublicTicketsTicketIdDotpkpassRoute
@@ -845,6 +859,7 @@ export interface FileRoutesByTo {
   '/admin/events/coupons': typeof AdminEventsCouponsRoute
   '/admin/events/dates': typeof AdminEventsDatesRoute
   '/admin/events/events': typeof AdminEventsEventsRoute
+  '/admin/events/marketing': typeof AdminEventsMarketingRoute
   '/admin/events/venue-layouts': typeof AdminEventsVenueLayoutsRoute
   '/admin/events/venues': typeof AdminEventsVenuesRoute
   '/admin/finance/payments': typeof AdminFinancePaymentsRoute
@@ -880,6 +895,7 @@ export interface FileRoutesByTo {
   '/organizer/events': typeof OrganizerEventsIndexRoute
   '/organizer/marketing': typeof OrganizerMarketingIndexRoute
   '/organizer/pos': typeof OrganizerPosIndexRoute
+  '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
   '/api/public/tickets/$ticketId.pkpass': typeof ApiPublicTicketsTicketIdDotpkpassRoute
@@ -956,6 +972,7 @@ export interface FileRoutesById {
   '/admin/events/coupons': typeof AdminEventsCouponsRoute
   '/admin/events/dates': typeof AdminEventsDatesRoute
   '/admin/events/events': typeof AdminEventsEventsRoute
+  '/admin/events/marketing': typeof AdminEventsMarketingRoute
   '/admin/events/venue-layouts': typeof AdminEventsVenueLayoutsRoute
   '/admin/events/venues': typeof AdminEventsVenuesRoute
   '/admin/finance/payments': typeof AdminFinancePaymentsRoute
@@ -991,6 +1008,7 @@ export interface FileRoutesById {
   '/organizer/events/': typeof OrganizerEventsIndexRoute
   '/organizer/marketing/': typeof OrganizerMarketingIndexRoute
   '/organizer/pos/': typeof OrganizerPosIndexRoute
+  '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
   '/api/public/tickets/$ticketId.pkpass': typeof ApiPublicTicketsTicketIdDotpkpassRoute
@@ -1068,6 +1086,7 @@ export interface FileRouteTypes {
     | '/admin/events/coupons'
     | '/admin/events/dates'
     | '/admin/events/events'
+    | '/admin/events/marketing'
     | '/admin/events/venue-layouts'
     | '/admin/events/venues'
     | '/admin/finance/payments'
@@ -1103,6 +1122,7 @@ export interface FileRouteTypes {
     | '/organizer/events/'
     | '/organizer/marketing/'
     | '/organizer/pos/'
+    | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/payments/reconcile'
     | '/api/public/tickets/$ticketId.pkpass'
@@ -1174,6 +1194,7 @@ export interface FileRouteTypes {
     | '/admin/events/coupons'
     | '/admin/events/dates'
     | '/admin/events/events'
+    | '/admin/events/marketing'
     | '/admin/events/venue-layouts'
     | '/admin/events/venues'
     | '/admin/finance/payments'
@@ -1209,6 +1230,7 @@ export interface FileRouteTypes {
     | '/organizer/events'
     | '/organizer/marketing'
     | '/organizer/pos'
+    | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/payments/reconcile'
     | '/api/public/tickets/$ticketId.pkpass'
@@ -1284,6 +1306,7 @@ export interface FileRouteTypes {
     | '/admin/events/coupons'
     | '/admin/events/dates'
     | '/admin/events/events'
+    | '/admin/events/marketing'
     | '/admin/events/venue-layouts'
     | '/admin/events/venues'
     | '/admin/finance/payments'
@@ -1319,6 +1342,7 @@ export interface FileRouteTypes {
     | '/organizer/events/'
     | '/organizer/marketing/'
     | '/organizer/pos/'
+    | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/payments/reconcile'
     | '/api/public/tickets/$ticketId.pkpass'
@@ -1365,6 +1389,7 @@ export interface RootRouteChildren {
   ApiWidgetEventsRoute: typeof ApiWidgetEventsRoute
   CheckoutSuccessOrderIdRoute: typeof CheckoutSuccessOrderIdRoute
   CheckoutTransferOrderIdRoute: typeof CheckoutTransferOrderIdRoute
+  ApiPublicBrevoWebhookRoute: typeof ApiPublicBrevoWebhookRoute
   ApiPublicEventsByTokenRoute: typeof ApiPublicEventsByTokenRoute
   ApiPublicPaymentsReconcileRoute: typeof ApiPublicPaymentsReconcileRoute
   ApiPublicTicketsTicketIdDotpkpassRoute: typeof ApiPublicTicketsTicketIdDotpkpassRoute
@@ -1801,6 +1826,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEventsEventsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/events/marketing': {
+      id: '/admin/events/marketing'
+      path: '/events/marketing'
+      fullPath: '/admin/events/marketing'
+      preLoaderRoute: typeof AdminEventsMarketingRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/events/venue-layouts': {
       id: '/admin/events/venue-layouts'
       path: '/events/venue-layouts'
@@ -2046,6 +2078,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerPosSalesRouteImport
       parentRoute: typeof OrganizerRoute
     }
+    '/api/public/brevo/webhook': {
+      id: '/api/public/brevo/webhook'
+      path: '/api/public/brevo/webhook'
+      fullPath: '/api/public/brevo/webhook'
+      preLoaderRoute: typeof ApiPublicBrevoWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/events/by-token': {
       id: '/api/public/events/by-token'
       path: '/api/public/events/by-token'
@@ -2180,6 +2219,7 @@ interface AdminRouteChildren {
   AdminEventsCouponsRoute: typeof AdminEventsCouponsRoute
   AdminEventsDatesRoute: typeof AdminEventsDatesRoute
   AdminEventsEventsRoute: typeof AdminEventsEventsRoute
+  AdminEventsMarketingRoute: typeof AdminEventsMarketingRoute
   AdminEventsVenueLayoutsRoute: typeof AdminEventsVenueLayoutsRoute
   AdminEventsVenuesRoute: typeof AdminEventsVenuesRoute
   AdminFinancePaymentsRoute: typeof AdminFinancePaymentsRoute
@@ -2230,6 +2270,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEventsCouponsRoute: AdminEventsCouponsRoute,
   AdminEventsDatesRoute: AdminEventsDatesRoute,
   AdminEventsEventsRoute: AdminEventsEventsRoute,
+  AdminEventsMarketingRoute: AdminEventsMarketingRoute,
   AdminEventsVenueLayoutsRoute: AdminEventsVenueLayoutsRoute,
   AdminEventsVenuesRoute: AdminEventsVenuesRoute,
   AdminFinancePaymentsRoute: AdminFinancePaymentsRoute,
@@ -2359,6 +2400,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiWidgetEventsRoute: ApiWidgetEventsRoute,
   CheckoutSuccessOrderIdRoute: CheckoutSuccessOrderIdRoute,
   CheckoutTransferOrderIdRoute: CheckoutTransferOrderIdRoute,
+  ApiPublicBrevoWebhookRoute: ApiPublicBrevoWebhookRoute,
   ApiPublicEventsByTokenRoute: ApiPublicEventsByTokenRoute,
   ApiPublicPaymentsReconcileRoute: ApiPublicPaymentsReconcileRoute,
   ApiPublicTicketsTicketIdDotpkpassRoute:

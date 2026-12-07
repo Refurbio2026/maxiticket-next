@@ -27,6 +27,7 @@ export function meraniaSurove(): Merania {
     googleAds: hodnota(PROVIDER, "MERANIA_GOOGLE_ADS") || null,
     konverznaNavestie: hodnota(PROVIDER, "MERANIA_ADS_NAVESTIE") || null,
     metaPixel: hodnota(PROVIDER, "MERANIA_META_PIXEL") || null,
+    tiktokPixel: hodnota(PROVIDER, "MERANIA_TIKTOK_PIXEL") || null,
   };
 }
 
@@ -59,6 +60,7 @@ export function meraniaStav(): { pripravene: boolean; detail: string } {
     googleAds: "Google Ads ID",
     konverznaNavestie: "konverzné návestie",
     metaPixel: "Meta Pixel ID",
+    tiktokPixel: "TikTok Pixel ID",
   };
   for (const k of Object.keys(popisy) as Array<keyof Merania>) {
     if (surove[k] && !platne[k]) zle.push(popisy[k]);
@@ -79,6 +81,9 @@ export function meraniaStav(): { pripravene: boolean; detail: string } {
     platne.ga4 && "GA4",
     platne.googleAds && "Google Ads",
     platne.metaPixel && "Meta Pixel",
+    platne.tiktokPixel && "TikTok Pixel",
+    platne.metaPixel && hodnota(PROVIDER, "MERANIA_META_CAPI_TOKEN") && "Meta Conversions API",
+    platne.tiktokPixel && hodnota(PROVIDER, "MERANIA_TIKTOK_EVENTS_TOKEN") && "TikTok Events API",
   ].filter(Boolean);
 
   // Ads bez návestia je polovičná konfigurácia: meranie beží, ale nákup
@@ -111,5 +116,30 @@ export function meraniaKonfiguracia(): PolozkaKonfiguracie[] {
       "Druhá časť konverzie (za lomkou). Bez nej sa nákup do Ads nezapíše.",
     ),
     pol("MERANIA_META_PIXEL", "Meta Pixel — ID", "Len číslice, napríklad 123456789012345."),
+    polozka(PROVIDER, {
+      premenna: "MERANIA_META_CAPI_TOKEN",
+      nazov: "Meta Conversions API — prístupový token",
+      popis:
+        "Events Manager → nastavenia pixelu → Conversions API → Vygenerovať token. Server potom hlási nákupy aj vtedy, keď pixel v prehliadači zablokuje AdBlock.",
+      povinna: false,
+      tajna: true,
+    }),
+    pol(
+      "MERANIA_META_TEST_KOD",
+      "Meta — testovací kód udalostí",
+      "Len na skúšku (TEST12345 z Events Manageru → Testovať udalosti). Po overení ho zmaž, inak sa nákupy nerátajú do kampaní.",
+    ),
+    pol(
+      "MERANIA_TIKTOK_PIXEL",
+      "TikTok Pixel — ID",
+      "20 znakov, veľké písmená a číslice. TikTok Ads Manager → Assets → Events.",
+    ),
+    polozka(PROVIDER, {
+      premenna: "MERANIA_TIKTOK_EVENTS_TOKEN",
+      nazov: "TikTok Events API — prístupový token",
+      popis: "Ads Manager → Events → pixel → Settings → Generate Access Token.",
+      povinna: false,
+      tajna: true,
+    }),
   ];
 }

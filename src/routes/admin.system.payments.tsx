@@ -342,12 +342,12 @@ function PaymentGatewaysPage() {
 
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight mt-6">
-          Meracie kódy — Google a Meta
+          Marketing — meracie kódy a newsletter
         </h2>
         <p className="text-muted-foreground text-sm mt-1">
-          Analytics, Google Ads, Tag Manager a Meta Pixel pre celý web. Vkladajú sa až po tom, čo
-          návštevník prijme cookies — bez súhlasu sa nespustí nič, ani meranie návštevnosti. Nákup
-          sa hlási ako konverzia s číslom objednávky, takže obnovenie stránky s potvrdením sa
+          Analytics, Google Ads, Tag Manager, Meta a TikTok Pixel pre celý web. Vkladajú sa až po
+          tom, čo návštevník prijme cookies — bez súhlasu sa nespustí nič, ani meranie návštevnosti.
+          Nákup sa hlási ako konverzia s číslom objednávky, takže obnovenie stránky s potvrdením sa
           nepočíta druhý raz.
         </p>
         <p className="text-muted-foreground text-xs mt-2">

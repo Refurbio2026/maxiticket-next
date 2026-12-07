@@ -26,6 +26,7 @@ import { finstatKonfiguracia, finstatStav } from "./firmy/firmy.server";
 import { asistentKonfiguracia, asistentStav } from "./asistent/klient.server";
 import { ephKonfiguracia, ephStav } from "./posta/eph.server";
 import { meraniaKonfiguracia, meraniaStav } from "./merania/nastavenia.server";
+import { brevoKonfiguracia, brevoStav } from "./brevo/nastavenia.server";
 import { siteUrl } from "./site-url.server";
 import { errorMessage } from "./error-message";
 import { jePovolenaSadzba, predvolenaSadzba, zabudniSadzbu } from "./dph.server";
@@ -42,7 +43,7 @@ const ID_ASISTENTA = z.enum(["asistent"]);
 // Doručenie poštou — ePodací hárok Slovenskej pošty.
 const ID_DOPRAVY = z.enum(["posta"]);
 // Meracie kódy Google a Meta. Tajné nie sú, ale ukladajú sa rovnako.
-const ID_MERANI = z.enum(["merania"]);
+const ID_MERANI = z.enum(["merania", "brevo"]);
 const ID_SYSTEMU = z.union([
   ID_BRANY,
   ID_FAKTURACIE,
@@ -77,8 +78,14 @@ function systemNaUlozenie(provider: string): { label: string; kluce: Set<string>
   }
   if (provider === "merania") {
     return {
-      label: "Meracie kódy (Google, Meta)",
+      label: "Meracie kódy (Google, Meta, TikTok)",
       kluce: new Set(meraniaKonfiguracia().map((k) => k.premenna)),
+    };
+  }
+  if (provider === "brevo") {
+    return {
+      label: "Brevo (newsletter)",
+      kluce: new Set(brevoKonfiguracia().map((k) => k.premenna)),
     };
   }
   const system = jeFakturacia(provider) ? systemPodlaId(provider) : branaPodlaId(provider);
@@ -316,16 +323,27 @@ export const getPaymentGatewayOverview = createServerFn({ method: "POST" })
     ];
 
     const stavMerani = meraniaStav();
+    const stavBreva = await brevoStav();
+    const konfiguraciaBreva = brevoKonfiguracia();
     const konfiguraciaMerani = meraniaKonfiguracia();
     const merania: PrehladRegistra[] = [
       {
         id: "merania",
-        label: "Meracie kódy — Google a Meta",
-        hint: "Analytics, Google Ads, Tag Manager a Meta Pixel. Na web sa vkladajú až po súhlase návštevníka s cookies — bez neho sa nespustí nič.",
+        label: "Meracie kódy — Google, Meta a TikTok",
+        hint: "Analytics, Google Ads, Tag Manager, Meta Pixel a TikTok Pixel. Na web sa vkladajú až po súhlase návštevníka s cookies — bez neho sa nespustí nič. S tokenmi Conversions API / Events API hlási nákupy aj server.",
         nakonfigurovana: stavMerani.pripravene,
         stav: stavMerani.detail,
         konfiguracia: konfiguraciaMerani,
         chybaju: konfiguraciaMerani.filter((k) => k.povinna && !k.vyplnena).map((k) => k.premenna),
+      },
+      {
+        id: "brevo",
+        label: "Brevo — newsletter",
+        hint: "Odberatelia so súhlasom z pokladne sa raz za 10 minút prenesú do zvoleného zoznamu aj so segmentmi (počet nákupov, posledný nákup, kategórie a mestá podujatí). Odhlásenie sa vracia webhookom.",
+        nakonfigurovana: stavBreva.pripravene,
+        stav: stavBreva.detail,
+        konfiguracia: konfiguraciaBreva,
+        chybaju: konfiguraciaBreva.filter((k) => k.povinna && !k.vyplnena).map((k) => k.premenna),
       },
     ];
 

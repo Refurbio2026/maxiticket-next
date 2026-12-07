@@ -190,7 +190,10 @@ const groups: Group[] = [
   },
   {
     label: "Marketing",
-    items: [{ title: "Reklamné kampane", url: "/admin/marketing", icon: Megaphone }],
+    items: [
+      { title: "Reklamné kampane", url: "/admin/marketing", icon: Megaphone },
+      { title: "Marketing podujatí", url: "/admin/events/marketing", icon: Megaphone },
+    ],
   },
   {
     label: "Systém",

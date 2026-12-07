@@ -91,6 +91,23 @@ export const getOperationsHealth = createServerFn({ method: "POST" })
       });
     }
 
+    // Hlásenie nákupov do Meta / TikToku zo servera. Nie je to chyba predaja
+    // (zákazník má vstupenky), ale kampane potom ukazujú menej nákupov.
+    const { count: konverzie } = await supabaseAdmin
+      .from("conversion_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "error")
+      .gte("created_at", od);
+    if ((konverzie ?? 0) > 0) {
+      zavady.push({
+        uroven: "pozor",
+        nazov: "Nákupy sa nenahlásili Meta / TikToku",
+        detail:
+          "Predaj je v poriadku, ale reklamný systém o nákupe nevie. Najčastejšie neplatný alebo expirovaný token v Systém → Platobné brány → Merania.",
+        pocet: konverzie ?? 0,
+      });
+    }
+
     // Duplicitná platba znamená, že niekomu treba vrátiť peniaze.
     const { count: duplicitne } = await supabaseAdmin
       .from("payment_logs")
@@ -192,6 +209,21 @@ export const getOperationsHealth = createServerFn({ method: "POST" })
           order_id: r.order_id ?? null,
         });
       }
+    }
+    const { data: zleKonverzie } = await supabaseAdmin
+      .from("conversion_logs")
+      .select("created_at, detail, order_id, platform")
+      .eq("status", "error")
+      .gte("created_at", od)
+      .order("created_at", { ascending: false })
+      .limit(10);
+    for (const r of zleKonverzie || []) {
+      posledne.push({
+        kedy: r.created_at,
+        zdroj: r.platform === "meta" ? "Meta CAPI" : "TikTok Events",
+        sprava: (r.detail || "").slice(0, 300),
+        order_id: r.order_id ?? null,
+      });
     }
     posledne.sort((a, b) => b.kedy.localeCompare(a.kedy));
 

@@ -1,10 +1,10 @@
-// Vkladanie meracích kódov Google a Meta.
+// Vkladanie meracích kódov Google, Meta a TikTok.
 //
 // PRAVIDLO: kým návštevník nerozhodne, nenačíta sa ani jeden cudzí skript.
 // Nie „načítame ho v obmedzenom režime", ale vôbec nie. Pri odmietnutí
 // rovnako. Až po súhlase sa vloží to, čo danej kategórii zodpovedá:
 //   analytika → Google Analytics (gtag.js)
-//   marketing → Google Ads, Meta Pixel
+//   marketing → Google Ads, Meta Pixel, TikTok Pixel
 // Tag Manager je mimoriadny prípad: môže v sebe mať oboje, preto sa vkladá
 // až keď je povolené aspoň jedno, a Consent Mode mu povie, čo smie.
 //
@@ -22,6 +22,7 @@ import {
   gtmSkript,
   maCoMerat,
   metaSkript,
+  tiktokSkript,
   type Merania as MeraniaIds,
 } from "@/lib/merania/kody";
 import { googleConsent, smieSa, type Suhlas } from "@/lib/merania/suhlas";
@@ -77,6 +78,9 @@ export function Merania() {
 
     if (marketing && ids.metaPixel) {
       vlozSkript("meta-pixel", { kod: metaSkript(ids.metaPixel) });
+    }
+    if (marketing && ids.tiktokPixel) {
+      vlozSkript("tiktok-pixel", { kod: tiktokSkript(ids.tiktokPixel) });
     }
 
     // Keď sa rozhodnutie zmení počas návštevy (napríklad z odkazu v pätke),

@@ -29,6 +29,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getAdminOverview, getScanStatsAll } from "@/lib/admin-stats.functions";
+import { PrehladPodujati } from "@/components/stats/PrehladPodujati";
 
 export const Route = createFileRoute("/admin/")({
   component: AdminDashboard,
@@ -175,6 +176,8 @@ function AdminDashboard() {
           </Card>
         ))}
       </div>
+
+      <PrehladPodujati />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Card className="border-border/50 bg-card xl:col-span-2">

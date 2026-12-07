@@ -1,7 +1,7 @@
 // Marketing module local "database" (mock).
 // Architektúra je pripravená na neskoré napojenie na Google Ads API, Meta Marketing API, GA4 a GTM.
 
-export type Platform = "google" | "meta";
+export type Platform = "google" | "meta" | "tiktok";
 export type CampaignGoal = "sales" | "traffic" | "remarketing" | "awareness";
 export type CampaignStatus = "draft" | "active" | "paused" | "ended";
 
@@ -82,6 +82,8 @@ export type Campaign = {
   audience: CampaignAudience;
   creative: CampaignCreative;
   metrics: CampaignMetrics;
+  /** Označenie kampane v odkaze do reklamy (utm_campaign). */
+  utm_campaign?: string | null;
   created_at: string;
   auto_generated?: boolean;
 };

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -11,10 +11,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Check, Copy, Loader2, Megaphone, Plug, Rss } from "lucide-react";
+import { Check, Copy, Loader2, Megaphone, Plug, Plus, Rss } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { listCampaigns, listAdAccounts, type CampaignStatus } from "@/lib/marketing.functions";
+import {
+  listCampaigns,
+  listAdAccounts,
+  upsertCampaign,
+  type CampaignStatus,
+} from "@/lib/marketing.functions";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { OdkazDoReklamy, ZadatVydavky } from "@/components/marketing/KampanNastroje";
+import { PLATFORMY, roas, type Platforma } from "@/lib/zdroj/kampan";
+import { useEvents } from "@/hooks/use-events";
+import { errorMessage } from "@/lib/error-message";
 
 export const Route = createFileRoute("/admin/marketing")({
   head: () => ({ meta: [{ title: "Reklamné kampane · eticketo.eu Admin" }] }),
@@ -49,7 +68,10 @@ function Page() {
   const accountRows = accounts.data ?? [];
   const spend = rows.reduce((s, c) => s + c.spend_eur, 0);
   const revenue = rows.reduce((s, c) => s + c.revenue_eur, 0);
-  const budget = rows.reduce((s, c) => s + c.budget_eur, 0);
+  const nakupy = rows.reduce((s, c) => s + c.conversions, 0);
+  const celkovyRoas = roas(revenue, spend);
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: ["campaigns"] });
 
   return (
     <div className="space-y-6">
@@ -57,29 +79,37 @@ function Page() {
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight">Reklamné kampane</h1>
           <p className="text-muted-foreground mt-1">
-            Kampane všetkých organizátorov. Napojenie na Google Ads a Meta je zatiaľ evidencia —
-            čísla výkonu zadáva organizátor, API sa nevolá.
+            Kampane všetkých organizátorov. Nákupy a tržbu meria eticketo samo podľa odkazu v
+            reklame (UTM). Výdavky, zobrazenia a kliky sa prepisujú z reklamného systému — API
+            Google, Meta ani TikTok sa zatiaľ nevolá.
           </p>
         </div>
-        <Select value={status} onValueChange={(v) => setStatus(v as CampaignStatus | "all")}>
-          <SelectTrigger className="w-52">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Všetky stavy</SelectItem>
-            <SelectItem value="active">Bežiace</SelectItem>
-            <SelectItem value="paused">Pozastavené</SelectItem>
-            <SelectItem value="draft">Koncepty</SelectItem>
-            <SelectItem value="ended">Ukončené</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap gap-2">
+          <NovaKampan onSaved={refresh} />
+          <Select value={status} onValueChange={(v) => setStatus(v as CampaignStatus | "all")}>
+            <SelectTrigger className="w-52">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Všetky stavy</SelectItem>
+              <SelectItem value="active">Bežiace</SelectItem>
+              <SelectItem value="paused">Pozastavené</SelectItem>
+              <SelectItem value="draft">Koncepty</SelectItem>
+              <SelectItem value="ended">Ukončené</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <Stat label="Kampaní" value={String(rows.length)} />
-        <Stat label="Rozpočet" value={eur(budget)} />
-        <Stat label="Minuté" value={eur(spend)} />
+        <Stat label="Výdavky" value={eur(spend)} />
+        <Stat label="Nákupy z kampaní" value={String(nakupy)} />
         <Stat label="Tržby z kampaní" value={eur(revenue)} />
+        <Stat
+          label="Návratnosť (ROAS)"
+          value={celkovyRoas === null ? "—" : `${celkovyRoas.toFixed(2)}×`}
+        />
       </div>
 
       <Feedy />
@@ -138,51 +168,77 @@ function Page() {
                 <th className="px-4 py-3 font-medium">Organizátor</th>
                 <th className="px-4 py-3 font-medium">Podujatie</th>
                 <th className="px-4 py-3 font-medium">Platforma</th>
-                <th className="px-4 py-3 font-medium text-right">Rozpočet</th>
-                <th className="px-4 py-3 font-medium text-right">Minuté</th>
-                <th className="px-4 py-3 font-medium text-right">Konverzie</th>
+                <th className="px-4 py-3 font-medium text-right">Výdavky</th>
+                <th className="px-4 py-3 font-medium text-right">Nákupy</th>
+                <th className="px-4 py-3 font-medium text-right">Vstupenky</th>
+                <th className="px-4 py-3 font-medium text-right">Tržba</th>
+                <th className="px-4 py-3 font-medium text-right">ROAS</th>
                 <th className="px-4 py-3 font-medium">Stav</th>
+                <th className="px-4 py-3 font-medium" />
               </tr>
             </thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.id} className="border-b border-border/30 last:border-0">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2 font-medium">
-                      <Megaphone className="size-3.5 text-muted-foreground shrink-0" />
-                      <span className="truncate max-w-[240px]">{c.name}</span>
-                    </div>
-                    {c.auto_generated && (
-                      <div className="text-[11px] text-muted-foreground">automaticky vytvorená</div>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">
-                    {c.organizer_name || "—"}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground truncate max-w-[200px]">
-                    {c.event_title || "—"}
-                  </td>
-                  <td className="px-4 py-3 capitalize">{c.platform}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">{eur(c.budget_eur)}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
-                    {eur(c.spend_eur)}
-                  </td>
-                  <td className="px-4 py-3 text-right tabular-nums">{c.conversions}</td>
-                  <td className="px-4 py-3">
-                    <Badge
-                      variant={
-                        c.status === "active"
-                          ? "default"
-                          : c.status === "ended"
-                            ? "outline"
-                            : "secondary"
-                      }
-                      className="text-[10px]"
-                    >
-                      {STATUS_LABEL[c.status]}
-                    </Badge>
-                  </td>
-                </tr>
+                <Fragment key={c.id}>
+                  <tr className={c.utm_campaign ? "" : "border-b border-border/30 last:border-0"}>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2 font-medium">
+                        <Megaphone className="size-3.5 text-muted-foreground shrink-0" />
+                        <span className="truncate max-w-[240px]">{c.name}</span>
+                      </div>
+                      {c.auto_generated && (
+                        <div className="text-[11px] text-muted-foreground">
+                          automaticky vytvorená
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                      {c.organizer_name || "—"}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground truncate max-w-[200px]">
+                      {c.event_title || "—"}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {PLATFORMY[c.platform as Platforma] ?? c.platform}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
+                      {eur(c.spend_eur)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums">{c.conversions}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{c.tickets}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{eur(c.revenue_eur)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">
+                      {(() => {
+                        const r = roas(c.revenue_eur, c.spend_eur);
+                        return r === null ? "—" : `${r.toFixed(2)}×`;
+                      })()}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge
+                        variant={
+                          c.status === "active"
+                            ? "default"
+                            : c.status === "ended"
+                              ? "outline"
+                              : "secondary"
+                        }
+                        className="text-[10px]"
+                      >
+                        {STATUS_LABEL[c.status]}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3">
+                      <ZadatVydavky c={c} onSaved={refresh} />
+                    </td>
+                  </tr>
+                  {c.utm_campaign && (
+                    <tr className="border-b border-border/30 last:border-0">
+                      <td colSpan={11} className="px-4 pb-3 pt-0">
+                        <OdkazDoReklamy c={c} />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -299,5 +355,133 @@ function Stat({ label, value }: { label: string; value: string }) {
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="font-display text-xl font-bold mt-0.5">{value}</div>
     </Card>
+  );
+}
+
+/** Nová kampaň k podujatiu. Patrí organizátorovi podujatia, nie adminovi. */
+function NovaKampan({ onSaved }: { onSaved: () => void }) {
+  const uloz = useServerFn(upsertCampaign);
+  const { data: podujatia = [] } = useEvents({ scope: "all" });
+  const [otvorene, setOtvorene] = useState(false);
+  const [eventId, setEventId] = useState("");
+  const [platforma, setPlatforma] = useState<Platforma>("meta");
+  const [nazov, setNazov] = useState("");
+  const [rozpocet, setRozpocet] = useState("0");
+  const [utm, setUtm] = useState("");
+  const [uklada, setUklada] = useState(false);
+
+  const dnes = new Date().toISOString().slice(0, 10);
+  const ponuka = podujatia
+    .filter((e) => e.status === "published" && (e.event_date ?? "") >= dnes)
+    .sort((a, b) => (a.event_date ?? "").localeCompare(b.event_date ?? ""));
+
+  const odosli = async () => {
+    const e = ponuka.find((x) => x.id === eventId);
+    if (!e) return toast.error("Vyber podujatie.");
+    setUklada(true);
+    try {
+      await uloz({
+        data: {
+          event_id: e.id,
+          platform: platforma,
+          name: nazov.trim() || `${e.title} · ${PLATFORMY[platforma]}`,
+          budget_eur: Math.max(0, Number(rozpocet.replace(",", ".")) || 0),
+          status: "active",
+          utm_campaign: utm.trim() || null,
+        },
+      });
+      toast.success("Kampaň založená — skopíruj odkaz do reklamy.");
+      setOtvorene(false);
+      setNazov("");
+      setUtm("");
+      onSaved();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setUklada(false);
+    }
+  };
+
+  return (
+    <>
+      <Button onClick={() => setOtvorene(true)} className="gap-1.5">
+        <Plus className="size-4" /> Nová kampaň
+      </Button>
+      <Dialog open={otvorene} onOpenChange={setOtvorene}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Nová kampaň</DialogTitle>
+            <DialogDescription>
+              Po uložení dostaneš odkaz s UTM. Ten vlož do reklamy — nákupy z neho sa kampani
+              pripíšu samy.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label className="text-xs">Podujatie</Label>
+              <Select value={eventId} onValueChange={setEventId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Vyber podujatie v predaji" />
+                </SelectTrigger>
+                <SelectContent>
+                  {ponuka.map((e) => (
+                    <SelectItem key={e.id} value={e.id}>
+                      {e.title} · {e.event_date}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs">Platforma</Label>
+              <Select value={platforma} onValueChange={(v) => setPlatforma(v as Platforma)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(PLATFORMY) as Platforma[]).map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {PLATFORMY[p]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs">Názov (nepovinné)</Label>
+              <Input
+                value={nazov}
+                onChange={(e) => setNazov(e.target.value)}
+                placeholder="napr. Predpredaj – Instagram stories"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs">Rozpočet (€)</Label>
+                <Input
+                  inputMode="decimal"
+                  value={rozpocet}
+                  onChange={(e) => setRozpocet(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label className="text-xs">Označenie UTM (nepovinné)</Label>
+                <Input
+                  value={utm}
+                  onChange={(e) => setUtm(e.target.value)}
+                  placeholder="vygeneruje sa"
+                />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={odosli} disabled={uklada || !eventId}>
+              {uklada && <Loader2 className="mr-1.5 size-3.5 animate-spin" />}
+              Založiť kampaň
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

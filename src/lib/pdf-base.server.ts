@@ -31,11 +31,20 @@ type Rgb = { r: number; g: number; b: number };
  * zahodia. DejaVu pokrýva Latin Extended-A a jsPDF ho pri zápise subsetuje,
  * takže hotové PDF ostáva v desiatkach kB.
  */
-export function newDoc(format: "a4" | [number, number] = "a4"): jsPDF {
+export function newDoc(
+  format: "a4" | [number, number] = "a4",
+  orientation: "portrait" | "landscape" = "portrait",
+): jsPDF {
   // `compress` je tu kvôli tomu, že doklady sa ukladajú do databázy. Font tvorí
   // väčšinu súboru a deflate ho zrazí na zlomok — bez toho by mal každý
   // pokladničný doklad cez 150 kB.
-  const doc = new jsPDF({ unit: "mm", format, putOnlyUsedFonts: true, compress: true });
+  const doc = new jsPDF({
+    unit: "mm",
+    format,
+    orientation,
+    putOnlyUsedFonts: true,
+    compress: true,
+  });
   doc.addFileToVFS("DejaVuSans.ttf", DEJAVU_SANS_BASE64);
   doc.addFont("DejaVuSans.ttf", FONT, "normal");
   doc.setFont(FONT);
