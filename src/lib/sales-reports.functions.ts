@@ -57,43 +57,59 @@ export const salesReport = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<SalesReportResult> => {
     await assertAdmin(context.userId);
 
-    let q = supabaseAdmin
-      .from("orders")
-      .select(
-        "id, event_id, channel, total_amount, refunded_amount, paid_at, source_channel, source_paid",
-      )
-      .not("paid_at", "is", null)
-      .order("paid_at", { ascending: true })
-      .limit(5000);
-    if (data.from) q = q.gte("paid_at", `${data.from}T00:00:00`);
-    if (data.to) q = q.lte("paid_at", `${data.to}T23:59:59`);
+    // Objednávky po stranách: PostgREST vracia najviac 1000 riadkov a väčší
+    // `limit` ticho oreže — report by bez varovania ukázal menšie čísla.
+    type OrderRow = OrderRef;
+    const orderRows: OrderRow[] = [];
+    for (let od = 0; ; od += STRANA) {
+      let q = supabaseAdmin
+        .from("orders")
+        .select(
+          "id, event_id, channel, total_amount, refunded_amount, paid_at, source_channel, source_paid",
+        )
+        .not("paid_at", "is", null)
+        .order("paid_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(od, od + STRANA - 1);
+      if (data.from) q = q.gte("paid_at", `${data.from}T00:00:00`);
+      if (data.to) q = q.lte("paid_at", `${data.to}T23:59:59`);
+      const { data: strana, error } = await q;
+      if (error) throw new Error(error.message);
+      orderRows.push(...((strana || []) as OrderRow[]));
+      if (!strana || strana.length < STRANA) break;
+    }
 
-    const { data: orderRows, error } = await q;
-    if (error) throw new Error(error.message);
-
-    let orders = orderRows || [];
+    let orders = orderRows;
     const eventIds = [...new Set(orders.map((o) => o.event_id).filter(Boolean))];
 
-    const [{ data: events }, { data: tickets }] = await Promise.all([
-      eventIds.length
-        ? supabaseAdmin
-            .from("events")
-            .select("id, title, event_date, city, category, organizer_id")
-            .in("id", eventIds)
-        : Promise.resolve({ data: [] as EventRef[] }),
-      orders.length
-        ? supabaseAdmin
-            .from("tickets")
-            .select("order_id")
-            .in(
-              "order_id",
-              orders.map((o) => o.id),
-            )
-            .is("refunded_at", null)
-        : Promise.resolve({ data: [] as { order_id: string }[] }),
-    ]);
+    // `in()` ide v PostgREST cez URL — po dávkach, inak by tisíce UUID
+    // prekročili dĺžku adresy a dotaz by zlyhal.
+    const events: EventRef[] = [];
+    for (const davka of poDavkach(eventIds)) {
+      const { data: e, error } = await supabaseAdmin
+        .from("events")
+        .select("id, title, event_date, city, category, organizer_id")
+        .in("id", davka);
+      if (error) throw new Error(error.message);
+      events.push(...((e || []) as EventRef[]));
+    }
+    const tickets: { order_id: string }[] = [];
+    for (const davka of poDavkach(orders.map((o) => o.id))) {
+      for (let od = 0; ; od += STRANA) {
+        const { data: t, error } = await supabaseAdmin
+          .from("tickets")
+          .select("order_id")
+          .in("order_id", davka)
+          .is("refunded_at", null)
+          .order("id")
+          .range(od, od + STRANA - 1);
+        if (error) throw new Error(error.message);
+        tickets.push(...(t || []));
+        if (!t || t.length < STRANA) break;
+      }
+    }
 
-    const eventMap = new Map((events || []).map((e) => [e.id, e]));
+    const eventMap = new Map(events.map((e) => [e.id, e]));
 
     // Filter podľa organizátora sa dá uplatniť až tu — objednávka o ňom nevie,
     // vlastníkom je podujatie.
@@ -102,20 +118,20 @@ export const salesReport = createServerFn({ method: "POST" })
     }
 
     const organizerIds = [
-      ...new Set((events || []).map((e) => e.organizer_id).filter(Boolean)),
+      ...new Set(events.map((e) => e.organizer_id).filter(Boolean)),
     ] as string[];
-    const { data: profiles } = organizerIds.length
-      ? await supabaseAdmin
-          .from("profiles")
-          .select("id, full_name, company_name")
-          .in("id", organizerIds)
-      : { data: [] as { id: string; full_name: string | null; company_name: string | null }[] };
-    const names = new Map(
-      (profiles || []).map((p) => [p.id, p.company_name || p.full_name || "—"]),
-    );
+    const profiles: { id: string; full_name: string | null; company_name: string | null }[] = [];
+    for (const davka of poDavkach(organizerIds)) {
+      const { data: p } = await supabaseAdmin
+        .from("profiles")
+        .select("id, full_name, company_name")
+        .in("id", davka);
+      profiles.push(...(p || []));
+    }
+    const names = new Map(profiles.map((p) => [p.id, p.company_name || p.full_name || "—"]));
 
     const ticketsByOrder = new Map<string, number>();
-    for (const t of tickets || []) {
+    for (const t of tickets) {
       ticketsByOrder.set(t.order_id, (ticketsByOrder.get(t.order_id) || 0) + 1);
     }
 
@@ -237,6 +253,15 @@ function bucketOf(
         sublabel: e ? `${e.event_date} · ${e.city}` : null,
       };
   }
+}
+
+const STRANA = 1000;
+const DAVKA = 100;
+
+function poDavkach<T>(xs: T[]): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < xs.length; i += DAVKA) out.push(xs.slice(i, i + DAVKA));
+  return out;
 }
 
 function round2(n: number): number {

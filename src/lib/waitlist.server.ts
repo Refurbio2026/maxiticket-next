@@ -5,6 +5,7 @@
 // zabudnuté by znamenalo čakačku, ktorá ticho nefunguje. Namiesto toho sa
 // voľná kapacita raz za beh cronu spočíta a porovná so zoznamom.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { vsetkyStrany } from "./db-davky.server";
 import { renderEmail } from "./email-templates.server";
 import { sendMail } from "./mailer.server";
 import { siteUrl } from "./site-url.server";
@@ -38,12 +39,17 @@ async function volnaKapacita(
 export async function upovedomCakajucich(): Promise<VysledokCakacky> {
   const vysledok: VysledokCakacky = { terminov: 0, upovedomenych: 0, zlyhalo: 0 };
 
-  const { data: cakajuci } = await supabaseAdmin
-    .from("waitlist")
-    .select("id, event_id, event_date_id, email, wanted")
-    .is("notified_at", null)
-    .limit(2000);
-  if (!cakajuci || cakajuci.length === 0) return vysledok;
+  // Všetci čakajúci, nie prvých 1000 — inak by sa pri vypredanom podujatí
+  // s dlhou čakačkou ďalší ľudia nikdy nedostali na rad.
+  const cakajuci = await vsetkyStrany((od, doRiadku) =>
+    supabaseAdmin
+      .from("waitlist")
+      .select("id, event_id, event_date_id, email, wanted")
+      .is("notified_at", null)
+      .order("id")
+      .range(od, doRiadku),
+  );
+  if (cakajuci.length === 0) return vysledok;
 
   // Zoskupíme podľa termínu, nech sa kapacita počíta raz.
   const podlaTerminu = new Map<string, typeof cakajuci>();

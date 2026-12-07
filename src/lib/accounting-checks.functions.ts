@@ -9,6 +9,7 @@
 // do detailu. Žiadna z nich dáta nemení — je to diagnostika.
 import { createServerFn } from "@tanstack/react-start";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { vsetkyStrany } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type CheckSeverity = "error" | "warning";
@@ -42,24 +43,42 @@ export const runAccountingChecks = createServerFn({ method: "POST" })
   .handler(async ({ context }): Promise<AccountingCheck[]> => {
     await assertAdmin(context.userId);
 
-    const [{ data: orders }, { data: items }, { data: tickets }, { data: seats }] =
-      await Promise.all([
+    // Celé tabuľky po stranách — PostgREST vracia najviac 1000 riadkov
+    // a väčší `.limit()` ticho oreže. Pri 1014 vstupenkách by kontrola
+    // „zaplatená objednávka bez vstupeniek" hlásila objednávky, ktorých
+    // vstupenky sa len nenačítali.
+    const [orders, items, tickets, seats] = await Promise.all([
+      vsetkyStrany((od, doRiadku) =>
         supabaseAdmin
           .from("orders")
           .select(
             "id, status, channel, total_amount, discount_amount, refunded_amount, paid_at, created_at, event_id, event_date_id",
           )
-          .limit(5000),
-        supabaseAdmin.from("order_items").select("order_id, quantity, unit_price").limit(20000),
+          .order("id")
+          .range(od, doRiadku),
+      ),
+      vsetkyStrany((od, doRiadku) =>
+        supabaseAdmin
+          .from("order_items")
+          .select("id, order_id, quantity, unit_price")
+          .order("id")
+          .range(od, doRiadku),
+      ),
+      vsetkyStrany((od, doRiadku) =>
         supabaseAdmin
           .from("tickets")
           .select("id, order_id, event_id, event_date_id, qr_token, refunded_at, used_at")
-          .limit(20000),
+          .order("id")
+          .range(od, doRiadku),
+      ),
+      vsetkyStrany((od, doRiadku) =>
         supabaseAdmin
           .from("seat_inventory")
-          .select("seat_id, status, order_id, event_date_id")
-          .limit(20000),
-      ]);
+          .select("id, seat_id, status, order_id, event_date_id")
+          .order("id")
+          .range(od, doRiadku),
+      ),
+    ]);
 
     const orderList = orders || [];
     const orderById = new Map(orderList.map((o) => [o.id, o]));

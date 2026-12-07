@@ -6,6 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { vsetkyPreHodnoty } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type OrganizerTicketRow = {
@@ -80,17 +81,34 @@ export const listOrganizerTickets = createServerFn({ method: "POST" })
     const eventIds = list.map((e) => e.id);
     const organizerIds = [...new Set(list.map((e) => e.organizer_id))];
 
-    const [{ data: tickets }, { data: orders }, { data: profiles }] = await Promise.all([
-      supabaseAdmin
-        .from("tickets")
-        .select("event_id, refunded_at, used_at, order_id")
-        .in("event_id", eventIds),
-      supabaseAdmin
-        .from("orders")
-        .select("id, event_id, total_amount, refunded_amount, channel")
-        .in("event_id", eventIds)
-        .not("paid_at", "is", null),
-      supabaseAdmin.from("profiles").select("id, full_name, company_name").in("id", organizerIds),
+    // Po dávkach a stranách (db-davky.server.ts) — stovky podujatí v jednom
+    // `in()` by prekročili dĺžku URL a vstupeniek je viac než 1000.
+    const [tickets, orders, profiles] = await Promise.all([
+      vsetkyPreHodnoty(eventIds, (davka, od, doRiadku) =>
+        supabaseAdmin
+          .from("tickets")
+          .select("id, event_id, refunded_at, used_at, order_id")
+          .in("event_id", davka)
+          .order("id")
+          .range(od, doRiadku),
+      ),
+      vsetkyPreHodnoty(eventIds, (davka, od, doRiadku) =>
+        supabaseAdmin
+          .from("orders")
+          .select("id, event_id, total_amount, refunded_amount, channel")
+          .in("event_id", davka)
+          .not("paid_at", "is", null)
+          .order("id")
+          .range(od, doRiadku),
+      ),
+      vsetkyPreHodnoty(organizerIds, (davka, od, doRiadku) =>
+        supabaseAdmin
+          .from("profiles")
+          .select("id, full_name, company_name")
+          .in("id", davka)
+          .order("id")
+          .range(od, doRiadku),
+      ),
     ]);
 
     const names = new Map(

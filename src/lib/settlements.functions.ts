@@ -8,6 +8,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { round2, computeSettlementTotals } from "./settlement-math";
+import { vsetkyPreHodnoty, vsetkyStrany } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 async function assertAdmin(userId: string) {
@@ -282,13 +283,22 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
       ? await defaultCommissionRate()
       : Number(profile.commission_rate);
 
-  let eventsQuery = supabaseAdmin
-    .from("events")
-    .select("id, title, event_date")
-    .eq("organizer_id", input.organizer_id);
-  if (input.event_id) eventsQuery = eventsQuery.eq("id", input.event_id);
-  const { data: events } = await eventsQuery;
-  const eventIds = (events || []).map((e) => e.id as string);
+  // Všetko po stranách a dávkach (db-davky.server.ts) a s kontrolou chýb:
+  // tichý limit 1000 riadkov alebo zamlčaná chyba by vyrobili protokol
+  // s menšou tržbou, ktorý by sa potom zmrazil a vyplatil.
+  const events = await vsetkyStrany<{ id: string; title: string; event_date: string }>(
+    (od, doRiadku) => {
+      let q = supabaseAdmin
+        .from("events")
+        .select("id, title, event_date")
+        .eq("organizer_id", input.organizer_id)
+        .order("id")
+        .range(od, doRiadku);
+      if (input.event_id) q = q.eq("id", input.event_id);
+      return q;
+    },
+  );
+  const eventIds = events.map((e) => e.id);
 
   const empty: SettlementPreview = {
     organizer_id: input.organizer_id,
@@ -316,50 +326,62 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
 
   if (eventIds.length === 0) return empty;
 
-  const { data: orders } = await supabaseAdmin
-    .from("orders")
-    .select("id, event_id, total_amount, status, paid_at")
-    .in("event_id", eventIds)
-    .in("status", ["paid", "refunded"])
-    .gte("paid_at", from)
-    .lte("paid_at", to);
+  const orders = await vsetkyPreHodnoty(eventIds, (davka, od, doRiadku) =>
+    supabaseAdmin
+      .from("orders")
+      .select("id, event_id, total_amount, status, paid_at")
+      .in("event_id", davka)
+      .in("status", ["paid", "refunded"])
+      .gte("paid_at", from)
+      .lte("paid_at", to)
+      .order("id")
+      .range(od, doRiadku),
+  );
 
-  const orderIds = (orders || []).map((o) => o.id as string);
+  const orderIds = orders.map((o) => o.id as string);
   const ticketsByEvent = new Map<string, number>();
-  if (orderIds.length > 0) {
-    const { data: tickets } = await supabaseAdmin
+  const tickets = await vsetkyPreHodnoty(orderIds, (davka, od, doRiadku) =>
+    supabaseAdmin
       .from("tickets")
       .select("event_id, order_id")
-      .in("order_id", orderIds);
-    for (const t of tickets || []) {
-      const id = t.event_id as string;
-      ticketsByEvent.set(id, (ticketsByEvent.get(id) || 0) + 1);
-    }
+      .in("order_id", davka)
+      .order("id")
+      .range(od, doRiadku),
+  );
+  for (const t of tickets) {
+    const id = t.event_id as string;
+    ticketsByEvent.set(id, (ticketsByEvent.get(id) || 0) + 1);
   }
 
   // Refundácie berieme z `payments` (záporné sumy), aby sedeli aj čiastočné —
   // pri tých objednávka zostáva v stave `paid`.
   let refunded = 0;
   {
-    const { data: eventOrders } = await supabaseAdmin
-      .from("orders")
-      .select("id")
-      .in("event_id", eventIds);
-    const allIds = (eventOrders || []).map((o) => o.id as string);
-    if (allIds.length > 0) {
-      const { data: refunds } = await supabaseAdmin
+    const eventOrders = await vsetkyPreHodnoty(eventIds, (davka, od, doRiadku) =>
+      supabaseAdmin
+        .from("orders")
+        .select("id")
+        .in("event_id", davka)
+        .order("id")
+        .range(od, doRiadku),
+    );
+    const allIds = eventOrders.map((o) => o.id as string);
+    const refunds = await vsetkyPreHodnoty(allIds, (davka, od, doRiadku) =>
+      supabaseAdmin
         .from("payments")
-        .select("amount, created_at, order_id, status")
-        .in("order_id", allIds)
+        .select("id, amount, created_at, order_id, status")
+        .in("order_id", davka)
         .eq("status", "refunded")
         .gte("created_at", from)
-        .lte("created_at", to);
-      refunded = (refunds || []).reduce((s, r) => s + Math.abs(Number(r.amount || 0)), 0);
-    }
+        .lte("created_at", to)
+        .order("id")
+        .range(od, doRiadku),
+    );
+    refunded = refunds.reduce((s, r) => s + Math.abs(Number(r.amount || 0)), 0);
   }
 
   const byEvent = new Map<string, SettlementEventLine>();
-  for (const e of events || []) {
+  for (const e of events) {
     byEvent.set(e.id as string, {
       event_id: e.id as string,
       title: e.title as string,
@@ -370,7 +392,7 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
     });
   }
   let gross = 0;
-  for (const o of orders || []) {
+  for (const o of orders) {
     const line = byEvent.get(o.event_id as string);
     if (!line) continue;
     line.orders += 1;

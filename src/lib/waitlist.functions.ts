@@ -6,6 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { vsetkyStrany } from "./db-davky.server";
 import { ipBucket } from "./client-ip.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -103,13 +104,16 @@ export const getWaitlistSummary = createServerFn({ method: "POST" })
       }
     }
 
-    const { data: riadky } = await supabaseAdmin
-      .from("waitlist")
-      .select("wanted, notified_at, event_date_id")
-      .eq("event_id", data.event_id)
-      .limit(5000);
+    const riadky = await vsetkyStrany((od, doRiadku) =>
+      supabaseAdmin
+        .from("waitlist")
+        .select("id, wanted, notified_at, event_date_id")
+        .eq("event_id", data.event_id)
+        .order("id")
+        .range(od, doRiadku),
+    );
 
-    const caka = (riadky || []).filter((r) => !r.notified_at);
+    const caka = riadky.filter((r) => !r.notified_at);
     return {
       ludi: caka.length,
       vstupeniek: caka.reduce((s, r) => s + (r.wanted || 0), 0),

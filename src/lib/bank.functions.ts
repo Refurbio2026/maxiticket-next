@@ -13,6 +13,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { vsetkyStrany } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sparujTransakcie } from "./bank/matching.server";
 import { zapisAudit } from "./bank/audit.server";
@@ -703,9 +704,17 @@ export const bankReport = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }): Promise<BankReportRow[]> => {
     await assertAdmin(context.userId);
-    let q = supabaseAdmin.from("bank_transactions").select("booked_at, amount, status").limit(5000);
-    if (data.account_id) q = q.eq("account_id", data.account_id);
-    const { data: rows } = await q;
+    // Všetky pohyby, nie prvých 1000 — mesačný prehľad by inak ticho
+    // vynechal najnovšie mesiace.
+    const rows = await vsetkyStrany((od, doRiadku) => {
+      let q = supabaseAdmin
+        .from("bank_transactions")
+        .select("id, booked_at, amount, status")
+        .order("id")
+        .range(od, doRiadku);
+      if (data.account_id) q = q.eq("account_id", data.account_id);
+      return q;
+    });
 
     const byMonth = new Map<string, BankReportRow>();
     for (const t of rows || []) {

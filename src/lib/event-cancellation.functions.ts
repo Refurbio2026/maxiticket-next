@@ -11,6 +11,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { GatewayId } from "./payment-gateways/types";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { vsetkyStrany } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { vratPeniaze } from "./refunds.server";
 import { errorMessage } from "./error-message";
@@ -208,19 +209,24 @@ async function zaplateneObjednavky(
   eventId: string,
   eventDateId?: string | null,
 ): Promise<ObjednavkaNaZrusenie[]> {
-  let q = supabaseAdmin
-    .from("orders")
-    .select(
-      "id, total_amount, refunded_amount, customer_name, customer_email, currency, payment_provider, tickets(count)",
-    )
-    .eq("event_id", eventId)
-    .eq("status", "paid");
-  if (eventDateId) q = q.eq("event_date_id", eventDateId);
+  // Všetky strany naraz, ešte pred vracaním peňazí: `limit(2000)` PostgREST
+  // ticho orezal na 1000, takže pri väčšom podujatí by sa zvyšku zákazníkov
+  // peniaze nevrátili a nikto by sa to nedozvedel.
+  const data = await vsetkyStrany((od, doRiadku) => {
+    let q = supabaseAdmin
+      .from("orders")
+      .select(
+        "id, total_amount, refunded_amount, customer_name, customer_email, currency, payment_provider, tickets(count)",
+      )
+      .eq("event_id", eventId)
+      .eq("status", "paid")
+      .order("id")
+      .range(od, doRiadku);
+    if (eventDateId) q = q.eq("event_date_id", eventDateId);
+    return q;
+  });
 
-  const { data, error } = await q.limit(2000);
-  if (error) throw new Error(error.message);
-
-  return (data || []).map((o) => ({
+  return data.map((o) => ({
     id: o.id,
     total_amount: Number(o.total_amount),
     refunded_amount: o.refunded_amount === null ? null : Number(o.refunded_amount),

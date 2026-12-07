@@ -2,6 +2,7 @@
 // Every fn re-checks admin role via user_roles (RLS would otherwise hide rows).
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { vsetkyStrany } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -84,16 +85,26 @@ export const getAdminOverview = createServerFn({ method: "POST" })
       topRes,
       recentRes,
     ] = await Promise.all([
-      supabaseAdmin
-        .from("orders")
-        .select("total_amount, id")
-        .eq("status", "paid")
-        .gte("paid_at", startToday),
-      supabaseAdmin
-        .from("orders")
-        .select("total_amount, paid_at, id")
-        .eq("status", "paid")
-        .gte("paid_at", start7.toISOString()),
+      // Súčty cez všetky strany — PostgREST vráti najviac 1000 riadkov
+      // a dashboard by pri rušnom dni ticho ukázal menšiu tržbu.
+      vsetkyStrany((od, doRiadku) =>
+        supabaseAdmin
+          .from("orders")
+          .select("total_amount, id")
+          .eq("status", "paid")
+          .gte("paid_at", startToday)
+          .order("id")
+          .range(od, doRiadku),
+      ).then((data) => ({ data })),
+      vsetkyStrany((od, doRiadku) =>
+        supabaseAdmin
+          .from("orders")
+          .select("total_amount, paid_at, id")
+          .eq("status", "paid")
+          .gte("paid_at", start7.toISOString())
+          .order("id")
+          .range(od, doRiadku),
+      ).then((data) => ({ data })),
       supabaseAdmin
         .from("events")
         .select("id", { count: "exact", head: true })
@@ -106,12 +117,22 @@ export const getAdminOverview = createServerFn({ method: "POST" })
         .from("orders")
         .select("id", { count: "exact", head: true })
         .in("status", ["refunded"]),
-      supabaseAdmin.from("orders").select("total_amount").eq("status", "paid"),
-      supabaseAdmin
-        .from("tickets")
-        .select("event_id, events ( id, title )")
-        .is("refunded_at", null)
-        .limit(2000),
+      vsetkyStrany((od, doRiadku) =>
+        supabaseAdmin
+          .from("orders")
+          .select("id, total_amount")
+          .eq("status", "paid")
+          .order("id")
+          .range(od, doRiadku),
+      ).then((data) => ({ data })),
+      vsetkyStrany((od, doRiadku) =>
+        supabaseAdmin
+          .from("tickets")
+          .select("id, event_id, events ( id, title )")
+          .is("refunded_at", null)
+          .order("id")
+          .range(od, doRiadku),
+      ).then((data) => ({ data })),
       supabaseAdmin
         .from("orders")
         .select(
