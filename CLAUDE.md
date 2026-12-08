@@ -427,14 +427,15 @@ Pravidlá od auditu 8. 12. 2026 (migrácia `20261208130000`, trigger `settlement
   neodpočíta a stornovaný predaj sa vyplatí. `vratPeniaze()` si ho zakladá sama, storno
   z pokladne a chargeback volajú `zapisZapornuPlatbu()` z `zaporna-platba.server.ts`.
 
-### Nahrávanie súborov a limit nginx (1 MB)
+### Nahrávanie súborov a limit nginx (20 MB)
 
-nginx pred appkou nemá `client_max_body_size`, takže **telo požiadavky nad 1 MB vráti 413**
-ešte pred aplikáciou. Súbory preto neposielaj cez server funkciu ako base64 — ide to len
-do ~750 kB. Obrázky podujatí a logá idú cez `pripravNahratieObrazka` + `nahrajObrazok`
-(`lib/event-images.ts`) priamo do Supabase Storage podpísaným odkazom, rovnako materiály
-marketingu. Cez server funkciu stále idú výpis z banky (`importStatementFile`) a uloženie
-veľkej sály — tie narazia, kým sa limit v nginx nezvýši (potrebuje root).
+nginx pred appkou má od 8. 12. 2026 `client_max_body_size 20m` (predloha
+`/opt/maxiticket/deploy/eticketo-eu.conf`, nasadzuje `deploy/nasad-nginx-limit.sh` ako root).
+Predtým platil predvolený 1 MB a telo nad ním vrátilo 413 ešte pred aplikáciou — padal
+import výpisu z banky, uloženie veľkej sály aj obrázky. Súbory aj tak neposielaj cez server
+funkciu ako base64 (je o tretinu väčší a ide cez pamäť procesu): obrázky podujatí a logá idú
+cez `pripravNahratieObrazka` + `nahrajObrazok` (`lib/event-images.ts`) priamo do Supabase
+Storage podpísaným odkazom, rovnako materiály marketingu.
 
 ### Anonymné dotazy na `events` musia vymenovať stĺpce
 
