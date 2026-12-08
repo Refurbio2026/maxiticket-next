@@ -47,7 +47,7 @@ function Page() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Tržba spolu" value={fmtEur(totals.gross)} />
         <Tile label="Zatiaľ mimo protokolov" value={fmtEur(totals.unsettled)} />
         <Tile label="Na úhradu" value={fmtEur(totals.due)} accent />

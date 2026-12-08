@@ -717,7 +717,7 @@ function EventDetail() {
               <InfoTile icon={<MapPin className="size-4" />} label="Miesto" value={event.venue} />
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
               <div className="min-w-0 space-y-6">
                 {event.description && (
                   <div>

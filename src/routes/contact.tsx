@@ -70,13 +70,13 @@ function ContactPage() {
       description="Sme tu pre kupujúcich, organizátorov aj partnerov. Napíšte nám a ozveme sa."
     >
       <Toaster />
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2 p-6 md:p-8 bg-card/60 border-border/60">
           <h2 className="font-display text-2xl font-bold mb-1">Kontaktný formulár</h2>
           <p className="text-sm text-muted-foreground mb-6">
             Odpovedáme do 24 hodín v pracovných dňoch.
           </p>
-          <form onSubmit={submit} className="grid sm:grid-cols-2 gap-4">
+          <form onSubmit={submit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="name">Meno</Label>
               <Input

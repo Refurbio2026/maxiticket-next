@@ -153,7 +153,7 @@ function NewEventForCategory() {
       </div>
 
       <Card className="p-6 bg-card/60 border-border/50 space-y-4">
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2 space-y-2">
             <Label>Názov podujatia *</Label>
             <Input

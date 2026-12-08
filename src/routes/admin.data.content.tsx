@@ -306,7 +306,7 @@ function Page() {
           </DialogHeader>
           {editing && (
             <div className="space-y-4">
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Názov</Label>
                   <Input
@@ -354,7 +354,7 @@ function Page() {
                 />
               </div>
 
-              <div className="grid sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="flex items-center justify-between rounded-lg border border-border/50 p-3">
                   <Label className="cursor-pointer text-sm">Publikovať</Label>
                   <Switch

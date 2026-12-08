@@ -344,7 +344,7 @@ function ClosingPage() {
           <Receipt className="size-3.5" /> Hotovosť v zásuvke
         </div>
         {activeSession ? (
-          <div className="grid sm:grid-cols-3 gap-4 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
             <div>
               <div className="text-xs text-muted-foreground">Pokladník</div>
               <div className="font-medium">{activeSession.cashier_name}</div>

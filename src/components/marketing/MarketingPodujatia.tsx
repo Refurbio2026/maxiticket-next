@@ -219,7 +219,7 @@ export function MarketingPodujatia({ eventId }: { eventId: string }) {
   return (
     <div className="space-y-4">
       {/* Výsledky: odkiaľ prišli nákupy a ako dopadli kampane */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="p-4 bg-card/60 border-border/50">
           <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
             {t("mktEv.zdrojeNadpis")}
@@ -307,7 +307,7 @@ export function MarketingPodujatia({ eventId }: { eventId: string }) {
 
       {form && (
         <Card className="p-4 space-y-3 border-primary/30">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <Label className="text-xs">{t("mktEv.typLabel")}</Label>
               <Select value={form.typ} onValueChange={(v) => setForm({ ...form, typ: v as Typ })}>
@@ -371,7 +371,7 @@ export function MarketingPodujatia({ eventId }: { eventId: string }) {
               </div>
             </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label className="text-xs">{t("mktEv.nazovLabel")}</Label>
               <Input

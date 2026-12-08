@@ -255,7 +255,7 @@ function DevicesPage() {
             <p className="text-sm text-muted-foreground">{t("orgPosDevices.empty")}</p>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {list.map((d) => {
               const TypeIcon = TYPE_ICON[d.device_type] || Cpu;
               const ConnIcon = CONN_ICON[d.connection] || Cable;

@@ -396,7 +396,7 @@ export function EventFormDialog({
         <DialogHeader>
           <DialogTitle>{editing ? t("eventForm.titleEdit") : t("eventForm.titleNew")}</DialogTitle>
         </DialogHeader>
-        <div className="grid sm:grid-cols-2 gap-4 py-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2">
           <Field label={t("eventForm.name")} className="sm:col-span-2">
             <Input
               value={form.title}
@@ -770,7 +770,7 @@ export function EventFormDialog({
               <p className="text-[11px] text-muted-foreground">
                 {isAdmin ? t("eventForm.zonesHint") : t("eventForm.zonesHintOrganizer")}
               </p>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {zoneOptions.map((z) => (
                   <div key={z.key} className="flex items-center gap-2">
                     <span

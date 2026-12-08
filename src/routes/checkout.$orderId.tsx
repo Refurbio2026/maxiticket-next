@@ -351,7 +351,7 @@ function CheckoutPage() {
 
       <Stepper current={2} />
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-8 mt-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 mt-6">
         <div className="space-y-6">
           <div>
             <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">Pokladňa</h1>
@@ -367,7 +367,7 @@ function CheckoutPage() {
               </span>
               Kontaktné údaje
             </h2>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Meno">
                 <Input
                   autoFocus
@@ -420,7 +420,7 @@ function CheckoutPage() {
             )}
 
             {naFirmu && (
-              <div className="grid sm:grid-cols-2 gap-4 mt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                 <Field label="Názov firmy" className="sm:col-span-2">
                   <Input
                     value={firma.name}
@@ -544,7 +544,7 @@ function CheckoutPage() {
               </div>
 
               {dorucenie === "posta" && (
-                <div className="grid sm:grid-cols-2 gap-4 mt-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                   <Field label="Meno a priezvisko adresáta" className="sm:col-span-2">
                     <Input
                       value={adresa.meno}

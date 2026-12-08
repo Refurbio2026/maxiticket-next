@@ -161,7 +161,7 @@ function Page() {
             Žiadny organizátor zatiaľ nepripojil reklamný účet.
           </p>
         ) : (
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {accountRows.map((a) => (
               <div
                 key={a.id}
@@ -286,7 +286,7 @@ function Page() {
                   </tr>
                   <tr className="border-b border-border/30 last:border-0">
                     <td colSpan={12} className="px-4 pb-3 pt-0">
-                      <div className="grid gap-3 lg:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                         <KampanSuhrn c={c} />
                         <OdkazDoReklamy c={c} />
                       </div>

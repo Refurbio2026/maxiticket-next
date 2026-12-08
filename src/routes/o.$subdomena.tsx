@@ -89,7 +89,7 @@ function Page() {
 
       <main className="mx-auto max-w-7xl space-y-12 px-4 py-12">
         {(o.bio || o.website || links.length > 0) && (
-          <section className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <section className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             {o.bio && (
               <Card className="p-6 bg-card/60 border-border/50">
                 <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground/80">
@@ -147,7 +147,7 @@ function Page() {
               </p>
             </Card>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {upcoming.map((e) => (
                 <Card
                   key={e.id}
@@ -219,7 +219,7 @@ function Page() {
                   {o.cancellation_policy}
                 </p>
               )}
-              <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 text-sm text-muted-foreground sm:grid-cols-2">
                 {o.company_name && (
                   <div>
                     Organizátor: <span className="text-foreground">{o.company_name}</span>

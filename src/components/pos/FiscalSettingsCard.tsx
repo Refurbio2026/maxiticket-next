@@ -161,7 +161,7 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
         </Badge>
       </div>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Field label="Režim">
           <NativeSelect
             value={form.mode}
@@ -245,7 +245,7 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
 
       <Separator />
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Field label="URL brány poskytovateľa" className="md:col-span-2">
           <Input
             value={form.endpoint_url}

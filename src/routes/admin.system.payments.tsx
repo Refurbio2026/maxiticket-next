@@ -475,7 +475,7 @@ function BranaKarta({
 
       <Separator />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="space-y-4">
           <h3 className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">
             <KeyRound className="size-3.5" /> Prístupy
@@ -763,7 +763,7 @@ function FakturacnaKarta({
 
       <Separator />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="space-y-4">
           <h4 className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">
             <KeyRound className="size-3.5" /> Prístupy
@@ -925,7 +925,7 @@ function TransferCard() {
         <Switch checked={aktualne.enabled} onCheckedChange={(v) => uprav({ enabled: v })} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="space-y-1.5">
           <Label className="text-sm">IBAN účtu</Label>
           <Input
@@ -952,7 +952,7 @@ function TransferCard() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label className="text-sm">Pripomienka po (pracovných dňoch)</Label>
           <Input

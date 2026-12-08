@@ -136,7 +136,7 @@ ${kod}</body></html>`;
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="space-y-5 p-5">
           <div className="font-display font-semibold">Nastavenie</div>
 

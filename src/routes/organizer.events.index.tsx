@@ -122,7 +122,7 @@ function OrganizerEvents() {
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <VyberVsetky vyber={vyber} /> {t("hromadne.oznacitVsetko")}
           </label>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {events.map((e) => (
               <Card
                 key={e.id}

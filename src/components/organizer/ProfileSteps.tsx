@@ -149,7 +149,7 @@ function NahratObrazok({
 
 export function StepIdentita({ form, setForm }: Props) {
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       <Pole
         label="Verejný názov"
         hint="Pod týmto ťa uvidia kupujúci. Môže sa líšiť od obchodného mena vo faktúre."
@@ -316,7 +316,7 @@ export function StepSiete({ form, setForm }: Props) {
         Odkazy sa zobrazia na tvojom profile a v pätičke e-mailu so vstupenkou. Vyplň len tie, ktoré
         naozaj používaš — prázdne polia sa neuložia.
       </p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {LINK_PLATFORMS.map((p) => (
           <Pole key={p.key} label={p.label}>
             <Input
@@ -338,7 +338,7 @@ export function StepSiete({ form, setForm }: Props) {
 
 export function StepFirma({ form, setForm }: Props) {
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       <Pole label="Obchodné meno" hint="Presne ako v registri — ide na faktúru." wide>
         <Input
           value={form.company_name}

@@ -47,7 +47,7 @@ export function SocialneSieteAdmin() {
         Odkazy sa zobrazia ako ikony v pätke celého webu. Prázdne pole = sieť sa neukáže. Berie sa
         len https adresa na doménu danej siete.
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {(Object.keys(SIETE) as Siet[]).map((k) => (
           <div key={k}>
             <Label className="text-xs">{SIETE[k].nazov}</Label>

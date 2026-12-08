@@ -123,7 +123,7 @@ function Page() {
       </div>
 
       <Card className="p-4 bg-card/60 border-border/50">
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
           <div className="space-y-1.5">
             <Label className="text-xs">Od</Label>
             <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -166,7 +166,7 @@ function Page() {
         </div>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Čistá tržba" value={fmtEur(t?.net ?? 0)} accent />
         <Tile label="Hrubá tržba" value={fmtEur(t?.gross ?? 0)} />
         <Tile label="Refundácie" value={fmtEur(t?.refunded ?? 0)} />

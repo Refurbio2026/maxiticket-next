@@ -131,7 +131,7 @@ export function ReklamnyUcet({
           </div>
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
           <div>
             <Label className="text-xs">{t("reklamnyUcet.idUctu")}</Label>
             <Input value={id} onChange={(e) => setId(e.target.value)} placeholder={n.priklad} />

@@ -119,7 +119,7 @@ export default function Page() {
       </div>
 
       {suhrn && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Card className="p-4">
             <div className="text-muted-foreground text-xs">Podujatí</div>
             <div className="text-2xl font-semibold">{suhrn.podujati}</div>

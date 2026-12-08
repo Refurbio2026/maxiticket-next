@@ -429,7 +429,7 @@ function ScannerPage() {
               <p className="text-sm mt-3 text-muted-foreground">Načítavam podujatie…</p>
             </Card>
           ) : (
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card className="overflow-hidden border-border/60">
                 <div className="aspect-square bg-black relative">
                   <Scanner
@@ -545,7 +545,7 @@ function ScannerPage() {
           </div>
         </div>
 
-        <div className="grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-6">
           <Card className="overflow-hidden border-border/60 bg-card">
             <div className="relative aspect-square sm:aspect-video bg-black">
               {scanning ? (

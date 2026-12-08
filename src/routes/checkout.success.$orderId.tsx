@@ -338,7 +338,7 @@ function SuccessPage() {
               </Link>
             </div>
 
-            <div className="mt-10 grid sm:grid-cols-3 gap-3 print:hidden">
+            <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 print:hidden">
               <TrustItem icon={<QrCode className="size-4" />} label="QR vstupenka">
                 Ukáž QR kód pri vstupe – netreba tlačiť.
               </TrustItem>

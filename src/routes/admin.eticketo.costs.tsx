@@ -186,14 +186,14 @@ function Page() {
         </Button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Tile label="Nevyúčtované" value={fmtEur(costs.data?.open_amount ?? 0)} accent />
         <Tile label="Už vo vyúčtovaní" value={fmtEur(costs.data?.settled_amount ?? 0)} />
         <Tile label="Položiek" value={String(rows.length)} />
       </div>
 
       <Card className="p-4 bg-card/60 border-border/50">
-        <div className="grid gap-3 sm:grid-cols-2 max-w-2xl">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-2xl">
           <div className="space-y-1.5">
             <Label className="text-xs">Organizátor</Label>
             <Select value={organizer} onValueChange={setOrganizer}>

@@ -34,7 +34,7 @@ export function Organizers() {
     <section className="relative py-24 overflow-hidden">
       <div className="absolute inset-0 bg-hero opacity-40" />
       <div className="mx-auto max-w-7xl px-4 relative">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}

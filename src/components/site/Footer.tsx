@@ -53,7 +53,7 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-surface/40 pt-20 pb-10">
       <div className="mx-auto max-w-7xl px-4">
-        <div className="grid lg:grid-cols-5 gap-10">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-10">
           <div className="lg:col-span-2">
             <Link to="/" className="flex items-center gap-2">
               <Wordmark />

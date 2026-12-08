@@ -249,7 +249,7 @@ function WizardPage() {
                 </button>
               ))}
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label className="text-xs">{t("orgMktNew.customBudget")}</Label>
                 <Input
@@ -302,7 +302,7 @@ function WizardPage() {
                   .join(" · ");
               })()}
             </p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label className="text-xs">{t("kampanForm.adsManager")}</Label>
                 <Input
@@ -330,7 +330,7 @@ function WizardPage() {
             <h3 className="font-semibold flex items-center gap-2">
               <Target className="h-4 w-4 text-primary" /> {t("orgMktNew.step3Title")}
             </h3>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {GOALS.map((g) => (
                 <button
                   key={g.id}
@@ -350,7 +350,7 @@ function WizardPage() {
             <h3 className="font-semibold flex items-center gap-2">
               <Users className="h-4 w-4 text-primary" /> {t("orgMktNew.step4Title")}
             </h3>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label className="text-xs">{t("orgMktNew.labelCountry")}</Label>
                 <Select
@@ -478,7 +478,7 @@ function WizardPage() {
               </div>
             )}
 
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="space-y-1.5">
                 <Label className="text-xs">
                   {t("orgMktNew.headlines", { count: creative.headlines.length })}

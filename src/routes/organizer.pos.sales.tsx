@@ -110,8 +110,8 @@ function SalesPage() {
           </h1>
           <p className="text-muted-foreground mt-1">{t("orgPosSales.subtitle")}</p>
         </div>
-        <div className="flex gap-2">
-          <div className="relative">
+        <div className="flex flex-wrap gap-2">
+          <div className="relative min-w-0 flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               placeholder={t("orgPosSales.searchPlaceholder")}
@@ -249,7 +249,7 @@ function SalesPage() {
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">
                     {t("orgPosSales.ticketsCount", { count: saleTickets.length })}
                   </div>
-                  <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {saleTickets.map((tk, idx) => (
                       <div
                         key={tk.id}

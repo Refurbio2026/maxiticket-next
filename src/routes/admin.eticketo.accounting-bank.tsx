@@ -303,7 +303,7 @@ function Page() {
           <VyberVsetky vyber={vyberUctov} /> Označiť všetky účty
         </label>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {accounts.isLoading ? (
           <Card className="p-6 bg-card/60 border-border/50 sm:col-span-2 lg:col-span-3 text-center">
             <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
@@ -571,7 +571,7 @@ function Page() {
             </DialogDescription>
           </DialogHeader>
           {editing && (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Banka</Label>
                 <Input
@@ -753,7 +753,7 @@ function UploadCard({
         </Button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
           <Label className="text-sm">Účet</Label>
           <Select value={ucet} onValueChange={setUcet}>
@@ -1115,7 +1115,7 @@ function ZdrojeCard({
                 </Select>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label>Názov</Label>
                   <Input

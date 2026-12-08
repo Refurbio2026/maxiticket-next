@@ -123,7 +123,7 @@ function Page() {
         </Button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Na úhradu" value={fmtEur(q.data?.due_amount ?? 0)} accent />
         <Tile label="Počet výplat" value={String(q.data?.due_count ?? 0)} />
         <Tile label="Už uhradené" value={fmtEur(q.data?.paid_amount ?? 0)} />

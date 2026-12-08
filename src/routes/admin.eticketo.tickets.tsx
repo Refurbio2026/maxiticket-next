@@ -112,7 +112,7 @@ function Page() {
         </Button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Vydané vstupenky" value={String(t?.issued ?? 0)} />
         <Tile
           label="Naskenované"
@@ -124,7 +124,7 @@ function Page() {
       </div>
 
       <Card className="p-4 bg-card/60 border-border/50">
-        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_repeat(2,minmax(0,180px))_auto] md:items-end">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_repeat(2,minmax(0,180px))_auto] md:items-end [&>*]:min-w-0">
           <div className="space-y-1.5">
             <Label className="text-xs">Organizátor</Label>
             <Select value={organizer} onValueChange={setOrganizer}>

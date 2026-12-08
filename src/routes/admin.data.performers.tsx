@@ -364,7 +364,7 @@ function Page() {
           </DialogHeader>
           {editing && (
             <div className="space-y-4">
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Meno / názov</Label>
                   <Input
@@ -395,7 +395,7 @@ function Page() {
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Mesto</Label>
                   <Input

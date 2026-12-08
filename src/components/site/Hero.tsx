@@ -110,7 +110,7 @@ export function Hero() {
       <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-b from-transparent to-background" />
 
       <div className="relative mx-auto max-w-7xl px-4">
-        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
           {/* --- text --- */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}

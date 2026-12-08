@@ -188,7 +188,7 @@ function CashierSalesPage() {
               <div className="text-xs uppercase tracking-wider text-muted-foreground">
                 {t("orgPosCashierSales.sessions")}
               </div>
-              <div className="grid sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {detailSessions.map((s) => (
                   <Card key={s.id} className="p-3 bg-muted/30">
                     <div className="text-xs text-muted-foreground">

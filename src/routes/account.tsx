@@ -139,7 +139,7 @@ function AccountPage() {
         })()}
 
         {/* Stats tiles */}
-        <div className="grid sm:grid-cols-3 gap-4 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
           <Card className="p-6 bg-card/60 border-border/50">
             <Ticket className="size-6 text-primary mb-3" />
             <div className="font-semibold">{t("account.myTickets")}</div>

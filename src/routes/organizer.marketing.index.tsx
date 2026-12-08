@@ -189,7 +189,7 @@ function MarketingCenter() {
       </header>
 
       {/* KPI */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KPI icon={Euro} label={t("orgMktList.kpiSpend")} value={`€${totals.spend.toFixed(2)}`} />
         <KPI icon={TrendingUp} label="ROAS" value={`${roas.toFixed(2)}×`} accent />
         <KPI
@@ -222,7 +222,7 @@ function MarketingCenter() {
 
         {/* DASHBOARD */}
         <TabsContent value="dashboard" className="space-y-4">
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="p-5">
               <h3 className="font-semibold mb-3 flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-primary" /> {t("orgMktList.chartCampaignDev")}
@@ -267,7 +267,7 @@ function MarketingCenter() {
             {events.length === 0 ? (
               <Empty text={t("orgMktList.emptyEvents")} />
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {events.slice(0, 6).map((e) => (
                   <EventPromoCard
                     key={e.id}
@@ -743,7 +743,7 @@ function PixelForm({ initial, organizerId }: { initial: PixelSettings; organizer
         <InfoIkona className="size-4 shrink-0 mt-0.5" />
         <span>{t("orgMktList.pixelNotYet")}</span>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Field
           label="GA4 Measurement ID"
           placeholder="G-XXXXXXXXXX"

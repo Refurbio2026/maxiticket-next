@@ -63,7 +63,7 @@ function DopravaAPlatbaPage() {
           : "Vstupenky predávame elektronicky. Zaplatíš kartou alebo prevodom a vstupenku dostaneš e-mailom — žiadne poštovné, žiadne čakanie na kuriéra."
       }
     >
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Blok
           ikona={CreditCard}
           nadpis="Spôsoby platby"

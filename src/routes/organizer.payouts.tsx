@@ -149,7 +149,7 @@ function PayoutsPage() {
             </div>
           </div>
 
-          <dl className="grid gap-2 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             <Riadok nazov="Môže prijímať platby" hodnota={s.charges_enabled} />
             <Riadok nazov="Môže dostávať výplaty" hodnota={s.payouts_enabled} />
             <Riadok nazov="Údaje odoslané" hodnota={s.details_submitted} />

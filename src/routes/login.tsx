@@ -194,7 +194,7 @@ function SectionPicker() {
           Vyber sekciu eticketo.eu, do ktorej patrí tvoj účet.
         </p>
       </div>
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {(Object.keys(SECTIONS) as Section[]).map((key) => {
           const s = SECTIONS[key];
           const Icon = s.icon;

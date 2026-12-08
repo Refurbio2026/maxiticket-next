@@ -255,14 +255,14 @@ function EventsPage() {
           )}
         </div>
 
-        <div className="grid lg:grid-cols-[260px_minmax(0,1fr)] gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-8">
           <aside className="hidden lg:block">
             <Card className="p-5 bg-card/60 border-border/50 sticky top-24">{filterPanel}</Card>
           </aside>
 
           <div>
             {isLoading ? (
-              <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <Card key={i} className="h-72 animate-pulse bg-card/40 border-border/40" />
                 ))}
@@ -281,7 +281,7 @@ function EventsPage() {
                 )}
               </Card>
             ) : (
-              <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 {polozky.map((item) =>
                   item.druh === "seria" ? (
                     <KartaSerie key={item.kluc} s={item} />

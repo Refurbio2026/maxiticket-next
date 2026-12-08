@@ -480,7 +480,7 @@ function PosPage() {
       {/* ORP / eKasa card */}
       <OrpStatusCard />
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* LEFT: event + tickets */}
         <div className="lg:col-span-2 space-y-4">
           <Card className="p-5 bg-card/60 border-border/50">
@@ -804,7 +804,7 @@ function PosPage() {
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">
                     {t("orgPos.ticketsCreated", { count: saleTickets.length })}
                   </div>
-                  <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {saleTickets.map((tk, idx) => (
                       <div
                         key={tk.id}

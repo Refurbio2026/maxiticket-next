@@ -183,7 +183,7 @@ function Page() {
           <div className="flex items-center gap-2 text-sm font-semibold">
             <UserPlus className="h-4 w-4" /> 1 · Konto
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>E-mail *</Label>
               <Input
@@ -210,7 +210,7 @@ function Page() {
             Bez výplatného IBAN-u nemá vyúčtovanie kam poslať peniaze. Dnes ho nemá ani jeden
             organizátor, preto to patrí sem a nie na inú stránku.
           </p>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Firma</Label>
               <Input
