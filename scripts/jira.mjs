@@ -152,11 +152,16 @@ async function hladajJql(jql, max = 50) {
 
 /** Úloha s presne týmto názvom (v projekte, voliteľne len daného typu). */
 async function najdiPodlaNazvu(nazov, typ) {
-  const jql =
-    `project = ${jqlText(PROJEKT)} AND summary ~ ${jqlText(`"${nazov.replace(/["\\]/g, " ")}"`)}` +
-    (typ ? ` AND issuetype = ${jqlText(typ)}` : "");
+  // Typ sa porovnáva až vo výsledku: JQL `issuetype = "Epik"` nepozná
+  // preložené názvy typov a nevráti nič — dávka potom zakladala duplicitné epiky.
+  const jql = `project = ${jqlText(PROJEKT)} AND summary ~ ${jqlText(`"${nazov.replace(/["\\]/g, " ")}"`)}`;
   const vysledky = await hladajJql(jql, 100);
-  return vysledky.find((i) => i.fields.summary.trim() === nazov.trim()) ?? null;
+  return (
+    vysledky
+      .filter((i) => i.fields.summary.trim() === nazov.trim())
+      .filter((i) => !typ || i.fields.issuetype?.name === typ)
+      .sort((x, y) => Number(x.key.split("-")[1]) - Number(y.key.split("-")[1]))[0] ?? null
+  );
 }
 
 let typyCache = null;
