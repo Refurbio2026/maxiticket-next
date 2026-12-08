@@ -46,7 +46,6 @@ export const Route = createFileRoute("/admin/pos/cashiers")({
 const ALL_PERMISSIONS: { key: CashierPermission; label: string }[] = [
   { key: "sale", label: "Predaj vstupeniek" },
   { key: "void", label: "Storno predaja" },
-  { key: "refund", label: "Refundácia" },
   { key: "open_register", label: "Otvorenie pokladne" },
   { key: "close_register", label: "Uzávierka pokladne" },
   { key: "view_sales", label: "Zobrazenie tržieb" },

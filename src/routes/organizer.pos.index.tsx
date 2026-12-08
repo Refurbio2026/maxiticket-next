@@ -116,7 +116,7 @@ function PosPage() {
       const doc = await fetchReceipt({ data: { order_id: orderId, refresh: false } });
       downloadBase64(doc.filename, doc.base64);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Doklad sa nepodarilo vytvoriť");
+      toast.error(e instanceof Error ? e.message : t("posx.receiptFailed"));
     } finally {
       setReceiptBusy(false);
     }
@@ -239,7 +239,7 @@ function PosPage() {
       return;
     }
     if (!activeDate) {
-      toast.error("Podujatie nemá termín v predaji.");
+      toast.error(t("posx.noDateOnSale"));
       return;
     }
     // Platobný terminál nie je s pokladňou prepojený. Predtým „simulácia"
@@ -329,7 +329,7 @@ function PosPage() {
     try {
       await closeSession.mutateAsync({ session_id: activeSession.id });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Smenu sa nepodarilo uzavrieť");
+      toast.error(e instanceof Error ? e.message : t("posx.shiftCloseFailed"));
       return;
     }
     setActiveSessionId(null);

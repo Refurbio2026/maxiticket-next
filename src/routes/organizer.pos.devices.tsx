@@ -188,7 +188,7 @@ function DevicesPage() {
                       size="icon"
                       variant="ghost"
                       className="size-8 text-destructive"
-                      aria-label="Zmazať"
+                      aria-label={t("posx.delete")}
                       onClick={() => confirm(`${d.name}?`) && zmaz.mutate(d.id)}
                     >
                       <Trash2 className="size-4" />

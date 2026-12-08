@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Delete, LogIn, Loader2, ShieldCheck, UserCircle2, Users } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 import { verifyCashierPin } from "@/lib/pos.functions";
 import {
   usePosCashiers,
@@ -27,6 +28,7 @@ type Props = {
  * museli poslať klientovi — ten sa tak k nemu vôbec nedostane.
  */
 export function CashierLoginGate({ organizerId, onAuthed }: Props) {
+  const { t } = useI18n();
   const { data: cashiers = [], isLoading } = usePosCashiers(organizerId);
   const verifyPin = useServerFn(verifyCashierPin);
   const openSession = useOpenPosSession();
@@ -54,18 +56,18 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
   const submitPin = async (pinValue?: string) => {
     if (!selected) return;
     const value = pinValue ?? pin;
-    if (value.length < 4) return toast.error("PIN musí mať aspoň 4 znaky");
+    if (value.length < 4) return toast.error(t("posGate.pinMin"));
     setBusy(true);
     try {
       const { ok } = await verifyPin({ data: { cashier_id: selected.id, pin: value } });
       if (!ok) {
-        toast.error("Nesprávny PIN");
+        toast.error(t("posGate.pinWrong"));
         setPin("");
         return;
       }
       setStep("cash");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Overenie PIN-u zlyhalo");
+      toast.error(e instanceof Error ? e.message : t("posGate.pinFailed"));
       setPin("");
     } finally {
       setBusy(false);
@@ -96,11 +98,11 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
         pin,
         opening_cash: isFinite(cash) ? cash : 0,
       });
-      toast.success(`Vitaj, ${selected.display_name}!`);
+      toast.success(t("posGate.welcome", { name: selected.display_name }));
       setPin("");
       onAuthed(selected, session);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Pokladnicu sa nepodarilo otvoriť");
+      toast.error(e instanceof Error ? e.message : t("posGate.openFailed"));
       setStep("pin");
       setPin("");
     }
@@ -119,13 +121,10 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
       <div className="min-h-[60vh] flex items-center justify-center">
         <Card className="p-10 max-w-md text-center bg-card/70 border-dashed border-border/50">
           <Users className="size-12 text-muted-foreground mx-auto mb-4" />
-          <h2 className="font-display text-2xl font-bold">Žiadny aktívny pokladník</h2>
-          <p className="text-sm text-muted-foreground mt-2">
-            Najprv vytvor pokladníka v sekcii <strong>Pokladňa → Pokladníci</strong>. Každý
-            pokladník sa prihlasuje vlastným PIN kódom.
-          </p>
+          <h2 className="font-display text-2xl font-bold">{t("posGate.noCashierTitle")}</h2>
+          <p className="text-sm text-muted-foreground mt-2">{t("posGate.noCashierText")}</p>
           <Button asChild className="mt-6 bg-gradient-flame text-primary-foreground shadow-glow">
-            <a href="/organizer/pos/cashiers">Spravovať pokladníkov</a>
+            <a href="/organizer/pos/cashiers">{t("posGate.manageCashiers")}</a>
           </Button>
         </Card>
       </div>
@@ -139,10 +138,10 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
           <>
             <div className="text-center mb-8">
               <ShieldCheck className="size-10 text-primary mx-auto mb-3" />
-              <h2 className="font-display text-3xl font-bold tracking-tight">Vyberte pokladníka</h2>
-              <p className="text-sm text-muted-foreground mt-2">
-                Po výbere zadáte svoj PIN a otvoríte pokladnicu.
-              </p>
+              <h2 className="font-display text-3xl font-bold tracking-tight">
+                {t("posGate.pickTitle")}
+              </h2>
+              <p className="text-sm text-muted-foreground mt-2">{t("posGate.pickText")}</p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {active.map((c) => (
@@ -165,7 +164,9 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
                         {c.first_name} {c.last_name}
                       </div>
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1">
-                        {c.open_session_id ? "otvorená smena" : `${c.permissions.length} oprávnení`}
+                        {c.open_session_id
+                          ? t("posGate.openShift")
+                          : t("posGate.permCount", { count: c.permissions.length })}
                       </div>
                     </div>
                   </div>
@@ -187,14 +188,14 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
                 setStep("pick");
               }}
             >
-              <ArrowLeft className="size-4 mr-1.5" /> Späť
+              <ArrowLeft className="size-4 mr-1.5" /> {t("posGate.back")}
             </Button>
             <div className="text-center mb-6">
               <div className="size-16 rounded-full bg-gradient-flame text-primary-foreground flex items-center justify-center font-display font-bold text-xl uppercase shadow-glow mx-auto">
                 {initials(selected)}
               </div>
               <div className="font-display text-xl font-bold mt-3">{selected.display_name}</div>
-              <p className="text-xs text-muted-foreground">Zadajte PIN kód</p>
+              <p className="text-xs text-muted-foreground">{t("posGate.enterPin")}</p>
             </div>
 
             <div className="flex justify-center gap-2 mb-5" aria-live="polite">
@@ -230,7 +231,7 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
               ) : (
                 <LogIn className="size-4 mr-2" />
               )}
-              Prihlásiť
+              {t("posGate.login")}
             </Button>
           </div>
         )}
@@ -240,10 +241,10 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
             <div className="text-center mb-6">
               <UserCircle2 className="size-10 text-primary mx-auto mb-2" />
               <h2 className="font-display text-2xl font-bold">{selected.display_name}</h2>
-              <p className="text-xs text-muted-foreground">Otvorenie pokladne</p>
+              <p className="text-xs text-muted-foreground">{t("posGate.openingTitle")}</p>
             </div>
             <Label className="text-xs uppercase tracking-wider text-muted-foreground">
-              Počiatočná hotovosť v zásuvke (€)
+              {t("posGate.openingCash")}
             </Label>
             <Input
               type="number"
@@ -259,7 +260,7 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
               className="w-full mt-5 h-12 bg-gradient-flame text-primary-foreground shadow-glow"
             >
               {openSession.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Otvoriť pokladnicu
+              {t("posGate.openRegister")}
             </Button>
             <button
               onClick={() => {
@@ -268,7 +269,7 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
               }}
               className="w-full mt-3 text-xs text-muted-foreground hover:text-foreground"
             >
-              Späť
+              {t("posGate.back")}
             </button>
           </div>
         )}

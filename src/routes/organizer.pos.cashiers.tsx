@@ -13,13 +13,15 @@ import type { CashierPermission } from "@/lib/pos.functions";
 
 type Cashier = PosCashierRecord;
 
+// „refund" v ponuke nie je: pokladňa vracia peniaze len stornom (`void`),
+// samostatnú refundáciu nevie a server ho nikde nekontroluje. Hodnota ostáva
+// v enum-e kvôli pokladníkom, ktorí ju už majú uloženú.
 const ALL_PERMISSIONS: { key: CashierPermission; label: string }[] = [
-  { key: "sale", label: "Predaj vstupeniek" },
-  { key: "void", label: "Storno predaja" },
-  { key: "refund", label: "Refundácia" },
-  { key: "open_register", label: "Otvorenie pokladne" },
-  { key: "close_register", label: "Uzávierka pokladne" },
-  { key: "view_sales", label: "Zobrazenie tržieb" },
+  { key: "sale", label: "posx.perm.sale" },
+  { key: "void", label: "posx.perm.void" },
+  { key: "open_register", label: "posx.perm.open" },
+  { key: "close_register", label: "posx.perm.close" },
+  { key: "view_sales", label: "posx.perm.view" },
 ];
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -139,7 +141,7 @@ function CashiersPage() {
       setEditing(null);
       setForm(EMPTY_FORM);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo");
+      toast.error(e instanceof Error ? e.message : t("posx.saveFailed"));
     }
   };
 
@@ -148,7 +150,7 @@ function CashiersPage() {
     try {
       const res = await removeCashier.mutateAsync(c.id);
       // Pokladníka s históriou nemažeme — doklad musí vedieť, kto ho vystavil.
-      toast.success(res.deactivated ? "Pokladník deaktivovaný" : t("orgPosCashiers.deleted"));
+      toast.success(res.deactivated ? t("posx.cashierDeactivated") : t("orgPosCashiers.deleted"));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo");
     }
@@ -491,7 +493,7 @@ function CashiersPage() {
                       checked={form.permissions.includes(key)}
                       onCheckedChange={() => togglePerm(key)}
                     />
-                    <span className="text-sm">{label}</span>
+                    <span className="text-sm">{t(label)}</span>
                   </label>
                 ))}
               </div>

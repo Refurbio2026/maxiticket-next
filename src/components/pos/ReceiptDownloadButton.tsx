@@ -9,6 +9,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 import { getReceiptDocument } from "@/lib/pos-documents.functions";
 import { downloadBase64 } from "@/lib/download";
 
@@ -21,6 +22,7 @@ export function ReceiptDownloadButton({
   status?: string;
   label?: string;
 }) {
+  const { t } = useI18n();
   const fetchReceipt = useServerFn(getReceiptDocument);
   const [busy, setBusy] = useState(false);
 
@@ -32,14 +34,20 @@ export function ReceiptDownloadButton({
       });
       downloadBase64(doc.filename, doc.base64);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Doklad sa nepodarilo vytvoriť");
+      toast.error(e instanceof Error ? e.message : t("posx.receiptFailed"));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Button size="sm" variant="outline" disabled={busy} onClick={stiahni} title="Stiahnuť doklad">
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={busy}
+      onClick={stiahni}
+      title={t("posx.downloadReceipt")}
+    >
       {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
       {label && <span className="ml-1.5">{label}</span>}
     </Button>

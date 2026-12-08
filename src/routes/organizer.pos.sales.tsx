@@ -77,7 +77,7 @@ function SalesPage() {
 
   const onVoid = async (id: string) => {
     if (!session) {
-      toast.error("Storno urobí prihlásený pokladník — otvor smenu v pokladni.");
+      toast.error(t("posx.voidNeedsShift"));
       return;
     }
     const reason = prompt(t("orgPosSales.voidReasonPrompt")) || "";

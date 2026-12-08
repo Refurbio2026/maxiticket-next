@@ -129,7 +129,7 @@ function ClosingPage() {
       // Doklad podsunieme rovno — po uzávierke ho aj tak každý hľadá ako prvé.
       if (res.document_id) await stiahni(res.document_id);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Uzávierka zlyhala");
+      toast.error(e instanceof Error ? e.message : t("posx.closingFailed"));
     }
   };
 
@@ -162,7 +162,7 @@ function ClosingPage() {
       qc.invalidateQueries({ queryKey: ["pos-documents"] });
       if (result.document_id) await stiahni(result.document_id);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Uzávierku smeny sa nepodarilo uložiť");
+      toast.error(e instanceof Error ? e.message : t("posx.shiftClosingFailed"));
     }
   };
 
@@ -196,7 +196,7 @@ function ClosingPage() {
           <Button
             variant="outline"
             disabled={!documents.data?.length || !!busyDoc}
-            title={documents.data?.length ? documents.data[0].title : "Zatiaľ žiadna uzávierka"}
+            title={documents.data?.length ? documents.data[0].title : t("posx.noClosingYet")}
             onClick={() => documents.data?.[0] && stiahni(documents.data[0].id)}
           >
             <FileText className="size-4 mr-2" /> Posledná uzávierka (PDF)
@@ -312,7 +312,7 @@ function ClosingPage() {
           <FileText className="size-3.5" /> Uložené uzávierky
         </div>
         {documents.data === undefined ? (
-          <p className="text-sm text-muted-foreground">Načítavam…</p>
+          <p className="text-sm text-muted-foreground">{t("posx.loading")}</p>
         ) : documents.data.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Zatiaľ žiadna. PDF vznikne automaticky pri uzavretí dňa alebo smeny.
@@ -349,15 +349,15 @@ function ClosingPage() {
         {activeSession ? (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
             <div>
-              <div className="text-xs text-muted-foreground">Pokladník</div>
+              <div className="text-xs text-muted-foreground">{t("posx.cashier")}</div>
               <div className="font-medium">{activeSession.cashier_name}</div>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">Počiatočná hotovosť</div>
+              <div className="text-xs text-muted-foreground">{t("posx.openingCash")}</div>
               <div className="font-medium">€{activeSession.opening_cash.toFixed(2)}</div>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">Očakávaná hotovosť</div>
+              <div className="text-xs text-muted-foreground">{t("posx.expectedCash")}</div>
               <div className="font-medium">€{(preview?.expected_cash ?? 0).toFixed(2)}</div>
             </div>
           </div>
