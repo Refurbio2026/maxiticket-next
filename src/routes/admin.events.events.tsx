@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Input } from "@/components/ui/input";
 import {
   useEvents,
   useUpsertEvent,
@@ -28,6 +29,27 @@ export const Route = createFileRoute("/admin/events/events")({
   component: Page,
 });
 
+/**
+ * Filter zoznamu podľa stavu (pripomienka Lenky, 17. 11.: „hneď mi ukáž
+ * aktívne podujatia"). Aktívne = zverejnené s budúcim termínom v predaji;
+ * odohrané = zverejnené, ale bez budúceho termínu. Deň je slovenský.
+ */
+type FilterStavu = "aktivne" | "koncepty" | "odohrane" | "zrusene" | "vsetky";
+const FILTRE: { id: FilterStavu; nazov: string }[] = [
+  { id: "aktivne", nazov: "Aktívne" },
+  { id: "koncepty", nazov: "Koncepty" },
+  { id: "odohrane", nazov: "Odohrané" },
+  { id: "zrusene", nazov: "Zrušené" },
+  { id: "vsetky", nazov: "Všetky" },
+];
+const dnesBa = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
+function stavPodujatia(e: EventRecord, dnes: string): Exclude<FilterStavu, "vsetky"> {
+  if (e.status === "cancelled") return "zrusene";
+  if (e.status !== "published") return "koncepty";
+  const buduci = (e.dates ?? []).some((d) => d.status === "on_sale" && d.event_date >= dnes);
+  return buduci ? "aktivne" : "odohrane";
+}
+
 const idRiadku = (e: EventRecord) => e.id;
 
 const STAV: Record<string, string> = {
@@ -38,7 +60,32 @@ const STAV: Record<string, string> = {
 
 function Page() {
   // Admin vidí všetky podujatia vrátane konceptov (vynucuje to server podľa roly).
-  const { data: events = [] } = useEvents({ scope: "all" });
+  const { data: vsetky = [] } = useEvents({ scope: "all" });
+  const [filter, setFilter] = useState<FilterStavu>("aktivne");
+  const [hladaj, setHladaj] = useState("");
+  const dnes = dnesBa();
+  const pocty = useMemo(() => {
+    const p: Record<FilterStavu, number> = {
+      aktivne: 0,
+      koncepty: 0,
+      odohrane: 0,
+      zrusene: 0,
+      vsetky: vsetky.length,
+    };
+    for (const e of vsetky) p[stavPodujatia(e, dnes)]++;
+    return p;
+  }, [vsetky, dnes]);
+  const events = useMemo(() => {
+    const q = hladaj.trim().toLocaleLowerCase("sk");
+    return vsetky.filter(
+      (e) =>
+        (filter === "vsetky" || stavPodujatia(e, dnes) === filter) &&
+        (!q ||
+          [e.title, e.venue, e.city, e.category]
+            .filter(Boolean)
+            .some((t) => String(t).toLocaleLowerCase("sk").includes(q))),
+    );
+  }, [vsetky, filter, hladaj, dnes]);
   const upsert = useUpsertEvent();
   const del = useDeleteEvent();
   // `event: null` = zakladá sa nové podujatie.
@@ -102,11 +149,40 @@ function Page() {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap gap-1 rounded-full border border-border/50 bg-card/60 p-1">
+          {FILTRE.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFilter(f.id)}
+              className={`rounded-full px-3 py-1 text-sm transition ${
+                filter === f.id
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {f.nazov} <span className="tabular-nums opacity-70">{pocty[f.id]}</span>
+            </button>
+          ))}
+        </div>
+        <Input
+          value={hladaj}
+          onChange={(e) => setHladaj(e.target.value)}
+          placeholder="Hľadať názov, miesto, mesto…"
+          className="h-9 w-full sm:w-64"
+        />
+      </div>
+
       {events.length === 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed">
-          <div className="font-semibold">Žiadne podujatia</div>
+          <div className="font-semibold">
+            {vsetky.length === 0 ? "Žiadne podujatia" : "Filtru nevyhovuje žiadne podujatie"}
+          </div>
           <p className="text-sm text-muted-foreground mt-1">
-            Použi tlačidlo „Pridať podujatie" alebo vytvor testovacie.
+            {vsetky.length === 0
+              ? "Použi tlačidlo „Pridať podujatie“."
+              : "Skús iný stav alebo vymaž hľadaný text."}
           </p>
         </Card>
       ) : (

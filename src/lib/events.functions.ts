@@ -13,7 +13,7 @@ import { vsetkyPreHodnoty } from "./db-davky.server";
 // `scanner_token` je zdieľané tajomstvo, ktoré autorizuje skenovanie vstupeniek —
 // nesmie sa dostať do odpovede pre verejnosť. Nikdy tu nepoužívaj select("*").
 const EVENT_COLUMNS =
-  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, max_tickets_per_person, created_at, updated_at";
+  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, max_tickets_per_person, facebook_event_url, created_at, updated_at";
 
 export type EventTicketType = {
   id: string;
@@ -43,6 +43,8 @@ export type EventRecord = {
   vat_rate: number | null;
   /** Strop vstupeniek na osobu; `null` = bez vlastného stropu. */
   max_tickets_per_person: number | null;
+  /** Odkaz na Facebook udalosť; ukazuje sa na stránke podujatia. */
+  facebook_event_url: string | null;
   event_date: string;
   event_time: string;
   venue: string;
@@ -90,6 +92,7 @@ function mapEvent(
       row.max_tickets_per_person === null || row.max_tickets_per_person === undefined
         ? null
         : Number(row.max_tickets_per_person),
+    facebook_event_url: (row.facebook_event_url as string | null) ?? null,
     event_date: row.event_date as string,
     event_time: row.event_time as string,
     venue: row.venue as string,
@@ -366,6 +369,18 @@ const EventInput = z.object({
   vat_rate: z.number().nonnegative().max(100).optional().nullable(),
   /** Strop vstupeniek na jednu e-mailovú adresu; NULL = bez vlastného stropu. */
   max_tickets_per_person: z.number().int().positive().max(1000).optional().nullable(),
+  /** Len https odkaz na facebook.com / fb.me — rovnaké pravidlo stráži aj databáza. */
+  facebook_event_url: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(
+      /^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.me)\//i,
+      "Odkaz musí viesť na facebook.com.",
+    )
+    .optional()
+    .nullable()
+    .or(z.literal("").transform(() => null)),
   tickets: z.array(TicketTypeInput).max(50).default([]),
 });
 
@@ -435,6 +450,7 @@ export const upsertEvent = createServerFn({ method: "POST" })
       category: data.category,
       vat_rate: data.vat_rate ?? null,
       max_tickets_per_person: data.max_tickets_per_person ?? null,
+      facebook_event_url: data.facebook_event_url ?? null,
       venue,
       city,
       address,

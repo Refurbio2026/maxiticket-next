@@ -21,7 +21,8 @@ import { listOrganizers } from "@/lib/events.functions";
 import { POVOLENE_SADZBY, POPIS_SADZIEB } from "@/lib/dph";
 import { listEventCategories } from "@/lib/event-categories.functions";
 import { listEventGroups } from "@/lib/event-groups.functions";
-import { uploadEventImage } from "@/lib/event-images.functions";
+import { pripravNahratieObrazka } from "@/lib/event-images.functions";
+import { nahrajObrazok } from "@/lib/event-images";
 import {
   listPriceCategories,
   listLayoutZones,
@@ -60,6 +61,8 @@ export type EventFormState = {
   vat_rate: string;
   /** Prázdne = bez vlastného stropu. */
   max_per_person: string;
+  /** Odkaz na Facebook udalosť; prázdne = žiadna. */
+  facebook_event_url: string;
   group_id: string;
   /** Za koho admin podujatie zakladá; prázdne = za seba. */
   organizer_id: string;
@@ -88,7 +91,7 @@ export type EventFormState = {
   date_count: number;
 };
 
-/** Musí sedieť s bucketom `event-images` a s `uploadEventImage`. */
+/** Musí sedieť s bucketom `event-images` a s `pripravNahratieObrazka`. */
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -106,6 +109,7 @@ const blankEventForm = (mode: "admin" | "organizer"): EventFormState => ({
   category: "Koncert",
   vat_rate: "",
   max_per_person: "",
+  facebook_event_url: "",
   group_id: "",
   organizer_id: OWN_ACCOUNT,
   event_date: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
@@ -135,6 +139,7 @@ function eventToForm(e: EventRecord): EventFormState {
     category: e.category,
     vat_rate: e.vat_rate != null ? String(e.vat_rate) : "",
     max_per_person: e.max_tickets_per_person != null ? String(e.max_tickets_per_person) : "",
+    facebook_event_url: e.facebook_event_url ?? "",
     group_id: e.group_id ?? "",
     organizer_id: e.organizer_id,
     event_date: e.event_date,
@@ -235,24 +240,17 @@ export function EventFormDialog({
   });
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const uploadImage = useServerFn(uploadEventImage);
+  const pripravObrazok = useServerFn(pripravNahratieObrazka);
 
-  // Súbor posielame ako base64 — server funkcie prenášajú JSON, nie multipart.
+  // Súbor ide priamo do úložiska — cez server by ho nginx nad 1 MB odmietol.
   const onPickImage = async (file: File | undefined) => {
     if (!file) return;
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) return toast.error(t("eventForm.imageBadType"));
     if (file.size > MAX_IMAGE_BYTES) return toast.error(t("eventForm.imageTooLarge"));
     setUploading(true);
     try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("Súbor sa nepodarilo prečítať."));
-        // readAsDataURL vráti „data:<mime>;base64,<obsah>" — server chce len obsah.
-        reader.onload = () => resolve(String(reader.result).split(",", 2)[1] ?? "");
-        reader.readAsDataURL(file);
-      });
-      const res = await uploadImage({ data: { content_type: file.type, base64 } });
-      setForm((f) => ({ ...f, image_url: res.url }));
+      const url = await nahrajObrazok(pripravObrazok, file);
+      setForm((f) => ({ ...f, image_url: url }));
       toast.success(t("eventForm.imageUploaded"));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("eventForm.imageFailed"));
@@ -349,6 +347,7 @@ export function EventFormDialog({
         vat_rate: form.vat_rate.trim() === "" ? null : Number(form.vat_rate),
         max_tickets_per_person:
           form.max_per_person.trim() === "" ? null : Number(form.max_per_person),
+        facebook_event_url: form.facebook_event_url.trim() || null,
         group_id: form.group_id || null,
         event_date: form.event_date,
         event_time: form.event_time,
@@ -456,6 +455,17 @@ export function EventFormDialog({
               Koľko vstupeniek smie jedna e-mailová adresa kúpiť na toto podujatie dokopy, nielen v
               jednej objednávke. Pri vypredaných podujatiach to je hlavná brzda prekupníkov.
               Naprázdno platí len bežný strop 20 kusov na objednávku.
+            </p>
+          </Field>
+          <Field label={t("eventForm.facebookEvent")}>
+            <Input
+              type="url"
+              value={form.facebook_event_url}
+              onChange={(e) => setForm({ ...form, facebook_event_url: e.target.value })}
+              placeholder="https://www.facebook.com/events/…"
+            />
+            <p className="text-[11px] text-muted-foreground mt-1">
+              {t("eventForm.facebookEventHint")}
             </p>
           </Field>
           <Field label={t("eventForm.group")}>

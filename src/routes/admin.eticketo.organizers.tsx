@@ -174,6 +174,7 @@ function Page() {
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 font-medium">Organizátor</th>
+                <th className="px-4 py-3 font-medium">Kontakt</th>
                 <th className="px-4 py-3 font-medium">IČO / DIČ</th>
                 <th className="px-4 py-3 font-medium">Výplatný účet</th>
                 <th className="px-4 py-3 font-medium text-right">Provízia</th>
@@ -186,14 +187,14 @@ function Page() {
             <tbody>
               {organizers.isLoading && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={9} className="px-4 py-10 text-center text-muted-foreground">
                     <Loader2 className="mx-auto size-5 animate-spin" />
                   </td>
                 </tr>
               )}
               {!organizers.isLoading && rows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
+                  <td colSpan={9} className="px-4 py-10 text-center text-muted-foreground">
                     Zatiaľ žiadny organizátor. Rolu prideľuješ v sekcii Používatelia.
                   </td>
                 </tr>
@@ -203,6 +204,23 @@ function Page() {
                   <td className="px-4 py-3">
                     <div className="font-medium">{o.company_name || o.full_name || "—"}</div>
                     <div className="text-xs text-muted-foreground">{o.email}</div>
+                  </td>
+                  {/* Telefón a adresa sa dali vyplniť, ale v zozname chýbali
+                      (pripomienka Lenky, 17. 11.). */}
+                  <td className="px-4 py-3 text-xs">
+                    {o.phone ? (
+                      <a href={`tel:${o.phone.replace(/\s+/g, "")}`} className="hover:underline">
+                        {o.phone}
+                      </a>
+                    ) : (
+                      <span className="text-muted-foreground">bez telefónu</span>
+                    )}
+                    <div
+                      className="max-w-[16rem] truncate text-muted-foreground"
+                      title={o.billing_address ?? ""}
+                    >
+                      {o.billing_address || "bez adresy"}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {o.ico || "—"}

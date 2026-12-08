@@ -38,6 +38,11 @@ import {
   VyberVsetky,
 } from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
+import {
+  KATEGORIE_NAKLADOV,
+  nazovKategorie,
+  type KategoriaNakladu,
+} from "@/lib/kategorie-nakladov";
 
 export const Route = createFileRoute("/admin/eticketo/costs")({
   head: () => ({ meta: [{ title: "Náklady organizátorov · eticketo.eu Admin" }] }),
@@ -58,6 +63,8 @@ type Form = {
   organizer_id: string;
   event_id: string;
   title: string;
+  /** Kľúč kategórie; prázdne = nezaradené. */
+  category: string;
   amount: string;
   cost_date: string;
   note: string;
@@ -69,6 +76,7 @@ const emptyForm = (): Form => ({
   organizer_id: "",
   event_id: "",
   title: "",
+  category: "",
   amount: "",
   cost_date: today(),
   note: "",
@@ -85,15 +93,17 @@ function Page() {
 
   const [organizer, setOrganizer] = useState("all");
   const [state, setState] = useState("all");
+  const [kategoria, setKategoria] = useState("all");
   const [editing, setEditing] = useState<Form | null>(null);
 
   const costs = useQuery({
-    queryKey: ["organizer-costs", organizer, state],
+    queryKey: ["organizer-costs", organizer, state, kategoria],
     queryFn: () =>
       fetchCosts({
         data: {
           organizer_id: organizer === "all" ? null : organizer,
           state: state as "all" | "open" | "settled",
+          category: kategoria === "all" ? null : kategoria,
         },
       }),
   });
@@ -124,6 +134,7 @@ function Page() {
           organizer_id: f.organizer_id,
           event_id: f.event_id || null,
           title: f.title,
+          category: (f.category || null) as KategoriaNakladu | null,
           amount: Number(f.amount.replace(",", ".")),
           cost_date: f.cost_date,
           note: f.note || null,
@@ -154,6 +165,7 @@ function Page() {
     organizer_id: c.organizer_id,
     event_id: c.event_id ?? "",
     title: c.title,
+    category: c.category ?? "",
     amount: c.amount.toFixed(2),
     cost_date: c.cost_date,
     note: c.note ?? "",
@@ -193,7 +205,7 @@ function Page() {
       </div>
 
       <Card className="p-4 bg-card/60 border-border/50">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-2xl">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 max-w-3xl">
           <div className="space-y-1.5">
             <Label className="text-xs">Organizátor</Label>
             <Select value={organizer} onValueChange={setOrganizer}>
@@ -225,7 +237,43 @@ function Page() {
               </SelectContent>
             </Select>
           </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs">Kategória</Label>
+            <Select value={kategoria} onValueChange={setKategoria}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Všetky kategórie</SelectItem>
+                {Object.entries(KATEGORIE_NAKLADOV).map(([k, n]) => (
+                  <SelectItem key={k} value={k}>
+                    {n}
+                  </SelectItem>
+                ))}
+                <SelectItem value="none">Nezaradené</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
+        {/* Súčet podľa kategórií za to, čo je práve vo filtri. */}
+        {rows.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2 text-xs">
+            {Object.entries(
+              rows.reduce<Record<string, number>>((a, c) => {
+                const k = c.category ?? "";
+                a[k] = (a[k] ?? 0) + c.amount;
+                return a;
+              }, {}),
+            )
+              .sort((a, b) => b[1] - a[1])
+              .map(([k, suma]) => (
+                <span key={k} className="rounded-full border border-border/50 px-2.5 py-1">
+                  {nazovKategorie(k || null)}:{" "}
+                  <span className="font-semibold tabular-nums">{fmtEur(suma)}</span>
+                </span>
+              ))}
+          </div>
+        )}
       </Card>
 
       <Card className="bg-card/60 border-border/50 overflow-x-auto">
@@ -251,6 +299,7 @@ function Page() {
                 <th className="text-left p-3">Dátum</th>
                 <th className="text-left p-3">Organizátor</th>
                 <th className="text-left p-3">Položka</th>
+                <th className="text-left p-3">Kategória</th>
                 <th className="text-left p-3">Podujatie</th>
                 <th className="text-right p-3">Suma</th>
                 <th className="text-left p-3">Stav</th>
@@ -269,6 +318,13 @@ function Page() {
                     <div>{c.title}</div>
                     {c.note && (
                       <div className="text-xs text-muted-foreground line-clamp-2">{c.note}</div>
+                    )}
+                  </td>
+                  <td className="p-3 whitespace-nowrap text-xs">
+                    {c.category ? (
+                      nazovKategorie(c.category)
+                    ) : (
+                      <span className="text-muted-foreground">nezaradené</span>
                     )}
                   </td>
                   <td className="p-3 text-muted-foreground max-w-[200px] truncate">
@@ -326,6 +382,7 @@ function Page() {
             { nazov: "Dátum", hodnota: (c) => c.cost_date },
             { nazov: "Organizátor", hodnota: (c) => c.organizer_name },
             { nazov: "Položka", hodnota: (c) => c.title },
+            { nazov: "Kategória", hodnota: (c) => nazovKategorie(c.category) },
             { nazov: "Poznámka", hodnota: (c) => c.note },
             { nazov: "Podujatie", hodnota: (c) => c.event_title ?? "všetky" },
             { nazov: "Suma", hodnota: (c) => c.amount },
@@ -381,6 +438,26 @@ function Page() {
                   value={editing.title}
                   onChange={(e) => setEditing({ ...editing, title: e.target.value })}
                 />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Kategória</Label>
+                <Select
+                  value={editing.category || "none"}
+                  onValueChange={(v) => setEditing({ ...editing, category: v === "none" ? "" : v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">— nezaradené —</SelectItem>
+                    {Object.entries(KATEGORIE_NAKLADOV).map(([k, n]) => (
+                      <SelectItem key={k} value={k}>
+                        {n}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="grid grid-cols-2 gap-4">

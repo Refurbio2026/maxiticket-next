@@ -173,6 +173,7 @@ function Page() {
                     {v.default_layout_name ? (
                       <Link
                         to="/admin/events/venue-layouts"
+                        search={{ sala: v.default_layout_id ?? undefined }}
                         className="inline-flex items-center gap-1.5 text-primary hover:underline"
                       >
                         <LayoutGrid className="size-3.5" />

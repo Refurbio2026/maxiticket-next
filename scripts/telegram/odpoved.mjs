@@ -3,6 +3,8 @@
 //
 //   node scripts/telegram/odpoved.mjs <chat_id> <message_id> "text odpovede"
 //   echo "text" | node scripts/telegram/odpoved.mjs <chat_id> <message_id> -
+//   message_id 0 = samostatná správa (nie odpoveď) — napr. súhrn k starším
+//   správam, ktoré bot nikdy nedostal a nepozná ich číslo.
 //
 // Pridá podpis „— Odpoveď od AI agenta eTicketo" a pošle ako odpoveď
 // (reply_parameters). Do nespárovanej skupiny nepošle nič. Odoslaná správa
@@ -14,7 +16,7 @@ const PODPIS = "— Odpoveď od AI agenta eTicketo";
 const [chatArg, msgArg, textArg] = process.argv.slice(2);
 const chatId = Number(chatArg);
 const messageId = Number(msgArg);
-if (!Number.isInteger(chatId) || !Number.isInteger(messageId) || !textArg) {
+if (!Number.isInteger(chatId) || !Number.isInteger(messageId) || messageId < 0 || !textArg) {
   console.error('Použitie: odpoved.mjs <chat_id> <message_id> "text" | -');
   process.exit(2);
 }
@@ -34,7 +36,9 @@ if (!skupina) throw new Error(`Skupina ${chatId} nie je spárovaná — neposiel
 const odoslana = await tg("sendMessage", {
   chat_id: chatId,
   text,
-  reply_parameters: { message_id: messageId, allow_sending_without_reply: false },
+  ...(messageId > 0
+    ? { reply_parameters: { message_id: messageId, allow_sending_without_reply: false } }
+    : {}),
   link_preview_options: { is_disabled: true },
 });
 
@@ -47,7 +51,9 @@ const { error } = await sb.from("telegram_skupiny_spravy").insert({
   je_bot: true,
   text,
   odoslana_at: new Date(odoslana.date * 1000).toISOString(),
-  odpoved_na_message_id: messageId,
+  odpoved_na_message_id: messageId || null,
 });
 if (error) console.error(`Odoslané, ale nezapísané do histórie: ${error.message}`);
-console.log(`Odoslané: ${chatId}/${odoslana.message_id} (odpoveď na ${messageId})`);
+console.log(
+  `Odoslané: ${chatId}/${odoslana.message_id}${messageId ? ` (odpoveď na ${messageId})` : ""}`,
+);

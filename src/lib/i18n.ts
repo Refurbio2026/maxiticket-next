@@ -89,6 +89,13 @@ const sk: Dict = {
   "prehlad.zleObdobie": "Začiatok obdobia musí byť pred jeho koncom.",
   "prehlad.dalsie": "Zobraziť ďalších {{n}}",
   "prehlad.menej": "Zobraziť menej",
+  "eventForm.facebookEvent": "Facebook udalosť",
+  "eventForm.facebookEventHint":
+    "Odkaz na udalosť na Facebooku. Na stránke podujatia sa ukáže ako „Udalosť na Facebooku“.",
+  "prehlad.slabyPredaj": "Slabý predaj",
+  "prehlad.slabyPredajTip": "Do termínu {{dni}} dní a predaných menej ako 30 % miest",
+  "prehlad.slabyPredajSuhrn":
+    "Slabý predaj: {{n}} podujatí do 14 dní má predaných menej ako 30 % miest.",
   "posGate.pinMin": "PIN musí mať aspoň 4 číslice",
   "posGate.pinWrong": "Nesprávny PIN",
   "posGate.pinFailed": "Overenie PIN-u zlyhalo",
@@ -418,6 +425,13 @@ const en: Dict = {
   "prehlad.zleObdobie": "The period must start before it ends.",
   "prehlad.dalsie": "Show {{n}} more",
   "prehlad.menej": "Show less",
+  "eventForm.facebookEvent": "Facebook event",
+  "eventForm.facebookEventHint":
+    "Link to the Facebook event. Shown on the event page as “Event on Facebook”.",
+  "prehlad.slabyPredaj": "Weak sales",
+  "prehlad.slabyPredajTip": "{{dni}} days to go and under 30% sold",
+  "prehlad.slabyPredajSuhrn":
+    "Weak sales: {{n}} events within 14 days have sold under 30% of capacity.",
   "posGate.pinMin": "PIN must have at least 4 digits",
   "posGate.pinWrong": "Incorrect PIN",
   "posGate.pinFailed": "PIN verification failed",
@@ -751,6 +765,13 @@ const de: Dict = {
   "prehlad.zleObdobie": "Der Zeitraum muss vor seinem Ende beginnen.",
   "prehlad.dalsie": "{{n}} weitere anzeigen",
   "prehlad.menej": "Weniger anzeigen",
+  "eventForm.facebookEvent": "Facebook-Veranstaltung",
+  "eventForm.facebookEventHint":
+    "Link zur Facebook-Veranstaltung. Wird auf der Veranstaltungsseite als „Veranstaltung auf Facebook“ angezeigt.",
+  "prehlad.slabyPredaj": "Schwacher Verkauf",
+  "prehlad.slabyPredajTip": "Noch {{dni}} Tage und unter 30 % verkauft",
+  "prehlad.slabyPredajSuhrn":
+    "Schwacher Verkauf: {{n}} Veranstaltungen in den nächsten 14 Tagen haben unter 30 % verkauft.",
   "posGate.pinMin": "Die PIN muss mindestens 4 Ziffern haben",
   "posGate.pinWrong": "Falsche PIN",
   "posGate.pinFailed": "PIN-Prüfung fehlgeschlagen",
@@ -1086,6 +1107,12 @@ const hu: Dict = {
   "prehlad.zleObdobie": "Az időszak kezdete nem lehet a vége után.",
   "prehlad.dalsie": "További {{n}} megjelenítése",
   "prehlad.menej": "Kevesebb",
+  "eventForm.facebookEvent": "Facebook-esemény",
+  "eventForm.facebookEventHint":
+    "Link a Facebook-eseményhez. Az esemény oldalán „Esemény a Facebookon” néven jelenik meg.",
+  "prehlad.slabyPredaj": "Gyenge eladás",
+  "prehlad.slabyPredajTip": "Még {{dni}} nap, és 30% alatt kelt el",
+  "prehlad.slabyPredajSuhrn": "Gyenge eladás: {{n}} esemény 14 napon belül 30% alatt adott el.",
   "posGate.pinMin": "A PIN-kódnak legalább 4 számjegyből kell állnia",
   "posGate.pinWrong": "Hibás PIN-kód",
   "posGate.pinFailed": "A PIN-kód ellenőrzése nem sikerült",

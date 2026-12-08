@@ -6,6 +6,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { KATEGORIE_NAKLADOV, type KategoriaNakladu } from "./kategorie-nakladov";
 
 export type OrganizerCost = {
   id: string;
@@ -17,6 +18,8 @@ export type OrganizerCost = {
   /** Zahrnutý do protokolu = už sa nedá meniť ani znovu odpočítať. */
   settled: boolean;
   title: string;
+  /** Kľúč z `KATEGORIE_NAKLADOV`; null = nezaradené. */
+  category: string | null;
   amount: number;
   cost_date: string;
   note: string | null;
@@ -48,6 +51,8 @@ export const listOrganizerCosts = createServerFn({ method: "POST" })
         organizer_id: z.string().uuid().optional().nullable(),
         /** `open` = ešte nezahrnuté do protokolu. */
         state: z.enum(["all", "open", "settled"]).default("all"),
+        /** Kľúč kategórie, `none` = nezaradené; prázdne = všetky. */
+        category: z.string().max(40).optional().nullable(),
         limit: z.number().int().min(1).max(500).default(300),
       })
       .parse(input ?? {}),
@@ -58,11 +63,13 @@ export const listOrganizerCosts = createServerFn({ method: "POST" })
     let q = supabaseAdmin
       .from("organizer_costs")
       .select(
-        "id, organizer_id, event_id, settlement_id, title, amount, cost_date, note, created_at",
+        "id, organizer_id, event_id, settlement_id, title, category, amount, cost_date, note, created_at",
       )
       .order("cost_date", { ascending: false })
       .limit(data.limit);
     if (data.organizer_id) q = q.eq("organizer_id", data.organizer_id);
+    if (data.category === "none") q = q.is("category", null);
+    else if (data.category) q = q.eq("category", data.category);
     if (data.state === "open") q = q.is("settlement_id", null);
     if (data.state === "settled") q = q.not("settlement_id", "is", null);
 
@@ -101,6 +108,7 @@ export const listOrganizerCosts = createServerFn({ method: "POST" })
       settlement_id: c.settlement_id,
       settled: !!c.settlement_id,
       title: c.title,
+      category: c.category ?? null,
       amount: Number(c.amount || 0),
       cost_date: c.cost_date,
       note: c.note,
@@ -119,6 +127,10 @@ const CostInput = z.object({
   organizer_id: z.string().uuid(),
   event_id: z.string().uuid().optional().nullable(),
   title: z.string().min(1).max(200),
+  category: z
+    .enum(Object.keys(KATEGORIE_NAKLADOV) as [KategoriaNakladu, ...KategoriaNakladu[]])
+    .optional()
+    .nullable(),
   amount: z.number().positive().max(1_000_000),
   cost_date: z.string().min(8),
   note: z.string().max(2000).optional().nullable(),
@@ -135,6 +147,7 @@ export const upsertOrganizerCost = createServerFn({ method: "POST" })
       organizer_id: data.organizer_id,
       event_id: data.event_id || null,
       title: data.title.trim(),
+      category: data.category ?? null,
       amount: data.amount,
       cost_date: data.cost_date,
       note: data.note?.trim() || null,

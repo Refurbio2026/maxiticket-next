@@ -43,6 +43,7 @@ import {
 import {
   Calendar,
   MapPin,
+  Facebook,
   ArrowLeft,
   Ticket,
   Minus,
@@ -686,6 +687,16 @@ function EventDetail() {
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin className="size-4" /> {event.venue}, {event.city}
                   </span>
+                  {event.facebook_event_url && (
+                    <a
+                      href={event.facebook_event_url}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"
+                    >
+                      <Facebook className="size-4" /> Udalosť na Facebooku
+                    </a>
+                  )}
                 </div>
               </div>
             </div>

@@ -32,6 +32,10 @@ const SeatingEditor = lazy(() =>
 
 export const Route = createFileRoute("/admin/events/venue-layouts")({
   head: () => ({ meta: [{ title: "Editor hál · eticketo.eu Admin" }] }),
+  // `?sala=<id>` otvorí rovno konkrétnu sálu (odkaz z Miest konania). Bez
+  // neho sa otvárala prvá v zozname a predvolená sála miesta „viedla na zlú".
+  validateSearch: (s: Record<string, unknown>): { sala?: string } =>
+    typeof s.sala === "string" && /^[0-9a-f-]{36}$/i.test(s.sala) ? { sala: s.sala } : {},
   component: VenueLayoutsPage,
 });
 
@@ -39,7 +43,11 @@ const idRiadku = (l: LayoutSummary) => l.id;
 
 function VenueLayoutsPage() {
   const [mounted, setMounted] = useState(false);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const { sala } = Route.useSearch();
+  const [activeId, setActiveId] = useState<string | null>(sala ?? null);
+  useEffect(() => {
+    if (sala) setActiveId(sala);
+  }, [sala]);
 
   const { data: layouts = [], isLoading } = useLayouts();
   const upsert = useUpsertLayout();

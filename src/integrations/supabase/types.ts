@@ -54,6 +54,7 @@ export type Database = {
       };
       events: {
         Row: {
+          facebook_event_url: string | null;
           address: string | null;
           base_price: number | null;
           cancel_reason: string | null;
@@ -84,6 +85,7 @@ export type Database = {
           vip_price: number | null;
         };
         Insert: {
+          facebook_event_url?: string | null;
           address?: string | null;
           base_price?: number | null;
           cancel_reason?: string | null;
@@ -114,6 +116,7 @@ export type Database = {
           vip_price?: number | null;
         };
         Update: {
+          facebook_event_url?: string | null;
           address?: string | null;
           base_price?: number | null;
           cancel_reason?: string | null;
@@ -2913,6 +2916,7 @@ export type Database = {
       };
       organizer_costs: {
         Row: {
+          category: string | null;
           amount: number;
           cost_date: string;
           created_at: string;
@@ -2926,6 +2930,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          category?: string | null;
           amount: number;
           cost_date?: string;
           created_at?: string;
@@ -2939,6 +2944,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          category?: string | null;
           amount?: number;
           cost_date?: string;
           created_at?: string;

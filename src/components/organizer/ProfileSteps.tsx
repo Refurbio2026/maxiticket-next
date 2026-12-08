@@ -22,7 +22,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { uploadEventImage } from "@/lib/event-images.functions";
+import { pripravNahratieObrazka } from "@/lib/event-images.functions";
+import { nahrajObrazok } from "@/lib/event-images";
 import { checkSubdomain } from "@/lib/organizers.functions";
 import type { ProfileForm } from "@/lib/organizer-profile-form";
 import {
@@ -33,7 +34,7 @@ import {
 } from "@/lib/organizer-profile";
 import { chybaSubdomeny, navrhSubdomeny } from "@/lib/subdomena";
 
-/** Musí sedieť s bucketom `event-images` a s `uploadEventImage`. */
+/** Musí sedieť s bucketom `event-images` a s `pripravNahratieObrazka`. */
 const POVOLENE_TYPY = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 const MAX_BAJTOV = 5 * 1024 * 1024;
 
@@ -76,9 +77,9 @@ function NahratObrazok({
 }) {
   const [nahravam, setNahravam] = useState(false);
   const vstup = useRef<HTMLInputElement>(null);
-  const nahraj = useServerFn(uploadEventImage);
+  const priprav = useServerFn(pripravNahratieObrazka);
 
-  // Súbor ide ako base64 — server funkcie prenášajú JSON, nie multipart.
+  // Súbor ide priamo do úložiska — cez server by ho nginx nad 1 MB odmietol.
   const vyber = async (file: File | undefined) => {
     if (!file) return;
     if (!POVOLENE_TYPY.includes(file.type))
@@ -86,14 +87,7 @@ function NahratObrazok({
     if (file.size > MAX_BAJTOV) return toast.error("Obrázok má viac ako 5 MB.");
     setNahravam(true);
     try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("Súbor sa nepodarilo prečítať."));
-        reader.onload = () => resolve(String(reader.result).split(",", 2)[1] ?? "");
-        reader.readAsDataURL(file);
-      });
-      const res = await nahraj({ data: { content_type: file.type, base64 } });
-      onZmena(res.url);
+      onZmena(await nahrajObrazok(priprav, file));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Nahrávanie zlyhalo.");
     } finally {

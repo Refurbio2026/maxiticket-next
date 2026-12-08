@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { FileSpreadsheet, FileText, Loader2, ImageOff } from "lucide-react";
+import { AlertTriangle, FileSpreadsheet, FileText, Loader2, ImageOff } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/hooks/use-i18n";
 import { downloadBase64 } from "@/lib/download";
 import { errorMessage } from "@/lib/error-message";
+import { slabyPredaj } from "@/lib/slaby-predaj";
 import {
   exportPrehladuPodujati,
   prehladPodujati,
@@ -91,6 +92,7 @@ function Riadok({
 }) {
   const { t } = useI18n();
   const pct = e.obsadenost === null ? null : Math.round(e.obsadenost * 100);
+  const slaby = slabyPredaj(e, dnes());
   const termin =
     e.pocet_terminov > 1
       ? `${datum(e.prvy_termin)} – ${datum(e.posledny_termin)} · ${t("prehlad.terminov", { n: e.pocet_terminov })}`
@@ -108,7 +110,18 @@ function Riadok({
           )}
         </div>
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium">{e.title}</div>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-medium">{e.title}</span>
+            {slaby && (
+              <span
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400"
+                title={t("prehlad.slabyPredajTip", { dni: slaby.dni })}
+              >
+                <AlertTriangle className="h-3 w-3" />
+                {t("prehlad.slabyPredaj")}
+              </span>
+            )}
+          </div>
           <div className="truncate text-xs text-muted-foreground">{termin}</div>
           <div className="truncate text-xs text-muted-foreground">
             {[e.venue, e.city].filter(Boolean).join(", ")}
@@ -313,6 +326,15 @@ export function PrehladPodujati({ organizerId }: { organizerId?: string | null }
           </div>
         ) : (
           <>
+            {(() => {
+              const n = zoznam.filter((e) => slabyPredaj(e, dnes())).length;
+              return n > 0 ? (
+                <div className="mb-3 flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  {t("prehlad.slabyPredajSuhrn", { n })}
+                </div>
+              ) : null;
+            })()}
             <div className="divide-y divide-border/30">
               {zobrazene.map((e) => (
                 <Riadok
