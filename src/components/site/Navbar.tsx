@@ -1,183 +1,378 @@
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+// Horná lišta verejného webu — plávajúca kapsula.
+//
+// Podujatia a Mestá majú rozbaľovaciu ponuku (na počítači pri prejdení
+// myšou aj pri focuse z klávesnice), ich názov je zároveň odkaz na katalóg.
+// Mestá predtým viedli na `/#cities`, kotvu, ktorá na úvodnej stránke už
+// neexistovala — klik nerobil nič. Teraz sa mestá a žánre skladajú z toho,
+// čo je naozaj v predaji (rovnaký dotaz ako katalóg, takže sa neťahá dvakrát).
+import { useMemo, useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, User, LogOut, ScanLine } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronDown, LogOut, Menu, ScanLine, Ticket, User, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/hooks/use-i18n";
+import { useEvents } from "@/hooks/use-events";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CartButton } from "@/components/site/CartButton";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Wordmark } from "@/components/site/Wordmark";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 
-const NAV_LINKS: { key: string; to: string }[] = [
-  { key: "nav.events", to: "/events" },
-  { key: "nav.cities", to: "/#cities" },
-  { key: "nav.artists", to: "/artists" },
-  { key: "nav.support", to: "/support" },
-  { key: "nav.partners", to: "/partners" },
-  { key: "nav.contact", to: "/contact" },
-];
+type Polozka = { nazov: string; pocet: number };
+
+/** Hodnoty s počtom podujatí, zoradené podľa počtu a potom abecedne. */
+function spocitaj(hodnoty: (string | null | undefined)[]): Polozka[] {
+  const m = new Map<string, number>();
+  for (const h of hodnoty) {
+    const v = h?.trim();
+    if (v) m.set(v, (m.get(v) ?? 0) + 1);
+  }
+  return [...m.entries()]
+    .map(([nazov, pocet]) => ({ nazov, pocet }))
+    .sort((a, b) => b.pocet - a.pocet || a.nazov.localeCompare(b.nazov, "sk"));
+}
+
+const ODKAZ =
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-foreground/70 transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
+const AKTIVNY = "bg-foreground/[0.06] text-foreground";
+const KRUH =
+  "grid size-9 place-items-center rounded-full border border-foreground/10 text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground";
 
 export function Navbar() {
   const { user, signOut } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [mobilMesta, setMobilMesta] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const { data: podujatia = [] } = useEvents();
+  const mesta = useMemo(() => spocitaj(podujatia.map((e) => e.city)), [podujatia]);
+  const zanre = useMemo(() => spocitaj(podujatia.map((e) => e.category)), [podujatia]);
+
+  const jeAktivny = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
+  const zavri = () => setOpen(false);
 
   return (
     <motion.header
       initial={{ y: -24, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-0 inset-x-0 z-50"
+      className="fixed inset-x-0 top-2 z-50 px-3 sm:top-3 sm:px-4 print:hidden"
     >
-      <div className="glass border-x-0 border-t-0">
-        <div className="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between gap-4">
+      <div className="mx-auto flex max-w-[1180px] items-center gap-2 rounded-full border border-foreground/[0.09] bg-background/70 py-1.5 pl-4 pr-1.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-[14px] supports-[backdrop-filter]:bg-background/55 sm:gap-4 sm:py-2 sm:pl-5 sm:pr-2">
+        <Link
+          to="/"
+          className="flex shrink-0 items-center"
+          onClick={zavri}
+          aria-label="eticketo.eu"
+        >
+          <Wordmark />
+        </Link>
+
+        <nav
+          aria-label="Hlavné menu"
+          className="hidden flex-1 items-center justify-center gap-0.5 text-sm lg:flex"
+        >
+          <Rozbalovacie
+            nazov={t("nav.events")}
+            to="/events"
+            aktivny={jeAktivny("/events")}
+            prehlad={t("nav2.allEvents")}
+            nadpis={t("nav2.byCategory")}
+            polozky={zanre}
+            prazdne={t("nav2.noEvents")}
+            hladanie={(v) => ({ category: v })}
+          />
+          <Rozbalovacie
+            nazov={t("nav.cities")}
+            to="/events"
+            aktivny={false}
+            prehlad={t("nav2.allCities")}
+            nadpis={t("nav2.byCity")}
+            polozky={mesta}
+            prazdne={t("nav2.noEvents")}
+            hladanie={(v) => ({ city: v })}
+          />
+          {(
+            [
+              ["nav.artists", "/artists"],
+              ["nav.support", "/support"],
+              ["nav.partners", "/partners"],
+              ["nav.contact", "/contact"],
+            ] as const
+          ).map(([k, to]) => (
+            <Link key={k} to={to} className={cn(ODKAZ, jeAktivny(to) && AKTIVNY)}>
+              {t(k)}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
+          <LanguageSwitcher pill />
+          <ThemeToggle className={cn(KRUH, "hidden sm:grid")} />
+          <CartButton className="!rounded-full" />
           <Link
-            to="/"
-            className="flex items-center gap-2 group shrink-0"
-            onClick={() => setOpen(false)}
+            to="/scanner"
+            className={cn(KRUH, "hidden md:grid")}
+            title={t("common.scannerQR")}
+            aria-label={t("common.scannerQR")}
           >
-            <Wordmark />
+            <ScanLine className="size-4" />
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-6 text-sm font-medium text-foreground/80">
-            {NAV_LINKS.map((l) =>
-              l.to.startsWith("/#") ? (
-                <a
-                  key={l.key}
-                  href={l.to}
-                  className="hover:text-foreground transition-colors whitespace-nowrap"
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(KRUH, "hidden sm:grid")}
+                  aria-label={t("common.account")}
                 >
-                  {t(l.key)}
-                </a>
-              ) : (
-                <Link
-                  key={l.key}
-                  to={l.to}
-                  className="hover:text-foreground transition-colors whitespace-nowrap"
-                >
-                  {t(l.key)}
-                </Link>
-              ),
-            )}
-          </nav>
+                  <User className="size-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-48 rounded-2xl p-2">
+                <DropdownMenuItem asChild className="rounded-xl">
+                  <Link to="/account">
+                    <Ticket className="size-4" /> {t("nav2.myTickets")}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="rounded-xl" onClick={() => signOut()}>
+                  <LogOut className="size-4" /> {t("common.logout")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Link
+              to="/login"
+              className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground sm:inline-flex"
+            >
+              {t("common.login")}
+            </Link>
+          )}
 
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher className="rounded-xl" />
-            <ThemeToggle className="rounded-xl" />
-            <CartButton />
+          <Link
+            to="/events"
+            onClick={zavri}
+            className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-gradient-flame px-4 text-sm font-semibold text-primary-foreground shadow-glow transition-opacity hover:opacity-90 sm:h-10 sm:px-5"
+          >
+            <span className="hidden sm:inline">{t("nav2.buyTickets")}</span>
+            <span className="sm:hidden">{t("nav2.buyShort")}</span>
+          </Link>
+
+          <button
+            type="button"
+            className={cn(KRUH, "lg:hidden")}
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-label={open ? t("common.closeMenu") : t("common.openMenu")}
+          >
+            {open ? <X className="size-4" /> : <Menu className="size-4" />}
+          </button>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="mx-auto mt-2 max-h-[calc(100dvh-5rem)] max-w-[1180px] overflow-y-auto rounded-3xl border border-foreground/[0.09] bg-background/95 p-2 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] backdrop-blur-[14px] lg:hidden"
+          >
+            <MobilOdkaz to="/events" onClick={zavri}>
+              {t("nav.events")}
+            </MobilOdkaz>
+            <button
+              type="button"
+              onClick={() => setMobilMesta((v) => !v)}
+              aria-expanded={mobilMesta}
+              className="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-sm font-medium hover:bg-foreground/5"
+            >
+              {t("nav.cities")}
+              <ChevronDown
+                className={cn("size-4 opacity-60 transition-transform", mobilMesta && "rotate-180")}
+              />
+            </button>
+            {mobilMesta && (
+              <div className="mb-1 ml-4 border-l border-border/60 pl-2">
+                <MobilOdkaz to="/events" onClick={zavri} maly>
+                  {t("nav2.allCities")}
+                </MobilOdkaz>
+                {mesta.map((m) => (
+                  <MobilOdkaz
+                    key={m.nazov}
+                    to="/events"
+                    search={{ city: m.nazov }}
+                    onClick={zavri}
+                    maly
+                    pocet={m.pocet}
+                  >
+                    {m.nazov}
+                  </MobilOdkaz>
+                ))}
+              </div>
+            )}
+            <MobilOdkaz to="/artists" onClick={zavri}>
+              {t("nav.artists")}
+            </MobilOdkaz>
+            <MobilOdkaz to="/support" onClick={zavri}>
+              {t("nav.support")}
+            </MobilOdkaz>
+            <MobilOdkaz to="/partners" onClick={zavri}>
+              {t("nav.partners")}
+            </MobilOdkaz>
+            <MobilOdkaz to="/contact" onClick={zavri}>
+              {t("nav.contact")}
+            </MobilOdkaz>
+
+            <div className="mx-3 my-2 h-px bg-border/60" />
+
             {user ? (
               <>
-                <Button
-                  asChild
-                  variant="ghost"
-                  className="hidden md:inline-flex rounded-xl text-sm"
+                <MobilOdkaz to="/account" onClick={zavri}>
+                  <Ticket className="size-4" /> {t("nav2.myTickets")}
+                </MobilOdkaz>
+                <button
+                  type="button"
+                  onClick={() => {
+                    zavri();
+                    signOut();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-2xl px-4 py-3 text-left text-sm font-medium hover:bg-foreground/5"
                 >
-                  <Link to="/account">
-                    <User className="size-4 mr-1.5" /> {t("common.account")}
-                  </Link>
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="hidden md:inline-flex rounded-xl text-sm"
-                  onClick={() => signOut()}
-                >
-                  <LogOut className="size-4 mr-1.5" /> {t("common.logout")}
-                </Button>
+                  <LogOut className="size-4" /> {t("common.logout")}
+                </button>
               </>
             ) : (
-              <Button asChild variant="ghost" className="hidden sm:inline-flex rounded-xl text-sm">
-                <Link to="/login">{t("common.login")}</Link>
-              </Button>
+              <MobilOdkaz to="/login" onClick={zavri}>
+                <User className="size-4" /> {t("common.login")}
+              </MobilOdkaz>
             )}
-            <Button asChild variant="outline" className="hidden sm:inline-flex rounded-xl text-sm">
-              <Link to="/scanner">
-                <ScanLine className="size-4 mr-1.5" /> {t("common.scannerQR")}
-              </Link>
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="lg:hidden rounded-xl"
-              onClick={() => setOpen((v) => !v)}
-              aria-label={open ? t("common.closeMenu") : t("common.openMenu")}
-            >
-              {open ? <X className="size-5" /> : <Menu className="size-5" />}
-            </Button>
-          </div>
-        </div>
-
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
-              className="lg:hidden mx-auto max-w-7xl px-4 pb-4 flex flex-col gap-1"
-            >
-              {NAV_LINKS.map((l) =>
-                l.to.startsWith("/#") ? (
-                  <a
-                    key={l.key}
-                    href={l.to}
-                    onClick={() => setOpen(false)}
-                    className="px-3 py-2.5 rounded-lg text-sm hover:bg-muted/40"
-                  >
-                    {t(l.key)}
-                  </a>
-                ) : (
-                  <Link
-                    key={l.key}
-                    to={l.to}
-                    onClick={() => setOpen(false)}
-                    className="px-3 py-2.5 rounded-lg text-sm hover:bg-muted/40"
-                  >
-                    {t(l.key)}
-                  </Link>
-                ),
-              )}
-              <div className="h-px my-2 bg-border/50" />
-              {user ? (
-                <>
-                  <Link
-                    to="/account"
-                    onClick={() => setOpen(false)}
-                    className="px-3 py-2.5 rounded-lg text-sm hover:bg-muted/40 flex items-center gap-2"
-                  >
-                    <User className="size-4" /> {t("common.account")}
-                  </Link>
-                  <button
-                    onClick={() => {
-                      setOpen(false);
-                      signOut();
-                    }}
-                    className="px-3 py-2.5 rounded-lg text-sm hover:bg-muted/40 flex items-center gap-2 text-left"
-                  >
-                    <LogOut className="size-4" /> {t("common.logout")}
-                  </button>
-                </>
-              ) : (
-                <Link
-                  to="/login"
-                  onClick={() => setOpen(false)}
-                  className="px-3 py-2.5 rounded-lg text-sm hover:bg-muted/40"
-                >
-                  {t("common.login")}
-                </Link>
-              )}
-              <Link
-                to="/scanner"
-                onClick={() => setOpen(false)}
-                className="px-3 py-2.5 rounded-lg text-sm hover:bg-muted/40 flex items-center gap-2"
-              >
-                <ScanLine className="size-4" /> {t("common.scannerQR")}
-              </Link>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+            <MobilOdkaz to="/scanner" onClick={zavri}>
+              <ScanLine className="size-4" /> {t("common.scannerQR")}
+            </MobilOdkaz>
+            <div className="flex items-center gap-2 px-3 py-2 sm:hidden">
+              <ThemeToggle className={KRUH} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.header>
+  );
+}
+
+function Rozbalovacie({
+  nazov,
+  to,
+  aktivny,
+  prehlad,
+  nadpis,
+  polozky,
+  prazdne,
+  hladanie,
+}: {
+  nazov: string;
+  to: "/events";
+  aktivny: boolean;
+  prehlad: string;
+  nadpis: string;
+  polozky: Polozka[];
+  prazdne: string;
+  hladanie: (v: string) => Record<string, string>;
+}) {
+  return (
+    <div className="group relative">
+      <Link to={to} className={cn(ODKAZ, aktivny && AKTIVNY)}>
+        {nazov}
+        <ChevronDown
+          className="size-3.5 opacity-60 transition-transform group-focus-within:rotate-180 group-hover:rotate-180"
+          aria-hidden
+        />
+      </Link>
+      <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 translate-y-1 pt-2 opacity-0 transition-all group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+        <div className="min-w-[250px] rounded-2xl border border-border/70 bg-popover p-2 text-popover-foreground shadow-[0_20px_60px_-15px_rgba(0,0,0,0.45)]">
+          <Link
+            to={to}
+            className="block rounded-xl px-3 py-2 text-sm font-semibold text-primary hover:bg-foreground/5"
+          >
+            {prehlad}
+          </Link>
+          <div className="my-1 h-px bg-border/70" />
+          <div className="px-3 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            {nadpis}
+          </div>
+          {polozky.length === 0 ? (
+            <div className="px-3 py-2 text-sm text-muted-foreground">{prazdne}</div>
+          ) : (
+            <div className="max-h-[60vh] overflow-y-auto">
+              {polozky.map((p) => (
+                <Link
+                  key={p.nazov}
+                  to={to}
+                  search={hladanie(p.nazov) as never}
+                  className="flex items-center justify-between gap-6 rounded-xl px-3 py-2 text-sm text-foreground/75 hover:bg-foreground/5 hover:text-foreground"
+                >
+                  <span className="truncate">{p.nazov}</span>
+                  <span className="rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[11px] tabular-nums text-muted-foreground">
+                    {p.pocet}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MobilOdkaz({
+  to,
+  search,
+  onClick,
+  children,
+  maly,
+  pocet,
+}: {
+  to:
+    | "/events"
+    | "/artists"
+    | "/support"
+    | "/partners"
+    | "/contact"
+    | "/account"
+    | "/login"
+    | "/scanner";
+  search?: Record<string, string>;
+  onClick: () => void;
+  children: React.ReactNode;
+  maly?: boolean;
+  pocet?: number;
+}) {
+  return (
+    <Link
+      to={to}
+      search={search as never}
+      onClick={onClick}
+      className={cn(
+        "flex items-center gap-2 rounded-2xl px-4 hover:bg-foreground/5",
+        maly ? "py-2 text-sm text-foreground/75" : "py-3 text-sm font-medium",
+      )}
+    >
+      <span className="flex flex-1 items-center gap-2 truncate">{children}</span>
+      {pocet !== undefined && (
+        <span className="text-[11px] tabular-nums text-muted-foreground">{pocet}</span>
+      )}
+    </Link>
   );
 }

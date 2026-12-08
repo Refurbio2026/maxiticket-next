@@ -1,4 +1,4 @@
-import { Globe, Check } from "lucide-react";
+import { Globe, Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,21 +9,40 @@ import {
 import { LANGS, LANG_LABELS, LANG_FLAGS } from "@/lib/i18n";
 import { useI18n } from "@/hooks/use-i18n";
 
-export function LanguageSwitcher({ className }: { className?: string }) {
+export function LanguageSwitcher({
+  className,
+  pill,
+}: {
+  className?: string;
+  /** Kapsula s kódom jazyka (SK ▾) namiesto ikonky glóbusu. */
+  pill?: boolean;
+}) {
   const { lang, setLang, t } = useI18n();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={className}
-          aria-label={t("common.language")}
-          title={t("common.language")}
-        >
-          <Globe className="size-4" />
-        </Button>
+        {pill ? (
+          <button
+            type="button"
+            className={`inline-flex h-9 items-center gap-1 rounded-full border border-foreground/10 px-3 text-xs font-semibold uppercase text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground ${className ?? ""}`}
+            aria-label={t("common.language")}
+            title={t("common.language")}
+          >
+            {lang}
+            <ChevronDown className="size-3.5 opacity-60" />
+          </button>
+        ) : (
+          <Button
+            variant="ghost"
+            size="icon"
+            className={className}
+            aria-label={t("common.language")}
+            title={t("common.language")}
+          >
+            <Globe className="size-4" />
+          </Button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40">
         {LANGS.map((l) => (
