@@ -569,6 +569,7 @@ nikdy priamo s konkrétnou bránou.
 | `gopay`        | karta, prevod, Apple/Google Pay   | webhook     | áno            |
 | `gpwebpay`     | karta cez ČSOB / Global Payments  | **žiadna**  | **nie**        |
 | `tatrapayplus` | prevod z účtu, karta, QR, splátky | **žiadna**  | len karta      |
+| `comgate`      | karta, Google/Apple Pay, prevody  | webhook     | áno            |
 
 **Kľúčový dôsledok:** GP webpay ani tatrapay+ webhook nemajú. Výsledok príde len návratom
 zákazníka do prehliadača. Kto po zaplatení zavrie okno, ostal by bez vstupeniek — preto
@@ -644,6 +645,11 @@ Ponuku pre zákazníka skladá `branyPreZakaznika()` — prienik „má prístup
 Stránka vie aj otestovať spojenie: GoPay a tatrapay+ si vypýtajú token (overí prístupy
 naozaj), GP webpay vie skontrolovať len načítanie kľúčov — endpoint na overenie naprázdno
 nemá.
+
+**ComGate je predvolená brána a od 8. 12. 2026 v ostrej prevádzke** (`COMGATE_TEST = 0`
+v `integration_credentials`, mení sa v Systém → Platobné brány). Test od ostrej sa nepozná
+z adresy, len z príznaku `test` v tele — pred prepnutím sa overilo založením a zrušením ostrého
+zámeru na 1 €. API je chránené zoznamom povolených IP v portáli ComGate.
 
 ## Pravidelné úlohy (cron)
 
