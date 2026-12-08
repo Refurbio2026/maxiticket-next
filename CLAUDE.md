@@ -567,6 +567,7 @@ Server kód navyše potrebuje (inak hodí runtime error):
 | `SECRETS_ENCRYPTION_KEY`                                                  | šifrovanie prístupov zadaných v admine (fallback `TICKET_QR_SECRET`)               |
 | `RECONCILE_SECRET`                                                        | odomkne cron routu `/api/public/payments/reconcile` (bez neho 404)                 |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_WEBHOOK_SECRET` | Telegram skupina (`/api/public/telegram/webhook`); bez tajomstva je routa 404 |
+| `JIRA_URL` / `JIRA_PROJECT` / `JIRA_EMAIL` / `JIRA_API_TOKEN` | `scripts/jira.mjs` — zápis práce do Jiry (len skript, appka ich nepotrebuje) |
 
 ## Platobné brány
 
