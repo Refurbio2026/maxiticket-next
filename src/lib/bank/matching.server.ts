@@ -44,6 +44,7 @@ type RiadokTransakcie = {
   vs_normalized: string | null;
   booked_at: string;
   counterparty_iban: string | null;
+  counterparty_name: string | null;
   message: string | null;
   provider_tx_id: string | null;
   status: string;
@@ -96,7 +97,7 @@ export async function sparujTransakcie(opts?: {
   let q = supabaseAdmin
     .from("bank_transactions")
     .select(
-      "id, account_id, amount, currency, vs_normalized, booked_at, counterparty_iban, message, provider_tx_id, status",
+      "id, account_id, amount, currency, vs_normalized, booked_at, counterparty_iban, counterparty_name, message, provider_tx_id, status",
     )
     .order("booked_at", { ascending: true })
     .limit(opts?.limit ?? 500);
@@ -395,25 +396,38 @@ async function zapisRozhodnutie(
   // opakovaný beh nezaloží druhú úlohu na ten istý preplatok.
   let refundTaskId = r.refund_task_id;
   if (r.vratenie) {
-    const { data: uloha } = await supabaseAdmin
+    // Obyčajný insert, nie upsert: unikátny index je čiastočný (bez
+    // zamietnutých) a PostgREST k `on conflict` predikát nepridá — upsert
+    // preto vždy padal na 42P10 a preplatok ostal bez úlohy na vrátenie.
+    const { data: uloha, error: chybaUlohy } = await supabaseAdmin
       .from("refund_tasks")
-      .upsert(
-        {
-          order_id: r.order_id,
-          transaction_id: tx.id,
-          amount: r.vratenie.amount,
-          currency: tx.currency,
-          iban: tx.counterparty_iban,
-          reason: r.vratenie.reason,
-          note: r.note,
-        },
-        { onConflict: "transaction_id,reason", ignoreDuplicates: true },
-      )
+      .insert({
+        order_id: r.order_id,
+        transaction_id: tx.id,
+        amount: r.vratenie.amount,
+        currency: tx.currency,
+        iban: tx.counterparty_iban,
+        holder_name: tx.counterparty_name ?? null,
+        reason: r.vratenie.reason,
+        note: r.note,
+      })
       .select("id")
       .maybeSingle();
     if (uloha) {
       refundTaskId = uloha.id;
       v.zalozenychVrateni++;
+    } else if (chybaUlohy?.code === "23505") {
+      // Opakovaný beh — úloha k tejto transakcii už existuje.
+      const { data: existujuca } = await supabaseAdmin
+        .from("refund_tasks")
+        .select("id")
+        .eq("transaction_id", tx.id)
+        .eq("reason", r.vratenie.reason)
+        .neq("status", "rejected")
+        .maybeSingle();
+      refundTaskId = existujuca?.id ?? refundTaskId;
+    } else if (chybaUlohy) {
+      throw new Error(`Úlohu na vrátenie sa nepodarilo založiť: ${chybaUlohy.message}`);
     }
   }
 

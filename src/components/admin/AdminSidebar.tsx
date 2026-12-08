@@ -42,6 +42,7 @@ import {
   Flame,
   Megaphone,
   HelpCircle,
+  Banknote,
   History,
   UserPlus,
   UserCheck,
@@ -122,6 +123,11 @@ const groups: Group[] = [
         title: "Nespárované platby",
         url: "/admin/eticketo/bank-unmatched",
         icon: HelpCircle,
+      },
+      {
+        title: "Vrátenia prevodom",
+        url: "/admin/eticketo/refund-transfers",
+        icon: Banknote,
       },
       {
         title: "Účtovanie / report",

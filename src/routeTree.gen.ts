@@ -65,6 +65,7 @@ import { Route as AdminEticketoOrganizerNewRouteImport } from './routes/admin.et
 import { Route as AdminEticketoOrganizersRouteImport } from './routes/admin.eticketo.organizers'
 import { Route as AdminEticketoPaymentsRouteImport } from './routes/admin.eticketo.payments'
 import { Route as AdminEticketoProtocolsRouteImport } from './routes/admin.eticketo.protocols'
+import { Route as AdminEticketoRefundTransfersRouteImport } from './routes/admin.eticketo.refund-transfers'
 import { Route as AdminEticketoRefundTypesRouteImport } from './routes/admin.eticketo.refund-types'
 import { Route as AdminEticketoTicketsRouteImport } from './routes/admin.eticketo.tickets'
 import { Route as AdminEventsCouponsRouteImport } from './routes/admin.events.coupons'
@@ -407,6 +408,12 @@ const AdminEticketoProtocolsRoute = AdminEticketoProtocolsRouteImport.update({
   path: '/eticketo/protocols',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEticketoRefundTransfersRoute =
+  AdminEticketoRefundTransfersRouteImport.update({
+    id: '/eticketo/refund-transfers',
+    path: '/eticketo/refund-transfers',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminEticketoRefundTypesRoute =
   AdminEticketoRefundTypesRouteImport.update({
     id: '/eticketo/refund-types',
@@ -747,6 +754,7 @@ export interface FileRoutesByFullPath {
   '/admin/eticketo/organizers': typeof AdminEticketoOrganizersRoute
   '/admin/eticketo/payments': typeof AdminEticketoPaymentsRoute
   '/admin/eticketo/protocols': typeof AdminEticketoProtocolsRoute
+  '/admin/eticketo/refund-transfers': typeof AdminEticketoRefundTransfersRoute
   '/admin/eticketo/refund-types': typeof AdminEticketoRefundTypesRoute
   '/admin/eticketo/tickets': typeof AdminEticketoTicketsRoute
   '/admin/events/coupons': typeof AdminEventsCouponsRoute
@@ -855,6 +863,7 @@ export interface FileRoutesByTo {
   '/admin/eticketo/organizers': typeof AdminEticketoOrganizersRoute
   '/admin/eticketo/payments': typeof AdminEticketoPaymentsRoute
   '/admin/eticketo/protocols': typeof AdminEticketoProtocolsRoute
+  '/admin/eticketo/refund-transfers': typeof AdminEticketoRefundTransfersRoute
   '/admin/eticketo/refund-types': typeof AdminEticketoRefundTypesRoute
   '/admin/eticketo/tickets': typeof AdminEticketoTicketsRoute
   '/admin/events/coupons': typeof AdminEventsCouponsRoute
@@ -968,6 +977,7 @@ export interface FileRoutesById {
   '/admin/eticketo/organizers': typeof AdminEticketoOrganizersRoute
   '/admin/eticketo/payments': typeof AdminEticketoPaymentsRoute
   '/admin/eticketo/protocols': typeof AdminEticketoProtocolsRoute
+  '/admin/eticketo/refund-transfers': typeof AdminEticketoRefundTransfersRoute
   '/admin/eticketo/refund-types': typeof AdminEticketoRefundTypesRoute
   '/admin/eticketo/tickets': typeof AdminEticketoTicketsRoute
   '/admin/events/coupons': typeof AdminEventsCouponsRoute
@@ -1082,6 +1092,7 @@ export interface FileRouteTypes {
     | '/admin/eticketo/organizers'
     | '/admin/eticketo/payments'
     | '/admin/eticketo/protocols'
+    | '/admin/eticketo/refund-transfers'
     | '/admin/eticketo/refund-types'
     | '/admin/eticketo/tickets'
     | '/admin/events/coupons'
@@ -1190,6 +1201,7 @@ export interface FileRouteTypes {
     | '/admin/eticketo/organizers'
     | '/admin/eticketo/payments'
     | '/admin/eticketo/protocols'
+    | '/admin/eticketo/refund-transfers'
     | '/admin/eticketo/refund-types'
     | '/admin/eticketo/tickets'
     | '/admin/events/coupons'
@@ -1302,6 +1314,7 @@ export interface FileRouteTypes {
     | '/admin/eticketo/organizers'
     | '/admin/eticketo/payments'
     | '/admin/eticketo/protocols'
+    | '/admin/eticketo/refund-transfers'
     | '/admin/eticketo/refund-types'
     | '/admin/eticketo/tickets'
     | '/admin/events/coupons'
@@ -1798,6 +1811,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEticketoProtocolsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/eticketo/refund-transfers': {
+      id: '/admin/eticketo/refund-transfers'
+      path: '/eticketo/refund-transfers'
+      fullPath: '/admin/eticketo/refund-transfers'
+      preLoaderRoute: typeof AdminEticketoRefundTransfersRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/eticketo/refund-types': {
       id: '/admin/eticketo/refund-types'
       path: '/eticketo/refund-types'
@@ -2214,6 +2234,7 @@ interface AdminRouteChildren {
   AdminEticketoOrganizersRoute: typeof AdminEticketoOrganizersRoute
   AdminEticketoPaymentsRoute: typeof AdminEticketoPaymentsRoute
   AdminEticketoProtocolsRoute: typeof AdminEticketoProtocolsRoute
+  AdminEticketoRefundTransfersRoute: typeof AdminEticketoRefundTransfersRoute
   AdminEticketoRefundTypesRoute: typeof AdminEticketoRefundTypesRoute
   AdminEticketoTicketsRoute: typeof AdminEticketoTicketsRoute
   AdminEventsCouponsRoute: typeof AdminEventsCouponsRoute
@@ -2265,6 +2286,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEticketoOrganizersRoute: AdminEticketoOrganizersRoute,
   AdminEticketoPaymentsRoute: AdminEticketoPaymentsRoute,
   AdminEticketoProtocolsRoute: AdminEticketoProtocolsRoute,
+  AdminEticketoRefundTransfersRoute: AdminEticketoRefundTransfersRoute,
   AdminEticketoRefundTypesRoute: AdminEticketoRefundTypesRoute,
   AdminEticketoTicketsRoute: AdminEticketoTicketsRoute,
   AdminEventsCouponsRoute: AdminEventsCouponsRoute,

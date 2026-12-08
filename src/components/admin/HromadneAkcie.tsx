@@ -108,6 +108,11 @@ export type HromadnaAkcia<T> = {
    * namiesto zmazania") — v súhrne sa zoskupí. Chyba = neúspech s dôvodom.
    */
   spusti: (riadok: T) => Promise<string | void>;
+  /**
+   * Akcia nad celým výberom naraz (napr. jeden súbor za všetky riadky).
+   * Keď je zadaná, `spusti` sa nevolá a výber ostáva — o ďalšom rozhoduje volajúci.
+   */
+  naCelyVyber?: (riadky: T[]) => void;
 };
 
 type Vysledok = {
@@ -186,7 +191,13 @@ export function HromadnaLista<T>({
                     size="sm"
                     variant={a.nebezpecna ? "destructive" : "outline"}
                     className="gap-1.5"
-                    onClick={() => (a.potvrdenie ? setPotvrdzuje(a) : void spusti(a))}
+                    onClick={() =>
+                      a.naCelyVyber
+                        ? a.naCelyVyber(vyber.oznaceneRiadky)
+                        : a.potvrdenie
+                          ? setPotvrdzuje(a)
+                          : void spusti(a)
+                    }
                   >
                     {a.ikona}
                     {a.nazov}

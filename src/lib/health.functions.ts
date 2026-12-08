@@ -136,7 +136,7 @@ export const getOperationsHealth = createServerFn({ method: "POST" })
         uroven: "pozor",
         nazov: "Vrátenia peňazí prevodom čakajú",
         detail:
-          "Zákazníkom treba poslať peniaze bankovým prevodom (tabuľka refund_tasks). Po odoslaní ich potvrdí spárovanie výpisu.",
+          "Zákazníkom treba poslať peniaze bankovým prevodom — Účtovanie → Vrátenia prevodom (/admin/eticketo/refund-transfers). Po odoslaní ich potvrdí spárovanie výpisu.",
         pocet: vratenia ?? 0,
       });
     }

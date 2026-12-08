@@ -369,6 +369,15 @@ Posledné štyri oblasti presunuté z localStorage (14. 8.):
   Google Ads a Meta je **evidencia, nie integrácia**: žiadne API sa nevolá, výkonnostné čísla
   zadáva človek. Cielenie a kreatíva sú JSONB, lebo sa do nich nedotazujeme.
 
+**Vrátenia prevodom** (`refund_tasks`, `vratenia-prevodom.ts` / `.functions.ts`,
+`/admin/eticketo/refund-transfers`) — peniaze, ktoré brána nevráti: refund objednávky zaplatenej
+prevodom, preplatok, platba po lehote. Stavy `requested → approved → exported → sent → confirmed`
+(+ `rejected`); schváliť sa dá len s platným IBAN-om a menom a po schválení sa príjemca nemení.
+Schválené idú do hromadného príkazu SEPA (pain.001, `sepaPrikaz`), ktorý sa nahrá do internet
+bankingu — export ich preklopí na `exported`, aby neodišli dvakrát. `confirmed` nastaví párovanie
+výpisu (`potvrd_vratenie`), ručne len s poznámkou. Úlohy z párovania sa zakladajú **insertom**,
+nie upsertom — unikátny index je čiastočný a PostgREST k `on conflict` predikát nepridá (42P10).
+
 Terminály (`/admin/pos/terminals`) nemajú vlastnú tabuľku — sú pohľad na `scanner_devices`,
 ktoré už pozná typy `terminal`, `printer` aj `kiosk`. Dve evidencie toho istého hardvéru by sa
 rozišli.
