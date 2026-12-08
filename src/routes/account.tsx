@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { User, Ticket, LogOut, Calendar, MapPin, Download, Mail, Store } from "lucide-react";
 import { getMyTickets } from "@/lib/account.functions";
+import { renderOrderTicketsPdf } from "@/lib/ticket-pdf.functions";
+import { znovaPoslatVstupenky } from "@/lib/ticket-resend.functions";
+import { downloadBase64 } from "@/lib/download";
 import { getMyOnboarding } from "@/lib/organizer-onboarding.functions";
 import { ORGANIZER_STATUS_LABEL } from "@/lib/organizer-profile";
 import { useQuery } from "@tanstack/react-query";
@@ -30,6 +33,7 @@ type Row = {
   ticket: IssuedTicket;
   event: (WalletEventInfo & { title?: string }) | null;
   customer_email: string | null;
+  order_token?: string;
 };
 
 function AccountPage() {
@@ -209,11 +213,37 @@ function AccountPage() {
 
 function TicketCard({ row }: { row: Row }) {
   const { t } = useI18n();
-  const { ticket, event, customer_email } = row;
-  const print = () => {
-    if (typeof window !== "undefined") window.print();
+  const { ticket, event, customer_email, order_token } = row;
+  const pdfFn = useServerFn(renderOrderTicketsPdf);
+  const resendFn = useServerFn(znovaPoslatVstupenky);
+  const [busy, setBusy] = useState<"pdf" | "mail" | null>(null);
+  // Skutočné PDF zo servera (predtým `window.print()` vytlačilo celú stránku).
+  const pdf = async () => {
+    if (!order_token) return;
+    setBusy("pdf");
+    try {
+      const r = await pdfFn({ data: { order_id: ticket.order_id, access_token: order_token } });
+      downloadBase64(r.filename, r.base64);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
   };
-  const email = () => toast.success(t("account.ticketSent", { email: customer_email }));
+  // Skutočné odoslanie (predtým len hlásenie „odoslané" bez e-mailu).
+  const email = async () => {
+    if (!order_token) return;
+    setBusy("mail");
+    try {
+      const r = await resendFn({ data: { order_id: ticket.order_id, access_token: order_token } });
+      if (r.ok) toast.success(t("account.ticketSent", { email: customer_email }));
+      else toast.error(r.sprava);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
     <Card className="p-5 bg-card/60 border-border/50">
@@ -248,11 +278,23 @@ function TicketCard({ row }: { row: Row }) {
           <div className="flex flex-wrap gap-2 mt-4">
             <AppleWalletButton ticket={ticket} size="sm" compact />
             <GoogleWalletButton ticket={ticket} event={event ?? undefined} size="sm" compact />
-            <Button size="sm" variant="outline" onClick={print} className="gap-1.5">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={pdf}
+              disabled={!order_token || busy !== null}
+              className="gap-1.5"
+            >
               <Download className="size-3.5" /> PDF
             </Button>
             {customer_email && (
-              <Button size="sm" variant="ghost" onClick={email} className="gap-1.5">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={email}
+                disabled={!order_token || busy !== null}
+                className="gap-1.5"
+              >
                 <Mail className="size-3.5" /> Email
               </Button>
             )}

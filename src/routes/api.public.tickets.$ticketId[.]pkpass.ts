@@ -11,7 +11,7 @@
 // vstupenky z inej.
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { verifyOrderAccess } from "@/lib/order-access.server";
+import { verifyOrderAccess, verifyTicketAccess } from "@/lib/order-access.server";
 import { pripravPristupy } from "@/lib/pristupy.server";
 import { vytvorPkpass } from "@/lib/wallet/apple-wallet.server";
 import { errorMessage } from "@/lib/error-message";
@@ -36,7 +36,12 @@ async function handler({ request, params }: { request: Request; params: { ticket
   // Neexistujúca vstupenka a neplatný token dávajú tú istú odpoveď — nech sa
   // skúšaním id nedá zistiť, ktoré vstupenky existujú.
   if (!vstupenka?.order_id) return odmietnute("Not found");
-  if (!verifyOrderAccess(vstupenka.order_id, url.searchParams.get("t"))) {
+  // Token objednávky (odkaz z e-mailu) alebo token len tejto vstupenky
+  // (Apple Wallet z QR kódu).
+  if (
+    !verifyTicketAccess(vstupenka.id, url.searchParams.get("v")) &&
+    !verifyOrderAccess(vstupenka.order_id, url.searchParams.get("t"))
+  ) {
     return odmietnute("Not found");
   }
   if (vstupenka.refunded_at) return odmietnute("Vstupenka bola refundovaná", 410);

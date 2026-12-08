@@ -37,3 +37,44 @@ export function verifyOrderAccess(orderId: string, token: string | null | undefi
   const b = Buffer.from(expected);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+
+function podpis(ucel: string, id: string): string {
+  return b64url(
+    crypto
+      .createHmac("sha256", getSecret())
+      .update(ucel + ":" + id)
+      .digest()
+      .slice(0, 16),
+  );
+}
+
+function rovnake(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+/**
+ * Token na JEDNU vstupenku (Apple Wallet). Z QR kódu jednej vstupenky sa
+ * nesmie dať vyrobiť token celej objednávky — ten otvára meno, e-mail, faktúru
+ * aj QR ostatných vstupeniek.
+ */
+export function signTicketAccess(ticketId: string): string {
+  return podpis("ticket", ticketId);
+}
+
+export function verifyTicketAccess(ticketId: string, token: string | null | undefined): boolean {
+  return !!token && rovnake(token, signTicketAccess(ticketId));
+}
+
+/**
+ * Podpis návratovej adresy brány (tatrapay+). Návratová routa vydáva token
+ * objednávky; bez podpisu by si ho ktokoľvek vypýtal pre ľubovoľné `orderId`.
+ */
+export function signReturnUrl(orderId: string): string {
+  return podpis("return", orderId);
+}
+
+export function verifyReturnUrl(orderId: string, token: string | null | undefined): boolean {
+  return !!token && rovnake(token, signReturnUrl(orderId));
+}

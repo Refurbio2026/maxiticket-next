@@ -38,7 +38,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Megaphone,
@@ -58,7 +57,6 @@ import {
   Play,
   Trash2,
   Square,
-  Wand2,
   Settings2,
   Info as InfoIkona,
 } from "lucide-react";
@@ -171,7 +169,6 @@ function MarketingCenter() {
     google_ads_conversion_label: pixelRow?.google_ads_conversion_label ?? "",
     meta_pixel_id: pixelRow?.meta_pixel_id ?? "",
   };
-  const auto = pixelRow?.auto_promote ?? false;
 
   return (
     <div className="space-y-6 p-6">
@@ -217,7 +214,6 @@ function MarketingCenter() {
           <TabsTrigger value="tiktok">TikTok Ads</TabsTrigger>
           <TabsTrigger value="podujatia">{t("mktEv.nadpis")}</TabsTrigger>
           <TabsTrigger value="pixels">{t("orgMktList.tabPixels")}</TabsTrigger>
-          <TabsTrigger value="automation">{t("orgMktList.tabAutomation")}</TabsTrigger>
         </TabsList>
 
         {/* DASHBOARD */}
@@ -376,31 +372,6 @@ function MarketingCenter() {
           <PixelForm initial={pixels} organizerId={user.id} />
         </TabsContent>
 
-        {/* AUTOMATION */}
-        <TabsContent value="automation">
-          <Card className="p-6 space-y-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3 className="font-semibold flex items-center gap-2">
-                  <Wand2 className="h-4 w-4 text-primary" /> {t("orgMktList.autoPromoteTitle")}
-                </h3>
-                <p className="mt-1 text-sm text-muted-foreground max-w-2xl">
-                  {t("orgMktList.autoPromoteDesc")}
-                </p>
-              </div>
-              <Switch
-                checked={auto}
-                onCheckedChange={(v) => {
-                  void savePixels({ data: { auto_promote: v } }).then(refreshMarketing);
-                  toast.success(v ? t("orgMktList.toastAutoOn") : t("orgMktList.toastAutoOff"));
-                }}
-              />
-            </div>
-            <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-              {t("orgMktList.autoPromoteNote")}
-            </div>
-          </Card>
-        </TabsContent>
         {/* MARKETING PODUJATIA — denník propagácie a výsledky */}
         <TabsContent value="podujatia" className="space-y-4">
           <p className="text-sm text-muted-foreground">{t("mktEv.popis")}</p>
@@ -577,8 +548,13 @@ function CampaignRow({ c, vyber }: { c: Campaign; vyber: Vyber<Campaign> }) {
               size="sm"
               variant="outline"
               onClick={() => {
-                void changeStatus({ data: { id: c.id, status: "paused" } }).then(refresh);
-                toast(t("orgMktList.toastPaused"));
+                // Hlásenie až po odpovedi servera, nie skôr.
+                changeStatus({ data: { id: c.id, status: "paused" } })
+                  .then(() => {
+                    toast(t("orgMktList.toastPaused"));
+                    return refresh();
+                  })
+                  .catch((e) => toast.error(e instanceof Error ? e.message : String(e)));
               }}
               className="gap-1"
             >
@@ -589,8 +565,12 @@ function CampaignRow({ c, vyber }: { c: Campaign; vyber: Vyber<Campaign> }) {
               size="sm"
               variant="outline"
               onClick={() => {
-                void changeStatus({ data: { id: c.id, status: "active" } }).then(refresh);
-                toast.success(t("orgMktList.toastActivated"));
+                changeStatus({ data: { id: c.id, status: "active" } })
+                  .then(() => {
+                    toast.success(t("orgMktList.toastActivated"));
+                    return refresh();
+                  })
+                  .catch((e) => toast.error(e instanceof Error ? e.message : String(e)));
               }}
               className="gap-1"
             >
@@ -603,8 +583,7 @@ function CampaignRow({ c, vyber }: { c: Campaign; vyber: Vyber<Campaign> }) {
             onClick={() => {
               // Výkonnostné čísla zatiaľ nikto nesťahuje z Google ani Meta —
               // tlačidlo preto len znovu načíta, čo je v databáze.
-              refresh();
-              toast.success(t("orgMktList.toastMetricsUpdated"));
+              void refresh();
             }}
             className="gap-1"
           >
@@ -777,7 +756,7 @@ function PixelForm({ initial, organizerId }: { initial: PixelSettings; organizer
       </div>
       <Button
         onClick={() => {
-          void savePixels({
+          savePixels({
             data: {
               ga4_measurement_id: s.ga4_measurement_id,
               gtm_id: s.gtm_id,
@@ -785,8 +764,12 @@ function PixelForm({ initial, organizerId }: { initial: PixelSettings; organizer
               google_ads_conversion_label: s.google_ads_conversion_label,
               meta_pixel_id: s.meta_pixel_id,
             },
-          }).then(() => qc.invalidateQueries({ queryKey: ["marketing"] }));
-          toast.success(t("orgMktList.toastSaved"));
+          })
+            .then(() => {
+              toast.success(t("orgMktList.toastSaved"));
+              return qc.invalidateQueries({ queryKey: ["marketing"] });
+            })
+            .catch((e) => toast.error(e instanceof Error ? e.message : String(e)));
         }}
         className="gap-2"
       >

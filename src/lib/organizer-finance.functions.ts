@@ -8,6 +8,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { vsetkyStrany } from "./db-davky.server";
 
 export type OrganizerPayout = {
   settlement_id: string;
@@ -164,34 +165,54 @@ export const listOrganizerBalances = createServerFn({ method: "POST" })
       .from("user_roles")
       .select("user_id")
       .eq("role", "organizer");
-    const { data: events } = await supabaseAdmin.from("events").select("id, organizer_id");
+    // Po stranách — PostgREST by bilanciu ticho orezal na 1000 riadkov.
+    const events = await vsetkyStrany<{ id: string; organizer_id: string }>((od, doRiadku) =>
+      supabaseAdmin.from("events").select("id, organizer_id").order("id").range(od, doRiadku),
+    );
 
     // Organizátorom je aj ten, kto rolu nemá, ale má podujatie — inak by jeho
     // peniaze v bilancii chýbali.
     const organizerIds = [
-      ...new Set([
-        ...(roles || []).map((r) => r.user_id),
-        ...(events || []).map((e) => e.organizer_id),
-      ]),
+      ...new Set([...(roles || []).map((r) => r.user_id), ...events.map((e) => e.organizer_id)]),
     ].filter(Boolean) as string[];
     if (organizerIds.length === 0) return [];
 
-    const eventOwner = new Map((events || []).map((e) => [e.id, e.organizer_id]));
+    const eventOwner = new Map(events.map((e) => [e.id, e.organizer_id]));
 
-    const [{ data: orders }, { data: settlements }, { data: costs }] = await Promise.all([
-      supabaseAdmin
-        .from("orders")
-        .select("event_id, total_amount, refunded_amount")
-        .not("paid_at", "is", null),
-      supabaseAdmin.from("settlements").select("organizer_id, gross_amount, net_amount, status"),
-      supabaseAdmin
-        .from("organizer_costs")
-        .select("organizer_id, amount")
-        .is("settlement_id", null),
+    const [orders, settlements, costs] = await Promise.all([
+      vsetkyStrany<{ event_id: string; total_amount: number; refunded_amount: number | null }>(
+        (od, doRiadku) =>
+          supabaseAdmin
+            .from("orders")
+            .select("event_id, total_amount, refunded_amount")
+            .not("paid_at", "is", null)
+            .order("id")
+            .range(od, doRiadku),
+      ),
+      vsetkyStrany<{
+        organizer_id: string;
+        gross_amount: number;
+        net_amount: number;
+        status: string;
+      }>((od, doRiadku) =>
+        supabaseAdmin
+          .from("settlements")
+          .select("organizer_id, gross_amount, net_amount, status")
+          .order("id")
+          .range(od, doRiadku),
+      ),
+      vsetkyStrany<{ organizer_id: string; amount: number }>((od, doRiadku) =>
+        supabaseAdmin
+          .from("organizer_costs")
+          .select("organizer_id, amount")
+          .is("settlement_id", null)
+          .order("id")
+          .range(od, doRiadku),
+      ),
     ]);
 
     const gross = new Map<string, number>();
-    for (const o of orders || []) {
+    for (const o of orders) {
       const owner = eventOwner.get(o.event_id);
       if (!owner) continue;
       // Vrátené peniaze do tržby organizátora nepatria.
@@ -202,7 +223,7 @@ export const listOrganizerBalances = createServerFn({ method: "POST" })
     const settledGross = new Map<string, number>();
     const due = new Map<string, number>();
     const paid = new Map<string, number>();
-    for (const s of settlements || []) {
+    for (const s of settlements) {
       settledGross.set(
         s.organizer_id,
         (settledGross.get(s.organizer_id) || 0) + Number(s.gross_amount || 0),
@@ -216,7 +237,7 @@ export const listOrganizerBalances = createServerFn({ method: "POST" })
     }
 
     const openCosts = new Map<string, number>();
-    for (const c of costs || []) {
+    for (const c of costs) {
       openCosts.set(c.organizer_id, (openCosts.get(c.organizer_id) || 0) + Number(c.amount || 0));
     }
 

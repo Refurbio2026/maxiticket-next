@@ -96,11 +96,14 @@ function Page() {
       setSuma("");
       setDovod("");
       qc.invalidateQueries({ queryKey: ["gateway-payments"] });
-      toast.success(
-        r && typeof r === "object" && "manual_action" in r && r.manual_action
-          ? String(r.manual_action)
-          : "Peniaze vrátené",
-      );
+      // Server vracia `manual_action_required`, keď peniaze treba poslať
+      // ručne. Predtým sa tu hľadal neexistujúci kľúč a admin videl
+      // „Peniaze vrátené", hoci sa nič nevrátilo.
+      if (r?.manual_action_required) {
+        toast.warning(r.manual_action_required, { duration: 15000 });
+      } else {
+        toast.success("Peniaze vrátené");
+      }
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Vrátenie zlyhalo"),
   });

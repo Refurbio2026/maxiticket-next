@@ -79,7 +79,22 @@ function Page() {
   const issue = async (id: string) => {
     setBusy(id);
     try {
-      const r = await reissue({ data: { order_id: id } });
+      let r;
+      try {
+        r = await reissue({ data: { order_id: id } });
+      } catch (e) {
+        const msg = errorMessage(e);
+        if (!msg.includes("FAKTURA_EXISTUJE")) throw e;
+        // Druhá faktúra je duplicitný doklad — len po stornovaní pôvodnej.
+        if (
+          !confirm(
+            `${msg.replace("FAKTURA_EXISTUJE: ", "")}\n\nPôvodnú faktúru si už stornoval? Vystaviť novú?`,
+          )
+        ) {
+          return;
+        }
+        r = await reissue({ data: { order_id: id, povodna_stornovana: true } });
+      }
       toast.success(`Faktúra ${r.invoice_number} vystavená`);
       await load();
     } catch (e) {

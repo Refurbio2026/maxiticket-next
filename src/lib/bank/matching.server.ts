@@ -8,6 +8,7 @@
 // `order-settlement.server.ts`, čo je tá istá cesta, akou objednávku dotiahne
 // platobná brána. Druhá vetva vydávania vstupeniek by sa skôr či neskôr
 // rozišla s prvou.
+import { zapisZapornuPlatbu } from "../zaporna-platba.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
 import { dokonciZPrevodu } from "../order-settlement.server";
@@ -364,6 +365,9 @@ async function zapisRozhodnutie(
     } else if (vysledok.reason === "objednavka_neexistuje") {
       status = "needs_review";
       poznamka = "Objednávka medzitým zmizla — platbu treba vybaviť ručne.";
+    } else if (vysledok.reason === "platba_na_uzavretu") {
+      status = "needs_review";
+      poznamka = `Platba prišla po lehote — objednávka je ${vysledok.status}. Peniaze treba vrátiť.`;
     }
     // `uz_zaplatena` je v poriadku: inému behu sa to podarilo skôr.
   }
@@ -473,6 +477,16 @@ async function oznacChargeback(orderId: string, tx: RiadokTransakcie): Promise<v
     .from("seat_inventory")
     .update({ status: "available", reserved_until: null, order_id: null })
     .eq("order_id", orderId);
+
+  // Záporný riadok — bez neho by vyúčtovanie organizátorovi stornovaný
+  // predaj vyplatilo.
+  await zapisZapornuPlatbu({
+    orderId,
+    amount: Math.abs(Number(tx.amount)),
+    provider: "prevod",
+    kluc: `chargeback:${tx.id}`,
+    currency: tx.currency,
+  });
 
   await supabaseAdmin.from("payment_logs").insert({
     order_id: orderId,

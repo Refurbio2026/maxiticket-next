@@ -248,6 +248,8 @@ export type Database = {
           reminder_sent_at: string | null;
           refunded_at: string | null;
           refunded_amount: number;
+          refund_lock_at: string | null;
+          capacity_confirmed_at: string | null;
           refund_reason: string | null;
           refunded_by: string | null;
           event_id: string;
@@ -327,6 +329,8 @@ export type Database = {
           reminder_sent_at?: string | null;
           refunded_at?: string | null;
           refunded_amount?: number;
+          refund_lock_at?: string | null;
+          capacity_confirmed_at?: string | null;
           refund_reason?: string | null;
           refunded_by?: string | null;
           event_id: string;
@@ -406,6 +410,8 @@ export type Database = {
           reminder_sent_at?: string | null;
           refunded_at?: string | null;
           refunded_amount?: number;
+          refund_lock_at?: string | null;
+          capacity_confirmed_at?: string | null;
           refund_reason?: string | null;
           refunded_by?: string | null;
           event_id?: string;
@@ -707,6 +713,7 @@ export type Database = {
         Row: {
           commission_amount: number;
           costs_amount: number;
+          cash_amount: number;
           commission_rate: number;
           created_at: string;
           created_by: string | null;
@@ -733,6 +740,7 @@ export type Database = {
         Insert: {
           commission_amount?: number;
           costs_amount?: number;
+          cash_amount?: number;
           commission_rate?: number;
           created_at?: string;
           created_by?: string | null;
@@ -759,6 +767,7 @@ export type Database = {
         Update: {
           commission_amount?: number;
           costs_amount?: number;
+          cash_amount?: number;
           commission_rate?: number;
           created_at?: string;
           created_by?: string | null;
@@ -3480,7 +3489,8 @@ export type Database = {
       event_status: "draft" | "published" | "cancelled";
       order_status:
         "pending" | "awaiting_payment" | "paid" | "failed" | "cancelled" | "refunded" | "expired";
-      payment_provider: "gopay" | "gpwebpay" | "tatrapayplus" | "prevod" | "stripe" | "comgate";
+      payment_provider:
+        "gopay" | "gpwebpay" | "tatrapayplus" | "prevod" | "stripe" | "comgate" | "pos";
       payment_status: "pending" | "authorized" | "paid" | "failed" | "cancelled" | "refunded";
       sale_type: "standing" | "seating" | "seating_map";
       seat_status: "available" | "reserved" | "sold";
@@ -3619,7 +3629,7 @@ export const Constants = {
         "refunded",
         "expired",
       ],
-      payment_provider: ["gopay", "gpwebpay", "tatrapayplus", "prevod", "stripe", "comgate"],
+      payment_provider: ["gopay", "gpwebpay", "tatrapayplus", "prevod", "stripe", "comgate", "pos"],
       payment_status: ["pending", "authorized", "paid", "failed", "cancelled", "refunded"],
       sale_type: ["standing", "seating", "seating_map"],
       seat_status: ["available", "reserved", "sold"],

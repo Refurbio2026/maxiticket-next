@@ -317,10 +317,37 @@ export const getFinanceStats = createServerFn({ method: "POST" })
     since.setDate(1);
     since.setHours(0, 0, 0, 0);
 
-    const [ordersRes, paymentsRes, sfRes] = await Promise.all([
-      supabaseAdmin.from("orders").select("total_amount, status, paid_at, created_at"),
-      supabaseAdmin.from("payments").select("provider, amount, status"),
-      supabaseAdmin.from("superfaktura_logs").select("status"),
+    // Po stranách a so súčtom logov cez count — PostgREST by finančný prehľad
+    // ticho orezal na prvých 1000 riadkov.
+    const { vsetkyStrany } = await import("./db-davky.server");
+    const [orders, payments, sfOk, sfErr] = await Promise.all([
+      vsetkyStrany<{
+        total_amount: number;
+        status: string;
+        paid_at: string | null;
+        created_at: string;
+      }>((od, doRiadku) =>
+        supabaseAdmin
+          .from("orders")
+          .select("total_amount, status, paid_at, created_at")
+          .order("id")
+          .range(od, doRiadku),
+      ),
+      vsetkyStrany<{ provider: string; amount: number; status: string }>((od, doRiadku) =>
+        supabaseAdmin
+          .from("payments")
+          .select("provider, amount, status")
+          .order("id")
+          .range(od, doRiadku),
+      ),
+      supabaseAdmin
+        .from("superfaktura_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "ok"),
+      supabaseAdmin
+        .from("superfaktura_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "error"),
     ]);
 
     let total_paid_amount = 0,
@@ -337,7 +364,7 @@ export const getFinanceStats = createServerFn({ method: "POST" })
       monthly.set(d.toISOString().slice(0, 7), { revenue: 0, orders: 0 });
     }
 
-    for (const o of ordersRes.data || []) {
+    for (const o of orders) {
       const amt = Number(o.total_amount || 0);
       if (o.status === "paid") {
         total_paid_amount += amt;
@@ -358,7 +385,7 @@ export const getFinanceStats = createServerFn({ method: "POST" })
     }
 
     const providerMap = new Map<string, { amount: number; count: number }>();
-    for (const p of paymentsRes.data || []) {
+    for (const p of payments) {
       if (p.status !== "paid") continue;
       const key = p.provider || "unknown";
       const cur = providerMap.get(key) || { amount: 0, count: 0 };
@@ -367,8 +394,8 @@ export const getFinanceStats = createServerFn({ method: "POST" })
       providerMap.set(key, cur);
     }
 
-    const invoices_issued = (sfRes.data || []).filter((r) => r.status === "ok").length;
-    const invoices_failed = (sfRes.data || []).filter((r) => r.status === "error").length;
+    const invoices_issued = sfOk.count ?? 0;
+    const invoices_failed = sfErr.count ?? 0;
 
     return {
       total_paid_amount,
@@ -400,12 +427,25 @@ export const getScanStatsAll = createServerFn({ method: "POST" })
     await assertAdmin(context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: events } = await supabaseAdmin
-      .from("events")
-      .select("id, title, event_date")
-      .eq("status", "published")
+    // Kontrola vstupu má zmysel len pri podujatiach, ktoré sa práve konajú —
+    // termín včera až zajtra. Predtým to bolo 50 najstarších zverejnených
+    // podujatí × 2 dotazy každých 10 sekúnd, a ukazovali sa odohrané.
+    const den = (posun: number) =>
+      new Date(Date.now() + posun * 86_400_000).toLocaleDateString("sv-SE", {
+        timeZone: "Europe/Bratislava",
+      });
+    const { data: terminy } = await supabaseAdmin
+      .from("event_dates")
+      .select("event_id, event_date")
+      .gte("event_date", den(-1))
+      .lte("event_date", den(1))
+      .neq("status", "cancelled")
       .order("event_date", { ascending: true })
-      .limit(50);
+      .limit(100);
+    const idsPodujati = [...new Set((terminy ?? []).map((t) => t.event_id))];
+    const { data: events } = idsPodujati.length
+      ? await supabaseAdmin.from("events").select("id, title, event_date").in("id", idsPodujati)
+      : { data: [] as { id: string; title: string; event_date: string }[] };
 
     const rows: ScanEventRow[] = [];
     for (const e of events || []) {

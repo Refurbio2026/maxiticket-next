@@ -314,7 +314,9 @@ function CheckoutPage() {
     if (!order) return;
     releaseOrder(order.id);
     upsertOrder({ ...order, status: "cancelled" });
-    toast.info("Objednávka zrušená, sedadlá uvoľnené");
+    // Pred kliknutím na „Zaplatiť" existuje výber len v tomto prehliadači —
+    // server nič nerezervoval, takže tu sa ruší len košík.
+    toast.info("Výber zrušený");
     navigate({ to: "/events/$id", params: { id: order.event_id } });
   };
 
@@ -679,7 +681,7 @@ function CheckoutPage() {
                 onClick={cancel}
                 className="block w-full text-center text-xs text-muted-foreground hover:text-foreground mt-4"
               >
-                Zrušiť objednávku a uvoľniť sedadlá
+                Zrušiť výber a vrátiť sa k podujatiu
               </button>
             )}
           </Card>

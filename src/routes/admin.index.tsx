@@ -72,7 +72,7 @@ function AdminDashboard() {
   const scans = useQuery({
     queryKey: ["admin-scans-all"],
     queryFn: () => fetchScans({ data: undefined as never }),
-    refetchInterval: 10_000,
+    refetchInterval: 30_000,
   });
 
   const kpi = overview.data?.kpi;
@@ -106,7 +106,8 @@ function AdminDashboard() {
       tone: "muted",
     },
     {
-      label: "Refundácie",
+      // Počet refundovaných objednávok spolu — nie „čakajúce" refundy.
+      label: "Refundované objednávky",
       value: kpi ? fmtNum(kpi.pending_refunds) : "—",
       icon: RotateCcw,
       tone: "destructive",

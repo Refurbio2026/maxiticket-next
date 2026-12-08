@@ -1,3 +1,5 @@
+import { stiahniCsv, zostavCsvZRiadkov } from "@/lib/csv";
+import { sZonou } from "@/lib/datum-zona";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -42,10 +44,17 @@ export const Route = createFileRoute("/organizer/pos/closing")({
 function ClosingPage() {
   const { t } = useI18n();
   const { user } = useAuth();
-  const [date, setDate] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState<string>(() =>
+    new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" }),
+  );
 
-  const from = `${date}T00:00:00.000Z`;
-  const to = `${date}T23:59:59.999Z`;
+  // Deň uzávierky je slovenský kalendárny deň, nie UTC — inak predaj medzi
+  // polnocou a 1:00 (2:00 v lete) padol do predošlého dňa.
+  const from = new Date(sZonou(date, "00:00")).toISOString();
+  const nasledujuci = new Date(Date.parse(`${date}T12:00:00Z`) + 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const to = new Date(new Date(sZonou(nasledujuci, "00:00")).getTime() - 1).toISOString();
   const { data: sales = [] } = usePosSales({ from, to, limit: 500 });
   const { data: preview } = usePosClosingPreview({ from, to });
   const { session: activeSession, activate } = useActivePosSession();
@@ -86,7 +95,7 @@ function ClosingPage() {
   const total = stats.cash_total + stats.card_total + stats.transfer_total + stats.free_total;
 
   const exportCsv = () => {
-    const rows = [
+    const csvRiadky: unknown[][] = [
       [
         t("orgPosClosing.csvReceipt"),
         t("orgPosClosing.csvTime"),
@@ -106,14 +115,8 @@ function ClosingPage() {
         s.cashier_name || "",
       ]),
     ];
-    const csv = rows
-      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
-      .join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `uzavierka-${date}.csv`;
-    a.click();
+    const [hlavicka, ...telo] = csvRiadky;
+    stiahniCsv(`uzavierka-${date}.csv`, zostavCsvZRiadkov(hlavicka as string[], telo));
   };
 
   const closeDay = async () => {

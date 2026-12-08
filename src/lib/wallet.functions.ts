@@ -110,11 +110,11 @@ export const getApplePassLink = createServerFn({ method: "POST" })
       };
     }
 
-    const { signOrderAccess } = await import("./order-access.server");
+    const { signTicketAccess } = await import("./order-access.server");
     const { siteUrl } = await import("./site-url.server");
     const zaklad = siteUrl().replace(/\/$/, "");
     return {
       ok: true,
-      url: `${zaklad}/api/public/tickets/${ticket.id}.pkpass?t=${signOrderAccess(ticket.order_id)}`,
+      url: `${zaklad}/api/public/tickets/${ticket.id}.pkpass?v=${signTicketAccess(ticket.id)}`,
     };
   });

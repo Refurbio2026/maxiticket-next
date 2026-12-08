@@ -117,9 +117,27 @@ export const getOperationsHealth = createServerFn({ method: "POST" })
     if ((duplicitne ?? 0) > 0) {
       zavady.push({
         uroven: "chyba",
-        nazov: "Prijaté dve platby za jednu objednávku",
-        detail: "Druhú platbu treba zákazníkovi vrátiť.",
+        nazov: "Platba, ktorú treba vrátiť",
+        detail:
+          "Druhá platba za tú istú objednávku alebo platba na vypršanú, zrušenú či refundovanú objednávku. Vstupenky sa nevydali — peniaze treba zákazníkovi vrátiť (detail v Platobných logoch).",
         pocet: duplicitne ?? 0,
+      });
+    }
+
+    // Vrátenie peňazí prevodom (objednávky platené prevodom, platba po lehote).
+    // Brána to za nás neurobí — kým úlohu niekto nepošle a výpis ju nepotvrdí,
+    // zákazník čaká na peniaze.
+    const { count: vratenia } = await supabaseAdmin
+      .from("refund_tasks")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["requested", "approved", "exported", "sent"]);
+    if ((vratenia ?? 0) > 0) {
+      zavady.push({
+        uroven: "pozor",
+        nazov: "Vrátenia peňazí prevodom čakajú",
+        detail:
+          "Zákazníkom treba poslať peniaze bankovým prevodom (tabuľka refund_tasks). Po odoslaní ich potvrdí spárovanie výpisu.",
+        pocet: vratenia ?? 0,
       });
     }
 

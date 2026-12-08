@@ -931,8 +931,9 @@ function EventDetail() {
                         Môžem vstupenku vrátiť alebo vymeniť?
                       </AccordionTrigger>
                       <AccordionContent className="text-sm text-muted-foreground">
-                        Vstupenky sú nevratné. V prípade zrušenia podujatia ti automaticky vrátime
-                        celú sumu.
+                        Vstupenku na podujatie s pevným termínom nemožno vrátiť ako tovar z e-shopu,
+                        môžeš ju však poslať ďalej. Pri zrušení podujatia ťa e-mailom informujeme o
+                        postupe vrátenia vstupného (obchodné podmienky, bod 3.7).
                       </AccordionContent>
                     </AccordionItem>
                     <AccordionItem value="payment" className="px-4 border-b-0">
@@ -940,8 +941,8 @@ function EventDetail() {
                         Aké spôsoby platby akceptujete?
                       </AccordionTrigger>
                       <AccordionContent className="text-sm text-muted-foreground">
-                        Platobné karty Visa, Mastercard a Apple/Google Pay. Všetky platby sú
-                        šifrované.
+                        Platobnou kartou (Visa, Mastercard) a bankovým prevodom cez platobnú bránu.
+                        Platba prebieha na zabezpečenej stránke brány.
                       </AccordionContent>
                     </AccordionItem>
                   </Accordion>

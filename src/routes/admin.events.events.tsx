@@ -7,22 +7,11 @@ import {
   toEventInput,
   type EventRecord,
 } from "@/hooks/use-events";
-import { useLayouts } from "@/hooks/use-layouts";
 import { EventFormDialog } from "@/components/events/EventFormDialog";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import {
-  Plus,
-  Sparkles,
-  ExternalLink,
-  QrCode,
-  Loader2,
-  Pencil,
-  Ban,
-  Eye,
-  EyeOff,
-} from "lucide-react";
+import { Plus, ExternalLink, QrCode, Loader2, Pencil, Ban, Eye, EyeOff } from "lucide-react";
 import { CancelEventDialog } from "@/components/events/CancelEventDialog";
 import { useServerFn } from "@tanstack/react-start";
 import { renderEventTicketsPdf } from "@/lib/ticket-pdf.functions";
@@ -52,7 +41,6 @@ function Page() {
   const { data: events = [] } = useEvents({ scope: "all" });
   const upsert = useUpsertEvent();
   const del = useDeleteEvent();
-  const { data: layouts = [] } = useLayouts();
   // `event: null` = zakladá sa nové podujatie.
   const [dialog, setDialog] = useState<{ open: boolean; event: EventRecord | null }>({
     open: false,
@@ -97,40 +85,6 @@ function Page() {
     }
   };
 
-  const seedTest = async () => {
-    if (layouts.length === 0) {
-      toast.error("Najprv vytvor rozloženie haly v Editore hál.");
-      return;
-    }
-    const layout = layouts[0];
-    try {
-      await upsert.mutateAsync({
-        title: "Test koncert s mapou sedenia",
-        category: "Koncert",
-        group_id: "",
-        event_date: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
-        event_time: "20:00",
-        venue: layout.name,
-        city: layout.city || "Bratislava",
-        description:
-          "Testovacie podujatie vytvorené pre overenie celého predajného flow s mapou sedenia.",
-        image_url: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1600&q=80",
-        status: "published",
-        sale_type: "seating_map",
-        venue_layout_id: layout.id,
-        base_price: 25,
-        vip_price: 55,
-        total_tickets: 100,
-        tickets: [{ name: "Štandard", price: 25, quantity: 100 }],
-      });
-      toast.success("Testovacie podujatie vytvorené a publikované");
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Testovacie podujatie sa nepodarilo vytvoriť",
-      );
-    }
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -139,9 +93,6 @@ function Page() {
           <p className="text-muted-foreground mt-1">Všetky podujatia v systéme.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={seedTest} className="gap-1.5">
-            <Sparkles className="size-4" /> Test koncert s mapou sedenia
-          </Button>
           <Button
             onClick={() => setDialog({ open: true, event: null })}
             className="gap-1.5 bg-gradient-flame text-primary-foreground"

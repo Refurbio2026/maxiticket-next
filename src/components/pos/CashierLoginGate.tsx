@@ -72,14 +72,20 @@ export function CashierLoginGate({ organizerId, onAuthed }: Props) {
     }
   };
 
-  // Auto-submit when PIN reaches 4 digits (typical eKasa UX).
+  // PIN môže mať 4 až 8 číslic — automatické odoslanie po štvrtej číslici
+  // zablokovalo pokladníka s dlhším PIN-om (každý pokus bol „nesprávny"
+  // a minul limit). Odosiela sa tlačidlom alebo Enterom.
   useEffect(() => {
     if (step !== "pin" || !selected) return;
-    if (pin.length === 4 && !busy) {
-      void submitPin(pin);
-    }
+    const onKey = (e: KeyboardEvent) => {
+      if (/^[0-9]$/.test(e.key)) pressKey(e.key);
+      else if (e.key === "Backspace") pressKey("⌫");
+      else if (e.key === "Enter" && !busy) void submitPin();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pin, step, selected]);
+  }, [pin, step, selected, busy]);
 
   const finishLogin = async () => {
     if (!selected) return;

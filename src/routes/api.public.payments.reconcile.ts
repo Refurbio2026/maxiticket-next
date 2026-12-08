@@ -55,7 +55,9 @@ function rovnakeTajomstvo(a: string, b: string): boolean {
 async function handler({ request }: { request: Request }) {
   const secret = process.env.RECONCILE_SECRET;
   const url = new URL(request.url);
-  const podane = url.searchParams.get("key") || request.headers.get("x-reconcile-secret");
+  // Len hlavička — tajomstvo v adrese (`?key=`) by skončilo v logoch nginxu
+  // aj v histórii. Cron (scripts/udrzba-cron.sh) posiela hlavičku.
+  const podane = request.headers.get("x-reconcile-secret");
   if (!secret || !podane || !rovnakeTajomstvo(secret, podane)) return nenajdene();
 
   const hodiny = Number(url.searchParams.get("hours") || 48);

@@ -214,6 +214,12 @@ function Page() {
                     ) : (
                       <Badge className="border-0 bg-destructive/15 text-destructive">chýba</Badge>
                     )}
+                    {/* Želanie organizátora z registrácie — predtým ho nikto nevidel. */}
+                    {o.payout_frequency && (
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        výplata {o.payout_frequency === "monthly" ? "mesačne" : "po podujatí"}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums">
                     {o.effective_rate.toLocaleString("sk-SK", { minimumFractionDigits: 1 })} %

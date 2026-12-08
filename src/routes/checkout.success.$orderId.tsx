@@ -5,7 +5,8 @@ import { znovaPoslatVstupenky } from "@/lib/ticket-resend.functions";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { QRCodeSVG } from "qrcode.react";
-import { getOrder, getTicketsForOrder, type Order, type IssuedTicket } from "@/lib/ticketing-db";
+import type { Order, IssuedTicket } from "@/lib/ticketing-db";
+import { tokenObjednavky } from "@/lib/token-z-adresy";
 import { useEvent } from "@/hooks/use-events";
 
 /** Polia podujatia, ktoré táto stránka zobrazuje (bez `scanner_token`). */
@@ -50,13 +51,15 @@ export const Route = createFileRoute("/checkout/success/$orderId")({
 
 function SuccessPage() {
   const { orderId } = Route.useParams();
-  const { t } = Route.useSearch();
+  const { t: tZAdresy } = Route.useSearch();
+  const t = tokenObjednavky(orderId, tZAdresy);
   const [order, setOrder] = useState<Order | undefined>();
   const [summaryEvent, setSummaryEvent] = useState<SummaryEvent | undefined>();
   const [tickets, setTickets] = useState<IssuedTicket[]>([]);
   const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [sending, setSending] = useState(false);
   const [generating, setGenerating] = useState(false);
   const fetchSummary = useServerFn(getOrderSummary);
@@ -119,12 +122,11 @@ function SuccessPage() {
           return;
         }
       } catch {
-        /* fall through to localStorage */
+        // Pri chybe servera sa NEukazuje „Ďakujeme" z úložiska prehliadača
+        // a nehlási sa konverzia — nevieme, či je objednávka zaplatená.
+        if (cancelled) return;
+        setLoadError(true);
       }
-      // 2) Fallback: legacy localStorage order (demo/POS path)
-      const o = getOrder(orderId);
-      setOrder(o);
-      if (o) setTickets(getTicketsForOrder(o.id));
       setLoaded(true);
     })();
     return () => {
@@ -189,8 +191,8 @@ function SuccessPage() {
           a podľa čísla objednávky, takže obnovenie tejto stránky
           nevyrobí druhý nákup. */}
       <KonverziaNakupu
-        objednavka={order?.id}
-        suma={order ? Number(order.total_amount) : undefined}
+        objednavka={order?.status === "paid" ? order.id : undefined}
+        suma={order?.status === "paid" ? Number(order.total_amount) : undefined}
         mena="EUR"
       />
       {/* Nákup aj pre meracie kódy organizátora — len zaplatená objednávka
@@ -207,8 +209,28 @@ function SuccessPage() {
       <main className="mx-auto max-w-3xl px-4 pt-28 pb-20">
         {!loaded ? (
           <p className="text-muted-foreground">Načítavam…</p>
+        ) : loadError ? (
+          <Card className="p-12 text-center bg-card/60 border-dashed space-y-2">
+            <p className="font-medium">Stav objednávky sa teraz nepodarilo načítať.</p>
+            <p className="text-sm text-muted-foreground">
+              Ak si platbu dokončil, vstupenky ti prídu e-mailom. Skús stránku o chvíľu obnoviť.
+            </p>
+          </Card>
         ) : !order ? (
           <Card className="p-12 text-center bg-card/60 border-dashed">Objednávka sa nenašla</Card>
+        ) : order.status !== "paid" ? (
+          <Card className="p-12 text-center bg-card/60 border-dashed space-y-2">
+            <p className="font-medium">
+              {order.status === "pending" || order.status === "awaiting_payment"
+                ? "Platbu ešte nemáme potvrdenú."
+                : "Objednávka nie je zaplatená."}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {order.status === "pending" || order.status === "awaiting_payment"
+                ? "Keď banka platbu potvrdí, vstupenky ti pošleme e-mailom. Stránku môžeš o chvíľu obnoviť."
+                : "Ak si platil a peniaze ti odišli, napíš nám — vrátime ich alebo objednávku dokončíme."}
+            </p>
+          </Card>
         ) : (
           <>
             <div className="text-center mb-10">

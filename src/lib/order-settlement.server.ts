@@ -10,7 +10,12 @@ import type { Json } from "@/integrations/supabase/types";
 import { branaPodlaId, pripravPristupy } from "./payment-gateways/index.server";
 import { jeBrana, type GatewayId, type PaymentState } from "./payment-gateways/types";
 import { fakturacnySystem } from "./invoicing/index.server";
-import { dovodNefakturovania, firemneUdaje, maSaFakturovat } from "./invoicing/types";
+import {
+  dovodNefakturovania,
+  firemneUdaje,
+  maSaFakturovat,
+  type FakturaPolozka,
+} from "./invoicing/types";
 import { newSignedTicket } from "./qr-token.server";
 import { sendTicketsEmail } from "./ticket-mail.server";
 import { posliKonverzieNakupu } from "./merania/konverzie.server";
@@ -128,10 +133,33 @@ export async function settleOrder(orderId: string, zdroj?: ZdrojStavu): Promise<
     if (chybaClaim) throw new Error(chybaClaim.message);
 
     if (!vyhral) {
+      // Preklápa sa len rozrobená objednávka. Keď prehráme, je buď už
+      // zaplatená, alebo uzavretá (vypršaná, zrušená, refundovaná) — vtedy
+      // peniaze prišli na objednávku, ktorej sedadlá už môže mať niekto iný,
+      // a vstupenky sa vydať nesmú. Treba ich vrátiť.
+      const { data: teraz } = await supabaseAdmin
+        .from("orders")
+        .select("status")
+        .eq("id", order.id)
+        .single();
+      if (teraz && teraz.status !== "paid") {
+        await supabaseAdmin.from("payment_logs").insert({
+          order_id: order.id,
+          provider: providerId,
+          endpoint: `duplicitna_platba:uzavreta:${providerRef}`,
+          response_payload: stav.raw,
+          status: "error",
+          error_message:
+            `Platba prišla na objednávku v stave „${teraz.status}". Vstupenky sa nevydali ` +
+            `(sedadlá mohli byť predané inému alebo podujatie zrušené). Platbu treba zákazníkovi vrátiť.`,
+        });
+        console.error("Platba na uzavretú objednávku", order.id, teraz.status, providerRef);
+        return { changed: false, status: teraz.status, reason: "platba_na_uzavretu" };
+      }
       // Objednávka už zaplatená bola. Ak to bola iná platba než táto, práve
       // sme prijali peniaze druhýkrát a treba ich vrátiť.
       const inaPlatba = String(order.payment_ref ?? "") !== String(providerRef);
-      if (inaPlatba || order.status !== "paid") {
+      if (inaPlatba) {
         await supabaseAdmin.from("payment_logs").insert({
           order_id: order.id,
           provider: providerId,
@@ -222,7 +250,7 @@ async function dokoncZaplatenu(order: Objednavka): Promise<void> {
 export type VysledokPrevodu = {
   changed: boolean;
   status: string;
-  reason?: "uz_zaplatena" | "objednavka_neexistuje";
+  reason?: "uz_zaplatena" | "objednavka_neexistuje" | "platba_na_uzavretu";
 };
 
 /**
@@ -263,7 +291,35 @@ export async function dokonciZPrevodu(
     p_order_id: order.id,
   });
   if (error) throw new Error(error.message);
-  if (!vyhral) return { changed: false, status: "paid", reason: "uz_zaplatena" };
+  if (!vyhral) {
+    const { data: teraz } = await supabaseAdmin
+      .from("orders")
+      .select("status")
+      .eq("id", order.id)
+      .single();
+    if (teraz && teraz.status !== "paid") {
+      // Prevod prišiel na vypršanú / zrušenú objednávku — vstupenky sa
+      // nevydajú, peniaze treba vrátiť (zobrazí sa v Prehľade prevádzky).
+      // Spárovanie na kontrolu sa skúša každým behom — log stačí raz.
+      const { count: uzZapisane } = await supabaseAdmin
+        .from("payment_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("order_id", order.id)
+        .eq("endpoint", `duplicitna_platba:uzavreta:${tx.id}`);
+      if (!uzZapisane)
+        await supabaseAdmin.from("payment_logs").insert({
+          order_id: order.id,
+          provider: "prevod",
+          endpoint: `duplicitna_platba:uzavreta:${tx.id}`,
+          status: "error",
+          error_message:
+            `Prevod ${tx.amount} ${tx.currency} prišiel na objednávku v stave „${teraz.status}". ` +
+            `Vstupenky sa nevydali, platbu treba vrátiť.`,
+        });
+      return { changed: false, status: teraz.status, reason: "platba_na_uzavretu" };
+    }
+    return { changed: false, status: "paid", reason: "uz_zaplatena" };
+  }
 
   await supabaseAdmin
     .from("orders")
@@ -338,13 +394,6 @@ async function vystavFakturu(order: Objednavka): Promise<void> {
   }
 
   try {
-    const { data: items } = await supabaseAdmin
-      .from("order_items")
-      .select("*")
-      .eq("order_id", order.id);
-    // Sadzba sa nedá odvodiť z kódu — vstup na divadlo a šport má 5 %,
-    // hudobný koncert základnú. Berie sa z podujatia, inak predvolená.
-    const dph = await sadzbaPodujatia(order.event_id as string);
     const result = await system.vystav({
       orderId: order.id,
       // Variabilný symbol je ten istý, aký šiel do banky — inak by sa platba
@@ -359,30 +408,7 @@ async function vystavFakturu(order: Objednavka): Promise<void> {
 
         company: firemneUdaje(order as Record<string, string | null>),
       },
-      items: [
-        ...(items || []).map((it) => ({
-          name: it.label,
-          unit_price: Number(it.unit_price),
-          quantity: it.quantity || 1,
-          tax: dph,
-        })),
-        // Poštovné nie je položkou objednávky (z tých sa robia vstupenky),
-        // ale na faktúre byť musí — inak by súčet faktúry nesúhlasil
-        // so zaplatenou sumou.
-        //
-        // Sadzba: základná, nie sadzba podujatia. Znížená sadzba patrí
-        // vstupnému, nie doprave. Ak to má byť inak, mení sa to tu.
-        ...(Number(order.delivery_fee ?? 0) > 0
-          ? [
-              {
-                name: "Poštovné",
-                unit_price: Number(order.delivery_fee),
-                quantity: 1,
-                tax: await predvolenaSadzba(),
-              },
-            ]
-          : []),
-      ],
+      items: await polozkyFaktury(order),
       paymentType: "card",
     });
 
@@ -415,6 +441,63 @@ async function vystavFakturu(order: Objednavka): Promise<void> {
     // Nepadáme — platba je úspešná, faktúru vie admin vystaviť znovu.
     console.error("Fakturácia zlyhala pre objednávku", order.id, e);
   }
+}
+
+/**
+ * Položky faktúry k objednávke — jediné miesto, odkiaľ ich berie doúčtovanie
+ * aj opätovné vystavenie z admina. Súčet musí sedieť so zaplatenou sumou:
+ * vstupenky + poštovné − zľava z kupónu.
+ */
+export async function polozkyFaktury(
+  order: { id: string; event_id: string } & Record<string, unknown>,
+): Promise<FakturaPolozka[]> {
+  const { data: items, error } = await supabaseAdmin
+    .from("order_items")
+    .select("*")
+    .eq("order_id", order.id);
+  if (error) throw new Error(error.message);
+  // Sadzba sa nedá odvodiť z kódu — vstup na divadlo a šport má 5 %,
+  // hudobný koncert základnú. Berie sa z podujatia, inak predvolená.
+  const dph = await sadzbaPodujatia(order.event_id as string);
+  const polozky: FakturaPolozka[] = (items || []).map((it) => ({
+    name: it.label,
+    unit_price: Number(it.unit_price),
+    quantity: it.quantity || 1,
+    tax: dph,
+  }));
+
+  // Poštovné nie je položkou objednávky (z tých sa robia vstupenky), ale na
+  // faktúre byť musí. Sadzba: základná, nie sadzba podujatia — znížená
+  // sadzba patrí vstupnému, nie doprave.
+  if (Number(order.delivery_fee ?? 0) > 0) {
+    polozky.push({
+      name: "Poštovné",
+      unit_price: Number(order.delivery_fee),
+      quantity: 1,
+      tax: await predvolenaSadzba(),
+    });
+  }
+
+  // Zľava z kupónu znižuje cenu vstupného, preto záporná položka so sadzbou
+  // vstupného. Bez nej faktúra znela na vyššiu sumu, než firma zaplatila,
+  // a DPH sa počítala z plnej ceny.
+  const zlava = Number(order.discount_amount ?? 0);
+  if (zlava > 0) {
+    polozky.push({
+      name: order.promo_code ? `Zľava (kód ${String(order.promo_code)})` : "Zľava",
+      unit_price: -Math.round(zlava * 100) / 100,
+      quantity: 1,
+      tax: dph,
+    });
+  }
+  // Ceny v eticketo sú konečné (s DPH) — tak ich vidí a platí zákazník.
+  // Fakturačné systémy však `unit_price` berú BEZ DPH a daň pripočítajú,
+  // takže faktúra na 25 € vstupenku pri 23 % znela na 30,75 €. Prepočet na
+  // štyri desatinné miesta, aby súčet s DPH vyšiel na cent presne.
+  return polozky.map((p) => ({
+    ...p,
+    unit_price: Math.round((p.unit_price / (1 + p.tax / 100)) * 10_000) / 10_000,
+  }));
 }
 
 /**

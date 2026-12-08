@@ -170,12 +170,6 @@ function LoginPage() {
                 Registruj sa
               </Link>
             </div>
-            <div className="mt-6 p-3 rounded-lg bg-muted/30 border border-border/40 text-xs space-y-1">
-              <div className="font-semibold text-foreground mb-1">Demo účty</div>
-              <div>admin@eticketo.eu / admin123</div>
-              <div>organizer@eticketo.eu / organizer123</div>
-              <div>user@eticketo.eu / user123</div>
-            </div>
           </Card>
         )}
       </div>

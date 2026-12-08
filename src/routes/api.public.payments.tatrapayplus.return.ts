@@ -8,7 +8,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { settleOrder } from "@/lib/order-settlement.server";
-import { signOrderAccess } from "@/lib/order-access.server";
+import { signOrderAccess, verifyReturnUrl } from "@/lib/order-access.server";
 import { siteUrl } from "@/lib/site-url.server";
 import { errorMessage } from "@/lib/error-message";
 
@@ -21,6 +21,11 @@ async function handler({ request }: { request: Request }) {
   try {
     const url = new URL(request.url);
     let orderId = url.searchParams.get("orderId");
+    // Token objednávky (meno, e-mail, QR) sa vydá len vtedy, keď adresu
+    // podpísal náš server pri založení platby, alebo keď banka vrátila
+    // identifikátor platby, ktorý k objednávke naozaj patrí. Inak by si ho
+    // ktokoľvek vypýtal pre cudzie `orderId` v adrese.
+    let overene = !!orderId && verifyReturnUrl(orderId, url.searchParams.get("s"));
 
     // Návratovú adresu treba mať zaregistrovanú v developer portáli banky.
     // Ak by ju banka zavolala bez našich parametrov, objednávku dohľadáme
@@ -35,6 +40,7 @@ async function handler({ request }: { request: Request }) {
           .eq("payment_ref", paymentId)
           .maybeSingle();
         orderId = data?.id ?? null;
+        overene = !!orderId;
       }
     }
 
@@ -67,7 +73,18 @@ async function handler({ request }: { request: Request }) {
         ? { provider: "tatrapayplus", ref: platba.provider_payment_id }
         : undefined,
     );
-    return presmeruj(`${origin}/checkout/return?orderId=${orderId}&t=${signOrderAccess(orderId)}`);
+    if (!overene) {
+      const paymentId = url.searchParams.get("paymentId") || url.searchParams.get("payment-id");
+      overene =
+        !!paymentId &&
+        !!platba?.provider_payment_id &&
+        String(platba.provider_payment_id) === paymentId;
+    }
+    return presmeruj(
+      overene
+        ? `${origin}/checkout/return?orderId=${orderId}&t=${signOrderAccess(orderId)}`
+        : `${origin}/checkout/return?orderId=${orderId}`,
+    );
   } catch (e) {
     console.error("tatrapay+ návrat zlyhal", e);
     await supabaseAdmin

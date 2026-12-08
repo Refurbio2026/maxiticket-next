@@ -1,3 +1,4 @@
+import QRCode from "qrcode";
 // Tlač vstupeniek z pokladne. Typy sú zámerne minimálne (štruktúrne), aby sem
 // šlo podať aj vstupenku z databázy aj starý localStorage záznam.
 export type PrintableTicket = {
@@ -16,8 +17,13 @@ export type PrintableEvent = {
   city?: string;
 };
 
-function qrUrl(code: string) {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(code)}`;
+// QR sa kreslí lokálne ako SVG — platný kód vstupenky nesmie odísť cudzej službe.
+function qrSvg(code: string): string {
+  let svg = "";
+  QRCode.toString(code, { type: "svg", margin: 0, errorCorrectionLevel: "M" }, (err, s) => {
+    if (!err) svg = s;
+  });
+  return svg;
 }
 
 function ticketHtml(
@@ -46,7 +52,7 @@ function ticketHtml(
       <div><span>Stav</span><strong class="status">${t.status.toUpperCase()}</strong></div>
     </div>
     <div class="qrbox">
-      <img src="${qrUrl(t.code)}" alt="QR ${t.code}" />
+      <div class="qr" role="img" aria-label="QR">${qrSvg(t.code)}</div>
       <div class="code">${escapeHtml(t.code)}</div>
     </div>
     <footer>
@@ -87,7 +93,7 @@ export function printTickets(tickets: PrintableTicket[], sale: PrintableSale, ev
     .meta strong { font-size: 14px; }
     .status { color: #0a7d2c; }
     .qrbox { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 8px 0; }
-    .qrbox img { width: 220px; height: 220px; }
+    .qrbox .qr, .qrbox .qr svg { width: 220px; height: 220px; display: block; }
     .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; }
     footer { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 10px; border-top: 1px solid #111; padding-top: 6px; }
     footer span { color: #666; text-transform: uppercase; letter-spacing: 0.08em; display: block; }

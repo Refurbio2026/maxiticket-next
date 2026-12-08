@@ -80,7 +80,8 @@ export interface PaymentGateway {
   getStatus(providerRef: string): Promise<GatewayStatus | null>;
   /** `false` znamená, že refund sa robí ručne v portáli brány. */
   supportsRefund: boolean;
-  refund(providerRef: string, amount: number): Promise<{ raw: Json }>;
+  /** `kluc` je jedinečný pre každý pokus o refund (idempotencia u brány). */
+  refund(providerRef: string, amount: number, kluc?: string): Promise<{ raw: Json }>;
 
   /**
    * Zruší rozrobený zámer platby, aby po prepnutí brány neostali dva živé

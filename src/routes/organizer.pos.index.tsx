@@ -5,7 +5,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/hooks/use-i18n";
 import { type Ticket } from "@/lib/local-db";
 import { useEvents } from "@/hooks/use-events";
-import { getFiscalSettings, getFiscalReceipts, type PaymentMethod } from "@/lib/pos-db";
+import { useQuery } from "@tanstack/react-query";
+import { QRCodeSVG } from "qrcode.react";
+import { getFiscalSettings } from "@/lib/fiscal.functions";
 import {
   useActivePosSession,
   useClosePosSession,
@@ -17,10 +19,8 @@ import {
   setActiveSessionId,
   type PosCashierRecord,
 } from "@/hooks/use-pos";
-import type { PosSaleRecord } from "@/lib/pos.functions";
+import { emailPosSaleTickets, type PosSaleRecord } from "@/lib/pos.functions";
 import { previewCoupon } from "@/lib/coupons.functions";
-import { paymentTerminal } from "@/lib/payment-terminal-adapter";
-import { fiscal } from "@/lib/fiscal-adapter";
 import { printTickets } from "@/lib/print-tickets";
 import { getReceiptDocument } from "@/lib/pos-documents.functions";
 import { downloadBase64 } from "@/lib/download";
@@ -51,7 +51,6 @@ import {
   Calendar,
   TrendingUp,
   Ban,
-  Usb,
   FileText,
   ShoppingCart,
   LogOut,
@@ -66,6 +65,7 @@ export const Route = createFileRoute("/organizer/pos/")({
 });
 
 type CartItem = { ticket: Ticket; qty: number };
+type PaymentMethod = "cash" | "card" | "transfer" | "free";
 
 function PosPage() {
   const { t } = useI18n();
@@ -87,9 +87,6 @@ function PosPage() {
     value: number;
   } | null>(null);
   const [checkingPromo, setCheckingPromo] = useState(false);
-  const [terminalStatus, setTerminalStatus] = useState<
-    "disconnected" | "connected" | "busy" | "error"
-  >("disconnected");
   const [processing, setProcessing] = useState(false);
   const [lastSale, setLastSale] = useState<PosSaleRecord | null>(null);
   const [receiptBusy, setReceiptBusy] = useState(false);
@@ -97,6 +94,22 @@ function PosPage() {
   // Pokladničný doklad sa generuje na serveri a odkladá k objednávke, takže sa
   // dá stiahnuť aj neskôr z prehľadu predajov — nielen hneď po predaji.
   const fetchReceipt = useServerFn(getReceiptDocument);
+  const emailTickets = useServerFn(emailPosSaleTickets);
+  const [emailBusy, setEmailBusy] = useState(false);
+  const posliEmailom = async (orderId: string) => {
+    const email = prompt(t("orgPos.emailPrompt"))?.trim();
+    if (!email) return;
+    setEmailBusy(true);
+    try {
+      const r = await emailTickets({ data: { order_id: orderId, email } });
+      if (r.sent) toast.success(r.message);
+      else toast.error(r.message);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setEmailBusy(false);
+    }
+  };
   const stiahniDoklad = async (orderId: string) => {
     setReceiptBusy(true);
     try {
@@ -121,9 +134,8 @@ function PosPage() {
   const voidSaleMutation = useVoidPosSale();
   const closeSession = useClosePosSession();
 
-  const todayStart = new Date().toISOString().slice(0, 10) + "T00:00:00.000Z";
+  // Bez `from` server vezme začiatok dnešného dňa v Bratislave.
   const { data: todayStats } = usePosClosingPreview({
-    from: todayStart,
     enabled: !!activeSession,
   });
   const { data: recentSales = [] } = usePosSales({ limit: 8 });
@@ -216,13 +228,6 @@ function PosPage() {
     setAppliedCoupon(null);
   };
 
-  const connect = async () => {
-    setTerminalStatus("busy");
-    const s = await paymentTerminal.connectTerminal();
-    setTerminalStatus(s);
-    toast.success(t("orgPos.terminalConnected"));
-  };
-
   const checkout = async (method: PaymentMethod) => {
     if (!user || !selectedEvent || cart.length === 0) return;
     if (!activeCashier || !activeSession) {
@@ -237,30 +242,15 @@ function PosPage() {
       toast.error("Podujatie nemá termín v predaji.");
       return;
     }
+    // Platobný terminál nie je s pokladňou prepojený. Predtým „simulácia"
+    // vždy schválila platbu s vymysleným autorizačným kódom a predaj sa uložil
+    // ako zaplatený kartou, hoci nikto nič nestrhol. Teraz pokladník platbu
+    // prevedie na vlastnom termináli a výslovne potvrdí, že prešla.
+    if (method === "card" && !confirm(t("orgPos.cardConfirm", { suma: total.toFixed(2) }))) {
+      return;
+    }
     setProcessing(true);
     try {
-      // Platobný terminál aj eKasa sú zatiaľ adaptéry (simulácia) — ich číslo
-      // dokladu sa uloží k objednávke, keď pribudne skutočné zariadenie.
-      let terminalTxId: string | undefined;
-      if (method === "card") {
-        if (terminalStatus !== "connected") await paymentTerminal.connectTerminal();
-        const r = await paymentTerminal.sendPayment(total, "EUR", activeSession.id, user.id);
-        if (!r.ok) throw new Error(r.error || t("orgPos.paymentDeclined"));
-        terminalTxId = r.tx_id;
-      }
-      let fiscalReceiptId: string | undefined;
-      if (getFiscalSettings().connection_status === "connected") {
-        const fr = await fiscal.createReceipt({
-          organizer_id: user.id,
-          sale_id: terminalTxId || activeSession.id,
-          total,
-          payment_method: method,
-          items: cart.map((i) => ({ name: i.ticket.name, qty: i.qty, unit_price: i.ticket.price })),
-        });
-        await fiscal.sendReceiptToFiscalSystem(fr);
-        fiscalReceiptId = fr.id;
-      }
-
       // Ceny počíta server z databázy — pokladňa posiela len to, ČO predáva.
       const sale = await createSale.mutateAsync({
         session_id: activeSession.id,
@@ -269,7 +259,6 @@ function PosPage() {
         payment_method: method,
         discount_pct: appliedCoupon ? 0 : discountPct,
         promo_code: appliedCoupon ? appliedCoupon.code : null,
-        fiscal_receipt_id: fiscalReceiptId ?? null,
         items: cart.map((i) => ({ ticket_type_id: i.ticket.id, quantity: i.qty })),
       });
 
@@ -422,20 +411,6 @@ function PosPage() {
             >
               <UserCircle2 className="size-3.5" /> {activeCashier.display_name}
             </Badge>
-          )}
-          <Badge variant="outline" className="gap-1.5">
-            <Usb className="size-3.5" />
-            {t("orgPos.terminalLabel")}{" "}
-            {terminalStatus === "connected"
-              ? t("orgPos.terminalConnectedShort")
-              : terminalStatus === "busy"
-                ? t("orgPos.terminalBusy")
-                : t("orgPos.terminalDisconnected")}
-          </Badge>
-          {terminalStatus !== "connected" && (
-            <Button size="sm" variant="outline" onClick={connect}>
-              {t("orgPos.connectTerminal")}
-            </Button>
           )}
           <Button asChild variant="outline" size="sm">
             <Link to="/organizer/pos/closing">
@@ -678,7 +653,7 @@ function PosPage() {
             />
             <PayBtn
               icon={<CreditCard className="size-5" />}
-              label={t("orgPos.payCard")}
+              label={t("orgPos.payCardExternal")}
               onClick={() => checkout("card")}
               disabled={processing || cart.length === 0}
               primary
@@ -779,11 +754,18 @@ function PosPage() {
           </DialogHeader>
           {lastSale &&
             (() => {
-              const saleTickets = lastSale.tickets.map((tk, i) => ({
+              // Cena podľa položky, z ktorej vstupenka vznikla (štítok vstupenky
+              // je názov položky, pri viacerých kusoch s „ #n"). Predtým sa brala
+              // podľa poradia, takže pri dvoch typoch mala vstupenka zlú cenu.
+              const cenaVstupenky = (stitok: string) =>
+                lastSale.items.find(
+                  (it) => stitok === it.label || stitok.startsWith(`${it.label} #`),
+                )?.unit_price ?? 0;
+              const saleTickets = lastSale.tickets.map((tk) => ({
                 id: tk.id,
                 code: tk.qr_code,
                 ticket_type_name: tk.seat_label,
-                price: lastSale.items[Math.min(i, lastSale.items.length - 1)]?.unit_price ?? 0,
+                price: cenaVstupenky(tk.seat_label),
                 status: lastSale.status === "paid" ? "valid" : "void",
               }));
               const ev = events.find((e) => e.id === lastSale.event_id);
@@ -811,10 +793,11 @@ function PosPage() {
                         className="rounded-xl border border-border/50 bg-background p-3 flex gap-3 items-center"
                       >
                         <div className="aspect-square w-20 bg-white rounded-md p-1 flex items-center justify-center shrink-0">
-                          <img
-                            alt={t("orgPos.qrAlt")}
+                          <QRCodeSVG
+                            value={tk.code}
+                            size={120}
                             className="w-full h-full"
-                            src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(tk.code)}`}
+                            aria-label={t("orgPos.qrAlt")}
                           />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -845,7 +828,8 @@ function PosPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => toast.success(t("orgPos.ticketsEmailed"))}
+                      disabled={emailBusy || lastSale.status !== "paid"}
+                      onClick={() => posliEmailom(lastSale.id)}
                     >
                       <Mail className="size-4 mr-1.5" /> {t("orgPos.email")}
                     </Button>
@@ -912,36 +896,28 @@ function PayBtn({
 
 function OrpStatusCard() {
   const { t } = useI18n();
-  const settings = getFiscalSettings();
-  const receipts = getFiscalReceipts();
-  const last = receipts[0];
-  const status = settings.connection_status;
-  const connected = status === "connected";
+  // Nastavenie z databázy (predtým z localStorage, takže karta vždy
+  // ukazovala „odpojené" bez ohľadu na skutočné nastavenie).
+  const fetchSettings = useServerFn(getFiscalSettings);
+  const { data: settings } = useQuery({
+    queryKey: ["fiscal-settings", "me"],
+    queryFn: () => fetchSettings({ data: {} }),
+  });
+  const enabled = !!settings?.enabled;
   return (
     <Card className="p-5 bg-card/60 border-border/50">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3">
           <span
-            className={`size-2.5 rounded-full ${connected ? "bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.7)]" : "bg-muted-foreground/40"}`}
+            className={`size-2.5 rounded-full ${enabled ? "bg-amber-500" : "bg-muted-foreground/40"}`}
           />
           <div>
             <div className="font-display font-semibold">ORP / eKasa</div>
             <div className="text-xs text-muted-foreground">
               {t("orgPos.orpStatusLabel")}{" "}
-              <span className={connected ? "text-foreground font-medium" : ""}>
-                {connected
-                  ? t("orgPos.orpConnected")
-                  : status === "error"
-                    ? t("orgPos.orpError")
-                    : t("orgPos.orpDisconnected")}
+              <span className={enabled ? "text-foreground font-medium" : ""}>
+                {enabled ? t("orgPos.orpSimulation") : t("orgPos.orpDisconnected")}
               </span>
-              {last && (
-                <>
-                  {" "}
-                  · {t("orgPos.orpLastReceipt")}{" "}
-                  <span className="font-mono">{last.receipt_number}</span>
-                </>
-              )}
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { stiahniCsv, zostavCsvZRiadkov } from "@/lib/csv";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -69,30 +70,22 @@ function Page() {
       "Naskenované",
       "Tržba",
     ];
-    const lines = rows.map((r) =>
-      [
-        r.organizer_name,
-        r.event_title,
-        r.event_date,
-        r.city,
-        r.issued,
-        r.channel_web,
-        r.channel_pos,
-        r.refunded,
-        r.scanned,
-        r.gross.toFixed(2),
-      ]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-        .join(";"),
+    const data = rows.map((r) => [
+      r.organizer_name,
+      r.event_title,
+      r.event_date,
+      r.city,
+      r.issued,
+      r.channel_web,
+      r.channel_pos,
+      r.refunded,
+      r.scanned,
+      r.gross.toFixed(2),
+    ]);
+    stiahniCsv(
+      `vstupenky-${new Date().toISOString().slice(0, 10)}.csv`,
+      zostavCsvZRiadkov(head, data),
     );
-    const blob = new Blob(["﻿" + [head.join(";"), ...lines].join("\r\n")], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `vstupenky-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
   };
 
   return (

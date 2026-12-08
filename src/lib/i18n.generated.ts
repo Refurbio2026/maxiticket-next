@@ -214,7 +214,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgMktList.statusDraft": "Koncept",
     "orgMktList.statusPublished": "Publikované",
     "orgMktList.subtitle":
-      "Spusti reklamu na podujatia priamo z eticketo.eu. Google Ads, Meta Ads, pixel tracking a AI texty.",
+      "Evidencia reklamných kampaní (Google, Meta, TikTok), meracie kódy a návrhy textov. Kampane spúšťaš v Ads Manageri, nákupy z nich meria eticketo.eu.",
     "orgMktList.sync": "Synchronizovať",
     "orgMktList.tabAutomation": "Automatizácia",
     "orgMktList.tabCampaigns": "Kampane ({{count}})",
@@ -248,7 +248,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgMktNew.genderAll": "Všetci",
     "orgMktNew.genderFemale": "Ženy",
     "orgMktNew.genderMale": "Muži",
-    "orgMktNew.generateCreative": "Generovať reklamný text",
+    "orgMktNew.generateCreative": "Navrhnúť text zo šablóny",
     "orgMktNew.goalAwarenessDesc": "Maximálny dosah a viditeľnosť",
     "orgMktNew.goalAwarenessLabel": "Brand awareness",
     "orgMktNew.goalRemarketingDesc": "Osloviť tých, čo už web navštívili",
@@ -285,7 +285,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgMktNew.title": "Nová reklamná kampaň",
     "orgMktNew.toastAccountNotConnected": "{{platform}} účet nie je pripojený.",
     "orgMktNew.toastCampaignLaunched": "Kampaň spustená",
-    "orgMktNew.toastCreativeGenerated": "Reklamný text vygenerovaný",
+    "orgMktNew.toastCreativeGenerated": "Text navrhnutý zo šablóny",
     "orgMktNew.toastSelectEvent": "Vyber podujatie",
     "orgNav.addEvent": "Pridať podujatie",
     "orgNav.cashierSales": "Predaje pokladníkov",
@@ -852,7 +852,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgMktList.statusDraft": "Draft",
     "orgMktList.statusPublished": "Published",
     "orgMktList.subtitle":
-      "Launch ads for your events directly from eticketo.eu. Google Ads, Meta Ads, pixel tracking and AI copy.",
+      "Ad campaign records (Google, Meta, TikTok), tracking codes and copy suggestions. You launch campaigns in Ads Manager; eticketo.eu measures the purchases they bring.",
     "orgMktList.sync": "Sync",
     "orgMktList.tabAutomation": "Automation",
     "orgMktList.tabCampaigns": "Campaigns ({{count}})",
@@ -1491,7 +1491,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgMktList.statusDraft": "Entwurf",
     "orgMktList.statusPublished": "Veröffentlicht",
     "orgMktList.subtitle":
-      "Starte Werbung für deine Veranstaltungen direkt über eticketo.eu. Google Ads, Meta Ads, Pixel-Tracking und KI-Texte.",
+      "Übersicht der Werbekampagnen (Google, Meta, TikTok), Tracking-Codes und Textvorschläge. Kampagnen startest du im Ads Manager, eticketo.eu misst die daraus entstandenen Käufe.",
     "orgMktList.sync": "Synchronisieren",
     "orgMktList.tabAutomation": "Automatisierung",
     "orgMktList.tabCampaigns": "Kampagnen ({{count}})",
@@ -2134,7 +2134,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgMktList.statusDraft": "Vázlat",
     "orgMktList.statusPublished": "Közzétéve",
     "orgMktList.subtitle":
-      "Indíts hirdetéseket eseményeidhez közvetlenül a eticketo.eu oldalról. Google Ads, Meta Ads, pixelkövetés és AI szövegek.",
+      "Hirdetési kampányok nyilvántartása (Google, Meta, TikTok), mérőkódok és szövegjavaslatok. A kampányokat az Ads Managerben indítod, a vásárlásokat az eticketo.eu méri.",
     "orgMktList.sync": "Szinkronizálás",
     "orgMktList.tabAutomation": "Automatizálás",
     "orgMktList.tabCampaigns": "Kampányok ({{count}})",

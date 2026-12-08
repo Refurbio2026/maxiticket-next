@@ -1,5 +1,6 @@
 // Server functions pre checkout: platobné brány + SuperFaktúra.
 // Keep this file thin: only createServerFn declarations and their imports.
+import { presnyLike } from "./like";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -7,7 +8,7 @@ import { clientIp, ipBucket } from "./client-ip.server";
 import { zabudni } from "./cache.server";
 import { siteUrl } from "./site-url.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { signOrderAccess, verifyOrderAccess } from "./order-access.server";
+import { signOrderAccess, signReturnUrl, verifyOrderAccess } from "./order-access.server";
 import { sendTicketsEmail } from "./ticket-mail.server";
 import { checkCoupon, couponErrorMessage, releaseCoupon, recordRedemption } from "./coupons.server";
 import { loadSeatPricing } from "./seat-pricing.server";
@@ -15,10 +16,14 @@ import { errorMessage } from "./error-message";
 import { pocetVstupeniek } from "./plural";
 import { branaPodlaId, branyPreZakaznika } from "./payment-gateways/index.server";
 import { GATEWAY_IDS, jeBrana, type GatewayId } from "./payment-gateways/types";
-import { adresaNasehoPdf, dopytajCakajuce, settleOrder } from "./order-settlement.server";
+import {
+  adresaNasehoPdf,
+  dopytajCakajuce,
+  polozkyFaktury,
+  settleOrder,
+} from "./order-settlement.server";
 import { fakturacnySystem } from "./invoicing/index.server";
 import { firemneUdaje } from "./invoicing/types";
-import { sadzbaPodujatia } from "./dph.server";
 import { lehotaPrevodu, nastaveniePrevodu, posliPlatobneUdaje } from "./prevod.server";
 import { cenaPostovneho } from "./posta/eph.server";
 import { cenaDorucenia, normalizujPsc, prvaChyba, skontrolujDorucenie } from "./posta/postovne";
@@ -258,7 +263,7 @@ export const submitOrder = createServerFn({ method: "POST" })
     const { count: openOrders } = await supabaseAdmin
       .from("orders")
       .select("id", { count: "exact", head: true })
-      .ilike("customer_email", email)
+      .ilike("customer_email", presnyLike(email))
       .in("status", ["pending", "awaiting_payment"])
       .gt("expires_at", new Date().toISOString());
     if ((openOrders ?? 0) >= MAX_OPEN_ORDERS_PER_EMAIL) {
@@ -288,7 +293,7 @@ export const submitOrder = createServerFn({ method: "POST" })
         .from("orders")
         .select("id")
         .eq("event_id", data.event_id)
-        .ilike("customer_email", email)
+        .ilike("customer_email", presnyLike(email))
         .in("status", ["pending", "awaiting_payment", "paid"]);
       const ids = (mojeObjednavky || []).map((o) => o.id);
       let doteraz = 0;
@@ -905,7 +910,7 @@ async function zrusPredoslyZamer(
 function navratovaAdresa(brana: string, origin: string, orderId: string): string {
   if (brana === "gpwebpay") return `${origin}/api/public/payments/gpwebpay/return`;
   if (brana === "tatrapayplus") {
-    return `${origin}/api/public/payments/tatrapayplus/return?orderId=${orderId}`;
+    return `${origin}/api/public/payments/tatrapayplus/return?orderId=${orderId}&s=${signReturnUrl(orderId)}`;
   }
   return `${origin}/checkout/return?orderId=${orderId}&t=${signOrderAccess(orderId)}`;
 }
@@ -1003,6 +1008,19 @@ export const reconcilePendingPayments = createServerFn({ method: "POST" })
 // caller presents a valid per-order access token (issued in the GoPay return
 // URL). Without it we still return the event/items/tickets so the QR renders,
 // but strip PII — so a stranger who only knows the order id can't harvest it.
+const VEREJNE_POLIA_OBJEDNAVKY = new Set([
+  "id",
+  "status",
+  "event_id",
+  "event_date_id",
+  "total_amount",
+  "currency",
+  "created_at",
+  "paid_at",
+  "expires_at",
+  "payment_method",
+]);
+
 export const getOrderSummary = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z.object({ order_id: z.string().uuid(), access_token: z.string().optional() }).parse(input),
@@ -1045,9 +1063,14 @@ export const getOrderSummary = createServerFn({ method: "POST" })
         : event;
 
     const authorized = verifyOrderAccess(order.id, data.access_token);
+    // Bez tokenu len stav a suma. Predtým sa strippovalo len meno, e-mail a
+    // telefón — adresa doručenia, firemné údaje, odkaz na PDF faktúry či
+    // kupón išli von každému, kto poznal id objednávky.
     const safeOrder = authorized
       ? order
-      : { ...order, customer_name: null, customer_email: null, customer_phone: null };
+      : (Object.fromEntries(
+          Object.entries(order).map(([k, v]) => [k, VEREJNE_POLIA_OBJEDNAVKY.has(k) ? v : null]),
+        ) as typeof order);
 
     // BEZPEČNOSŤ: QR kód je to, čím sa vchádza na podujatie — je teda cennejší
     // než meno kupujúceho a nesmie visieť len na uhádnutí `order_id`. Bez
@@ -1064,7 +1087,15 @@ export const getOrderSummary = createServerFn({ method: "POST" })
 // Admin: re-issue invoice manually
 export const reissueInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ order_id: z.string().uuid() }).parse(input))
+  .inputValidator((input) =>
+    z
+      .object({
+        order_id: z.string().uuid(),
+        /** Admin potvrdil, že pôvodnú faktúru stornoval vo fakturačnom systéme. */
+        povodna_stornovana: z.boolean().optional(),
+      })
+      .parse(input),
+  )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId);
     const { data: order } = await supabaseAdmin
@@ -1073,10 +1104,14 @@ export const reissueInvoice = createServerFn({ method: "POST" })
       .eq("id", data.order_id)
       .single();
     if (!order) throw new Error("Objednávka sa nenašla");
-    const { data: items } = await supabaseAdmin
-      .from("order_items")
-      .select("*")
-      .eq("order_id", order.id);
+    // Druhá faktúra k tej istej objednávke je duplicitný daňový doklad.
+    // Pustíme ju len vtedy, keď admin potvrdí, že pôvodnú stornoval.
+    if (order.superfaktura_invoice_id && !data.povodna_stornovana) {
+      throw new Error(
+        `FAKTURA_EXISTUJE: K objednávke už patrí faktúra ${order.superfaktura_invoice_number ?? order.superfaktura_invoice_id}. ` +
+          "Novú vystav až po jej stornovaní (dobropise) vo fakturačnom systéme.",
+      );
+    }
     // Rovnaká cesta ako pri doúčtovaní: systém podľa nastavenia a sadzba
     // podľa podujatia, nie natvrdo SuperFaktúra a 20 %.
     const system = await fakturacnySystem();
@@ -1085,7 +1120,6 @@ export const reissueInvoice = createServerFn({ method: "POST" })
         "Nie je nastavený fakturačný systém. Doplň prístupy v Systém → Platobné brány, sekcia Fakturácia.",
       );
     }
-    const dph = await sadzbaPodujatia(order.event_id);
     const result = await system.vystav({
       orderId: order.id,
       variableSymbol: order.payment_vs
@@ -1098,12 +1132,8 @@ export const reissueInvoice = createServerFn({ method: "POST" })
 
         company: firemneUdaje(order),
       },
-      items: (items || []).map((it) => ({
-        name: it.label,
-        unit_price: Number(it.unit_price),
-        quantity: it.quantity || 1,
-        tax: dph,
-      })),
+      // Tie isté položky ako pri doúčtovaní — vrátane poštovného a zľavy.
+      items: await polozkyFaktury(order),
       paymentType: "card",
     });
     await supabaseAdmin
@@ -1118,7 +1148,9 @@ export const reissueInvoice = createServerFn({ method: "POST" })
     await supabaseAdmin.from("superfaktura_logs").insert({
       order_id: order.id,
       invoice_id: result.invoice_id,
-      endpoint: "/invoices/create",
+      endpoint: order.superfaktura_invoice_id
+        ? `${system.id}:nahrada:${order.superfaktura_invoice_number ?? order.superfaktura_invoice_id}`
+        : `${system.id}:vystav`,
       response_payload: result.raw,
       status: "ok",
     });

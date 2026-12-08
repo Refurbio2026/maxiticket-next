@@ -181,13 +181,15 @@ export const stripeGateway: PaymentGateway = {
 
   supportsRefund: true,
 
-  async refund(providerRef: string, amount: number): Promise<{ raw: Json }> {
+  async refund(providerRef: string, amount: number, kluc?: string): Promise<{ raw: Json }> {
     // Refundovať sa dá platba, nie session — tak si ju dohľadáme.
     const platba = await platbaZSession(providerRef);
     const o = await volajStripe("/v1/refunds", {
       telo: postavRefund(platba, amount > 0 ? centy(amount) : null),
-      // Druhé volanie toho istého refundu nevráti peniaze dvakrát.
-      idempotency: `refund:${platba}:${centy(amount)}`,
+      // Kľúč je na pokus o refund: opakovanie toho istého pokusu (sieť)
+      // peniaze dvakrát nevráti, ale druhý čiastočný refund rovnakej sumy sa
+      // vykoná. Kľúč zo sumy by ho Stripe ticho zahodil.
+      idempotency: `refund:${platba}:${kluc ?? crypto.randomUUID()}`,
     });
     if (o.status >= 300) throw new Error(chybaStripe(o));
     return { raw: o.data as Json };

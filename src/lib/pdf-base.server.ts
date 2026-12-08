@@ -8,6 +8,7 @@
 //
 // Pomenovaný import zámerne: default export jspdf nie je v Node ESM konštruktor.
 import { jsPDF } from "jspdf";
+import QRCode from "qrcode";
 import { DEJAVU_SANS_BASE64 } from "./fonts/dejavu-sans";
 
 export const FONT = "DejaVuSans";
@@ -145,14 +146,13 @@ export function labelValue(
   doc.text(value, right, y, { align: "right" });
 }
 
-/** QR ako PNG data URL. Pri výpadku služby vráti null a volajúci vysadí rámček. */
+/**
+ * QR ako PNG data URL — generuje sa lokálne. Predtým sa platný QR vstupenky
+ * posielal cudzej službe (api.qrserver.com), teda tretej strane mimo zmluvy.
+ */
 export async function qrPngDataUrl(value: string, size = 360): Promise<string | null> {
   try {
-    const url = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(value)}&margin=0`;
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    return `data:image/png;base64,${buf.toString("base64")}`;
+    return await QRCode.toDataURL(value, { width: size, margin: 0, errorCorrectionLevel: "M" });
   } catch {
     return null;
   }

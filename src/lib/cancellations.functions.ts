@@ -7,6 +7,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { vsetkyPreHodnoty, vsetkyStrany } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type CancellationRow = {
@@ -106,9 +107,16 @@ export const listCancellations = createServerFn({ method: "POST" })
         userIds.length
           ? supabaseAdmin.from("profiles").select("id, full_name").in("id", userIds)
           : Promise.resolve({ data: [] as { id: string; full_name: string | null }[] }),
-        orderIds.length
-          ? supabaseAdmin.from("tickets").select("order_id").in("order_id", orderIds)
-          : Promise.resolve({ data: [] as { order_id: string }[] }),
+        // Až 500 objednávok — vstupeniek môže byť nad strop 1000 riadkov a
+        // id by sa do jednej URL nezmestili. Po dávkach a stranách.
+        vsetkyPreHodnoty(orderIds, (davka, od, doRiadku) =>
+          supabaseAdmin
+            .from("tickets")
+            .select("order_id")
+            .in("order_id", davka)
+            .order("id")
+            .range(od, doRiadku),
+        ).then((data) => ({ data })),
         // Predaj za rovnaké obdobie — kvôli mierke pri sume storien.
         loadPaidTotal(data.from, data.to, data.channel),
       ]);
@@ -190,12 +198,20 @@ async function loadPaidTotal(
   to?: string | null,
   channel?: string,
 ): Promise<{ total: number }> {
-  let q = supabaseAdmin.from("orders").select("total_amount, paid_at").not("paid_at", "is", null);
-  if (from) q = q.gte("paid_at", `${from}T00:00:00`);
-  if (to) q = q.lte("paid_at", `${to}T23:59:59`);
-  if (channel && channel !== "all") q = q.eq("channel", channel);
-  const { data } = await q;
-  return { total: (data || []).reduce((s, o) => s + Number(o.total_amount || 0), 0) };
+  // Po stranách — bez nich by súčet ticho skončil na 1000 objednávkach.
+  const data = await vsetkyStrany<{ total_amount: number }>((od, doRiadku) => {
+    let q = supabaseAdmin
+      .from("orders")
+      .select("total_amount, paid_at")
+      .not("paid_at", "is", null)
+      .order("id")
+      .range(od, doRiadku);
+    if (from) q = q.gte("paid_at", `${from}T00:00:00`);
+    if (to) q = q.lte("paid_at", `${to}T23:59:59`);
+    if (channel && channel !== "all") q = q.eq("channel", channel);
+    return q;
+  });
+  return { total: data.reduce((s, o) => s + Number(o.total_amount || 0), 0) };
 }
 
 function round(n: number): number {

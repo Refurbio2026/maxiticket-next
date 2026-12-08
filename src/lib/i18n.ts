@@ -89,6 +89,15 @@ const sk: Dict = {
   "prehlad.zleObdobie": "Začiatok obdobia musí byť pred jeho koncom.",
   "prehlad.dalsie": "Zobraziť ďalších {{n}}",
   "prehlad.menej": "Zobraziť menej",
+  "orgPosDevices.evidenceNote":
+    "Evidencia terminálov, tlačiarní a skenerov. Pokladňa sa k nim zatiaľ nepripája — platbu kartou prevedieš na samostatnom termináli.",
+  "orgPosDevices.serial": "Sériové číslo",
+  "orgPosSales.fiscalNotSent": "Evidovaný, neodoslaný (simulácia)",
+  "orgPos.emailPrompt": "E-mail zákazníka, kam poslať vstupenky:",
+  "orgPos.cardConfirm":
+    "Zadaj {{suma}} € na platobnom termináli. Potvrď až keď terminál platbu schválil — pokladňa s terminálom nie je prepojená.",
+  "orgPos.payCardExternal": "Karta (terminál)",
+  "orgPos.orpSimulation": "zapnutá evidencia — na finančnú správu sa zatiaľ neodosiela (simulácia)",
   "orgMktBulk.uzVStave": "Už bola v tomto stave",
   "orgMktBulk.spustit": "Spustiť",
   "orgMktBulk.pozastavit": "Pozastaviť",
@@ -362,6 +371,15 @@ const en: Dict = {
   "prehlad.zleObdobie": "The period must start before it ends.",
   "prehlad.dalsie": "Show {{n}} more",
   "prehlad.menej": "Show less",
+  "orgPosDevices.evidenceNote":
+    "Register of terminals, printers and scanners. The POS does not connect to them yet — card payments run on a separate terminal.",
+  "orgPosDevices.serial": "Serial number",
+  "orgPosSales.fiscalNotSent": "Recorded, not sent (simulation)",
+  "orgPos.emailPrompt": "Customer e-mail to send the tickets to:",
+  "orgPos.cardConfirm":
+    "Enter €{{suma}} on the card terminal. Confirm only after the terminal approved it — the POS is not connected to the terminal.",
+  "orgPos.payCardExternal": "Card (terminal)",
+  "orgPos.orpSimulation": "records kept — not yet sent to the tax authority (simulation)",
   "orgMktBulk.uzVStave": "Already in this state",
   "orgMktBulk.spustit": "Start",
   "orgMktBulk.pozastavit": "Pause",
@@ -638,6 +656,16 @@ const de: Dict = {
   "prehlad.zleObdobie": "Der Zeitraum muss vor seinem Ende beginnen.",
   "prehlad.dalsie": "{{n}} weitere anzeigen",
   "prehlad.menej": "Weniger anzeigen",
+  "orgPosDevices.evidenceNote":
+    "Verzeichnis von Terminals, Druckern und Scannern. Die Kasse verbindet sich noch nicht mit ihnen — Kartenzahlungen laufen über ein separates Terminal.",
+  "orgPosDevices.serial": "Seriennummer",
+  "orgPosSales.fiscalNotSent": "Erfasst, nicht gesendet (Simulation)",
+  "orgPos.emailPrompt": "E-Mail des Kunden für die Tickets:",
+  "orgPos.cardConfirm":
+    "Geben Sie {{suma}} € am Kartenterminal ein. Bestätigen Sie erst nach Freigabe durch das Terminal — die Kasse ist nicht mit dem Terminal verbunden.",
+  "orgPos.payCardExternal": "Karte (Terminal)",
+  "orgPos.orpSimulation":
+    "Erfassung aktiv — noch keine Übermittlung an die Finanzverwaltung (Simulation)",
   "orgMktBulk.uzVStave": "Bereits in diesem Status",
   "orgMktBulk.spustit": "Starten",
   "orgMktBulk.pozastavit": "Pausieren",
@@ -915,6 +943,15 @@ const hu: Dict = {
   "prehlad.zleObdobie": "Az időszak kezdete nem lehet a vége után.",
   "prehlad.dalsie": "További {{n}} megjelenítése",
   "prehlad.menej": "Kevesebb",
+  "orgPosDevices.evidenceNote":
+    "Terminálok, nyomtatók és szkennerek nyilvántartása. A pénztár még nem csatlakozik hozzájuk — a kártyás fizetés külön terminálon történik.",
+  "orgPosDevices.serial": "Sorozatszám",
+  "orgPosSales.fiscalNotSent": "Rögzítve, nem elküldve (szimuláció)",
+  "orgPos.emailPrompt": "Az ügyfél e-mail címe a jegyekhez:",
+  "orgPos.cardConfirm":
+    "Üsd be a(z) {{suma}} €-t a kártyaterminálon. Csak a terminál jóváhagyása után erősítsd meg — a pénztár nincs összekötve a terminállal.",
+  "orgPos.payCardExternal": "Kártya (terminál)",
+  "orgPos.orpSimulation": "nyilvántartás be — az adóhatóságnak még nem küldi (szimuláció)",
   "orgMktBulk.uzVStave": "Már ebben az állapotban volt",
   "orgMktBulk.spustit": "Indítás",
   "orgMktBulk.pozastavit": "Szüneteltetés",

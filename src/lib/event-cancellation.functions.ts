@@ -86,16 +86,6 @@ export const cancelEvent = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<ZruseniePodujatiaVysledok> => {
     await assertAdmin(context.userId);
 
-    const objednavky = await zaplateneObjednavky(data.event_id, data.event_date_id);
-    const vysledok: ZruseniePodujatiaVysledok = {
-      objednavok: objednavky.length,
-      vratenych: 0,
-      vratenaSuma: 0,
-      zlyhalo: [],
-      rucne: [],
-      upovedomenych: 0,
-    };
-
     // 1) Najprv zavrieť predaj, až potom vracať peniaze. Opačné poradie by
     //    dovolilo kúpiť lístok na podujatie, ktoré sa práve ruší.
     const teraz = new Date().toISOString();
@@ -131,12 +121,34 @@ export const cancelEvent = createServerFn({ method: "POST" })
     if (data.event_date_id) rozrobeneQ = rozrobeneQ.eq("event_date_id", data.event_date_id);
     const { data: rozrobene } = await rozrobeneQ;
     for (const o of rozrobene || []) {
-      await supabaseAdmin.from("orders").update({ status: "cancelled" }).eq("id", o.id);
+      // Podmienene: objednávku mohla práve zaplatiť brána. Tú už nerušíme
+      // (a sedadlá jej neberieme) — načíta sa nižšie medzi zaplatenými.
+      const { data: zrusena } = await supabaseAdmin
+        .from("orders")
+        .update({ status: "cancelled" })
+        .eq("id", o.id)
+        .in("status", ["pending", "awaiting_payment"])
+        .select("id");
+      if (!zrusena || zrusena.length === 0) continue;
       await supabaseAdmin
         .from("seat_inventory")
         .update({ status: "available", order_id: null, reserved_until: null })
         .eq("order_id", o.id);
     }
+
+    // Zaplatené objednávky sa načítajú až po zavretí predaja a zrušení
+    // rozrobených. Keby sa načítali skôr, objednávka zaplatená medzi tým by
+    // ostala bez refundu aj bez oznámenia. Neskorší doplatok už na zrušenú
+    // objednávku neprejde (claim_order_paid preklápa len rozrobené).
+    const objednavky = await zaplateneObjednavky(data.event_id, data.event_date_id);
+    const vysledok: ZruseniePodujatiaVysledok = {
+      objednavok: objednavky.length,
+      vratenych: 0,
+      vratenaSuma: 0,
+      zlyhalo: [],
+      rucne: [],
+      upovedomenych: 0,
+    };
 
     // 3) Peniaze a oznámenie. Zlyhanie jednej objednávky nesmie zastaviť
     //    zvyšok — inak by sa prvý problém premietol do stoviek nevrátených platieb.
@@ -157,6 +169,7 @@ export const cancelEvent = createServerFn({ method: "POST" })
             // aj to, že sa podujatie ruší. Dva e-maily naraz sú mätúce.
             notifyCustomer: false,
             userId: context.userId,
+            dovodUlohy: "event_cancelled",
           });
           vysledok.vratenych++;
           vysledok.vratenaSuma += r.refunded_amount;

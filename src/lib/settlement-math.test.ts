@@ -93,3 +93,36 @@ describe("computeSettlementTotals", () => {
     expect(t.refunded_amount).toBe(2);
   });
 });
+
+describe("computeSettlementTotals — hotovosť z pokladne", () => {
+  it("hotovosť je v provízii, ale z výplaty sa odpočíta", () => {
+    // 1000 € predaj, z toho 400 € hotovosť v pokladni organizátora, 10 %.
+    const t = computeSettlementTotals({
+      gross: 1000,
+      refunded: 0,
+      costsAmount: 0,
+      rate: 10,
+      cashHeld: 400,
+    });
+    expect(t.commission_amount).toBe(100);
+    expect(t.cash_amount).toBe(400);
+    expect(t.net_amount).toBe(500);
+  });
+
+  it("len hotovosť → organizátor dlhuje províziu (záporná výplata)", () => {
+    const t = computeSettlementTotals({
+      gross: 200,
+      refunded: 0,
+      costsAmount: 0,
+      rate: 10,
+      cashHeld: 200,
+    });
+    expect(t.net_amount).toBe(-20);
+  });
+
+  it("bez hotovosti sa nič nemení", () => {
+    const t = computeSettlementTotals({ gross: 100, refunded: 10, costsAmount: 5, rate: 10 });
+    expect(t.cash_amount).toBe(0);
+    expect(t.net_amount).toBe(76);
+  });
+});

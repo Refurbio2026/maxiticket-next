@@ -91,7 +91,6 @@ import { Route as AdminSystemHealthRouteImport } from './routes/admin.system.hea
 import { Route as AdminSystemPaymentsRouteImport } from './routes/admin.system.payments'
 import { Route as AdminSystemUsersRouteImport } from './routes/admin.system.users'
 import { Route as AdminSystemWalletRouteImport } from './routes/admin.system.wallet'
-import { Route as ApiPublicSeedDemoRouteImport } from './routes/api.public.seed-demo'
 import { Route as ApiWidgetEventsRouteImport } from './routes/api.widget.events'
 import { Route as CheckoutSuccessOrderIdRouteImport } from './routes/checkout.success.$orderId'
 import { Route as CheckoutTransferOrderIdRouteImport } from './routes/checkout.transfer.$orderId'
@@ -540,11 +539,6 @@ const AdminSystemWalletRoute = AdminSystemWalletRouteImport.update({
   path: '/system/wallet',
   getParentRoute: () => AdminRoute,
 } as any)
-const ApiPublicSeedDemoRoute = ApiPublicSeedDemoRouteImport.update({
-  id: '/api/public/seed-demo',
-  path: '/api/public/seed-demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiWidgetEventsRoute = ApiWidgetEventsRouteImport.update({
   id: '/api/widget/events',
   path: '/api/widget/events',
@@ -779,7 +773,6 @@ export interface FileRoutesByFullPath {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
-  '/api/public/seed-demo': typeof ApiPublicSeedDemoRoute
   '/api/widget/events': typeof ApiWidgetEventsRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
@@ -888,7 +881,6 @@ export interface FileRoutesByTo {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
-  '/api/public/seed-demo': typeof ApiPublicSeedDemoRoute
   '/api/widget/events': typeof ApiWidgetEventsRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
@@ -1002,7 +994,6 @@ export interface FileRoutesById {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
-  '/api/public/seed-demo': typeof ApiPublicSeedDemoRoute
   '/api/widget/events': typeof ApiWidgetEventsRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
@@ -1117,7 +1108,6 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
-    | '/api/public/seed-demo'
     | '/api/widget/events'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
@@ -1226,7 +1216,6 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
-    | '/api/public/seed-demo'
     | '/api/widget/events'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
@@ -1339,7 +1328,6 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
-    | '/api/public/seed-demo'
     | '/api/widget/events'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
@@ -1398,7 +1386,6 @@ export interface RootRouteChildren {
   OSubdomenaRoute: typeof OSubdomenaRoute
   PSlugRoute: typeof PSlugRoute
   SeriaSlugRoute: typeof SeriaSlugRoute
-  ApiPublicSeedDemoRoute: typeof ApiPublicSeedDemoRoute
   ApiWidgetEventsRoute: typeof ApiWidgetEventsRoute
   CheckoutSuccessOrderIdRoute: typeof CheckoutSuccessOrderIdRoute
   CheckoutTransferOrderIdRoute: typeof CheckoutTransferOrderIdRoute
@@ -1993,13 +1980,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSystemWalletRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/api/public/seed-demo': {
-      id: '/api/public/seed-demo'
-      path: '/api/public/seed-demo'
-      fullPath: '/api/public/seed-demo'
-      preLoaderRoute: typeof ApiPublicSeedDemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/widget/events': {
       id: '/api/widget/events'
       path: '/api/widget/events'
@@ -2417,7 +2397,6 @@ const rootRouteChildren: RootRouteChildren = {
   OSubdomenaRoute: OSubdomenaRoute,
   PSlugRoute: PSlugRoute,
   SeriaSlugRoute: SeriaSlugRoute,
-  ApiPublicSeedDemoRoute: ApiPublicSeedDemoRoute,
   ApiWidgetEventsRoute: ApiWidgetEventsRoute,
   CheckoutSuccessOrderIdRoute: CheckoutSuccessOrderIdRoute,
   CheckoutTransferOrderIdRoute: CheckoutTransferOrderIdRoute,

@@ -187,7 +187,6 @@ function Page() {
                   </th>
                   <th className="px-4 py-3 font-medium">Dôvod</th>
                   <th className="px-4 py-3 font-medium">Kód</th>
-                  <th className="px-4 py-3 font-medium">Na vrub</th>
                   <th className="px-4 py-3 font-medium text-right">Použité</th>
                   <th className="px-4 py-3 font-medium">Stav</th>
                   <th className="px-4 py-3" />
@@ -213,9 +212,6 @@ function Page() {
                       )}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{r.code}</td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {r.organizer_fault ? "organizátora" : "platformy"}
-                    </td>
                     <td className="px-4 py-3 text-right tabular-nums">{r.used_count || "—"}</td>
                     <td className="px-4 py-3">
                       {r.active ? (
@@ -277,10 +273,6 @@ function Page() {
             { nazov: "Dôvod", hodnota: (r) => r.name },
             { nazov: "Kód", hodnota: (r) => r.code },
             { nazov: "Popis", hodnota: (r) => r.description },
-            {
-              nazov: "Na vrub",
-              hodnota: (r) => (r.organizer_fault ? "organizátora" : "platformy"),
-            },
             { nazov: "Vyžaduje poznámku", hodnota: (r) => (r.requires_note ? "áno" : "nie") },
             { nazov: "Použité", hodnota: (r) => r.used_count },
             { nazov: "V ponuke", hodnota: (r) => (r.active ? "áno" : "nie") },
@@ -374,13 +366,6 @@ function Page() {
                   onCheckedChange={(v) => setEditing({ ...editing, requires_note: v })}
                 />
                 Vyžaduje doplňujúcu poznámku
-              </label>
-              <label className="flex items-center gap-2 text-sm sm:col-span-2">
-                <Switch
-                  checked={editing.organizer_fault}
-                  onCheckedChange={(v) => setEditing({ ...editing, organizer_fault: v })}
-                />
-                Ide na vrub organizátora
               </label>
               <label className="flex items-center gap-2 text-sm sm:col-span-2">
                 <Switch

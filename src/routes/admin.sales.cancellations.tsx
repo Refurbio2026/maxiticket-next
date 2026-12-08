@@ -1,3 +1,4 @@
+import { stiahniCsv, zostavCsvZRiadkov } from "@/lib/csv";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -100,37 +101,27 @@ function Page() {
       "Dôvod",
       "Spracoval",
     ];
-    const lines = rows.map((r) =>
-      [
-        r.refunded_at ?? "",
-        r.order_id,
-        r.receipt_number ?? "",
-        r.channel === "pos" ? "pokladňa" : "web",
-        r.full ? "plné storno" : "čiastočný refund",
-        r.event_title ?? "",
-        r.event_date ?? "",
-        r.customer_name ?? "",
-        r.customer_email ?? "",
-        String(r.tickets_count),
-        r.total_amount.toFixed(2),
-        r.refunded_amount.toFixed(2),
-        r.currency,
-        r.reason ?? "",
-        r.refunded_by_name ?? "",
-      ]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-        .join(";"),
+    const data = rows.map((r) => [
+      r.refunded_at ?? "",
+      r.order_id,
+      r.receipt_number ?? "",
+      r.channel === "pos" ? "pokladňa" : "web",
+      r.full ? "plné storno" : "čiastočný refund",
+      r.event_title ?? "",
+      r.event_date ?? "",
+      r.customer_name ?? "",
+      r.customer_email ?? "",
+      String(r.tickets_count),
+      r.total_amount.toFixed(2),
+      r.refunded_amount.toFixed(2),
+      r.currency,
+      r.reason ?? "",
+      r.refunded_by_name ?? "",
+    ]);
+    stiahniCsv(
+      `storno-${new Date().toISOString().slice(0, 10)}.csv`,
+      zostavCsvZRiadkov(head, data),
     );
-    // Bodkočiarka a BOM — inak to slovenský Excel otvorí ako jeden stĺpec
-    // a rozsype diakritiku.
-    const blob = new Blob(["﻿" + [head.join(";"), ...lines].join("\r\n")], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `storno-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
   };
 
   return (

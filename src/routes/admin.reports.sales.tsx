@@ -1,3 +1,4 @@
+import { stiahniCsv, zostavCsvZRiadkov } from "@/lib/csv";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -84,27 +85,16 @@ function Page() {
       "Refundácie",
       "Čisté",
     ];
-    const lines = rows.map((r) =>
-      [
-        r.label,
-        r.sublabel ?? "",
-        r.orders,
-        r.tickets,
-        r.gross.toFixed(2),
-        r.refunded.toFixed(2),
-        r.net.toFixed(2),
-      ]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-        .join(";"),
-    );
-    const blob = new Blob(["﻿" + [header.join(";"), ...lines].join("\r\n")], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `report-predajov-${from}-${to}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const data = rows.map((r) => [
+      r.label,
+      r.sublabel ?? "",
+      r.orders,
+      r.tickets,
+      r.gross.toFixed(2),
+      r.refunded.toFixed(2),
+      r.net.toFixed(2),
+    ]);
+    stiahniCsv(`report-predajov-${from}-${to}.csv`, zostavCsvZRiadkov(header, data));
   };
 
   return (

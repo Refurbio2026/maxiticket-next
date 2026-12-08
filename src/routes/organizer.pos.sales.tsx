@@ -1,13 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { QRCodeSVG } from "qrcode.react";
+import { listFiscalReceipts } from "@/lib/fiscal.functions";
+import { stiahniCsv, zostavCsv } from "@/lib/csv";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/hooks/use-i18n";
-import { getFiscalReceipts, type FiscalReceipt } from "@/lib/pos-db";
 import { usePosSales, useVoidPosSale, useActivePosSession } from "@/hooks/use-pos";
 import type { PosSaleRecord } from "@/lib/pos.functions";
 import { useEvents } from "@/hooks/use-events";
-import { orpAdapter } from "@/lib/fiscal-adapter";
-import { paymentTerminal } from "@/lib/payment-terminal-adapter";
 import { printTickets } from "@/lib/print-tickets";
 import { ReceiptDownloadButton } from "@/components/pos/ReceiptDownloadButton";
 import { Card } from "@/components/ui/card";
@@ -36,13 +38,17 @@ function SalesPage() {
   const { data: events = [] } = useEvents({ scope: "mine" });
   const { session } = useActivePosSession();
   const voidSaleMutation = useVoidPosSale();
-  const [receipts, setReceipts] = useState<FiscalReceipt[]>([]);
   const [detail, setDetail] = useState<PosSaleRecord | null>(null);
   const [q, setQ] = useState("");
 
-  // Fiškálne doklady zatiaľ žijú v adaptéri (eKasa čaká na certifikát).
-  useEffect(() => setReceipts(getFiscalReceipts()), []);
-  const receiptById = (id?: string) => (id ? receipts.find((r) => r.id === id) : undefined);
+  // Evidencia dokladov eKasa je v databáze (zapisuje ju server pri predaji);
+  // predtým sa čítala z localStorage a v inom prehliadači chýbala.
+  const fetchReceipts = useServerFn(listFiscalReceipts);
+  const { data: receipts = [] } = useQuery({
+    queryKey: ["fiscal-receipts", "me", "sales"],
+    queryFn: () => fetchReceipts({ data: { limit: 500 } }),
+  });
+  const receiptForOrder = (orderId: string) => receipts.find((r) => r.order_id === orderId);
 
   const filtered = sales.filter((s) => {
     if (!q) return true;
@@ -55,33 +61,18 @@ function SalesPage() {
   });
 
   const exportCsv = () => {
-    const rows = [
-      [
-        t("orgPosSales.csvReceipt"),
-        t("orgPosSales.csvDate"),
-        t("orgPosSales.csvEvent"),
-        t("orgPosSales.csvPayment"),
-        t("orgPosSales.csvTotal"),
-        t("orgPosSales.csvStatus"),
-        t("orgPosSales.csvCashier"),
-      ],
-      ...filtered.map((s) => [
-        s.receipt_number,
-        s.created_at,
-        s.event_title,
-        s.payment_method,
-        s.total.toFixed(2),
-        s.status,
-        s.cashier_name || "",
+    stiahniCsv(
+      "predaje.csv",
+      zostavCsv(filtered, [
+        { nazov: t("orgPosSales.csvReceipt"), hodnota: (s) => s.receipt_number },
+        { nazov: t("orgPosSales.csvDate"), hodnota: (s) => s.created_at },
+        { nazov: t("orgPosSales.csvEvent"), hodnota: (s) => s.event_title },
+        { nazov: t("orgPosSales.csvPayment"), hodnota: (s) => s.payment_method },
+        { nazov: t("orgPosSales.csvTotal"), hodnota: (s) => s.total.toFixed(2).replace(".", ",") },
+        { nazov: t("orgPosSales.csvStatus"), hodnota: (s) => s.status },
+        { nazov: t("orgPosSales.csvCashier"), hodnota: (s) => s.cashier_name || "" },
       ]),
-    ];
-    const csv = rows
-      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
-      .join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `predaje.csv`;
-    a.click();
+    );
   };
 
   const onVoid = async (id: string) => {
@@ -91,10 +82,9 @@ function SalesPage() {
     }
     const reason = prompt(t("orgPosSales.voidReasonPrompt")) || "";
     if (!reason || !user) return;
-    const sale = sales.find((s) => s.id === id);
     try {
+      // Doklad eKasa stornuje server spolu s predajom.
       await voidSaleMutation.mutateAsync({ order_id: id, session_id: session.id, reason });
-      if (sale?.fiscal_receipt_id) await orpAdapter.cancelReceipt(sale.fiscal_receipt_id);
       toast.success(t("orgPosSales.voidSuccess"));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Storno zlyhalo");
@@ -154,7 +144,7 @@ function SalesPage() {
               </thead>
               <tbody>
                 {filtered.map((s) => {
-                  const r = receiptById(s.fiscal_receipt_id);
+                  const r = receiptForOrder(s.id);
                   return (
                     <tr key={s.id} className="border-b border-border/30">
                       <td className="py-2 font-mono text-xs">{s.receipt_number}</td>
@@ -177,12 +167,20 @@ function SalesPage() {
                       <td>
                         {r ? (
                           <Badge
-                            variant={r.status === "issued" ? "default" : "destructive"}
+                            variant={
+                              r.status === "issued"
+                                ? r.fiscal_code
+                                  ? "default"
+                                  : "outline"
+                                : "destructive"
+                            }
                             className="text-[10px]"
                           >
-                            {r.status === "issued"
-                              ? t("orgPosSales.fiscalIssued")
-                              : t("orgPosSales.fiscalVoided")}
+                            {r.status !== "issued"
+                              ? t("orgPosSales.fiscalVoided")
+                              : r.fiscal_code
+                                ? t("orgPosSales.fiscalIssued")
+                                : t("orgPosSales.fiscalNotSent")}
                           </Badge>
                         ) : (
                           <span className="text-xs text-muted-foreground">—</span>
@@ -232,11 +230,15 @@ function SalesPage() {
           </DialogHeader>
           {detail &&
             (() => {
-              const saleTickets = detail.tickets.map((tk, i) => ({
+              // Cena podľa položky, z ktorej vstupenka vznikla — nie podľa poradia.
+              const cenaVstupenky = (stitok: string) =>
+                detail.items.find((it) => stitok === it.label || stitok.startsWith(`${it.label} #`))
+                  ?.unit_price ?? 0;
+              const saleTickets = detail.tickets.map((tk) => ({
                 id: tk.id,
                 code: tk.qr_code,
                 ticket_type_name: tk.seat_label,
-                price: detail.items[Math.min(i, detail.items.length - 1)]?.unit_price ?? 0,
+                price: cenaVstupenky(tk.seat_label),
                 status: detail.status === "paid" ? "valid" : "refunded",
               }));
               const ev = events.find((e) => e.id === detail.event_id);
@@ -256,11 +258,7 @@ function SalesPage() {
                         className="rounded-xl border border-border/50 bg-background p-3 flex gap-3 items-center"
                       >
                         <div className="aspect-square w-20 bg-white rounded-md p-1 flex items-center justify-center shrink-0">
-                          <img
-                            alt="QR"
-                            className="w-full h-full"
-                            src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(tk.code)}`}
-                          />
+                          <QRCodeSVG value={tk.code} size={120} className="w-full h-full" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="text-[10px] uppercase tracking-wider text-muted-foreground">

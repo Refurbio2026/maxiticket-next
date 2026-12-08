@@ -1,7 +1,8 @@
 // Nastavenie eKasy (ORP) a evidencia fiškálnych dokladov.
 //
-// Samotné odosielanie do eKasy je stále simulácia (`fiscal-adapter.ts`) —
-// chýba certifikát a zmluva s poskytovateľom. Nastavenie a vystavené doklady
+// Odosielanie do eKasy zatiaľ nie je — pokladňa doklad len eviduje
+// (`fiscal_receipts`, bez kódu OKP/UID); chýba certifikát a zmluva
+// s poskytovateľom. Nastavenie a vystavené doklady
 // však patria do databázy: predtým žili v localStorage, takže sa pri vymazaní
 // cache stratili a druhá pokladňa o nich nevedela.
 import { createServerFn } from "@tanstack/react-start";
@@ -63,6 +64,13 @@ async function isAdmin(userId: string): Promise<boolean> {
 
 /** Nastavenie patrí organizátorovi; admin smie pozerať aj cudzie. */
 async function resolveOrganizer(userId: string, requested?: string | null): Promise<string> {
+  // eKasa patrí organizátorovi alebo adminovi, nie bežnému zákazníkovi.
+  const { data: roly } = await supabaseAdmin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .in("role", ["organizer", "admin"]);
+  if (!roly || roly.length === 0) throw new Error("Forbidden: eKasa je len pre organizátorov");
   if (requested && requested !== userId) {
     if (!(await isAdmin(userId))) throw new Error("Forbidden: cudzia eKasa");
     return requested;

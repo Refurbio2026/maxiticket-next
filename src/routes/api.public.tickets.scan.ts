@@ -42,7 +42,14 @@ export const Route = createFileRoute("/api/public/tickets/scan")({
         }
         const token = String(body?.token || "").trim();
         const eventToken = body?.event_token ? String(body.event_token).trim() : null;
-        const scannedBy = body?.scanner_user_id ? String(body.scanner_user_id) : null;
+        // Kto skenoval, sa neberie z tela požiadavky (dalo by sa podvrhnúť
+        // cudzie id) — len z overeného prihlásenia, ak ho skener posiela.
+        let scannedBy: string | null = null;
+        const auth = request.headers.get("authorization") || "";
+        if (auth.toLowerCase().startsWith("bearer ")) {
+          const { data: u } = await supabaseAdmin.auth.getUser(auth.slice(7).trim());
+          scannedBy = u.user?.id ?? null;
+        }
         const scannerName = body?.scanner_name ? String(body.scanner_name) : null;
         const deviceId = body?.device_id ? String(body.device_id) : null;
         const allowReentry = Boolean(body?.allow_reentry);

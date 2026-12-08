@@ -1,3 +1,4 @@
+import { stiahniCsv, zostavCsvZRiadkov } from "@/lib/csv";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -81,27 +82,19 @@ function Page() {
   const exportCsv = () => {
     const due = rows.filter((r) => r.status === "approved");
     const head = ["Organizátor", "IBAN", "Suma", "Mena", "Obdobie od", "Obdobie do", "Poznámka"];
-    const lines = due.map((r) =>
-      [
-        r.organizer_name,
-        r.payout_iban ?? "",
-        r.amount.toFixed(2),
-        "EUR",
-        r.period_from,
-        r.period_to,
-        r.note ?? "",
-      ]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-        .join(";"),
+    const data = due.map((r) => [
+      r.organizer_name,
+      r.payout_iban ?? "",
+      r.amount.toFixed(2),
+      "EUR",
+      r.period_from,
+      r.period_to,
+      r.note ?? "",
+    ]);
+    stiahniCsv(
+      `vyplaty-${new Date().toISOString().slice(0, 10)}.csv`,
+      zostavCsvZRiadkov(head, data),
     );
-    const blob = new Blob(["﻿" + [head.join(";"), ...lines].join("\r\n")], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `vyplaty-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
   };
 
   return (

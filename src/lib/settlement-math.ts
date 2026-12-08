@@ -10,6 +10,7 @@ export type SettlementTotals = {
   refunded_amount: number;
   commission_amount: number;
   costs_amount: number;
+  cash_amount: number;
   net_amount: number;
 };
 
@@ -26,8 +27,15 @@ export function computeSettlementTotals(opts: {
   costsAmount: number;
   /** Sadzba provízie v percentách. */
   rate: number;
+  /**
+   * Hotovosť z pokladne (po stornách), ktorú organizátor už drží. Je v tržbe
+   * aj v základe provízie, ale z výplaty sa odpočíta — nedostane ju dvakrát.
+   * Záporná čistá suma = organizátor dlhuje platforme (províziu z hotovosti).
+   */
+  cashHeld?: number;
 }): SettlementTotals {
   const { gross, refunded, costsAmount, rate } = opts;
+  const cash = round2(Math.max(0, opts.cashHeld ?? 0));
   const base = round2(gross - refunded);
   const commission = round2((base * rate) / 100);
   return {
@@ -35,6 +43,7 @@ export function computeSettlementTotals(opts: {
     refunded_amount: round2(refunded),
     commission_amount: commission,
     costs_amount: round2(costsAmount),
-    net_amount: round2(base - commission - costsAmount),
+    cash_amount: cash,
+    net_amount: round2(base - commission - costsAmount - cash),
   };
 }

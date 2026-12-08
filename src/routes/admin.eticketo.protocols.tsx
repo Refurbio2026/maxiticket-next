@@ -264,6 +264,9 @@ function Page() {
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
                     {s.costs_amount ? `− ${fmtEur(s.costs_amount)}` : "—"}
+                    {s.cash_amount > 0 && (
+                      <div className="text-[10px]">hotovosť − {fmtEur(s.cash_amount)}</div>
+                    )}
                     <div className="text-[10px] text-muted-foreground">{s.commission_rate} %</div>
                   </td>
                   <td className="px-4 py-3 text-right font-semibold tabular-nums">
@@ -336,6 +339,7 @@ function Page() {
             { nazov: "Provízia %", hodnota: (s) => s.commission_rate },
             { nazov: "Provízia", hodnota: (s) => s.commission_amount },
             { nazov: "Náklady", hodnota: (s) => s.costs_amount },
+            { nazov: "Hotovosť u organizátora", hodnota: (s) => s.cash_amount },
             { nazov: "Na výplatu", hodnota: (s) => s.net_amount },
             { nazov: "Stav", hodnota: (s) => STAV[s.status] ?? s.status },
             { nazov: "Vyplatené", hodnota: (s) => s.paid_at },
@@ -501,9 +505,16 @@ function Page() {
                     {p.costs_amount > 0 && (
                       <Row label="Náklady" value={`− ${fmtEur(p.costs_amount)}`} muted />
                     )}
+                    {p.cash_amount > 0 && (
+                      <Row
+                        label="Hotovosť z pokladne (už u organizátora)"
+                        value={`− ${fmtEur(p.cash_amount)}`}
+                        muted
+                      />
+                    )}
                     <div className="flex justify-between border-t border-border/40 pt-2 font-semibold">
-                      <span>Na výplatu</span>
-                      <span className="tabular-nums">{fmtEur(p.net_amount)}</span>
+                      <span>{p.net_amount < 0 ? "Organizátor doplatí" : "Na výplatu"}</span>
+                      <span className="tabular-nums">{fmtEur(Math.abs(p.net_amount))}</span>
                     </div>
                   </div>
                 </div>

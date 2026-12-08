@@ -58,7 +58,7 @@ tailwindcss, tsConfigPaths ani nitro ručne, sú už vnútri a duplikát appku r
 
 Projekt má **dva nezávislé zdroje dát** a treba vedieť, v ktorom sa práve nachádzaš.
 
-**1. Supabase (reálne, produkčné)** — 41 tabuliek s RLS:
+**1. Supabase (reálne, produkčné)** — 78 tabuliek s RLS (8. 12. 2026; zoznam nižšie je len jadro):
 `profiles`, `user_roles`, `events`, `event_dates`, `ticket_types`, `orders`, `order_items`,
 `seat_inventory`, `tickets`, `payments`, `payment_logs`, `superfaktura_logs`, `ticket_scans`,
 `venue_layouts`, `email_logs`, `rate_limits`, `settlements`, `platform_settings`, `venues`,
@@ -70,9 +70,8 @@ skenovanie (`api.public.tickets.scan.ts`), admin štatistiky, „moje vstupenky"
 
 **2. localStorage — už len drobnosti.** Celý admin (39 stránok) beží na databáze; `admin-mock.ts`,
 `DataTablePage`, `bank-db.ts` aj `cashier-db.ts` sú zmazané. V `src/lib` ostávajú
-`ticketing-db.ts` (košík výberu sedadiel v tomto prehliadači do kliknutia na „Zaplatiť"),
-`pos-db.ts` (adaptéry hardvéru pokladne) a čisté pomocníky v `marketing-db.ts` / `wallet-db.ts`
-(generovanie textov, ukážkové metriky, skladanie passov). **Nové perzistentné dáta píš do
+`ticketing-db.ts` (košík výberu sedadiel v tomto prehliadači do kliknutia na „Zaplatiť")
+a čisté pomocníky v `marketing-db.ts` (generovanie textov). **Nové perzistentné dáta píš do
 Supabase, nikdy do localStorage.**
 
 **Rozloženia sál sú v databáze** (`venue_layouts`). Čítaj ich cez `@/hooks/use-layouts`
@@ -151,6 +150,12 @@ sa možno predalo s jeho menom na plagáte.
 bez súčtu už vrátenej sumy sa dala vrátiť aj viackrát dokola; server teraz počíta zostatok
 (`total_amount - refunded_amount`) a nad neho refund neprejde. Prehľad preto nefiltruje podľa
 stavu, ale podľa `refunded_amount > 0` — inak by čiastočné refundy vypadli.
+
+**Refund drží zámok na objednávke** (`orders.refund_lock_at`, podmienený UPDATE v
+`vratPeniaze`) — dva súbežné refundy by inak prešli kontrolou zostatku oba. Objednávka
+zaplatená **prevodom** sa cez bránu vrátiť nedá: vznikne `refund_tasks` (IBAN z prijatej
+platby) a refund vráti `manual_action_required`. Pri ručnom vrátení zákazníkovi neodchádza
+e-mail „peniaze sme vrátili" — ešte sa nevrátili.
 
 Dôvod refundu **nečítaj z `payment_logs`** — to je ladiaci log poskytovateľa platby, nie obchodný
 záznam; obchodný záznam je `refund_reason`.
@@ -291,9 +296,15 @@ Nikdy nezakladaj samostatnú „POS objednávku" mimo `orders`.
   ich odmietne) a sedadlá sa vrátia do predaja.
 - **Uzávierka** (`pos_closings`) je zmrazený doklad — neskorší predaj ani storno ňou nehýbe.
 - Čísla dokladov dáva `next_receipt_number(organizer_id)` (rad na organizátora a rok, atomicky).
-- **eKasa a platobný terminál sú stále simulácia** (`fiscal-adapter.ts`,
-  `payment-terminal-adapter.ts`). Číslo fiškálneho dokladu sa uloží do `orders.fiscal_receipt_id`;
-  na reálnu prevádzku treba certifikát a poskytovateľa.
+- **Platba kartou ide cez externý terminál** — pokladník potvrdí, že terminál platbu schválil;
+  žiadne vymyslené autorizačné číslo. Simulované adaptéry (`payment-terminal-adapter.ts`,
+  `fiscal-adapter.ts`, `pos-db.ts`) sú zmazané (8. 12. 2026).
+- **eKasa sa na finančnú správu stále neodosiela.** `createPosSale` pri zapnutej eKase zapíše
+  `fiscal_receipts` s prázdnym `fiscal_code` a poznámkou „nebol odoslaný"; UI to píše ako
+  simuláciu. Na ostrú prevádzku treba certifikát a poskytovateľa (zákon 384/2025).
+- Pokladňu smie použiť len organizátor/admin (`assertPosRole`), predaj len na zverejnené
+  podujatie s budúcim termínom. Storno zapíše záporný riadok do `payments` (provider `pos`).
+- Deň uzávierky aj štatistík je deň v Europe/Bratislava.
 
 ### Zľavové kupóny
 
@@ -388,6 +399,25 @@ zaplatili; refundácie sa odpočítavajú podľa **dátumu refundácie** zo záp
 čísla pri vytvorení **zmrazí** — neskoršia refundácia nesmie prepísať to, čo bolo odsúhlasené
 a vyplatené. Vyplatený protokol sa nedá zmazať.
 
+Pravidlá od auditu 8. 12. 2026 (migrácia `20261208130000`, trigger `settlements_strazca`):
+
+- **Obdobie je v slovenskom čase** (`hraniceObdobia`) — „november" je november v Bratislave,
+  koniec je polnoc nasledujúceho dňa (vynechaná). V UTC by platba o 00:50 1. dňa padla
+  do predošlého mesiaca.
+- **Protokoly organizátora sa neprekrývajú.** Celoobdobový (`event_id` NULL) sa bije
+  s každým, protokol za podujatie s celoobdobovým a s iným za to isté podujatie.
+  Stráži to databáza (`SETTLEMENT_OVERLAP`), nie len server.
+- **Vyplatený protokol je konečný:** nevráti sa do konceptu ani schválenia, nezmaže sa
+  a čísla schváleného protokolu sa nemenia.
+- **Hotovosť z pokladne drží organizátor** (`channel = 'pos'`, `payment_method = 'cash'`).
+  Ide do tržby aj do základu provízie, ale z výplaty sa odpočíta ako `cash_amount`
+  (po stornách hotovostných predajov). Záporná čistá suma = organizátor platforme doplatí
+  províziu z hotovosti. Platba kartou v pokladni je dnes simulácia; keď pôjde cez terminál
+  organizátora, pridaj `card` do `PENIAZE_U_ORGANIZATORA`.
+- **Každé vrátenie peňazí musí mať záporný riadok v `payments`** — inak ho vyúčtovanie
+  neodpočíta a stornovaný predaj sa vyplatí. `vratPeniaze()` si ho zakladá sama, storno
+  z pokladne a chargeback volajú `zapisZapornuPlatbu()` z `zaporna-platba.server.ts`.
+
 ### Anonymné dotazy na `events` musia vymenovať stĺpce
 
 `anon` nemá tabuľkový `select` na `events` — má len stĺpcový grant, ktorý **zámerne vynecháva
@@ -451,7 +481,6 @@ Zóny: verejný web (`index`, `events*`, `checkout*`, `scanner`, `support`, `acc
   výsledok `refunded`; zneužitie `used_at` klamalo personál aj štatistiky.
 - **Wallet passy** — `getGoogleWalletSaveLink` prijíma iba QR kód; názov podujatia, sedadlo aj
   meno držiteľa si doťahuje z databázy. Nikdy nepodpisuj obsah passu z klientskych údajov.
-- **`/api/public/seed-demo`** — vytvára reálne admin účty; inertný bez `SEED_SECRET`.
 - **Vstupenky podujatia** — `getEventSoldTickets` vracia QR payloady; samotné prihlásenie
   nestačí (RLS pustí k publikovanému podujatiu každého). Vyžaduj admina alebo vlastníka.
 
@@ -514,10 +543,9 @@ Server kód navyše potrebuje (inak hodí runtime error):
 | `INVOICE_PROVIDER`                                                        | fakturačný systém; nastavenie v admine ho prebíja                                  |
 | `PUBLIC_SITE_URL`                                                         | **povinné** — návratové a notifikačné adresy všetkých brán; bez nej to spadne      |
 | `GOOGLE_WALLET_*`                                                         | wallet passy, viď `WALLET_SETUP.md`                                                |
-| `OPENAI_API_KEY`                                                          | AI support chat (bez neho vracia „nie je aktivovaná")                              |
+| `ANTHROPIC_API_KEY` / `ASISTENT_MODEL` | AI asistent na webe (`lib/asistent/`; dá sa zadať aj v admine) |
 | `RESEND_API_KEY`                                                          | odosielanie vstupeniek e-mailom (bez neho sa ticho preskočí)                       |
 | `MAIL_FROM` / `MAIL_REPLY_TO`                                             | odosielateľ, default `eticketo.eu <listky@eticketo.eu>` (doména overená v Resende) |
-| `SEED_SECRET`                                                             | odomkne `/api/public/seed-demo`                                                    |
 | `SECRETS_ENCRYPTION_KEY`                                                  | šifrovanie prístupov zadaných v admine (fallback `TICKET_QR_SECRET`)               |
 | `RECONCILE_SECRET`                                                        | odomkne cron routu `/api/public/payments/reconcile` (bez neho 404)                 |
 
@@ -560,7 +588,10 @@ sa smie vyhlásiť až pri `ACSC`/`ACCC`.
 ktoré vznikli z reprodukovaných chýb — neruš ich bez náhrady:
 
 - Na `paid` objednávku preklápa **výhradne** RPC `claim_order_paid`, ktorá vráti `true` len
-  jednému volajúcemu. Vstupenky, faktúru a e-mail robí iba ten. Bez toho štyri súbežné
+  jednému volajúcemu. **Preklápa len `pending` / `awaiting_payment`** (od 8. 12. 2026) — platba,
+  ktorá príde na vypršanú, zrušenú alebo refundovanú objednávku, vstupenky nevydá (sedadlo už
+  mohol kúpiť iný), zapíše sa do `payment_logs` ako `duplicitna_platba:uzavreta:*` a v Prehľade
+  prevádzky svieti ako „Platba, ktorú treba vrátiť". Vstupenky, faktúru a e-mail robí iba ten. Bez toho štyri súbežné
   návraty z brány vydali za 3 kúpené vstupenky dvanásť platných.
 - Vstupenky sa zapisujú **výhradne** cez RPC `issue_tickets`, ktorá drží zámok na objednávke
   počas kontroly aj zápisu. Nikdy nerob „pozri, či existujú → vlož" na dva dotazy — medzi ne
@@ -679,6 +710,16 @@ súkromného bucketu `marketing-materialy` cez podpísaný upload odkaz, sťahuj
 **Hromadné čítanie:** PostgREST vracia najviac 1000 riadkov a `.limit()` nad to ticho oreže;
 `in()` ide cez URL. Na súčty a zoznamy používaj `vsetkyStrany` / `vsetkyPreHodnoty`
 z `db-davky.server.ts` (stránkuje, dávky po 100, chybu nezamlčí).
+
+## Strážca prevádzky (cron mimo appky)
+
+`scripts/strazca.mjs` beží z crontabu každých 5 minút (log `/opt/maxiticket/logs/strazca.log`)
+a kontroluje: appku na 127.0.0.1, verejnú adresu, Supabase REST, heartbeat údržby (max 30 min,
+žiadny zlyhaný krok) a vek poslednej zálohy (max 26 h). Pri zmene stavu pošle e-mail cez Resend —
+na `ALERT_EMAIL` z `.env`, inak všetkým adminom (zoznam si pamätá, keby bola databáza dole).
+Trvajúca chyba sa pripomína raz za 6 h. `node scripts/strazca.mjs --test` pošle skúšobný e-mail.
+Vznikol po tom, čo výpadok databázy 18. 11.–7. 12. 2026 a sedem zlyhaných záloh nikto nezbadal.
+**Nevidí, keď spadne celý server** — na to treba externý monitor (UptimeRobot a pod.).
 
 ## Prehľad prevádzky
 

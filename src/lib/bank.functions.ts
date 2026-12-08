@@ -619,6 +619,12 @@ export const completeOrderFromTransaction = createServerFn({ method: "POST" })
       currency: tx.currency,
       booked_at: tx.booked_at,
     });
+    if (vysledok.reason === "platba_na_uzavretu") {
+      throw new Error(
+        `Objednávka je v stave „${vysledok.status}" — vstupenky sa nevydajú, sedadlá mohli byť predané inému. Platbu vráť zákazníkovi.`,
+      );
+    }
+    if (vysledok.reason === "objednavka_neexistuje") throw new Error("Objednávka sa nenašla.");
 
     await supabaseAdmin
       .from("bank_transactions")

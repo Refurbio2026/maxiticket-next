@@ -8,7 +8,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   listEvents,
+  listMyEvents,
   getEventById,
+  getMyEventById,
   upsertEvent,
   deleteEvent,
   type EventRecord,
@@ -30,6 +32,7 @@ export function useEvents(opts?: { scope?: "public" | "mine" | "all" }) {
   const scope = opts?.scope ?? "public";
   const { user } = useAuth();
   const fn = useServerFn(listEvents);
+  const fnMoje = useServerFn(listMyEvents);
   // Na subdoméne organizátora je verejný katalóg zúžený na jeho podujatia.
   // Čaká sa, kým je kontext známy — inak by na `bbd.eticketo.eu` najprv blikol
   // celý katalóg a až potom sa zúžil. Neznáma subdoména sa chová ako hlavná
@@ -43,13 +46,11 @@ export function useEvents(opts?: { scope?: "public" | "mine" | "all" }) {
     queryFn: async (): Promise<EventRecord[]> => {
       if (scope === "public") {
         return fn({
-          data: organizerZoSubdomeny
-            ? { status: "published", organizer_id: organizerZoSubdomeny }
-            : { status: "published" },
+          data: organizerZoSubdomeny ? { organizer_id: organizerZoSubdomeny } : {},
         });
       }
-      if (scope === "all" || user?.role === "admin") return fn({ data: { status: "all" } });
-      return fn({ data: { status: "all", organizer_id: user!.id } });
+      // Server sám rozhodne: admin dostane všetky, organizátor svoje.
+      return fnMoje({ data: { status: "all" } });
     },
   });
 }
@@ -58,12 +59,15 @@ export function useEvents(opts?: { scope?: "public" | "mine" | "all" }) {
 export function useEvent(id: string | undefined) {
   const { user } = useAuth();
   const fn = useServerFn(getEventById);
+  const fnMoje = useServerFn(getMyEventById);
 
   return useQuery({
     queryKey: [...KEY, "detail", id ?? null, user?.id ?? null],
     enabled: !!id,
+    // Prihlásený (organizátor, admin) môže vidieť aj koncept — divák sa
+    // určí na serveri z prihlásenia, nie z id poslaného klientom.
     queryFn: async (): Promise<EventRecord | null> =>
-      fn({ data: { id: id!, viewer_id: user?.id } }),
+      user ? fnMoje({ data: { id: id! } }) : fn({ data: { id: id! } }),
   });
 }
 

@@ -6,6 +6,8 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { cachuj, zabudni } from "./cache.server";
 import { deleteEventImageIfUnused } from "./event-images.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { podujatiaSBuducimTerminom } from "./podujatia-v-predaji.server";
+import { vsetkyPreHodnoty } from "./db-davky.server";
 
 // BEZPEČNOSŤ: supabaseAdmin obchádza RLS, takže stĺpce vymenúvame ručne.
 // `scanner_token` je zdieľané tajomstvo, ktoré autorizuje skenovanie vstupeniek —
@@ -174,6 +176,16 @@ async function loadOrganizerNames(ids: string[]): Promise<Map<string, string>> {
   return map;
 }
 
+async function jeOrganizator(userId: string): Promise<boolean> {
+  const { data } = await supabaseAdmin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "organizer")
+    .maybeSingle();
+  return !!data;
+}
+
 async function isAdmin(userId: string): Promise<boolean> {
   const { data } = await supabaseAdmin
     .from("user_roles")
@@ -184,59 +196,108 @@ async function isAdmin(userId: string): Promise<boolean> {
   return !!data;
 }
 
+/** Spoločné obohatenie riadkov o typy lístkov, termíny, organizátora a sériu. */
+async function obohat(list: EventRow[]): Promise<EventRecord[]> {
+  const ids = list.map((r) => r.id as string);
+  const [tickets, dates, names, groups] = await Promise.all([
+    loadTicketTypes(ids),
+    loadDates(ids),
+    loadOrganizerNames(list.map((r) => r.organizer_id as string)),
+    loadGroupNames(list.map((r) => r.group_id as string | null)),
+  ]);
+  return list.map((r) =>
+    mapEvent(
+      r,
+      tickets.get(r.id as string) || [],
+      dates.get(r.id as string) || [],
+      names.get(r.organizer_id as string),
+      r.group_id ? groups.get(r.group_id as string) : undefined,
+    ),
+  );
+}
+
 /**
- * Verejný zoznam podujatí. Bez `organizer_id` vracia len publikované — to je
- * to, čo vidí neprihlásený návštevník katalógu.
+ * Verejný katalóg: len publikované podujatia, ktoré majú ešte budúci termín.
+ *
+ * BEZPEČNOSŤ: predtým funkcia prijímala `status` od klienta, takže
+ * `{ status: "draft" }` vrátilo nezverejnené koncepty všetkých organizátorov.
+ * Pole `status` sa kvôli kompatibilite ešte prijme, ale ignoruje sa —
+ * koncepty a archív vracia len `listMyEvents` za prihlásením.
  */
 export const listEvents = createServerFn({ method: "POST" })
   .inputValidator((input) =>
     z
       .object({
-        status: z.enum(["published", "draft", "cancelled", "all"]).default("published"),
+        status: z.enum(["published", "draft", "cancelled", "all"]).optional(),
         organizer_id: z.string().uuid().optional(),
         limit: z.number().int().positive().max(500).default(200),
       })
       .parse(input ?? {}),
   )
   .handler(async ({ data }): Promise<EventRecord[]> => {
-    let q = supabaseAdmin.from("events").select(EVENT_COLUMNS).limit(data.limit);
-    if (data.status !== "all") q = q.eq("status", data.status);
-    if (data.organizer_id) q = q.eq("organizer_id", data.organizer_id);
-    const { data: rows, error } = await q.order("event_date", { ascending: true });
-    if (error) throw new Error(error.message);
-
-    const list = (rows || []) as EventRow[];
-    const ids = list.map((r) => r.id as string);
-    const [tickets, dates, names, groups] = await Promise.all([
-      loadTicketTypes(ids),
-      loadDates(ids),
-      loadOrganizerNames(list.map((r) => r.organizer_id as string)),
-      loadGroupNames(list.map((r) => r.group_id as string | null)),
-    ]);
-    return list.map((r) =>
-      mapEvent(
-        r,
-        tickets.get(r.id as string) || [],
-        dates.get(r.id as string) || [],
-        names.get(r.organizer_id as string),
-        r.group_id ? groups.get(r.group_id as string) : undefined,
-      ),
-    );
+    // Odohrané podujatia sa vyradia už v dotaze — inak by pri limite zaberali
+    // miesto pred tými, čo sú v predaji (radí sa od najstaršieho).
+    const buduce = [...(await podujatiaSBuducimTerminom())];
+    if (buduce.length === 0) return [];
+    const rows = await vsetkyPreHodnoty<EventRow, string>(buduce, (davka, od, d) => {
+      let q = supabaseAdmin
+        .from("events")
+        .select(EVENT_COLUMNS)
+        .eq("status", "published")
+        .in("id", davka);
+      if (data.organizer_id) q = q.eq("organizer_id", data.organizer_id);
+      return q.order("id").range(od, d) as unknown as PromiseLike<{
+        data: EventRow[] | null;
+        error: { message: string } | null;
+      }>;
+    });
+    rows.sort((a, b) => String(a.event_date ?? "").localeCompare(String(b.event_date ?? "")));
+    return obohat(rows.slice(0, data.limit));
   });
 
-/** Detail podujatia. Koncept (`draft`) vráti len jeho vlastníkovi alebo adminovi. */
+/**
+ * Podujatia prihláseného: organizátor vidí svoje (aj koncepty a odohrané),
+ * admin všetky, prípadne zúžené na `organizer_id`.
+ */
+export const listMyEvents = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z
+      .object({
+        status: z.enum(["published", "draft", "cancelled", "all"]).default("all"),
+        organizer_id: z.string().uuid().optional(),
+        limit: z.number().int().positive().max(500).default(500),
+      })
+      .parse(input ?? {}),
+  )
+  .handler(async ({ data, context }): Promise<EventRecord[]> => {
+    const admin = await isAdmin(context.userId);
+    const organizerId = admin ? data.organizer_id : context.userId;
+    let q = supabaseAdmin.from("events").select(EVENT_COLUMNS).limit(data.limit);
+    if (data.status !== "all") q = q.eq("status", data.status);
+    if (organizerId) q = q.eq("organizer_id", organizerId);
+    const { data: rows, error } = await q.order("event_date", { ascending: true });
+    if (error) throw new Error(error.message);
+    return obohat((rows || []) as EventRow[]);
+  });
+
+/** Detail podujatia pre verejnosť — len publikované (aj odohrané, na priamej adrese). */
 export const getEventById = createServerFn({ method: "POST" })
   .inputValidator((input) =>
+    // `viewer_id` od klienta sa už nepoužíva — divák sa berie z prihlásenia
+    // v `getMyEventById`. Pole sa prijme len kvôli starším klientom.
     z.object({ id: z.string().uuid(), viewer_id: z.string().uuid().optional() }).parse(input),
   )
   .handler(async ({ data }): Promise<EventRecord | null> => {
-    // Publikované podujatie vyzerá rovnako pre každého, tak sa smie pamätať.
-    // Nepublikované závisí od toho, kto sa pýta (organizátor či admin ho vidí),
-    // preto sa pri známom divákovi cache obchádza.
-    if (!data.viewer_id) {
-      return cachuj(`podujatie:${data.id}`, 30_000, () => nacitajPodujatie(data));
-    }
-    return nacitajPodujatie(data);
+    return cachuj(`podujatie:${data.id}`, 30_000, () => nacitajPodujatie({ id: data.id }));
+  });
+
+/** Detail pre prihláseného — koncept vráti len vlastníkovi alebo adminovi. */
+export const getMyEventById = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }): Promise<EventRecord | null> => {
+    return nacitajPodujatie({ id: data.id, viewer_id: context.userId });
   });
 
 /** Samotné načítanie — oddelené, aby sa dalo obaliť pamäťou. */
@@ -321,6 +382,11 @@ export const upsertEvent = createServerFn({ method: "POST" })
   .inputValidator((input) => EventInput.parse(input))
   .handler(async ({ data, context }): Promise<{ id: string }> => {
     const admin = await isAdmin(context.userId);
+    // Podujatie (aj koncept) zakladá len organizátor alebo admin. Bežný
+    // zákaznícky účet tu nemá čo robiť.
+    if (!admin && !(await jeOrganizator(context.userId))) {
+      throw new Error("Forbidden: podujatia zakladá len organizátor");
+    }
 
     let organizerId = admin && data.organizer_id ? data.organizer_id : context.userId;
     // Obrázok pred úpravou — ak ho organizátor vymení, ten starý po zápise
@@ -448,8 +514,18 @@ export const upsertEvent = createServerFn({ method: "POST" })
     }
     for (const t of data.tickets) {
       const payload = { event_id: eventId, name: t.name, price: t.price, quantity: t.quantity };
+      // BEZPEČNOSŤ: typ sa mení len v rámci tohto podujatia. Predtým stačilo
+      // poslať id typu z cudzieho podujatia a presunul sa sem.
       if (t.id) {
-        await supabaseAdmin.from("ticket_types").update(payload).eq("id", t.id);
+        const { data: zmenene } = await supabaseAdmin
+          .from("ticket_types")
+          .update(payload)
+          .eq("id", t.id)
+          .eq("event_id", eventId)
+          .select("id");
+        if (!zmenene || zmenene.length === 0) {
+          await supabaseAdmin.from("ticket_types").insert(payload);
+        }
       } else {
         await supabaseAdmin.from("ticket_types").insert(payload);
       }

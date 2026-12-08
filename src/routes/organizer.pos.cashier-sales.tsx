@@ -1,3 +1,4 @@
+import { stiahniCsv, zostavCsvZRiadkov } from "@/lib/csv";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -15,6 +16,10 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FileDown, Users, Eye } from "lucide-react";
 
+/** Kalendárny deň v Bratislave (YYYY-MM-DD) — nie UTC. */
+const denBA = (iso: string) =>
+  new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
+
 export const Route = createFileRoute("/organizer/pos/cashier-sales")({
   head: () => ({ meta: [{ title: "Predaje pokladníkov · eticketo.eu" }] }),
   component: CashierSalesPage,
@@ -23,7 +28,7 @@ export const Route = createFileRoute("/organizer/pos/cashier-sales")({
 function CashierSalesPage() {
   const { t } = useI18n();
   const { user } = useAuth();
-  const [date, setDate] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState<string>(() => denBA(new Date().toISOString()));
   const [detail, setDetail] = useState<Cashier | null>(null);
 
   const { data: cashiers = [] } = usePosCashiers();
@@ -37,7 +42,7 @@ function CashierSalesPage() {
   const rows = useMemo(() => {
     return cashiers
       .map((c) => {
-        const own = sales.filter((s) => s.cashier_id === c.id && s.created_at.startsWith(date));
+        const own = sales.filter((s) => s.cashier_id === c.id && denBA(s.created_at) === date);
         const paid = own.filter((s) => s.status === "paid");
         const cash = paid
           .filter((s) => s.payment_method === "cash")
@@ -62,37 +67,32 @@ function CashierSalesPage() {
       t("orgPosCashierSales.csvTotal"),
       t("orgPosCashierSales.csvVoid"),
     ];
-    const csv = [
-      head,
-      ...rows.map((r) => [
-        date,
-        r.cashier.display_name,
-        r.count,
-        r.cash.toFixed(2),
-        r.card.toFixed(2),
-        r.total.toFixed(2),
-        r.voids,
-      ]),
-    ]
-      .map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
-      .join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `predaje-pokladnikov-${date}.csv`;
-    a.click();
+    stiahniCsv(
+      `predaje-pokladnikov-${date}.csv`,
+      zostavCsvZRiadkov(
+        head,
+        rows.map((r) => [
+          date,
+          r.cashier.display_name,
+          r.count,
+          r.cash.toFixed(2),
+          r.card.toFixed(2),
+          r.total.toFixed(2),
+          r.voids,
+        ]),
+      ),
+    );
   };
 
   const detailSales = useMemo(
     () =>
-      detail
-        ? sales.filter((s) => s.cashier_id === detail.id && s.created_at.startsWith(date))
-        : [],
+      detail ? sales.filter((s) => s.cashier_id === detail.id && denBA(s.created_at) === date) : [],
     [detail, sales, date],
   );
   const detailSessions = useMemo(
     () =>
       detail
-        ? sessions.filter((s) => s.cashier_id === detail.id && s.opened_at.startsWith(date))
+        ? sessions.filter((s) => s.cashier_id === detail.id && denBA(s.opened_at) === date)
         : [],
     [detail, sessions, date],
   );

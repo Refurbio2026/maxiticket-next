@@ -9,6 +9,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { vsetkyPreHodnoty } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -80,25 +81,26 @@ export const listGatewayPayments = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
 
     const idObjednavok = [...new Set((platby ?? []).map((p) => p.order_id).filter(Boolean))];
-    const objednavky = idObjednavok.length
-      ? ((
-          await supabaseAdmin
-            .from("orders")
-            .select(
-              "id, status, total_amount, refunded_amount, customer_name, customer_email, event_id",
-            )
-            .in("id", idObjednavok as string[])
-        ).data ?? [])
-      : [];
+    // Až 500 id — do jednej URL sa nezmestia, preto po dávkach.
+    const objednavky = await vsetkyPreHodnoty(idObjednavok as string[], (davka, od, doRiadku) =>
+      supabaseAdmin
+        .from("orders")
+        .select(
+          "id, status, total_amount, refunded_amount, customer_name, customer_email, event_id",
+        )
+        .in("id", davka)
+        .order("id")
+        .range(od, doRiadku),
+    );
     const idPodujati = [...new Set(objednavky.map((o) => o.event_id).filter(Boolean))];
-    const podujatia = idPodujati.length
-      ? ((
-          await supabaseAdmin
-            .from("events")
-            .select("id, title")
-            .in("id", idPodujati as string[])
-        ).data ?? [])
-      : [];
+    const podujatia = await vsetkyPreHodnoty(idPodujati as string[], (davka, od, doRiadku) =>
+      supabaseAdmin
+        .from("events")
+        .select("id, title")
+        .in("id", davka)
+        .order("id")
+        .range(od, doRiadku),
+    );
 
     // Ktoré brány vedia vrátiť peniaze cez API — bez toho by tlačidlo
     // sľubovalo niečo, čo skončí hláškou „sprav to v portáli".
@@ -166,11 +168,16 @@ export const refreshPaymentState = createServerFn({ method: "POST" })
 
     const { data: platba } = await supabaseAdmin
       .from("payments")
-      .select("id, provider, provider_payment_id, order_id, status")
+      .select("id, provider, provider_payment_id, order_id, status, amount")
       .eq("id", data.payment_id)
       .maybeSingle();
     if (!platba?.provider_payment_id) {
       return { ok: false, stav: null, sprava: "Platba nemá referenciu brány." };
+    }
+    // Záporný riadok je záznam o vrátení, nie platba — brána o ňom vráti stav
+    // pôvodnej platby („paid") a prepis by ho vyradil z vyúčtovania.
+    if (Number(platba.amount) < 0) {
+      return { ok: true, stav: null, sprava: "Záznam o vrátení peňazí sa s bránou neporovnáva." };
     }
 
     const { branaPodlaId, pripravPristupy } = await import("./payment-gateways/index.server");
@@ -201,6 +208,16 @@ export const refreshPaymentState = createServerFn({ method: "POST" })
       }
 
       // Stav brány je zdroj pravdy; náš záznam sa mu prispôsobí.
+      // Prijatú platbu smie stav brány posunúť už len na „refunded" — rovnaké
+      // pravidlo ako pri doúčtovaní.
+      const smie = platba.status !== "paid" || stav.state === "refunded";
+      if (stav.state !== platba.status && !smie) {
+        return {
+          ok: true,
+          stav: stav.state,
+          sprava: `Brána hlási „${stav.state}", ale prijatú platbu to nezmení — over ju v portáli brány.`,
+        };
+      }
       if (stav.state !== platba.status) {
         await supabaseAdmin
           .from("payments")

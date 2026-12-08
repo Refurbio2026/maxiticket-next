@@ -10,6 +10,32 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { round2, computeSettlementTotals } from "./settlement-math";
 import { vsetkyPreHodnoty, vsetkyStrany } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { sZonou } from "./datum-zona";
+
+/**
+ * Hranice obdobia v slovenskom čase. Protokol „za november" znamená november
+ * v Bratislave — v UTC by platba o 00:50 1. decembra padla do novembra, a keď
+ * už protokol za november existoval, nepadla by do žiadneho.
+ * `od` je vrátane, `do` (polnoc nasledujúceho dňa) je vynechané.
+ */
+export function hraniceObdobia(periodFrom: string, periodTo: string): { od: string; do: string } {
+  const [y, m, d] = periodTo.slice(0, 10).split("-").map(Number);
+  const nasledujuci = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+  return {
+    od: new Date(sZonou(periodFrom.slice(0, 10), "00:00")).toISOString(),
+    do: new Date(sZonou(nasledujuci, "00:00")).toISOString(),
+  };
+}
+
+/**
+ * Predaj, ktorého peniaze má organizátor v ruke, nie platforma — hotovosť
+ * z pokladne. Do tržby ide (provízia sa z nej platí), ale z výplaty sa
+ * odpočíta. Platba kartou v pokladni je dnes simulácia; keď pôjde cez
+ * terminál organizátora, patrí sem aj `card`.
+ */
+const PENIAZE_U_ORGANIZATORA = new Set(["cash"]);
+const jeHotovostOrganizatora = (o: { channel?: string | null; payment_method?: string | null }) =>
+  o.channel === "pos" && PENIAZE_U_ORGANIZATORA.has(String(o.payment_method ?? ""));
 
 async function assertAdmin(userId: string) {
   const { data, error } = await supabaseAdmin
@@ -41,6 +67,8 @@ export type OrganizerAccount = {
   billing_address: string | null;
   phone: string | null;
   payout_iban: string | null;
+  /** Ako chce organizátor dostávať výplaty (zadáva pri registrácii). */
+  payout_frequency: string | null;
   /** NULL = platí predvolená sadzba platformy. */
   commission_rate: number | null;
   effective_rate: number;
@@ -68,15 +96,26 @@ export const listOrganizerAccounts = createServerFn({ method: "POST" })
         supabaseAdmin
           .from("profiles")
           .select(
-            "id, full_name, company_name, ico, dic, ic_dph, billing_address, phone, payout_iban, commission_rate",
+            "id, full_name, company_name, ico, dic, ic_dph, billing_address, phone, payout_iban, payout_frequency, commission_rate",
           )
           .in("id", ids),
-        supabaseAdmin.from("events").select("id, organizer_id").in("organizer_id", ids),
+        vsetkyPreHodnoty(ids, (davka, od, doRiadku) =>
+          supabaseAdmin
+            .from("events")
+            .select("id, organizer_id")
+            .in("organizer_id", davka)
+            .order("id")
+            .range(od, doRiadku),
+        ).then((data) => ({ data })),
         supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-        supabaseAdmin
-          .from("settlements")
-          .select("organizer_id, net_amount, status")
-          .in("organizer_id", ids),
+        vsetkyPreHodnoty(ids, (davka, od, doRiadku) =>
+          supabaseAdmin
+            .from("settlements")
+            .select("organizer_id, net_amount, status")
+            .in("organizer_id", davka)
+            .order("id")
+            .range(od, doRiadku),
+        ).then((data) => ({ data })),
       ]);
 
     const emails = new Map((authList?.users || []).map((u) => [u.id, u.email || ""]));
@@ -91,12 +130,16 @@ export const listOrganizerAccounts = createServerFn({ method: "POST" })
     const allEventIds = (events || []).map((e) => e.id as string);
     const grossByEvent = new Map<string, number>();
     if (allEventIds.length > 0) {
-      const { data: orders } = await supabaseAdmin
-        .from("orders")
-        .select("event_id, total_amount, status")
-        .in("event_id", allEventIds)
-        .in("status", ["paid", "refunded"]);
-      for (const o of orders || []) {
+      const orders = await vsetkyPreHodnoty(allEventIds, (davka, od, doRiadku) =>
+        supabaseAdmin
+          .from("orders")
+          .select("event_id, total_amount, status")
+          .in("event_id", davka)
+          .in("status", ["paid", "refunded"])
+          .order("id")
+          .range(od, doRiadku),
+      );
+      for (const o of orders) {
         const id = o.event_id as string;
         grossByEvent.set(id, (grossByEvent.get(id) || 0) + Number(o.total_amount || 0));
       }
@@ -125,6 +168,7 @@ export const listOrganizerAccounts = createServerFn({ method: "POST" })
           billing_address: p.billing_address,
           phone: p.phone,
           payout_iban: p.payout_iban,
+          payout_frequency: p.payout_frequency ?? null,
           commission_rate: rate,
           effective_rate: rate ?? fallback,
           events_count: evIds.length,
@@ -211,6 +255,8 @@ export type SettlementPreview = {
   /** Náklady, ktoré sa organizátorovi sťahujú z výplaty. */
   costs_amount: number;
   cost_lines: SettlementCostLine[];
+  /** Hotovosť z pokladne (po stornách) — organizátor ju už má, z výplaty sa odpočíta. */
+  cash_amount: number;
   net_amount: number;
   lines: SettlementEventLine[];
 };
@@ -270,8 +316,7 @@ async function loadOpenCosts(input: z.infer<typeof PeriodInput>): Promise<Settle
 }
 
 async function computePreview(input: z.infer<typeof PeriodInput>): Promise<SettlementPreview> {
-  const from = `${input.period_from}T00:00:00.000Z`;
-  const to = `${input.period_to}T23:59:59.999Z`;
+  const { od: from, do: to } = hraniceObdobia(input.period_from, input.period_to);
 
   const { data: profile } = await supabaseAdmin
     .from("profiles")
@@ -312,6 +357,7 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
     commission_amount: 0,
     costs_amount: 0,
     cost_lines: [],
+    cash_amount: 0,
     net_amount: 0,
     lines: [],
   };
@@ -329,11 +375,11 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
   const orders = await vsetkyPreHodnoty(eventIds, (davka, od, doRiadku) =>
     supabaseAdmin
       .from("orders")
-      .select("id, event_id, total_amount, status, paid_at")
+      .select("id, event_id, total_amount, status, paid_at, channel, payment_method")
       .in("event_id", davka)
       .in("status", ["paid", "refunded"])
       .gte("paid_at", from)
-      .lte("paid_at", to)
+      .lt("paid_at", to)
       .order("id")
       .range(od, doRiadku),
   );
@@ -356,11 +402,12 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
   // Refundácie berieme z `payments` (záporné sumy), aby sedeli aj čiastočné —
   // pri tých objednávka zostáva v stave `paid`.
   let refunded = 0;
+  let cashRefunded = 0;
   {
     const eventOrders = await vsetkyPreHodnoty(eventIds, (davka, od, doRiadku) =>
       supabaseAdmin
         .from("orders")
-        .select("id")
+        .select("id, channel, payment_method")
         .in("event_id", davka)
         .order("id")
         .range(od, doRiadku),
@@ -373,11 +420,19 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
         .in("order_id", davka)
         .eq("status", "refunded")
         .gte("created_at", from)
-        .lte("created_at", to)
+        .lt("created_at", to)
         .order("id")
         .range(od, doRiadku),
     );
     refunded = refunds.reduce((s, r) => s + Math.abs(Number(r.amount || 0)), 0);
+    // Storno hotovostného predaja vracia organizátor z pokladne — o to menej
+    // hotovosti drží.
+    const hotovostne = new Set(
+      eventOrders.filter((o) => jeHotovostOrganizatora(o)).map((o) => o.id as string),
+    );
+    cashRefunded = refunds
+      .filter((r) => hotovostne.has(r.order_id as string))
+      .reduce((s, r) => s + Math.abs(Number(r.amount || 0)), 0);
   }
 
   const byEvent = new Map<string, SettlementEventLine>();
@@ -392,7 +447,9 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
     });
   }
   let gross = 0;
+  let cashGross = 0;
   for (const o of orders) {
+    if (jeHotovostOrganizatora(o)) cashGross += Number(o.total_amount || 0);
     const line = byEvent.get(o.event_id as string);
     if (!line) continue;
     line.orders += 1;
@@ -404,7 +461,13 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
   return {
     ...empty,
     tickets_sold: lines.reduce((s, l) => s + l.tickets, 0),
-    ...computeSettlementTotals({ gross, refunded, costsAmount, rate }),
+    ...computeSettlementTotals({
+      gross,
+      refunded,
+      costsAmount,
+      rate,
+      cashHeld: cashGross - cashRefunded,
+    }),
     lines: lines.sort((a, b) => b.gross - a.gross),
   };
 }
@@ -438,23 +501,34 @@ export const createSettlement = createServerFn({ method: "POST" })
         commission_amount: p.commission_amount,
         refunded_amount: p.refunded_amount,
         costs_amount: p.costs_amount,
+        cash_amount: p.cash_amount,
         net_amount: p.net_amount,
         note: data.note || null,
         created_by: context.userId,
       })
       .select("id")
       .single();
+    if (error?.message?.includes("SETTLEMENT_OVERLAP")) {
+      throw new Error(
+        "Na toto obdobie už protokol tohto organizátora existuje (aj čiastočne). Vyplatilo by sa dvakrát — uprav obdobie alebo zmaž koncept.",
+      );
+    }
     if (error || !created) throw new Error(error?.message || "Protokol sa nepodarilo vytvoriť");
 
     // Náklady označíme za vyúčtované, inak by sa odpočítali aj v ďalšom protokole.
     if (p.cost_lines.length > 0) {
-      await supabaseAdmin
+      const { error: chybaNakladov } = await supabaseAdmin
         .from("organizer_costs")
         .update({ settlement_id: created.id })
         .in(
           "id",
           p.cost_lines.map((c) => c.id),
         );
+      if (chybaNakladov) {
+        // Bez pripnutia by sa náklady odpočítali aj v ďalšom protokole.
+        await supabaseAdmin.from("settlements").delete().eq("id", created.id);
+        throw new Error(`Náklady sa nepodarilo pripnúť k protokolu: ${chybaNakladov.message}`);
+      }
     }
     return { id: created.id };
   });
@@ -472,6 +546,7 @@ export type SettlementRow = {
   commission_rate: number;
   commission_amount: number;
   costs_amount: number;
+  cash_amount: number;
   net_amount: number;
   status: "draft" | "approved" | "paid";
   paid_at: string | null;
@@ -539,6 +614,7 @@ export const listSettlements = createServerFn({ method: "POST" })
       commission_rate: Number(r.commission_rate),
       commission_amount: Number(r.commission_amount),
       costs_amount: Number(r.costs_amount || 0),
+      cash_amount: Number(r.cash_amount || 0),
       net_amount: Number(r.net_amount),
       status: r.status,
       paid_at: r.paid_at,
@@ -566,6 +642,18 @@ export const setSettlementStatus = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId);
+    const { data: povodny } = await supabaseAdmin
+      .from("settlements")
+      .select("status")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (!povodny) throw new Error("Protokol sa nenašiel.");
+    // Vyplatený protokol je doklad o odoslaných peniazoch. Vrátiť ho do
+    // konceptu by ho dovolilo zmazať a vystaviť znova — vyplatilo by sa dvakrát.
+    if (povodny.status === "paid" && data.status !== "paid") {
+      throw new Error("Vyplatený protokol sa nedá vrátiť späť.");
+    }
+    if (povodny.status === "paid") return { ok: true };
     const { error } = await supabaseAdmin
       .from("settlements")
       .update({

@@ -264,7 +264,8 @@ function Page() {
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Peniaze pošle platobná brána a zákazníkovi odíde e-mail.
+              Pri platbe cez bránu pošle peniaze brána a zákazníkovi odíde e-mail. Pri platbe
+              prevodom vznikne úloha na vrátenie — peniaze treba poslať z účtu.
             </p>
           </div>
           <DialogFooter>
@@ -276,7 +277,7 @@ function Page() {
               onClick={async () => {
                 if (!refundFor?.matched_order_id) return;
                 try {
-                  await vrat({
+                  const r = await vrat({
                     data: {
                       order_id: refundFor.matched_order_id,
                       amount: refundSuma.trim() ? Number(refundSuma.replace(",", ".")) : undefined,
@@ -284,7 +285,13 @@ function Page() {
                       notify_customer: true,
                     },
                   });
-                  toast.success("Peniaze vrátené");
+                  // Platba prevodom sa cez bránu vrátiť nedá — server založí
+                  // úlohu a peniaze treba poslať z účtu. Neohlasovať úspech.
+                  if (r?.manual_action_required) {
+                    toast.warning(r.manual_action_required, { duration: 15000 });
+                  } else {
+                    toast.success("Peniaze vrátené");
+                  }
                   setRefundFor(null);
                   invalidate();
                 } catch (e) {

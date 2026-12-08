@@ -1,3 +1,4 @@
+import { odstranTokenSkript } from "@/lib/token-z-adresy";
 import type { QueryClient } from "@tanstack/react-query";
 import { SuhlasCookies } from "@/components/site/SuhlasCookies";
 import { Merania } from "@/components/site/Merania";
@@ -45,7 +46,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
 
@@ -136,6 +137,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="dark">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: odstranTokenSkript }} />
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

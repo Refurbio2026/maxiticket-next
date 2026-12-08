@@ -6,6 +6,7 @@
 // žiadosť pristane tu a `organizer` sa prideľuje až schválením. Zverejnenie
 // podujatia neschválenému organizátorovi odmieta aj databáza (trigger
 // `trg_events_organizator_schvaleny`), nie len toto UI.
+import { escapeHtml } from "./email-templates";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -248,7 +249,7 @@ async function posliOznamenie(
         subject: "Žiadosť o organizátorský účet — treba doplniť údaje",
         html:
           `<p>Dobrý deň,</p><p>žiadosť sme zatiaľ neschválili. Dôvod:</p>` +
-          `<blockquote>${poznamka ?? ""}</blockquote>` +
+          `<blockquote>${escapeHtml(poznamka ?? "")}</blockquote>` +
           `<p>Údaje môžeš opraviť a požiadať znova: ` +
           `<a href="${zaklad}/onboarding">${zaklad}/onboarding</a></p>`,
       },
@@ -256,7 +257,7 @@ async function posliOznamenie(
         subject: "Organizátorský účet je pozastavený",
         html:
           `<p>Dobrý deň,</p><p>organizátorský účet je pozastavený. Dôvod:</p>` +
-          `<blockquote>${poznamka ?? ""}</blockquote>` +
+          `<blockquote>${escapeHtml(poznamka ?? "")}</blockquote>` +
           `<p>Už zverejnené podujatia bežia ďalej; nové sa zverejniť nedá.</p>`,
       },
       reinstate: {

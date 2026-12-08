@@ -101,50 +101,11 @@ export const uid = () =>
 
 // ---------- Users ----------
 
-const DEMO_USERS: StoredUser[] = [
-  {
-    id: "demo-admin",
-    email: "admin@eticketo.eu",
-    password: "admin123",
-    role: "admin",
-    full_name: "Admin eticketo.eu",
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: "demo-organizer",
-    email: "organizer@eticketo.eu",
-    password: "organizer123",
-    role: "organizer",
-    full_name: "Demo Organizátor",
-    company_name: "Demo Events s.r.o.",
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: "demo-user",
-    email: "user@eticketo.eu",
-    password: "user123",
-    role: "user",
-    full_name: "Demo Používateľ",
-    created_at: new Date().toISOString(),
-  },
-];
+// Demo účty s heslami v kóde (admin123…) sú preč — prihlasovanie beží na
+// Supabase a heslá v klientskom bundli by len zvádzali ich skúšať.
 
 export function ensureSeed() {
   if (!isBrowser()) return;
-  const users = read<StoredUser[]>(USERS_KEY, []);
-  if (users.length === 0) {
-    write(USERS_KEY, DEMO_USERS);
-  } else {
-    const byEmail = new Map(users.map((u) => [u.email, u]));
-    let changed = false;
-    for (const d of DEMO_USERS) {
-      if (!byEmail.has(d.email)) {
-        users.push(d);
-        changed = true;
-      }
-    }
-    if (changed) write(USERS_KEY, users);
-  }
   const cats = read<EventCategory[]>(CATEGORIES_KEY, []);
   if (cats.length === 0) {
     const seeded: EventCategory[] = DEFAULT_CATEGORIES_NAMES.map((n) => ({

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { presnyLike } from "./like";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 // Returns the signed-in user's paid tickets, matched by the email on their
@@ -9,6 +10,7 @@ export const getMyTickets = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { signOrderAccess } = await import("./order-access.server");
 
     // Prefer the email claim on the token; fall back to the auth admin lookup.
     let email = (context.claims as { email?: string } | undefined)?.email;
@@ -22,7 +24,7 @@ export const getMyTickets = createServerFn({ method: "GET" })
       .from("orders")
       .select("id, customer_email, event_id, status, paid_at")
       .eq("status", "paid")
-      .ilike("customer_email", email);
+      .ilike("customer_email", presnyLike(email));
 
     const orderIds = (orders ?? []).map((o) => o.id);
     if (orderIds.length === 0) return { rows: [] };
@@ -54,6 +56,9 @@ export const getMyTickets = createServerFn({ method: "GET" })
         },
         event: eventById.get(t.event_id) ?? null,
         customer_email: orderById.get(t.order_id)?.customer_email ?? null,
+        // Prístup k objednávke pre PDF a opätovné odoslanie — objednávka patrí
+        // e-mailu z overeného prihlásenia, nie z požiadavky.
+        order_token: signOrderAccess(t.order_id),
       }))
       .sort((a, b) => (b.ticket.issued_at ?? "").localeCompare(a.ticket.issued_at ?? ""));
 

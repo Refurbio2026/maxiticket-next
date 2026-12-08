@@ -1,3 +1,4 @@
+import { stiahniCsv, zostavCsvZRiadkov } from "@/lib/csv";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -72,23 +73,20 @@ function Page() {
 
   const exportCsv = () => {
     const head = ["Mesiac", "Príjmy", "Výdavky", "Spárované", "Nespárované", "Pohybov"];
-    const csv = [
-      head,
-      ...rows.map((r) => [
-        r.month,
-        r.incoming.toFixed(2),
-        r.outgoing.toFixed(2),
-        r.matched,
-        r.unmatched,
-        r.count,
-      ]),
-    ]
-      .map((line) => line.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
-      .join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = "ucotvny-report.csv";
-    a.click();
+    stiahniCsv(
+      "uctovny-report.csv",
+      zostavCsvZRiadkov(
+        head,
+        rows.map((r) => [
+          r.month,
+          r.incoming.toFixed(2),
+          r.outgoing.toFixed(2),
+          r.matched,
+          r.unmatched,
+          r.count,
+        ]),
+      ),
+    );
   };
 
   return (
