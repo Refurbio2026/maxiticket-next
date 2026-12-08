@@ -1729,6 +1729,87 @@ export type Database = {
         };
         Relationships: [];
       };
+      marketing_automacie: {
+        Row: {
+          pravidlo: string;
+          updated_at: string;
+          updated_by: string | null;
+          zapnute: boolean;
+        };
+        Insert: {
+          pravidlo: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          zapnute?: boolean;
+        };
+        Update: {
+          pravidlo?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          zapnute?: boolean;
+        };
+        Relationships: [];
+      };
+      marketing_odoslane: {
+        Row: {
+          chyba: string | null;
+          email: string;
+          event_id: string | null;
+          id: string;
+          kliknute_at: string | null;
+          kluc: string;
+          odoslane_at: string;
+          order_id: string | null;
+          pravidlo: string;
+          stav: string;
+          token: string;
+        };
+        Insert: {
+          chyba?: string | null;
+          email: string;
+          event_id?: string | null;
+          id?: string;
+          kliknute_at?: string | null;
+          kluc: string;
+          odoslane_at?: string;
+          order_id?: string | null;
+          pravidlo: string;
+          stav?: string;
+          token: string;
+        };
+        Update: {
+          chyba?: string | null;
+          email?: string;
+          event_id?: string | null;
+          id?: string;
+          kliknute_at?: string | null;
+          kluc?: string;
+          odoslane_at?: string;
+          order_id?: string | null;
+          pravidlo?: string;
+          stav?: string;
+          token?: string;
+        };
+        Relationships: [];
+      };
+      marketing_suhrn: {
+        Row: {
+          event_id: string;
+          tyzden: string;
+          zaradene_at: string;
+        };
+        Insert: {
+          event_id: string;
+          tyzden: string;
+          zaradene_at?: string;
+        };
+        Update: {
+          event_id?: string;
+          tyzden?: string;
+          zaradene_at?: string;
+        };
+        Relationships: [];
+      };
       system_heartbeats: {
         Row: {
           detail: Json | null;

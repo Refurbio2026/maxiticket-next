@@ -29,12 +29,14 @@ import { Route as SupportRouteImport } from './routes/support'
 import { Route as WidgetDotjsRouteImport } from './routes/widget[.]js'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
+import { Route as AdminMarketingAutomationRouteImport } from './routes/admin.marketing-automation'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as FeedPodujatiaDoticsRouteImport } from './routes/feed.podujatia[.]ics'
 import { Route as FeedPodujatiaDotjsonRouteImport } from './routes/feed.podujatia[.]json'
 import { Route as FeedPodujatiaDotxmlRouteImport } from './routes/feed.podujatia[.]xml'
+import { Route as NewsletterOdhlasitRouteImport } from './routes/newsletter.odhlasit'
 import { Route as NewsletterPotvrditRouteImport } from './routes/newsletter.potvrdit'
 import { Route as OSubdomenaRouteImport } from './routes/o.$subdomena'
 import { Route as OrganizerIndexRouteImport } from './routes/organizer.index'
@@ -108,6 +110,8 @@ import { Route as OrganizerPosFiscalRouteImport } from './routes/organizer.pos.f
 import { Route as OrganizerPosSalesRouteImport } from './routes/organizer.pos.sales'
 import { Route as ApiPublicBrevoWebhookRouteImport } from './routes/api.public.brevo.webhook'
 import { Route as ApiPublicEventsByTokenRouteImport } from './routes/api.public.events.by-token'
+import { Route as ApiPublicMarketingKlikRouteImport } from './routes/api.public.marketing.klik'
+import { Route as ApiPublicNewsletterOdhlasitRouteImport } from './routes/api.public.newsletter.odhlasit'
 import { Route as ApiPublicPaymentsReconcileRouteImport } from './routes/api.public.payments.reconcile'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api.public.telegram.webhook'
 import { Route as ApiPublicTicketsTicketIdDotpkpassRouteImport } from './routes/api.public.tickets.$ticketId[.]pkpass'
@@ -222,6 +226,12 @@ const AdminMarketingRoute = AdminMarketingRouteImport.update({
   path: '/marketing',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminMarketingAutomationRoute =
+  AdminMarketingAutomationRouteImport.update({
+    id: '/marketing-automation',
+    path: '/marketing-automation',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const CheckoutOrderIdRoute = CheckoutOrderIdRouteImport.update({
   id: '/checkout/$orderId',
   path: '/checkout/$orderId',
@@ -250,6 +260,11 @@ const FeedPodujatiaDotjsonRoute = FeedPodujatiaDotjsonRouteImport.update({
 const FeedPodujatiaDotxmlRoute = FeedPodujatiaDotxmlRouteImport.update({
   id: '/feed/podujatia.xml',
   path: '/feed/podujatia.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsletterOdhlasitRoute = NewsletterOdhlasitRouteImport.update({
+  id: '/newsletter/odhlasit',
+  path: '/newsletter/odhlasit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsletterPotvrditRoute = NewsletterPotvrditRouteImport.update({
@@ -628,6 +643,17 @@ const ApiPublicEventsByTokenRoute = ApiPublicEventsByTokenRouteImport.update({
   path: '/api/public/events/by-token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMarketingKlikRoute = ApiPublicMarketingKlikRouteImport.update({
+  id: '/api/public/marketing/klik',
+  path: '/api/public/marketing/klik',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNewsletterOdhlasitRoute =
+  ApiPublicNewsletterOdhlasitRouteImport.update({
+    id: '/api/public/newsletter/odhlasit',
+    path: '/api/public/newsletter/odhlasit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentsReconcileRoute =
   ApiPublicPaymentsReconcileRouteImport.update({
     id: '/api/public/payments/reconcile',
@@ -724,12 +750,14 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/marketing': typeof AdminMarketingRoute
+  '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/events/$id': typeof EventsIdRoute
   '/feed/podujatia.ics': typeof FeedPodujatiaDoticsRoute
   '/feed/podujatia.json': typeof FeedPodujatiaDotjsonRoute
   '/feed/podujatia.xml': typeof FeedPodujatiaDotxmlRoute
+  '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
   '/organizer/events': typeof OrganizerEventsRouteWithChildren
@@ -804,6 +832,8 @@ export interface FileRoutesByFullPath {
   '/organizer/pos/': typeof OrganizerPosIndexRoute
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
+  '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
+  '/api/public/newsletter/odhlasit': typeof ApiPublicNewsletterOdhlasitRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/tickets/$ticketId.pkpass': typeof ApiPublicTicketsTicketIdDotpkpassRoute
@@ -836,12 +866,14 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/marketing': typeof AdminMarketingRoute
+  '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/events/$id': typeof EventsIdRoute
   '/feed/podujatia.ics': typeof FeedPodujatiaDoticsRoute
   '/feed/podujatia.json': typeof FeedPodujatiaDotjsonRoute
   '/feed/podujatia.xml': typeof FeedPodujatiaDotxmlRoute
+  '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
   '/organizer/payouts': typeof OrganizerPayoutsRoute
@@ -914,6 +946,8 @@ export interface FileRoutesByTo {
   '/organizer/pos': typeof OrganizerPosIndexRoute
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
+  '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
+  '/api/public/newsletter/odhlasit': typeof ApiPublicNewsletterOdhlasitRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/tickets/$ticketId.pkpass': typeof ApiPublicTicketsTicketIdDotpkpassRoute
@@ -949,12 +983,14 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/marketing': typeof AdminMarketingRoute
+  '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/events/$id': typeof EventsIdRoute
   '/feed/podujatia.ics': typeof FeedPodujatiaDoticsRoute
   '/feed/podujatia.json': typeof FeedPodujatiaDotjsonRoute
   '/feed/podujatia.xml': typeof FeedPodujatiaDotxmlRoute
+  '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
   '/organizer/events': typeof OrganizerEventsRouteWithChildren
@@ -1029,6 +1065,8 @@ export interface FileRoutesById {
   '/organizer/pos/': typeof OrganizerPosIndexRoute
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
+  '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
+  '/api/public/newsletter/odhlasit': typeof ApiPublicNewsletterOdhlasitRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/tickets/$ticketId.pkpass': typeof ApiPublicTicketsTicketIdDotpkpassRoute
@@ -1065,12 +1103,14 @@ export interface FileRouteTypes {
     | '/support'
     | '/widget.js'
     | '/admin/marketing'
+    | '/admin/marketing-automation'
     | '/checkout/$orderId'
     | '/checkout/return'
     | '/events/$id'
     | '/feed/podujatia.ics'
     | '/feed/podujatia.json'
     | '/feed/podujatia.xml'
+    | '/newsletter/odhlasit'
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
     | '/organizer/events'
@@ -1145,6 +1185,8 @@ export interface FileRouteTypes {
     | '/organizer/pos/'
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
+    | '/api/public/marketing/klik'
+    | '/api/public/newsletter/odhlasit'
     | '/api/public/payments/reconcile'
     | '/api/public/telegram/webhook'
     | '/api/public/tickets/$ticketId.pkpass'
@@ -1177,12 +1219,14 @@ export interface FileRouteTypes {
     | '/support'
     | '/widget.js'
     | '/admin/marketing'
+    | '/admin/marketing-automation'
     | '/checkout/$orderId'
     | '/checkout/return'
     | '/events/$id'
     | '/feed/podujatia.ics'
     | '/feed/podujatia.json'
     | '/feed/podujatia.xml'
+    | '/newsletter/odhlasit'
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
     | '/organizer/payouts'
@@ -1255,6 +1299,8 @@ export interface FileRouteTypes {
     | '/organizer/pos'
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
+    | '/api/public/marketing/klik'
+    | '/api/public/newsletter/odhlasit'
     | '/api/public/payments/reconcile'
     | '/api/public/telegram/webhook'
     | '/api/public/tickets/$ticketId.pkpass'
@@ -1289,12 +1335,14 @@ export interface FileRouteTypes {
     | '/support'
     | '/widget.js'
     | '/admin/marketing'
+    | '/admin/marketing-automation'
     | '/checkout/$orderId'
     | '/checkout/return'
     | '/events/$id'
     | '/feed/podujatia.ics'
     | '/feed/podujatia.json'
     | '/feed/podujatia.xml'
+    | '/newsletter/odhlasit'
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
     | '/organizer/events'
@@ -1369,6 +1417,8 @@ export interface FileRouteTypes {
     | '/organizer/pos/'
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
+    | '/api/public/marketing/klik'
+    | '/api/public/newsletter/odhlasit'
     | '/api/public/payments/reconcile'
     | '/api/public/telegram/webhook'
     | '/api/public/tickets/$ticketId.pkpass'
@@ -1408,6 +1458,7 @@ export interface RootRouteChildren {
   FeedPodujatiaDoticsRoute: typeof FeedPodujatiaDoticsRoute
   FeedPodujatiaDotjsonRoute: typeof FeedPodujatiaDotjsonRoute
   FeedPodujatiaDotxmlRoute: typeof FeedPodujatiaDotxmlRoute
+  NewsletterOdhlasitRoute: typeof NewsletterOdhlasitRoute
   NewsletterPotvrditRoute: typeof NewsletterPotvrditRoute
   OSubdomenaRoute: typeof OSubdomenaRoute
   PSlugRoute: typeof PSlugRoute
@@ -1417,6 +1468,8 @@ export interface RootRouteChildren {
   CheckoutTransferOrderIdRoute: typeof CheckoutTransferOrderIdRoute
   ApiPublicBrevoWebhookRoute: typeof ApiPublicBrevoWebhookRoute
   ApiPublicEventsByTokenRoute: typeof ApiPublicEventsByTokenRoute
+  ApiPublicMarketingKlikRoute: typeof ApiPublicMarketingKlikRoute
+  ApiPublicNewsletterOdhlasitRoute: typeof ApiPublicNewsletterOdhlasitRoute
   ApiPublicPaymentsReconcileRoute: typeof ApiPublicPaymentsReconcileRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiPublicTicketsTicketIdDotpkpassRoute: typeof ApiPublicTicketsTicketIdDotpkpassRoute
@@ -1573,6 +1626,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMarketingRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/marketing-automation': {
+      id: '/admin/marketing-automation'
+      path: '/marketing-automation'
+      fullPath: '/admin/marketing-automation'
+      preLoaderRoute: typeof AdminMarketingAutomationRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/checkout/$orderId': {
       id: '/checkout/$orderId'
       path: '/checkout/$orderId'
@@ -1613,6 +1673,13 @@ declare module '@tanstack/react-router' {
       path: '/feed/podujatia.xml'
       fullPath: '/feed/podujatia.xml'
       preLoaderRoute: typeof FeedPodujatiaDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletter/odhlasit': {
+      id: '/newsletter/odhlasit'
+      path: '/newsletter/odhlasit'
+      fullPath: '/newsletter/odhlasit'
+      preLoaderRoute: typeof NewsletterOdhlasitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/newsletter/potvrdit': {
@@ -2126,6 +2193,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEventsByTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/marketing/klik': {
+      id: '/api/public/marketing/klik'
+      path: '/api/public/marketing/klik'
+      fullPath: '/api/public/marketing/klik'
+      preLoaderRoute: typeof ApiPublicMarketingKlikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/newsletter/odhlasit': {
+      id: '/api/public/newsletter/odhlasit'
+      path: '/api/public/newsletter/odhlasit'
+      fullPath: '/api/public/newsletter/odhlasit'
+      preLoaderRoute: typeof ApiPublicNewsletterOdhlasitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/reconcile': {
       id: '/api/public/payments/reconcile'
       path: '/api/public/payments/reconcile'
@@ -2234,6 +2315,7 @@ const AdminDataCategoriesRouteWithChildren =
 
 interface AdminRouteChildren {
   AdminMarketingRoute: typeof AdminMarketingRoute
+  AdminMarketingAutomationRoute: typeof AdminMarketingAutomationRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminDataCategoriesRoute: typeof AdminDataCategoriesRouteWithChildren
   AdminDataContentRoute: typeof AdminDataContentRoute
@@ -2286,6 +2368,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminMarketingRoute: AdminMarketingRoute,
+  AdminMarketingAutomationRoute: AdminMarketingAutomationRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminDataCategoriesRoute: AdminDataCategoriesRouteWithChildren,
   AdminDataContentRoute: AdminDataContentRoute,
@@ -2436,6 +2519,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeedPodujatiaDoticsRoute: FeedPodujatiaDoticsRoute,
   FeedPodujatiaDotjsonRoute: FeedPodujatiaDotjsonRoute,
   FeedPodujatiaDotxmlRoute: FeedPodujatiaDotxmlRoute,
+  NewsletterOdhlasitRoute: NewsletterOdhlasitRoute,
   NewsletterPotvrditRoute: NewsletterPotvrditRoute,
   OSubdomenaRoute: OSubdomenaRoute,
   PSlugRoute: PSlugRoute,
@@ -2445,6 +2529,8 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutTransferOrderIdRoute: CheckoutTransferOrderIdRoute,
   ApiPublicBrevoWebhookRoute: ApiPublicBrevoWebhookRoute,
   ApiPublicEventsByTokenRoute: ApiPublicEventsByTokenRoute,
+  ApiPublicMarketingKlikRoute: ApiPublicMarketingKlikRoute,
+  ApiPublicNewsletterOdhlasitRoute: ApiPublicNewsletterOdhlasitRoute,
   ApiPublicPaymentsReconcileRoute: ApiPublicPaymentsReconcileRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiPublicTicketsTicketIdDotpkpassRoute:

@@ -729,6 +729,22 @@ riadky s `brevo_dirty` aj so segmentmi (`newsletter_segmenty`); odhlásenie vrac
 `/api/public/brevo/webhook?key=…` (kľúč je HMAC zo serverového tajomstva, adresa je v admine).
 Odhláseného nemaž — riadok drží dôkaz, že súhlas bol odvolaný.
 
+**Automatizovaný marketing** (`lib/marketing-auto/`, `/admin/marketing-automation`, krok
+`marketing-automacie` v cron route) — štyri pravidlá: nedokončený nákup (1–48 h po vypršaní
+objednávky), po podujatí (deň po termíne, 3 odporúčania), týždenný súhrn (pondelok od 9:00,
+`marketing_suhrn` drží zoznam týždňa) a propagácia slabého predaja (organizátor zapína
+`pixel_settings.auto_promote` cez `nastavAutoPropagaciu` — **nie** cez `updatePixelSettings`,
+ten by prázdnymi poľami zmazal meracie kódy). **Posiela sa len potvrdeným odberateľom
+newslettera** — `orders.marketing_consent` je súhlas s reklamnými cookies, nie s e-mailmi.
+Pravidlá sú predvolene vypnuté. Strop 2 e-maily/adresa/7 dní, nič 20:00–8:00, riadok
+v `marketing_odoslane` sa zapíše **pred** odoslaním (unikátny index = nikdy dvakrát), max 300
+za beh. Odkazy idú cez `/api/public/marketing/klik` (zapíše klik, pridá `utm_campaign=auto_*`,
+cieľ len cesta na našom webe); nákupy sa počítajú z `orders.utm_campaign`. Odhlásenie:
+podpísaný odkaz `/newsletter/odhlasit` + `List-Unsubscribe` (POST jedným klikom). Šablóny
+`auto_*` vkladajú zoznam podujatí cez `{{{podujatia_html}}}` (raw len pre `*_html`).
+Kontrola nanečisto: `spustiAutomacie({ nasucho: true, kazdyKupujuci: true, now })` — nič
+nepošle ani nezapíše.
+
 **Marketing podujatia** (`event_marketing_items`, `event-marketing.functions.ts`,
 `/admin/events/marketing`, záložka v `/organizer/marketing`) — denník príspevkov, kampaní,
 materiálov, odkazov, poznámok a plánu + nákupy podľa zdroja. Súbory (do 100 MB) idú do

@@ -19,6 +19,7 @@ import { dopytajCakajuce } from "@/lib/order-settlement.server";
 import { posliPripomienky } from "@/lib/reminders.server";
 import { upovedomCakajucich } from "@/lib/waitlist.server";
 import { synchronizujNewsletter } from "@/lib/brevo/sync.server";
+import { spustiAutomacie } from "@/lib/marketing-auto/automacie.server";
 import { vybavLehotyPrevodov } from "@/lib/prevod.server";
 import { sparujTransakcie } from "@/lib/bank/matching.server";
 import { stiahniZoZdrojov, upracOriginaly } from "@/lib/bank/ingest/index.server";
@@ -93,6 +94,10 @@ async function handler({ request }: { request: Request }) {
   const newsletter = await spustiUlohu("newsletter-brevo", () => synchronizujNewsletter(), {
     ttlMinut: 15,
   });
+  // Automatizovaný marketing (len odberatelia, len zapnuté pravidlá, nie v noci).
+  const marketing = await spustiUlohu("marketing-automacie", () => spustiAutomacie(), {
+    ttlMinut: 20,
+  });
   // Brána môže vrátenie peňazí zamietnuť aj dodatočne; bez tohto kroku by
   // sme o tom nevedeli a zákazníkovi už tvrdili, že peniaze odišli.
   const refundy = await spustiUlohu("kontrola-refundov", () => skontrolujRefundy(7));
@@ -112,6 +117,7 @@ async function handler({ request }: { request: Request }) {
     pripomienky,
     cakacka,
     newsletter,
+    marketing,
     refundy,
     retencia,
     logy,

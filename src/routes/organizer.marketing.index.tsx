@@ -61,6 +61,7 @@ import {
   Info as InfoIkona,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AutoPropagacia } from "@/components/marketing/AutoPropagacia";
 import type { LucideIcon } from "lucide-react";
 
 const idKampane = (c: Campaign) => c.id;
@@ -214,6 +215,7 @@ function MarketingCenter() {
           <TabsTrigger value="tiktok">TikTok Ads</TabsTrigger>
           <TabsTrigger value="podujatia">{t("mktEv.nadpis")}</TabsTrigger>
           <TabsTrigger value="pixels">{t("orgMktList.tabPixels")}</TabsTrigger>
+          <TabsTrigger value="automation">{t("autoProp.tab")}</TabsTrigger>
         </TabsList>
 
         {/* DASHBOARD */}
@@ -365,6 +367,11 @@ function MarketingCenter() {
         </TabsContent>
         <TabsContent value="tiktok" className="space-y-4">
           <ReklamnyUcet platforma="tiktok" ucty={adAccounts} onChanged={refreshMarketing} />
+        </TabsContent>
+
+        {/* AUTOMATIZÁCIA — propagácia podujatí so slabým predajom */}
+        <TabsContent value="automation">
+          <AutoPropagacia />
         </TabsContent>
 
         {/* PIXELS */}

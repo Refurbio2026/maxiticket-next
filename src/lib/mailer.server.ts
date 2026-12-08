@@ -22,6 +22,8 @@ export type SendMailInput = {
   html: string;
   text?: string;
   attachments?: MailAttachment[];
+  /** Ďalšie hlavičky, napr. List-Unsubscribe pri marketingových e-mailoch. */
+  headers?: Record<string, string>;
 };
 
 export type SendMailResult =
@@ -66,6 +68,7 @@ export async function sendMail(input: SendMailInput): Promise<SendMailResult> {
         html: input.html,
         text: input.text,
         reply_to: cfg.replyTo,
+        ...(input.headers ? { headers: input.headers } : {}),
         attachments: input.attachments?.map((a) => ({
           filename: a.filename,
           content: a.content,

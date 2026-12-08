@@ -89,6 +89,26 @@ const sk: Dict = {
   "prehlad.zleObdobie": "Začiatok obdobia musí byť pred jeho koncom.",
   "prehlad.dalsie": "Zobraziť ďalších {{n}}",
   "prehlad.menej": "Zobraziť menej",
+  "autoProp.nadpis": "Automaticky propagovať podujatia so slabým predajom",
+  "autoProp.popis":
+    "Keď má tvoje podujatie do termínu najviac 14 dní a predaných menej ako 30 % miest, eticketo.eu pošle jeden e-mail odberateľom noviniek, ktorí kupovali vstupenky v rovnakom meste alebo žánri. Každý ho dostane najviac raz a len so súhlasom.",
+  "autoProp.zapnute": "Propagácia zapnutá",
+  "autoProp.vypnute": "Propagácia vypnutá",
+  "autoProp.odberatelia": "Odberateľov noviniek na platforme: {{n}}",
+  "autoProp.odoslane": "E-mailov o tvojich podujatiach za 30 dní: {{n}}",
+  "autoProp.platformaVypnuta":
+    "Platforma má toto posielanie zatiaľ vypnuté — tvoje nastavenie sa uplatní, keď ho zapne.",
+  "autoProp.tab": "Automatizácia",
+  "odhlasenie.nadpis": "Odhlásiť sa z noviniek?",
+  "odhlasenie.text":
+    "Prestaneme ti posielať novinky a ponuky podujatí. Vstupenky a správy o tvojich objednávkach budú chodiť ďalej.",
+  "odhlasenie.tlacidlo": "Odhlásiť sa",
+  "odhlasenie.hotovoNadpis": "Odhlásené",
+  "odhlasenie.hotovoText":
+    "Novinky ti už posielať nebudeme. Kedykoľvek sa môžeš prihlásiť znova v pätke webu.",
+  "odhlasenie.chybaNadpis": "Odkaz nie je platný",
+  "odhlasenie.chybaText":
+    "Skús odkaz z najnovšieho e-mailu alebo nám napíš na podpora@eticketo.eu.",
   "eventForm.facebookEvent": "Facebook udalosť",
   "eventForm.facebookEventHint":
     "Odkaz na udalosť na Facebooku. Na stránke podujatia sa ukáže ako „Udalosť na Facebooku“.",
@@ -425,6 +445,25 @@ const en: Dict = {
   "prehlad.zleObdobie": "The period must start before it ends.",
   "prehlad.dalsie": "Show {{n}} more",
   "prehlad.menej": "Show less",
+  "autoProp.nadpis": "Automatically promote events with weak sales",
+  "autoProp.popis":
+    "When your event is at most 14 days away and under 30% sold, eticketo.eu sends one e-mail to newsletter subscribers who bought tickets in the same city or genre. Each person gets it at most once and only with consent.",
+  "autoProp.zapnute": "Promotion turned on",
+  "autoProp.vypnute": "Promotion turned off",
+  "autoProp.odberatelia": "Newsletter subscribers on the platform: {{n}}",
+  "autoProp.odoslane": "E-mails about your events in the last 30 days: {{n}}",
+  "autoProp.platformaVypnuta":
+    "The platform has this sending turned off for now — your setting applies once it is enabled.",
+  "autoProp.tab": "Automation",
+  "odhlasenie.nadpis": "Unsubscribe from news?",
+  "odhlasenie.text":
+    "We'll stop sending you news and event offers. Tickets and order messages will still arrive.",
+  "odhlasenie.tlacidlo": "Unsubscribe",
+  "odhlasenie.hotovoNadpis": "Unsubscribed",
+  "odhlasenie.hotovoText":
+    "We won't send you news anymore. You can subscribe again any time in the site footer.",
+  "odhlasenie.chybaNadpis": "Invalid link",
+  "odhlasenie.chybaText": "Try the link from the latest e-mail or write to podpora@eticketo.eu.",
   "eventForm.facebookEvent": "Facebook event",
   "eventForm.facebookEventHint":
     "Link to the Facebook event. Shown on the event page as “Event on Facebook”.",
@@ -765,6 +804,26 @@ const de: Dict = {
   "prehlad.zleObdobie": "Der Zeitraum muss vor seinem Ende beginnen.",
   "prehlad.dalsie": "{{n}} weitere anzeigen",
   "prehlad.menej": "Weniger anzeigen",
+  "autoProp.nadpis": "Veranstaltungen mit schwachem Verkauf automatisch bewerben",
+  "autoProp.popis":
+    "Wenn deine Veranstaltung höchstens 14 Tage entfernt und unter 30 % verkauft ist, sendet eticketo.eu eine E-Mail an Newsletter-Abonnenten, die in derselben Stadt oder demselben Genre gekauft haben. Jeder erhält sie höchstens einmal und nur mit Einwilligung.",
+  "autoProp.zapnute": "Bewerbung aktiviert",
+  "autoProp.vypnute": "Bewerbung deaktiviert",
+  "autoProp.odberatelia": "Newsletter-Abonnenten auf der Plattform: {{n}}",
+  "autoProp.odoslane": "E-Mails zu deinen Veranstaltungen in 30 Tagen: {{n}}",
+  "autoProp.platformaVypnuta":
+    "Die Plattform hat diesen Versand derzeit deaktiviert — deine Einstellung gilt, sobald er aktiviert wird.",
+  "autoProp.tab": "Automatisierung",
+  "odhlasenie.nadpis": "Vom Newsletter abmelden?",
+  "odhlasenie.text":
+    "Wir senden dir keine Neuigkeiten und Angebote mehr. Tickets und Bestellnachrichten kommen weiterhin.",
+  "odhlasenie.tlacidlo": "Abmelden",
+  "odhlasenie.hotovoNadpis": "Abgemeldet",
+  "odhlasenie.hotovoText":
+    "Wir senden dir keine Neuigkeiten mehr. Du kannst dich jederzeit in der Fußzeile wieder anmelden.",
+  "odhlasenie.chybaNadpis": "Ungültiger Link",
+  "odhlasenie.chybaText":
+    "Versuche den Link aus der neuesten E-Mail oder schreib an podpora@eticketo.eu.",
   "eventForm.facebookEvent": "Facebook-Veranstaltung",
   "eventForm.facebookEventHint":
     "Link zur Facebook-Veranstaltung. Wird auf der Veranstaltungsseite als „Veranstaltung auf Facebook“ angezeigt.",
@@ -1107,6 +1166,26 @@ const hu: Dict = {
   "prehlad.zleObdobie": "Az időszak kezdete nem lehet a vége után.",
   "prehlad.dalsie": "További {{n}} megjelenítése",
   "prehlad.menej": "Kevesebb",
+  "autoProp.nadpis": "Gyengén fogyó események automatikus népszerűsítése",
+  "autoProp.popis":
+    "Ha az eseményed legfeljebb 14 nap múlva lesz, és 30% alatt kelt el, az eticketo.eu egy e-mailt küld azoknak a hírlevél-feliratkozóknak, akik ugyanabban a városban vagy műfajban vásároltak. Mindenki legfeljebb egyszer kapja meg, és csak hozzájárulással.",
+  "autoProp.zapnute": "Népszerűsítés bekapcsolva",
+  "autoProp.vypnute": "Népszerűsítés kikapcsolva",
+  "autoProp.odberatelia": "Hírlevél-feliratkozók a platformon: {{n}}",
+  "autoProp.odoslane": "E-mailek az eseményeidről az elmúlt 30 napban: {{n}}",
+  "autoProp.platformaVypnuta":
+    "A platform ezt a küldést egyelőre kikapcsolta — a beállításod akkor érvényes, amikor bekapcsolja.",
+  "autoProp.tab": "Automatizálás",
+  "odhlasenie.nadpis": "Leiratkozol a hírlevélről?",
+  "odhlasenie.text":
+    "Nem küldünk több hírt és ajánlatot. A jegyek és a rendelési értesítések továbbra is megérkeznek.",
+  "odhlasenie.tlacidlo": "Leiratkozás",
+  "odhlasenie.hotovoNadpis": "Leiratkozva",
+  "odhlasenie.hotovoText":
+    "Nem küldünk több hírt. Bármikor újra feliratkozhatsz az oldal láblécében.",
+  "odhlasenie.chybaNadpis": "Érvénytelen link",
+  "odhlasenie.chybaText":
+    "Próbáld a legutóbbi e-mail linkjét, vagy írj a podpora@eticketo.eu címre.",
   "eventForm.facebookEvent": "Facebook-esemény",
   "eventForm.facebookEventHint":
     "Link a Facebook-eseményhez. Az esemény oldalán „Esemény a Facebookon” néven jelenik meg.",

@@ -6,6 +6,9 @@
 //
 // Zámerne to nie je šablónovací jazyk: podporujeme `{{kľúč}}` a `{{#if kľúč}}
 // … {{/if}}`. Viac na e-mail netreba a menej sa toho pokazí.
+// Výnimka: `{{{kľúč_html}}}` vloží hotové HTML bez escapovania — LEN pre
+// premenné s príponou `_html`, ktoré skladá server (zoznam podujatí v
+// marketingových e-mailoch) a ktoré si hodnoty escapuje sám.
 
 import { PREVADZKOVATEL } from "@/lib/kontakt";
 
@@ -21,6 +24,11 @@ export type TemplateKey =
   | "transfer_instructions"
   | "transfer_reminder"
   | "transfer_cancel"
+  // Automatizovaný marketing (len odberatelia newslettera).
+  | "auto_nedokonceny_nakup"
+  | "auto_po_podujati"
+  | "auto_nove_podujatia"
+  | "auto_slaby_predaj"
   // Pozvánka organizátorovi: odkaz, na ktorom si nastaví vlastné heslo.
   | "organizer_invite";
 
@@ -66,7 +74,20 @@ export function renderTemplate(
     (_m, key: string, body: string) => (isEmpty(vars[key]) ? "" : body),
   );
 
-  return withBlocks.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (_m, key: string) => {
+  // Hotové HTML (`{{{zoznam_html}}}`) — len premenné s príponou `_html`.
+  const withRaw = withBlocks.replace(/\{\{\{\s*([a-z0-9_]+_html)\s*\}\}\}/gi, (_m, key: string) => {
+    const value = vars[key];
+    if (isEmpty(value)) return "";
+    // V čistom texte (escape: false) by HTML nemalo čo robiť — zhodí sa na text.
+    return escape
+      ? String(value)
+      : String(value)
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+  });
+
+  return withRaw.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (_m, key: string) => {
     const value = vars[key];
     if (isEmpty(value)) return "";
     const str = String(value);
@@ -124,6 +145,78 @@ const REFUND_HTML = `<!doctype html>
 <p>Suma sa vráti na pôvodný spôsob platby (zvyčajne do 5 pracovných dní).</p>
 <p style="color:#888;font-size:12px;margin-top:24px">eticketo.eu</p>
 </body></html>`;
+
+// --- Automatizovaný marketing ------------------------------------------------
+// Spoločný obal: logo, obsah, pätička s dôvodom („odoberáš newsletter") a
+// odhlásením jedným klikom. Odhlásenie je povinné v každom marketingovom e-maile.
+const autoObal = (obsah: string) => `<!doctype html>
+<html lang="sk"><body style="margin:0;background:#f1f5f9;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0f172a;">
+  <div style="max-width:560px;margin:0 auto;padding:24px 16px;">
+    <div style="background:#0f172a;color:#fff;padding:18px 24px;border-radius:8px 8px 0 0;font-size:20px;font-weight:700;">eticketo.eu</div>
+    <div style="background:#fff;padding:24px;border-radius:0 0 8px 8px;">
+${obsah}
+    </div>
+    <p style="margin:16px 8px 0;font-size:12px;color:#64748b;line-height:1.5;text-align:center;">
+      Tento e-mail ti prišiel, lebo odoberáš novinky eticketo.eu.
+      <a href="{{odhlasit_url}}" style="color:#64748b;">Odhlásiť sa</a>
+    </p>
+  </div>
+</body></html>`;
+
+const AUTO_TLACIDLO = (url: string, text: string) =>
+  `<a href="${url}" style="display:inline-block;background:#f97316;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;">${text}</a>`;
+
+const AUTO_NEDOKONCENY_HTML = autoObal(`
+      <h1 style="margin:0 0 8px;font-size:20px;">Vstupenky na teba ešte čakajú</h1>
+      <p style="margin:0 0 16px;color:#475569;line-height:1.5;">
+        Ahoj{{#if meno}} {{meno}}{{/if}}, nákup na <strong>{{event_title}}</strong> sa nedokončil.
+        Ak ťa podujatie stále láka, vstupenky sú v predaji.
+      </p>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;">
+        <tr><td style="padding:4px 0;color:#64748b;">Kedy</td><td style="padding:4px 0;">{{event_date}}{{#if event_time}} · {{event_time}}{{/if}}</td></tr>
+        <tr><td style="padding:4px 0;color:#64748b;">Kde</td><td style="padding:4px 0;">{{venue}}, {{city}}</td></tr>
+      </table>
+      ${AUTO_TLACIDLO("{{event_url}}", "Dokončiť nákup")}`);
+
+const AUTO_PO_PODUJATI_HTML = autoObal(`
+      <h1 style="margin:0 0 8px;font-size:20px;">Ďakujeme za návštevu{{#if meno}}, {{meno}}{{/if}}</h1>
+      <p style="margin:0 0 16px;color:#475569;line-height:1.5;">
+        Dúfame, že sa ti <strong>{{event_title}}</strong> páčilo. Toto by ťa mohlo baviť ďalej:
+      </p>
+      {{{podujatia_html}}}
+      <p style="margin:20px 0 0;">${AUTO_TLACIDLO("{{katalog_url}}", "Všetky podujatia")}</p>`);
+
+const AUTO_NOVE_HTML = autoObal(`
+      <h1 style="margin:0 0 8px;font-size:20px;">Nové v predaji</h1>
+      <p style="margin:0 0 16px;color:#475569;line-height:1.5;">
+        Ahoj{{#if meno}} {{meno}}{{/if}}, za posledný týždeň pribudlo {{pocet}} nových podujatí:
+      </p>
+      {{{podujatia_html}}}
+      <p style="margin:20px 0 0;">${AUTO_TLACIDLO("{{katalog_url}}", "Pozrieť všetko")}</p>`);
+
+const AUTO_SLABY_HTML = autoObal(`
+      <h1 style="margin:0 0 8px;font-size:20px;">{{event_title}}</h1>
+      <p style="margin:0 0 16px;color:#475569;line-height:1.5;">
+        Ahoj{{#if meno}} {{meno}}{{/if}}, o pár dní je tu podujatie, ktoré by ťa mohlo zaujímať.
+      </p>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;">
+        <tr><td style="padding:4px 0;color:#64748b;">Kedy</td><td style="padding:4px 0;font-weight:600;">{{event_date}}{{#if event_time}} · {{event_time}}{{/if}}</td></tr>
+        <tr><td style="padding:4px 0;color:#64748b;">Kde</td><td style="padding:4px 0;">{{venue}}, {{city}}</td></tr>
+        {{#if cena_od}}<tr><td style="padding:4px 0;color:#64748b;">Vstupenky</td><td style="padding:4px 0;">od {{cena_od}}</td></tr>{{/if}}
+      </table>
+      ${AUTO_TLACIDLO("{{event_url}}", "Kúpiť vstupenky")}`);
+
+const AUTO_ODHLASENIE_VAR = {
+  key: "odhlasit_url",
+  label: "Odhlásenie z noviniek jedným klikom (povinné)",
+  example: "https://eticketo.eu/newsletter/odhlasit?…",
+};
+const AUTO_MENO_VAR = { key: "meno", label: "Krstné meno (môže chýbať)", example: "Jana" };
+const AUTO_ZOZNAM_VAR = {
+  key: "podujatia_html",
+  label: "Zoznam podujatí (hotové HTML, vkladá sa ako {{{podujatia_html}}})",
+  example: "…",
+};
 
 /**
  * Vstavané znenie. Používa sa, kým šablóna v databáze nie je (alebo je vypnutá),
@@ -458,6 +551,85 @@ export const DEFAULT_TEMPLATES: Record<TemplateKey, TemplateDefinition> = {
         label: "Odkaz na moje objednávky",
         example: "https://eticketo.eu/account",
       },
+    ],
+  },
+  auto_nedokonceny_nakup: {
+    key: "auto_nedokonceny_nakup",
+    name: "Marketing: nedokončený nákup",
+    description:
+      "Automatizácia: hodinu po vypršaní nezaplatenej objednávky, len odberateľom newslettera.",
+    subject: "{{event_title}} — vstupenky sú stále v predaji",
+    html: AUTO_NEDOKONCENY_HTML,
+    text:
+      "Ahoj {{meno}}, nákup na {{event_title}} ({{event_date}} {{event_time}}, {{venue}}, {{city}}) sa nedokončil. " +
+      "Vstupenky sú v predaji: {{event_url}}\n\nOdhlásiť sa z noviniek: {{odhlasit_url}}",
+    variables: [
+      AUTO_MENO_VAR,
+      { key: "event_title", label: "Názov podujatia", example: "Štefanská zábava" },
+      { key: "event_date", label: "Dátum", example: "26. 12. 2026" },
+      { key: "event_time", label: "Čas", example: "20:30" },
+      { key: "venue", label: "Miesto", example: "Bar Ihrisko" },
+      { key: "city", label: "Mesto", example: "Vechec" },
+      { key: "event_url", label: "Odkaz na podujatie", example: "https://eticketo.eu/events/…" },
+      AUTO_ODHLASENIE_VAR,
+    ],
+  },
+  auto_po_podujati: {
+    key: "auto_po_podujati",
+    name: "Marketing: po podujatí",
+    description:
+      "Automatizácia: deň po termíne poďakovanie a tri nadchádzajúce podujatia, len odberateľom newslettera.",
+    subject: "Ďakujeme za {{event_title}} — čo ďalej?",
+    html: AUTO_PO_PODUJATI_HTML,
+    text:
+      "Ďakujeme za návštevu podujatia {{event_title}}. Ďalšie podujatia: {{{podujatia_html}}}\n{{katalog_url}}\n\n" +
+      "Odhlásiť sa z noviniek: {{odhlasit_url}}",
+    variables: [
+      AUTO_MENO_VAR,
+      { key: "event_title", label: "Navštívené podujatie", example: "Štefanská zábava" },
+      AUTO_ZOZNAM_VAR,
+      { key: "katalog_url", label: "Odkaz na katalóg", example: "https://eticketo.eu/events" },
+      AUTO_ODHLASENIE_VAR,
+    ],
+  },
+  auto_nove_podujatia: {
+    key: "auto_nove_podujatia",
+    name: "Marketing: týždenný súhrn nových podujatí",
+    description:
+      "Automatizácia: v pondelok ráno nové podujatia za posledný týždeň, len odberateľom newslettera.",
+    subject: "Nové na eticketo.eu: {{pocet}} podujatí",
+    html: AUTO_NOVE_HTML,
+    text:
+      "Za posledný týždeň pribudlo {{pocet}} podujatí: {{{podujatia_html}}}\n{{katalog_url}}\n\n" +
+      "Odhlásiť sa z noviniek: {{odhlasit_url}}",
+    variables: [
+      AUTO_MENO_VAR,
+      { key: "pocet", label: "Počet nových podujatí", example: "4" },
+      AUTO_ZOZNAM_VAR,
+      { key: "katalog_url", label: "Odkaz na katalóg", example: "https://eticketo.eu/events" },
+      AUTO_ODHLASENIE_VAR,
+    ],
+  },
+  auto_slaby_predaj: {
+    key: "auto_slaby_predaj",
+    name: "Marketing: propagácia podujatia",
+    description:
+      "Automatizácia: podujatie so slabým predajom, ktorého organizátor zapol propagáciu — odberateľom z rovnakého mesta alebo žánru.",
+    subject: "{{event_title}} — {{event_date}}, {{city}}",
+    html: AUTO_SLABY_HTML,
+    text:
+      "{{event_title}} — {{event_date}} {{event_time}}, {{venue}}, {{city}}. Vstupenky: {{event_url}}\n\n" +
+      "Odhlásiť sa z noviniek: {{odhlasit_url}}",
+    variables: [
+      AUTO_MENO_VAR,
+      { key: "event_title", label: "Názov podujatia", example: "Koncert" },
+      { key: "event_date", label: "Dátum", example: "20. 12. 2026" },
+      { key: "event_time", label: "Čas", example: "19:00" },
+      { key: "venue", label: "Miesto", example: "Dom kultúry" },
+      { key: "city", label: "Mesto", example: "Trnava" },
+      { key: "cena_od", label: "Cena od (môže chýbať)", example: "12,00 €" },
+      { key: "event_url", label: "Odkaz na podujatie", example: "https://eticketo.eu/events/…" },
+      AUTO_ODHLASENIE_VAR,
     ],
   },
   organizer_invite: {

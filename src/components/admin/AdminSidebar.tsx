@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,
+  Wand2,
   Receipt,
   FileText,
   Wallet,
@@ -199,6 +200,7 @@ const groups: Group[] = [
     items: [
       { title: "Reklamné kampane", url: "/admin/marketing", icon: Megaphone },
       { title: "Marketing podujatí", url: "/admin/events/marketing", icon: Megaphone },
+      { title: "Automatizácia", url: "/admin/marketing-automation", icon: Wand2 },
     ],
   },
   {
