@@ -124,7 +124,7 @@ function Page() {
       </div>
 
       <Card className="p-4 bg-card/60 border-border/50">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_repeat(2,minmax(0,180px))_auto] md:items-end [&>*]:min-w-0">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_repeat(2,minmax(0,180px))_auto] xl:items-end [&>*]:min-w-0">
           <div className="space-y-1.5">
             <Label className="text-xs">Organizátor</Label>
             <Select value={organizer} onValueChange={setOrganizer}>
