@@ -117,7 +117,7 @@ function SalesPage() {
               placeholder={t("orgPosSales.searchPlaceholder")}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              className="pl-9 w-72"
+              className="pl-9 w-full sm:w-72"
             />
           </div>
           <Button variant="outline" onClick={exportCsv}>

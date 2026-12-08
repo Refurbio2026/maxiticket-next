@@ -134,19 +134,19 @@ function Page() {
       <Card className="p-4 bg-card/60 border-border/50">
         <div className="flex flex-wrap items-center gap-3">
           <form
-            className="flex items-center gap-2"
+            className="flex min-w-0 items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               setActiveSearch(search);
             }}
           >
-            <div className="relative">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Meno alebo e-mail"
-                className="w-64 pl-8"
+                className="w-full pl-8 sm:w-64"
               />
             </div>
             <Button type="submit" variant="outline">
