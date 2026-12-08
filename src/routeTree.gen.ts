@@ -109,6 +109,7 @@ import { Route as OrganizerPosSalesRouteImport } from './routes/organizer.pos.sa
 import { Route as ApiPublicBrevoWebhookRouteImport } from './routes/api.public.brevo.webhook'
 import { Route as ApiPublicEventsByTokenRouteImport } from './routes/api.public.events.by-token'
 import { Route as ApiPublicPaymentsReconcileRouteImport } from './routes/api.public.payments.reconcile'
+import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api.public.telegram.webhook'
 import { Route as ApiPublicTicketsTicketIdDotpkpassRouteImport } from './routes/api.public.tickets.$ticketId[.]pkpass'
 import { Route as ApiPublicTicketsCodesRouteImport } from './routes/api.public.tickets.codes'
 import { Route as ApiPublicTicketsScanRouteImport } from './routes/api.public.tickets.scan'
@@ -633,6 +634,12 @@ const ApiPublicPaymentsReconcileRoute =
     path: '/api/public/payments/reconcile',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTelegramWebhookRoute =
+  ApiPublicTelegramWebhookRouteImport.update({
+    id: '/api/public/telegram/webhook',
+    path: '/api/public/telegram/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTicketsTicketIdDotpkpassRoute =
   ApiPublicTicketsTicketIdDotpkpassRouteImport.update({
     id: '/api/public/tickets/$ticketId.pkpass',
@@ -798,6 +805,7 @@ export interface FileRoutesByFullPath {
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/tickets/$ticketId.pkpass': typeof ApiPublicTicketsTicketIdDotpkpassRoute
   '/api/public/tickets/codes': typeof ApiPublicTicketsCodesRoute
   '/api/public/tickets/scan': typeof ApiPublicTicketsScanRoute
@@ -907,6 +915,7 @@ export interface FileRoutesByTo {
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/tickets/$ticketId.pkpass': typeof ApiPublicTicketsTicketIdDotpkpassRoute
   '/api/public/tickets/codes': typeof ApiPublicTicketsCodesRoute
   '/api/public/tickets/scan': typeof ApiPublicTicketsScanRoute
@@ -1021,6 +1030,7 @@ export interface FileRoutesById {
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/tickets/$ticketId.pkpass': typeof ApiPublicTicketsTicketIdDotpkpassRoute
   '/api/public/tickets/codes': typeof ApiPublicTicketsCodesRoute
   '/api/public/tickets/scan': typeof ApiPublicTicketsScanRoute
@@ -1136,6 +1146,7 @@ export interface FileRouteTypes {
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/payments/reconcile'
+    | '/api/public/telegram/webhook'
     | '/api/public/tickets/$ticketId.pkpass'
     | '/api/public/tickets/codes'
     | '/api/public/tickets/scan'
@@ -1245,6 +1256,7 @@ export interface FileRouteTypes {
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/payments/reconcile'
+    | '/api/public/telegram/webhook'
     | '/api/public/tickets/$ticketId.pkpass'
     | '/api/public/tickets/codes'
     | '/api/public/tickets/scan'
@@ -1358,6 +1370,7 @@ export interface FileRouteTypes {
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/payments/reconcile'
+    | '/api/public/telegram/webhook'
     | '/api/public/tickets/$ticketId.pkpass'
     | '/api/public/tickets/codes'
     | '/api/public/tickets/scan'
@@ -1405,6 +1418,7 @@ export interface RootRouteChildren {
   ApiPublicBrevoWebhookRoute: typeof ApiPublicBrevoWebhookRoute
   ApiPublicEventsByTokenRoute: typeof ApiPublicEventsByTokenRoute
   ApiPublicPaymentsReconcileRoute: typeof ApiPublicPaymentsReconcileRoute
+  ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiPublicTicketsTicketIdDotpkpassRoute: typeof ApiPublicTicketsTicketIdDotpkpassRoute
   ApiPublicTicketsCodesRoute: typeof ApiPublicTicketsCodesRoute
   ApiPublicTicketsScanRoute: typeof ApiPublicTicketsScanRoute
@@ -2119,6 +2133,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsReconcileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/telegram/webhook': {
+      id: '/api/public/telegram/webhook'
+      path: '/api/public/telegram/webhook'
+      fullPath: '/api/public/telegram/webhook'
+      preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/tickets/$ticketId.pkpass': {
       id: '/api/public/tickets/$ticketId.pkpass'
       path: '/api/public/tickets/$ticketId.pkpass'
@@ -2425,6 +2446,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBrevoWebhookRoute: ApiPublicBrevoWebhookRoute,
   ApiPublicEventsByTokenRoute: ApiPublicEventsByTokenRoute,
   ApiPublicPaymentsReconcileRoute: ApiPublicPaymentsReconcileRoute,
+  ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiPublicTicketsTicketIdDotpkpassRoute:
     ApiPublicTicketsTicketIdDotpkpassRoute,
   ApiPublicTicketsCodesRoute: ApiPublicTicketsCodesRoute,

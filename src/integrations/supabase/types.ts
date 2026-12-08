@@ -1624,6 +1624,108 @@ export type Database = {
           },
         ];
       };
+      telegram_skupiny: {
+        Row: {
+          aktivna: boolean;
+          chat_id: number;
+          nazov: string | null;
+          sparoval_meno: string | null;
+          sparoval_tg_id: number | null;
+          sparovana_at: string;
+        };
+        Insert: {
+          aktivna?: boolean;
+          chat_id: number;
+          nazov?: string | null;
+          sparoval_meno?: string | null;
+          sparoval_tg_id?: number | null;
+          sparovana_at?: string;
+        };
+        Update: {
+          aktivna?: boolean;
+          chat_id?: number;
+          nazov?: string | null;
+          sparoval_meno?: string | null;
+          sparoval_tg_id?: number | null;
+          sparovana_at?: string;
+        };
+        Relationships: [];
+      };
+      telegram_parovacie_kody: {
+        Row: {
+          created_at: string;
+          kod_hash: string;
+          plati_do: string;
+          pouzity_at: string | null;
+          pouzity_chat_id: number | null;
+        };
+        Insert: {
+          created_at?: string;
+          kod_hash: string;
+          plati_do: string;
+          pouzity_at?: string | null;
+          pouzity_chat_id?: number | null;
+        };
+        Update: {
+          created_at?: string;
+          kod_hash?: string;
+          plati_do?: string;
+          pouzity_at?: string | null;
+          pouzity_chat_id?: number | null;
+        };
+        Relationships: [];
+      };
+      telegram_skupiny_spravy: {
+        Row: {
+          autor_meno: string | null;
+          autor_tg_id: number | null;
+          autor_username: string | null;
+          chat_id: number;
+          created_at: string;
+          id: string;
+          je_bot: boolean;
+          message_id: number;
+          odoslana_at: string;
+          odpoved_na_message_id: number | null;
+          prilohy: Json;
+          text: string | null;
+          updated_at: string;
+          upravena_at: string | null;
+        };
+        Insert: {
+          autor_meno?: string | null;
+          autor_tg_id?: number | null;
+          autor_username?: string | null;
+          chat_id: number;
+          created_at?: string;
+          id?: string;
+          je_bot?: boolean;
+          message_id: number;
+          odoslana_at: string;
+          odpoved_na_message_id?: number | null;
+          prilohy?: Json;
+          text?: string | null;
+          updated_at?: string;
+          upravena_at?: string | null;
+        };
+        Update: {
+          autor_meno?: string | null;
+          autor_tg_id?: number | null;
+          autor_username?: string | null;
+          chat_id?: number;
+          created_at?: string;
+          id?: string;
+          je_bot?: boolean;
+          message_id?: number;
+          odoslana_at?: string;
+          odpoved_na_message_id?: number | null;
+          prilohy?: Json;
+          text?: string | null;
+          updated_at?: string;
+          upravena_at?: string | null;
+        };
+        Relationships: [];
+      };
       system_heartbeats: {
         Row: {
           detail: Json | null;
