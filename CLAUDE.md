@@ -531,6 +531,17 @@ bez varovania zahodia — „Štúdio" sa tlačilo ako „túdio". Preto je vlo�
 (`fonts/dejavu-sans.ts`, generovaný, needituj ho). jsPDF ho pri zápise subsetuje, hotové PDF
 má ~165 kB. Text neprepisuj ani nesanituj — font pokrýva celú slovenčinu.
 
+## Dvojfázové overenie adminov (8. 12. 2026)
+
+Admin bez druhého faktora (TOTP, úroveň `aal2`) **nemá admin práva** — vynucujú to dve miesta:
+`has_role()` v databáze (všetkých 66 RLS politík ide cez ňu; pýtajúci sa sám na seba s `aal1`
+dostane `false`, service role a SQL bez JWT bez zmeny) a `requireSupabaseAuth` (server
+funkcie idú cez service role, preto vlastná kontrola, rola sa pamätá 60 s). Brána
+`components/admin/DvojfazoveOverenie.tsx` v `admin.tsx` aj `organizer.tsx` admina prevedie
+nastavením (QR) alebo zadaním kódu. Rolu si klient číta cez `user_roles_self_select`
+(bez has_role), takže vie, že je admin, aj s `aal1`. Stratený telefón: iný admin v Systém →
+Používatelia → „2FA zrušiť“ (`zrusDvojfazove`; vlastné si zrušiť nedá).
+
 ## Roly
 
 Enum `app_role`: `user | organizer | admin`. Rola sa číta z `user_roles`, nie z JWT metadát.

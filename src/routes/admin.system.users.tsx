@@ -27,6 +27,7 @@ import { Loader2, Search, UserPlus, ShieldCheck, Store } from "lucide-react";
 import {
   listUsers,
   setUserRole,
+  zrusDvojfazove,
   createUserWithRole,
   type AdminUserRow,
   type AppRole,
@@ -96,6 +97,16 @@ function Page() {
       );
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmena roly zlyhala"),
+  });
+
+  const zrusMfa = useServerFn(zrusDvojfazove);
+  const zrusitMfa = useMutation({
+    mutationFn: (user_id: string) => zrusMfa({ data: { user_id } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+      toast.success("Dvojfázové overenie zrušené");
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Zrušenie zlyhalo"),
   });
 
   const createMutation = useMutation({
@@ -217,6 +228,37 @@ function Page() {
                           {ROLE_LABEL[r]}
                         </Badge>
                       ))}
+                      {u.mfa ? (
+                        <Badge
+                          variant="outline"
+                          className="gap-1 text-[10px]"
+                          title="Dvojfázové overenie zapnuté"
+                        >
+                          2FA
+                          {u.id !== user?.id && (
+                            <button
+                              type="button"
+                              className="ml-1 text-destructive hover:underline"
+                              onClick={() => {
+                                if (
+                                  confirm(
+                                    `Zrušiť dvojfázové overenie pre ${u.email}? Pri ďalšom vstupe do adminu si ho nastaví znova.`,
+                                  )
+                                )
+                                  zrusitMfa.mutate(u.id);
+                              }}
+                            >
+                              zrušiť
+                            </button>
+                          )}
+                        </Badge>
+                      ) : (
+                        u.roles.includes("admin") && (
+                          <Badge className="border-0 bg-amber-500/15 text-amber-700 text-[10px]">
+                            bez 2FA
+                          </Badge>
+                        )
+                      )}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums">{u.events_count || "—"}</td>

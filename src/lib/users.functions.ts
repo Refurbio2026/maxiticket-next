@@ -19,6 +19,8 @@ export type AdminUserRow = {
   created_at: string | null;
   last_sign_in_at: string | null;
   events_count: number;
+  /** Má zapnuté dvojfázové overenie (overený TOTP faktor). */
+  mfa: boolean;
 };
 
 async function assertAdmin(userId: string) {
@@ -85,6 +87,7 @@ export const listUsers = createServerFn({ method: "POST" })
         created_at: u.created_at ?? null,
         last_sign_in_at: u.last_sign_in_at ?? null,
         events_count: eventCounts.get(u.id) || 0,
+        mfa: (u.factors ?? []).some((f) => f.status === "verified"),
       }))
       .filter((u) => (data.role === "all" ? true : u.roles.includes(data.role as AppRole)))
       .filter((u) =>
@@ -175,4 +178,33 @@ export const createUserWithRole = createServerFn({ method: "POST" })
       if (roleErr) throw new Error(roleErr.message);
     }
     return { id: userId };
+  });
+
+/**
+ * Zruší dvojfázové overenie inému používateľovi (stratený telefón). Pri ďalšom
+ * vstupe do adminu si ho nastaví znova. Vlastné si zrušiť nedá — tak by sa
+ * dalo ochrany zbaviť bez druhého admina.
+ */
+export const zrusDvojfazove = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ user_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }): Promise<{ zrusenych: number }> => {
+    await assertAdmin(context.userId);
+    if (data.user_id === context.userId) {
+      throw new Error("Vlastné overenie si zrušiť nemôžeš — požiadaj iného admina.");
+    }
+    const { data: f, error } = await supabaseAdmin.auth.admin.mfa.listFactors({
+      userId: data.user_id,
+    });
+    if (error) throw new Error(error.message);
+    let zrusenych = 0;
+    for (const factor of f?.factors ?? []) {
+      const { error: e } = await supabaseAdmin.auth.admin.mfa.deleteFactor({
+        id: factor.id,
+        userId: data.user_id,
+      });
+      if (e) throw new Error(e.message);
+      zrusenych++;
+    }
+    return { zrusenych };
   });
