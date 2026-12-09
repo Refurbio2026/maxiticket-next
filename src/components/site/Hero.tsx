@@ -117,11 +117,6 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="mb-6 inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 text-xs text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-accent animate-pulse" />
-              Vstupenka s QR kódom e-mailom hneď po zaplatení
-            </div>
-
             {/*
               Riadky sú `inline-block` s drobným vnútorným odsadením. Dôvod:
               `leading-[1.06]` je tesné a pri slovenčine by chvost „ý“ alebo „j“
