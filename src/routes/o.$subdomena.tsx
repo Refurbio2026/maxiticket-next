@@ -8,6 +8,7 @@
 //
 // Neschválený ani skrytý organizátor tu neexistuje: server ho nevráti (pozri
 // pohľad `public_organizers`), takže sa nedá nájsť ani uhádnutím adresy.
+import { Plagat } from "@/components/events/Plagat";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Calendar, ExternalLink, Globe, MapPin, ShieldQuestion } from "lucide-react";
 
@@ -158,9 +159,10 @@ function Page() {
                     params={{ id: e.id }}
                     className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
-                    <div
-                      className="aspect-video bg-muted bg-cover bg-center transition-transform group-hover:scale-[1.02]"
-                      style={e.image_url ? { backgroundImage: `url(${e.image_url})` } : undefined}
+                    <Plagat
+                      src={e.image_url}
+                      alt={e.title}
+                      imgClassName="transition-transform group-hover:scale-[1.02]"
                     />
                     <div className="space-y-2 p-5">
                       <span className="text-[10px] font-semibold uppercase tracking-widest text-primary">

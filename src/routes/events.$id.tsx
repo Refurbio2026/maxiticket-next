@@ -1,3 +1,4 @@
+import { Plagat } from "@/components/events/Plagat";
 import { notFound, createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { sZonou } from "@/lib/datum-zona";
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
@@ -647,12 +648,16 @@ function EventDetail() {
           </Card>
         ) : (
           <>
-            <div
-              className="relative aspect-[21/9] rounded-2xl bg-muted bg-cover bg-center mb-8 overflow-hidden"
-              style={event.image_url ? { backgroundImage: `url(${event.image_url})` } : undefined}
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-6 md:p-8 text-white">
+            {/* Plagát 4:5 celý (formát Instagramu), vedľa neho údaje. Predtým
+            pás 21:9 z plagátu na výšku nechal len úzky prúžok zo stredu. */}
+            <div className="mb-8 grid gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:items-end lg:grid-cols-[320px_minmax(0,1fr)]">
+              <Plagat
+                src={event.image_url}
+                alt={event.title}
+                eager
+                className="mx-auto w-full max-w-[420px] rounded-2xl border border-border/50 md:max-w-none"
+              />
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-3">
                   <Badge className="bg-primary text-primary-foreground border-0">
                     {event.category}
@@ -668,10 +673,10 @@ function EventDetail() {
                     </Badge>
                   )}
                 </div>
-                <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight drop-shadow">
+                <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">
                   {event.title}
                 </h1>
-                <div className="flex flex-wrap gap-4 mt-3 text-sm text-white/90">
+                <div className="flex flex-wrap gap-4 mt-3 text-sm text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <Calendar className="size-4" />
                     {activeDate ? formatLongDate(activeDate.event_date) : event.event_date}
@@ -698,34 +703,37 @@ function EventDetail() {
                     </a>
                   )}
                 </div>
+                {/* Key info strip */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
+                  <InfoTile
+                    icon={<Ticket className="size-4" />}
+                    label="Cena od"
+                    value={`€${priceFrom.toFixed(2)}`}
+                  />
+                  <InfoTile
+                    icon={<Info className="size-4" />}
+                    label="Dostupnosť"
+                    value={
+                      totalCapacity > 0
+                        ? availableCount === 0
+                          ? "Vypredané"
+                          : `${availableCount} voľných`
+                        : "K dispozícii"
+                    }
+                    accent={lowAvailability ? "warn" : undefined}
+                  />
+                  <InfoTile
+                    icon={<User className="size-4" />}
+                    label="Organizátor"
+                    value={event.organizer_name || "eticketo.eu partner"}
+                  />
+                  <InfoTile
+                    icon={<MapPin className="size-4" />}
+                    label="Miesto"
+                    value={event.venue}
+                  />
+                </div>
               </div>
-            </div>
-
-            {/* Key info strip */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-              <InfoTile
-                icon={<Ticket className="size-4" />}
-                label="Cena od"
-                value={`€${priceFrom.toFixed(2)}`}
-              />
-              <InfoTile
-                icon={<Info className="size-4" />}
-                label="Dostupnosť"
-                value={
-                  totalCapacity > 0
-                    ? availableCount === 0
-                      ? "Vypredané"
-                      : `${availableCount} voľných`
-                    : "K dispozícii"
-                }
-                accent={lowAvailability ? "warn" : undefined}
-              />
-              <InfoTile
-                icon={<User className="size-4" />}
-                label="Organizátor"
-                value={event.organizer_name || "eticketo.eu partner"}
-              />
-              <InfoTile icon={<MapPin className="size-4" />} label="Miesto" value={event.venue} />
             </div>
 
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">

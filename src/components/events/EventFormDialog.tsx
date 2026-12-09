@@ -618,13 +618,13 @@ export function EventFormDialog({
                 <img
                   src={form.image_url}
                   alt=""
-                  className="h-20 w-32 shrink-0 rounded-md border border-border/50 object-cover"
+                  className="h-28 w-[5.6rem] shrink-0 rounded-md border border-border/50 bg-muted object-contain"
                   onError={(e) => {
                     e.currentTarget.style.visibility = "hidden";
                   }}
                 />
               ) : (
-                <div className="grid h-20 w-32 shrink-0 place-items-center rounded-md border border-dashed border-border/60 text-muted-foreground">
+                <div className="grid h-28 w-[5.6rem] shrink-0 place-items-center rounded-md border border-dashed border-border/60 text-muted-foreground">
                   <ImageIcon className="size-5" />
                 </div>
               )}

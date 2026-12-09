@@ -1,3 +1,4 @@
+import { Plagat } from "@/components/events/Plagat";
 import { createFileRoute, Link, Outlet, useRouterState, useSearch } from "@tanstack/react-router";
 import { den, popisTerminov, rozsah, vRozsahu } from "@/lib/terminy-popis";
 import { pocetMiest, popisMiest, zoskupPodujatia } from "@/lib/serie";
@@ -296,11 +297,10 @@ function EventsPage() {
                           params={{ id: e.id }}
                           className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         >
-                          <div
-                            className="aspect-video bg-muted bg-cover bg-center group-hover:scale-[1.02] transition-transform"
-                            style={
-                              e.image_url ? { backgroundImage: `url(${e.image_url})` } : undefined
-                            }
+                          <Plagat
+                            src={e.image_url}
+                            alt={e.title}
+                            imgClassName="group-hover:scale-[1.02] transition-transform"
                           />
                           <div className="p-5 space-y-2">
                             <span className="text-[10px] font-semibold uppercase tracking-widest text-primary">
@@ -383,9 +383,10 @@ function KartaSerie({
         params={{ slug: s.podujatia[0].group_slug ?? "" }}
         className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <div
-          className="aspect-video bg-muted bg-cover bg-center group-hover:scale-[1.02] transition-transform"
-          style={s.obrazok ? { backgroundImage: `url(${s.obrazok})` } : undefined}
+        <Plagat
+          src={s.obrazok}
+          alt={s.nazov}
+          imgClassName="group-hover:scale-[1.02] transition-transform"
         />
         <div className="p-5 space-y-2">
           <span className="text-[10px] font-semibold uppercase tracking-widest text-primary">

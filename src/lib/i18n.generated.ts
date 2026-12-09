@@ -49,7 +49,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.imageBadType": "Podporujeme JPG, PNG, WEBP, GIF a AVIF.",
     "eventForm.imageFailed": "Obrázok sa nepodarilo nahrať.",
     "eventForm.imageHint":
-      "Nahraj súbor z počítača alebo vlož odkaz. JPG, PNG, WEBP, GIF alebo AVIF do 5 MB.",
+      "Nahraj súbor z počítača alebo vlož odkaz. Odporúčaný formát 4:5 na výšku (napr. 1080 × 1350 px). JPG, PNG, WEBP, GIF alebo AVIF do 5 MB.",
     "eventForm.imageRemove": "Odstrániť",
     "eventForm.imageTooLarge": "Obrázok má viac ako 5 MB.",
     "eventForm.imageUpload": "Nahrať obrázok",
@@ -686,7 +686,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.imageBadType": "We support JPG, PNG, WEBP, GIF and AVIF.",
     "eventForm.imageFailed": "The image could not be uploaded.",
     "eventForm.imageHint":
-      "Upload a file from your computer or paste a link. JPG, PNG, WEBP, GIF or AVIF up to 5 MB.",
+      "Upload a file from your computer or paste a link. Recommended format: 4:5 portrait (e.g. 1080 × 1350 px). JPG, PNG, WEBP, GIF or AVIF up to 5 MB.",
     "eventForm.imageRemove": "Remove",
     "eventForm.imageTooLarge": "The image is larger than 5 MB.",
     "eventForm.imageUpload": "Upload image",
@@ -1324,7 +1324,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.imageBadType": "Wir unterstützen JPG, PNG, WEBP, GIF und AVIF.",
     "eventForm.imageFailed": "Das Bild konnte nicht hochgeladen werden.",
     "eventForm.imageHint":
-      "Lade eine Datei von deinem Computer hoch oder füge einen Link ein. JPG, PNG, WEBP, GIF oder AVIF bis 5 MB.",
+      "Lade eine Datei von deinem Computer hoch oder füge einen Link ein. Empfohlenes Format: 4:5 hochkant (z. B. 1080 × 1350 px). JPG, PNG, WEBP, GIF oder AVIF bis 5 MB.",
     "eventForm.imageRemove": "Entfernen",
     "eventForm.imageTooLarge": "Das Bild ist größer als 5 MB.",
     "eventForm.imageUpload": "Bild hochladen",
@@ -1967,7 +1967,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.imageBadType": "JPG, PNG, WEBP, GIF és AVIF formátumot támogatunk.",
     "eventForm.imageFailed": "A képet nem sikerült feltölteni.",
     "eventForm.imageHint":
-      "Tölts fel fájlt a számítógépedről, vagy illessz be egy hivatkozást. JPG, PNG, WEBP, GIF vagy AVIF, legfeljebb 5 MB.",
+      "Tölts fel fájlt a számítógépedről, vagy illessz be egy hivatkozást. Ajánlott formátum: 4:5 álló (pl. 1080 × 1350 px). JPG, PNG, WEBP, GIF vagy AVIF, legfeljebb 5 MB.",
     "eventForm.imageRemove": "Eltávolítás",
     "eventForm.imageTooLarge": "A kép nagyobb 5 MB-nál.",
     "eventForm.imageUpload": "Kép feltöltése",

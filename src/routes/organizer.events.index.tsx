@@ -1,3 +1,4 @@
+import { Plagat } from "@/components/events/Plagat";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -128,10 +129,7 @@ function OrganizerEvents() {
                 key={e.id}
                 className="overflow-hidden bg-card/60 border-border/50 flex flex-col"
               >
-                <div
-                  className="aspect-video bg-muted bg-cover bg-center"
-                  style={e.image_url ? { backgroundImage: `url(${e.image_url})` } : undefined}
-                />
+                <Plagat src={e.image_url} alt={e.title} />
                 <div className="p-5 space-y-2 flex-1 flex flex-col">
                   <div className="flex items-center gap-2">
                     <VyberRiadok vyber={vyber} id={e.id} />
