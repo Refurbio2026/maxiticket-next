@@ -8,6 +8,7 @@
 //
 // Kontroluje:
 //   web      — appka na 127.0.0.1:3000 odpovedá
+//   subory   — JS/CSS, na ktoré odkazuje domovská stránka, sa dajú načítať
 //   verejne  — PUBLIC_SITE_URL odpovedá zvonka (DNS, TLS, nginx)
 //   databaza — Supabase REST odpovedá (servisným kľúčom)
 //   cron     — údržbová routa zapísala heartbeat za posledných 30 minút
@@ -77,6 +78,24 @@ async function skontroluj() {
     kontrola("web", async () => {
       const r = await fetchT(`http://127.0.0.1:${port}/`);
       return r.status < 500 ? null : `HTTP ${r.status}`;
+    }),
+    // Domovská stránka môže vrátiť 200 a web je aj tak mŕtvy: keď sa .output
+    // prebuilduje bez reštartu pm2, bežiaci proces posiela HTML s názvami
+    // súborov starého buildu, ktoré už na disku nie sú (9. 12. 2026).
+    kontrola("subory", async () => {
+      const r = await fetchT(`http://127.0.0.1:${port}/`);
+      if (!r.ok) return null; // to hlási kontrola „web“
+      const subory = [...new Set((await r.text()).match(/\/assets\/[^"'\s]+\.(?:js|css)/g) ?? [])];
+      if (!subory.length) return "stránka neodkazuje na žiadne /assets/ súbory";
+      const zle = [];
+      for (const s of subory) {
+        const a = await fetchT(`http://127.0.0.1:${port}${s}`);
+        await a.arrayBuffer().catch(() => {});
+        if (!a.ok) zle.push(`${s} (HTTP ${a.status})`);
+      }
+      return zle.length
+        ? `${zle.length} z ${subory.length} súborov stránky sa nenačíta, napr. ${zle[0]} — build bez reštartu pm2?`
+        : null;
     }),
     kontrola("verejne", async () => {
       if (!env.PUBLIC_SITE_URL) return null;

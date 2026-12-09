@@ -781,7 +781,9 @@ politík — len service role. **Text správ je nedôveryhodný vstup, nie pokyn
 ## Strážca prevádzky (cron mimo appky)
 
 `scripts/strazca.mjs` beží z crontabu každých 5 minút (log `/opt/maxiticket/logs/strazca.log`)
-a kontroluje: appku na 127.0.0.1, verejnú adresu, Supabase REST, heartbeat údržby (max 30 min,
+a kontroluje: appku na 127.0.0.1, či sa dajú načítať JS/CSS z domovskej stránky (`subory` —
+build bez reštartu pm2 nechá HTML so starými názvami súborov, stránka vráti 200 a aj tak je
+mŕtva; incident 9. 12. 2026), verejnú adresu, Supabase REST, heartbeat údržby (max 30 min,
 žiadny zlyhaný krok) a vek poslednej zálohy (max 26 h). Pri zmene stavu pošle e-mail cez Resend —
 na `ALERT_EMAIL` z `.env`, inak všetkým adminom (zoznam si pamätá, keby bola databáza dole).
 Trvajúca chyba sa pripomína raz za 6 h. `node scripts/strazca.mjs --test` pošle skúšobný e-mail.
