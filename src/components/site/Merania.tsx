@@ -4,7 +4,7 @@
 // Nie „načítame ho v obmedzenom režime", ale vôbec nie. Pri odmietnutí
 // rovnako. Až po súhlase sa vloží to, čo danej kategórii zodpovedá:
 //   analytika → Google Analytics (gtag.js)
-//   marketing → Google Ads, Meta Pixel, TikTok Pixel
+//   marketing → Google Ads, Meta Pixel, TikTok Pixel, Impact (affiliate)
 // Tag Manager je mimoriadny prípad: môže v sebe mať oboje, preto sa vkladá
 // až keď je povolené aspoň jedno, a Consent Mode mu povie, čo smie.
 //
@@ -20,6 +20,7 @@ import {
   googleZaklad,
   gtagUrl,
   gtmSkript,
+  impactSkript,
   maCoMerat,
   metaSkript,
   tiktokSkript,
@@ -44,6 +45,11 @@ export function Merania() {
     window.addEventListener(UDALOST_ZMENY, zmena);
     return () => window.removeEventListener(UDALOST_ZMENY, zmena);
   }, []);
+
+  // Impact nezávisí od nastavení meracích kódov v admine — len od súhlasu.
+  useEffect(() => {
+    if (smieSa(suhlas, "marketing")) vlozSkript("impact", { kod: impactSkript() });
+  }, [suhlas]);
 
   useEffect(() => {
     if (!data) return;

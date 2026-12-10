@@ -298,3 +298,21 @@ export function kodNakupuOrganizatora(
   }
   return r.join("");
 }
+
+/**
+ * Impact (impact.com) — affiliate meranie platformy eticketo. Účet je
+ * jeden pre celý web, preto je identifikátor natvrdo, nie v nastaveniach.
+ * Kategória `marketing`: `transformLinks` prepisuje odkazy partnerov
+ * a `trackImpression` ukladá identifikátor kliknutia.
+ */
+export const IMPACT_UTT_URL =
+  "https://utt.impactcdn.com/P-A8429334-13bf-482b-946b-33f3aa1f90161.js";
+
+export function impactSkript(): string {
+  return (
+    "(function(i,m,p,a,c,t){c.ire_o=p;c[p]=c[p]||function(){(c[p].a=c[p].a||[]).push(arguments)};" +
+    "t=a.createElement(m);var z=a.getElementsByTagName(m)[0];t.async=1;t.src=i;z.parentNode.insertBefore(t,z)})" +
+    `(${JSON.stringify(IMPACT_UTT_URL)},'script','impactStat',document,window);` +
+    "impactStat('transformLinks');impactStat('trackImpression');"
+  );
+}
