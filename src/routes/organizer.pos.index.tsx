@@ -83,8 +83,9 @@ function PosPage() {
    */
   const [appliedCoupon, setAppliedCoupon] = useState<{
     code: string;
-    type: "percent" | "amount";
-    value: number;
+    /** Zľava, ktorú server vypočítal pre `preSumu` (pri poukaze aj zo zostatku). */
+    zlava: number;
+    preSumu: number;
   } | null>(null);
   const [checkingPromo, setCheckingPromo] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -132,7 +133,6 @@ function PosPage() {
   const checkCouponFn = useServerFn(previewCoupon);
   const createSale = useCreatePosSale();
   const voidSaleMutation = useVoidPosSale();
-  const closeSession = useClosePosSession();
 
   // Bez `from` server vezme začiatok dnešného dňa v Bratislave.
   const { data: todayStats } = usePosClosingPreview({
@@ -142,7 +142,9 @@ function PosPage() {
 
   const selectedEvent = useMemo(() => events.find((e) => e.id === eventId), [events, eventId]);
   const sellableDates = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    // Slovenský dátum, rovnako ako server — v UTC by pokladňa medzi polnocou
+    // a 1:00/2:00 ponúkla včerajší termín a server by predaj odmietol.
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
     return (selectedEvent?.dates ?? []).filter(
       (d) => d.status === "on_sale" && d.event_date >= today,
     );
@@ -161,16 +163,39 @@ function PosPage() {
   }, [eventId]);
 
   const subtotal = cart.reduce((s, i) => s + i.ticket.price * i.qty, 0);
-  // Kupón má prednosť pred ručnou zľavou — rovnako to počíta aj server.
+  // Kupón má prednosť pred ručnou zľavou. Zľavu kupónu počíta server
+  // (`previewCoupon`) — pri poukaze odráta len zostatok, nie nominál, a
+  // pokladňa predtým ukazovala inú sumu, než sa zaúčtovala.
+  const kuponAktualny = !!appliedCoupon && appliedCoupon.preSumu === subtotal;
   const discount = appliedCoupon
-    ? Math.min(
-        appliedCoupon.type === "percent"
-          ? Math.round(((subtotal * appliedCoupon.value) / 100) * 100) / 100
-          : appliedCoupon.value,
-        subtotal,
-      )
+    ? kuponAktualny
+      ? appliedCoupon.zlava
+      : 0
     : Math.round(((subtotal * discountPct) / 100) * 100) / 100;
-  const total = Math.max(0, subtotal - discount);
+  const total = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
+
+  // Zmena košíka pri uplatnenom kupóne: zľavu treba nechať prepočítať serverom.
+  // Kým nepríde odpoveď, predaj sa nedá dokončiť (`kuponAktualny`).
+  useEffect(() => {
+    if (!appliedCoupon || appliedCoupon.preSumu === subtotal || !eventId) return;
+    let zrusene = false;
+    checkCouponFn({ data: { code: appliedCoupon.code, event_id: eventId, amount: subtotal } })
+      .then((r) => {
+        if (zrusene) return;
+        if (!r.ok) {
+          setAppliedCoupon(null);
+          toast.error(r.message || t("orgPos.invalidPromo"));
+          return;
+        }
+        setAppliedCoupon({ code: r.code, zlava: r.discount, preSumu: subtotal });
+      })
+      .catch(() => {
+        if (!zrusene) setAppliedCoupon(null);
+      });
+    return () => {
+      zrusene = true;
+    };
+  }, [appliedCoupon, subtotal, eventId, checkCouponFn, t]);
 
   const addToCart = (t: Ticket) => {
     setCart((c) => {
@@ -208,11 +233,7 @@ function PosPage() {
         toast.error(result.message || t("orgPos.invalidPromo"));
         return;
       }
-      setAppliedCoupon({
-        code: result.code,
-        type: result.discount_type ?? "percent",
-        value: result.discount_value ?? 0,
-      });
+      setAppliedCoupon({ code: result.code, zlava: result.discount, preSumu: subtotal });
       setDiscountPct(0);
       toast.success(`${result.code}: −€${result.discount.toFixed(2)}`);
     } catch (e) {
@@ -326,12 +347,9 @@ function PosPage() {
   const logoutCashier = async () => {
     if (!activeSession) return;
     if (!confirm(t("orgPos.logoutConfirm"))) return;
-    try {
-      await closeSession.mutateAsync({ session_id: activeSession.id });
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("posx.shiftCloseFailed"));
-      return;
-    }
+    // Odhlásenie smenu NEZATVÁRA — predtým ju zavrelo bez uzávierky aj bez
+    // oprávnenia `close_register` a smena už uzávierku nedostala. Smena beží
+    // ďalej (po prihlásení sa pokladník vráti do nej) a zatvára ju uzávierka.
     setActiveSessionId(null);
     activate(null);
     setCart([]);
@@ -649,26 +667,26 @@ function PosPage() {
               icon={<Banknote className="size-5" />}
               label={t("orgPos.payCash")}
               onClick={() => checkout("cash")}
-              disabled={processing || cart.length === 0}
+              disabled={processing || cart.length === 0 || (!!appliedCoupon && !kuponAktualny)}
             />
             <PayBtn
               icon={<CreditCard className="size-5" />}
               label={t("orgPos.payCardExternal")}
               onClick={() => checkout("card")}
-              disabled={processing || cart.length === 0}
+              disabled={processing || cart.length === 0 || (!!appliedCoupon && !kuponAktualny)}
               primary
             />
             <PayBtn
               icon={<Building2 className="size-5" />}
               label={t("orgPos.payTransfer")}
               onClick={() => checkout("transfer")}
-              disabled={processing || cart.length === 0}
+              disabled={processing || cart.length === 0 || (!!appliedCoupon && !kuponAktualny)}
             />
             <PayBtn
               icon={<Gift className="size-5" />}
               label={t("orgPos.payGuestlist")}
               onClick={() => checkout("free")}
-              disabled={processing || cart.length === 0}
+              disabled={processing || cart.length === 0 || (!!appliedCoupon && !kuponAktualny)}
             />
           </div>
         </Card>

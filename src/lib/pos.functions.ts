@@ -3,6 +3,7 @@
 // Predaj na mieste vytvára tie isté `orders` / `order_items` / `tickets` ako
 // web — líši sa len `channel = 'pos'` a spôsobom platby. Vďaka tomu funguje
 // skener, kapacita, štatistiky aj vyúčtovanie organizátorovi bez ďalšej vetvy.
+import { zapisZapornuPlatbu } from "./zaporna-platba.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import crypto from "crypto";
@@ -120,7 +121,7 @@ async function resolveOrganizer(userId: string, requested?: string | null): Prom
 async function loadSession(sessionId: string, organizerId: string) {
   const { data } = await supabaseAdmin
     .from("pos_sessions")
-    .select("id, organizer_id, cashier_id, status")
+    .select("id, organizer_id, cashier_id, status, opened_at")
     .eq("id", sessionId)
     .maybeSingle();
   if (!data) throw new Error("Smena sa nenašla");
@@ -424,11 +425,15 @@ export const closePosSession = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: session } = await supabaseAdmin
       .from("pos_sessions")
-      .select("id, organizer_id, status")
+      .select("id, organizer_id, status, cashier_id")
       .eq("id", data.session_id)
       .maybeSingle();
     if (!session) throw new Error("Smena sa nenašla");
     await resolveOrganizer(context.userId, session.organizer_id);
+    if (session.status !== "open") throw new Error("Smena je už uzavretá.");
+    // Zavretie smeny bez uzávierky je to isté oprávnenie ako uzávierka —
+    // predtým ho ktokoľvek obišiel tlačidlom „Odhlásiť".
+    await assertPermission(session.cashier_id, "close_register");
 
     const { error } = await supabaseAdmin
       .from("pos_sessions")
@@ -438,7 +443,8 @@ export const closePosSession = createServerFn({ method: "POST" })
         closing_cash: data.closing_cash ?? null,
         note: data.note ?? null,
       })
-      .eq("id", data.session_id);
+      .eq("id", data.session_id)
+      .eq("status", "open");
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -655,7 +661,9 @@ export const createPosSale = createServerFn({ method: "POST" })
     // vtedy, keď kupón zadaný nie je.
     let couponId: string | null = null;
     let couponDiscount = 0;
-    if (data.promo_code?.trim()) {
+    // Pri predaji zadarmo sa kupón neuplatňuje — zľava je celá suma a kupón by
+    // sa minul (a pri poukaze strhol zostatok) bez toho, aby niečo znížil.
+    if (data.promo_code?.trim() && data.payment_method !== "free") {
       const result = await checkCoupon({
         code: data.promo_code,
         eventId: data.event_id,
@@ -676,10 +684,6 @@ export const createPosSale = createServerFn({ method: "POST" })
           : Math.round(((subtotal * data.discount_pct) / 100) * 100) / 100;
     const total = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
 
-    const { data: receipt } = await supabaseAdmin.rpc("next_receipt_number", {
-      p_organizer_id: organizerId,
-    });
-
     const now = new Date().toISOString();
     const { data: order, error: orderErr } = await supabaseAdmin
       .from("orders")
@@ -690,7 +694,9 @@ export const createPosSale = createServerFn({ method: "POST" })
         payment_method: data.payment_method,
         cashier_id: session.cashier_id,
         pos_session_id: session.id,
-        receipt_number: receipt as string,
+        // Číslo dokladu sa pridelí až po úspešnej rezervácii kapacity a sedadiel,
+        // inak by každý neúspešný pokus nechal v rade dokladov medzeru.
+        receipt_number: null,
         discount_amount: discount,
         coupon_id: couponId,
         promo_code: couponId ? data.promo_code!.trim().toUpperCase() : null,
@@ -720,8 +726,22 @@ export const createPosSale = createServerFn({ method: "POST" })
         quantity: it.quantity,
       })),
     );
-    if (itemsErr) {
+    // Zruší rozpracovaný predaj: uvoľní sedadlá, zmaže položky aj objednávku
+    // a vráti kupón. Používa ju každá chybová vetva po zápise objednávky —
+    // predtým chyba pri vstupenkách nechala zaplatenú objednávku bez vstupeniek.
+    const zrusPredaj = async () => {
+      await supabaseAdmin.from("tickets").delete().eq("order_id", order.id);
+      await supabaseAdmin
+        .from("seat_inventory")
+        .update({ status: "available", reserved_until: null, order_id: null })
+        .eq("order_id", order.id);
+      await supabaseAdmin.from("order_items").delete().eq("order_id", order.id);
+      await supabaseAdmin.from("orders").delete().eq("id", order.id);
       if (couponId) await releaseCoupon(couponId, discount);
+    };
+
+    if (itemsErr) {
+      await zrusPredaj();
       throw new Error(itemsErr.message);
     }
 
@@ -731,9 +751,7 @@ export const createPosSale = createServerFn({ method: "POST" })
       p_order_id: order.id,
     });
     if (capErr) {
-      await supabaseAdmin.from("order_items").delete().eq("order_id", order.id);
-      await supabaseAdmin.from("orders").delete().eq("id", order.id);
-      if (couponId) await releaseCoupon(couponId, discount);
+      await zrusPredaj();
       const zostava = capErr.message?.match(/CAPACITY_EXCEEDED:(\d+)/)?.[1];
       throw new Error(
         zostava && Number(zostava) > 0 ? `K dispozícii je už len ${zostava} ks.` : "Vypredané.",
@@ -759,19 +777,39 @@ export const createPosSale = createServerFn({ method: "POST" })
       // Rovnako ako na webe: po rezervácii zahodíme zapamätanú mapu sedadiel.
       zabudni(`dostupnost:${eventDate.id}`);
       if (seatErr) {
-        await supabaseAdmin.from("order_items").delete().eq("order_id", order.id);
-        await supabaseAdmin.from("orders").delete().eq("id", order.id);
-        if (couponId) await releaseCoupon(couponId, discount);
+        await zrusPredaj();
         throw new Error(
           seatErr.message?.includes("SEATS_TAKEN")
             ? "Niektoré sedadlá si medzitým vzal iný kupujúci."
             : seatErr.message,
         );
       }
-      await supabaseAdmin
+      // Bez kontroly by sa po minúte uplynula rezervácia a sedadlo by sa dalo
+      // predať druhýkrát.
+      const { error: soldErr } = await supabaseAdmin
         .from("seat_inventory")
         .update({ status: "sold", reserved_until: null })
         .eq("order_id", order.id);
+      if (soldErr) {
+        await zrusPredaj();
+        throw new Error(soldErr.message);
+      }
+    }
+
+    const { data: receipt, error: receiptErr } = await supabaseAdmin.rpc("next_receipt_number", {
+      p_organizer_id: organizerId,
+    });
+    if (receiptErr || !receipt) {
+      await zrusPredaj();
+      throw new Error(receiptErr?.message || "Číslo dokladu sa nepodarilo prideliť");
+    }
+    const { error: receiptSetErr } = await supabaseAdmin
+      .from("orders")
+      .update({ receipt_number: receipt as string })
+      .eq("id", order.id);
+    if (receiptSetErr) {
+      await zrusPredaj();
+      throw new Error(receiptSetErr.message);
     }
 
     // Vstupenky sa vydávajú hneď — zákazník odchádza s papierom v ruke.
@@ -791,7 +829,10 @@ export const createPosSale = createServerFn({ method: "POST" })
       }),
     );
     const { error: ticketErr } = await supabaseAdmin.from("tickets").insert(tickets);
-    if (ticketErr) throw new Error(ticketErr.message);
+    if (ticketErr) {
+      await zrusPredaj();
+      throw new Error(ticketErr.message);
+    }
 
     // Evidencia dokladu pre eKasu. Odosielanie na finančnú správu je stále
     // simulácia — `fiscal_code` (OKP/UID) ostáva prázdny a nikde sa netvárime,
@@ -876,7 +917,10 @@ export const voidPosSale = createServerFn({ method: "POST" })
     }
 
     const now = new Date().toISOString();
-    // Podmienený prechod — dve súbežné storná nezapíšu záporný riadok dvakrát.
+
+    // Podmienený prechod — dve súbežné storná ho nevyhrajú obe. Počas refundu
+    // z administrácie (zámok `refund_lock_at`) sa storno nespustí, inak by sa
+    // dalo vrátiť viac, než sa zaplatilo.
     const { data: prepnute, error: chybaStorna } = await supabaseAdmin
       .from("orders")
       .update({
@@ -889,31 +933,56 @@ export const voidPosSale = createServerFn({ method: "POST" })
       })
       .eq("id", order.id)
       .eq("status", "paid")
+      .or(
+        `refund_lock_at.is.null,refund_lock_at.lt.${new Date(Date.now() - 10 * 60_000).toISOString()}`,
+      )
       .select("id");
     if (chybaStorna) throw new Error(chybaStorna.message);
-    if (!prepnute || prepnute.length === 0) throw new Error("Predaj už bol stornovaný.");
+    if (!prepnute || prepnute.length === 0) {
+      throw new Error("Predaj už bol stornovaný alebo sa práve vracajú peniaze.");
+    }
 
-    // Záporný riadok v `payments` — vyúčtovanie odpočítava refundácie podľa
-    // dátumu zo záporných platieb. Bez neho by sa stornovaný predaj z pokladne
-    // organizátorovi vyplatil.
+    // Záporný riadok v `payments` — vyúčtovanie odpočítava refundácie zo
+    // záporných platieb. Predtým sa chyba zápisu len zalogovala; objednávka
+    // už bola stornovaná, druhé storno neprešlo a predaj sa organizátorovi
+    // vyplatil. Teraz sa pri chybe storno vráti späť a dá sa zopakovať.
+    // `session_id` hovorí, z ktorej zásuvky peniaze odišli — uzávierka tej
+    // smeny ich odpočíta, aj keď sa predaj urobil v inej smene.
     const vratit = Number(order.total_amount) - Number(order.refunded_amount || 0);
     if (vratit > 0) {
-      const { error: chybaPlatby } = await supabaseAdmin.from("payments").insert({
-        order_id: order.id,
-        provider: "pos",
-        provider_payment_id: `storno:${order.id}`,
-        amount: -Math.abs(vratit),
-        currency: order.currency || "EUR",
-        status: "refunded",
-        raw_response: {
-          zdroj: "pokladna_storno",
-          sposob: order.payment_method,
-          dovod: data.reason,
-        },
-      });
-      if (chybaPlatby)
-        console.error("[POS] Záporná platba storna sa nezapísala", order.id, chybaPlatby);
+      try {
+        await zapisZapornuPlatbu({
+          orderId: order.id,
+          amount: vratit,
+          provider: "pos",
+          kluc: `storno:${order.id}`,
+          currency: order.currency || "EUR",
+          raw: {
+            zdroj: "pokladna_storno",
+            sposob: order.payment_method,
+            dovod: data.reason,
+            session_id: session.id,
+          },
+        });
+      } catch (e) {
+        await supabaseAdmin
+          .from("orders")
+          .update({
+            status: "paid",
+            void_reason: null,
+            refunded_at: null,
+            refunded_amount: Number(order.refunded_amount || 0),
+            refund_reason: null,
+            refunded_by: null,
+          })
+          .eq("id", order.id)
+          .eq("status", "refunded");
+        throw new Error(
+          `Storno sa nepodarilo zapísať, predaj ostáva platný: ${e instanceof Error ? e.message : String(e)}`,
+        );
+      }
     }
+
     await supabaseAdmin
       .from("tickets")
       .update({ refunded_at: now })
@@ -1092,7 +1161,13 @@ async function computeTotals(
   );
   const eventIds = events.map((e) => e.id);
 
-  type R = { id: string; payment_method: string | null; status: string; total_amount: number };
+  type R = {
+    id: string;
+    payment_method: string | null;
+    status: string;
+    total_amount: number;
+    refunded_amount: number | null;
+  };
   // Organizátor bez podujatí nemá žiadnu tržbu — predtým sa filter vynechal
   // a do uzávierky mu spadla pokladňa celej platformy.
   const orders: R[] =
@@ -1101,7 +1176,7 @@ async function computeTotals(
       : await vsetkyPreHodnoty<R, string>(eventIds, (davka, od, d) => {
           let q = supabaseAdmin
             .from("orders")
-            .select("id, payment_method, status, total_amount")
+            .select("id, payment_method, status, total_amount, refunded_amount")
             .eq("channel", "pos")
             .gte("created_at", from)
             .lte("created_at", to)
@@ -1112,12 +1187,53 @@ async function computeTotals(
 
   const paid = (orders || []).filter((o) => o.status === "paid");
   const voided = (orders || []).filter((o) => o.status === "refunded");
+  // Čiastočne vrátená objednávka ostáva `paid` — do tržby ide len to, čo ostalo.
+  const ostava = (o: R) => Number(o.total_amount || 0) - Number(o.refunded_amount || 0);
   const sum = (method: string) =>
     Math.round(
-      paid
-        .filter((o) => o.payment_method === method)
-        .reduce((s, o) => s + Number(o.total_amount || 0), 0) * 100,
+      paid.filter((o) => o.payment_method === method).reduce((s, o) => s + ostava(o), 0) * 100,
     ) / 100;
+
+  // Storná urobené v tomto období (a v tejto smene) na predaj z INÉHO obdobia
+  // alebo inej smeny. Peniaze odišli z tejto zásuvky, hoci predaj patrí
+  // inej uzávierke — predtým ich nevidela žiadna. Storno predaja z tohto
+  // rozsahu je už vyššie (objednávka je `refunded`, nie je v tržbe).
+  const vRozsahu = new Set((orders || []).map((o) => o.id));
+  let stornaQ = supabaseAdmin
+    .from("payments")
+    .select("order_id, amount, raw_response")
+    .eq("provider", "pos")
+    .lt("amount", 0)
+    .like("provider_payment_id", "storno:%")
+    .gte("created_at", from)
+    .lte("created_at", to);
+  if (sessionId) stornaQ = stornaQ.eq("raw_response->>session_id", sessionId);
+  const { data: storna, error: chybaStorien } = await stornaQ.limit(1000);
+  if (chybaStorien) throw new Error(chybaStorien.message);
+  const cudzieStorna = (storna || []).filter((p) => p.order_id && !vRozsahu.has(p.order_id));
+  // Smena patrí organizátorovi sama osebe. Bez smeny (uzávierka dňa) treba
+  // overiť, že storno patrí predaju na jeho podujatie.
+  let cudzie = cudzieStorna;
+  if (!sessionId && cudzieStorna.length > 0) {
+    const ids = [...new Set(cudzieStorna.map((p) => p.order_id as string))];
+    const { data: vlastne } = await supabaseAdmin
+      .from("orders")
+      .select("id")
+      .in("id", ids)
+      .in("event_id", eventIds.length > 0 ? eventIds : ["00000000-0000-0000-0000-000000000000"]);
+    const moje = new Set((vlastne || []).map((o) => o.id));
+    cudzie = cudzieStorna.filter((p) => moje.has(p.order_id as string));
+  }
+  const sposob = (p: { raw_response: unknown }) =>
+    (p.raw_response as { sposob?: string } | null)?.sposob ?? null;
+  const vratenaHotovost =
+    Math.round(
+      cudzie
+        .filter((p) => sposob(p) === "cash")
+        .reduce((s, p) => s + Math.abs(Number(p.amount || 0)), 0) * 100,
+    ) / 100;
+  const cudzieSpolu =
+    Math.round(cudzie.reduce((s, p) => s + Math.abs(Number(p.amount || 0)), 0) * 100) / 100;
 
   let ticketsCount = 0;
   for (let i = 0; i < paid.length; i += 100) {
@@ -1142,7 +1258,10 @@ async function computeTotals(
     openingCash = Number(session?.opening_cash || 0);
   }
 
-  const cash = sum("cash");
+  // Hotovosť = hotovostné tržby mínus hotovosť vrátená pri storne predaja
+  // z inej smeny. Doklad uzávierky počíta očakávanú hotovosť ako počiatočná
+  // + `cash_total`, takže odpočet musí byť priamo tu.
+  const cash = Math.round((sum("cash") - vratenaHotovost) * 100) / 100;
   return {
     orders_count: paid.length,
     tickets_count: ticketsCount,
@@ -1150,10 +1269,12 @@ async function computeTotals(
     card_total: sum("card"),
     transfer_total: sum("transfer"),
     free_total: sum("free"),
-    gross_total: Math.round(paid.reduce((s, o) => s + Number(o.total_amount || 0), 0) * 100) / 100,
-    voided_count: voided.length,
+    gross_total: Math.round(paid.reduce((s, o) => s + ostava(o), 0) * 100) / 100,
+    voided_count: voided.length + cudzie.length,
     voided_total:
-      Math.round(voided.reduce((s, o) => s + Number(o.total_amount || 0), 0) * 100) / 100,
+      Math.round(
+        (voided.reduce((s, o) => s + Number(o.total_amount || 0), 0) + cudzieSpolu) * 100,
+      ) / 100,
     opening_cash: openingCash,
     // V zásuvke má byť počiatočná hotovosť plus hotovostné tržby.
     expected_cash: Math.round((openingCash + cash) * 100) / 100,
@@ -1178,13 +1299,34 @@ function rangeOrToday(from?: string, to?: string) {
   return { start, end };
 }
 
+/**
+ * Obdobie uzávierky. Uzávierka smeny začína otvorením smeny, nie dnešnou
+ * polnocou — smena od 18:00 uzatvorená o 00:30 by inak stratila celý večer
+ * a hotovosť v zásuvke by sa javila ako prebytok.
+ */
+async function rozsahUzavierky(
+  data: { session_id?: string; from?: string; to?: string },
+  organizerId: string,
+) {
+  if (data.session_id && !data.from) {
+    const { data: smena } = await supabaseAdmin
+      .from("pos_sessions")
+      .select("organizer_id, opened_at")
+      .eq("id", data.session_id)
+      .maybeSingle();
+    if (!smena || smena.organizer_id !== organizerId) throw new Error("Smena sa nenašla");
+    return rangeOrToday(new Date(smena.opened_at).toISOString(), data.to);
+  }
+  return rangeOrToday(data.from, data.to);
+}
+
 /** Náhľad uzávierky — čísla ešte nie sú zmrazené. */
 export const previewPosClosing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => ClosingRange.parse(input ?? {}))
   .handler(async ({ data, context }): Promise<PosClosingTotals> => {
     const organizerId = await resolveOrganizer(context.userId, data.organizer_id);
-    const { start, end } = rangeOrToday(data.from, data.to);
+    const { start, end } = await rozsahUzavierky(data, organizerId);
     return computeTotals(organizerId, data.session_id, start, end);
   });
 
@@ -1205,7 +1347,7 @@ export const createPosClosing = createServerFn({ method: "POST" })
   .inputValidator((input) => ClosingSchema.parse(input))
   .handler(async ({ data, context }) => {
     const organizerId = await resolveOrganizer(context.userId, data.organizer_id);
-    const { start, end } = rangeOrToday(data.from, data.to);
+    const { start, end } = await rozsahUzavierky(data, organizerId);
 
     let cashierId: string | null = null;
     if (data.session_id) {
