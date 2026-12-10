@@ -87,6 +87,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "eticketo.eu" },
+      // Overenie firemného profilu eticketo v ChatGPT (požiadavka 10. 12. 2026).
+      // Len overovací kód, nič nenačítava. Nemazať, kým je profil overený.
+      {
+        name: "business-profile-verification",
+        content: "UeFMMTYMqd36SPyirGq1gCpJxQ9-GXl4EpmA6oI_SOI",
+      },
       {
         name: "description",
         content:

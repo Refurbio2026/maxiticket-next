@@ -23,7 +23,29 @@ async function handler() {
 
   // `/account` ani `/checkout` sem nepatria — sú za prihlásením a robots.txt
   // ich zakazuje; mať ich v mape by si protirečilo.
-  const staticke = ["", "/events", "/support"];
+  const staticke = [
+    "",
+    "/events",
+    "/artists",
+    "/support",
+    "/contact",
+    "/doprava-a-platba",
+    "/partners",
+  ];
+  // Obchodné podmienky a ďalšie obsahové stránky — len publikované,
+  // nepublikovaná sa navonok tvári, že neexistuje.
+  const { data: stranky } = await supabaseAdmin
+    .from("site_pages")
+    .select("slug, updated_at")
+    .eq("published", true)
+    .limit(500);
+  // Verejné profily organizátorov (/o/<subdoména>) — tie isté, ktoré vie
+  // zobraziť stránka profilu.
+  const { data: organizatori } = await supabaseAdmin
+    .from("public_organizers")
+    .select("subdomain")
+    .not("subdomain", "is", null)
+    .limit(2000);
   const { data: podujatia } = await supabaseAdmin
     .from("events")
     .select("id, updated_at")
@@ -44,6 +66,18 @@ async function handler() {
     ...staticke.map(
       (cesta) => `  <url><loc>${xml(origin + cesta)}</loc><changefreq>daily</changefreq></url>`,
     ),
+    ...(stranky || []).map(
+      (p) =>
+        `  <url><loc>${xml(`${origin}/p/${p.slug}`)}</loc>` +
+        `<lastmod>${new Date(p.updated_at).toISOString().slice(0, 10)}</lastmod>` +
+        `<changefreq>monthly</changefreq></url>`,
+    ),
+    ...(organizatori || [])
+      .filter((o) => o.subdomain)
+      .map(
+        (o) =>
+          `  <url><loc>${xml(`${origin}/o/${o.subdomain}`)}</loc><changefreq>weekly</changefreq></url>`,
+      ),
     ...(serie || []).map(
       (g) =>
         `  <url><loc>${xml(`${origin}/seria/${g.slug}`)}</loc>` +
