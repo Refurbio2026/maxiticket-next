@@ -49,7 +49,8 @@ export const najdiFirmu = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<VysledokHladania> => {
     // Perimeter dnes zlieva IP, takže bez použiteľnej adresy spoločný strop.
     const kluc = ipBucket("firmy:ip:");
-    await limituj(kluc ?? "firmy:spolocne", kluc ? 60 : 600, 3600);
+    // Spoločný strop je štedrý — vyhľadanie firmy je súčasť nákupu na firmu.
+    await limituj(kluc ?? "firmy:spolocne", kluc ? 60 : 6000, 3600);
     await pripravPristupy();
 
     const druh = druhDotazu(data.dotaz);

@@ -321,7 +321,10 @@ export const previewCoupon = createServerFn({ method: "POST" })
     const kluceIp = ipBucket("coupon:ip:");
     const { data: allowed, error: limitErr } = await supabaseAdmin.rpc("hit_rate_limit", {
       p_bucket: kluceIp ?? "coupon:spolocne",
-      p_limit: kluceIp ? 30 : 600,
+      // Spoločný strop (brána skrýva IP, pozri `ipBucket`) je štedrý, aby ho
+      // ani nával pri spustení predaja s kupónom nevyčerpal; proti hádaniu
+      // kódov skriptom stačí.
+      p_limit: kluceIp ? 30 : 6000,
       p_window_seconds: 600,
     });
     if (limitErr) {
