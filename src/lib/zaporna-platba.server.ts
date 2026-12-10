@@ -44,6 +44,6 @@ export async function zapisZapornuPlatbu(opts: {
     status: "refunded",
     raw_response: opts.raw ?? null,
   });
-  // 23505 = súbežné volanie ho práve zapísalo (unikátny index payments_zamer_key).
+  // 23505 = súbežné volanie ho práve zapísalo (unikátny index payments_zaporna_udalost_uq pre kľúče storno:/void:/chargeback:).
   if (error && error.code !== "23505") throw new Error(error.message);
 }

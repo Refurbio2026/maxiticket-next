@@ -284,7 +284,9 @@ export async function dokonciZPrevodu(
       status: "paid",
       raw_response: { zdroj: "bankovy_vypis", booked_at: tx.booked_at } as unknown as Json,
     },
-    { onConflict: "order_id,provider,provider_payment_id", ignoreDuplicates: false },
+    // zamer_kluc = provider_payment_id pre nezáporné riadky (generovaný stĺpec,
+    // index payments_zamer_kluc_uq). Záporné riadky refundov ho nemajú.
+    { onConflict: "order_id,provider,zamer_kluc", ignoreDuplicates: false },
   );
 
   const { data: vyhral, error } = await supabaseAdmin.rpc("claim_order_paid", {

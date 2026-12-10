@@ -503,6 +503,7 @@ export type Database = {
           order_id: string;
           provider: Database["public"]["Enums"]["payment_provider"];
           provider_payment_id: string | null;
+          zamer_kluc: string | null;
           raw_response: Json | null;
           status: Database["public"]["Enums"]["payment_status"];
           updated_at: string;
@@ -515,6 +516,7 @@ export type Database = {
           order_id: string;
           provider?: Database["public"]["Enums"]["payment_provider"];
           provider_payment_id?: string | null;
+          zamer_kluc?: never;
           raw_response?: Json | null;
           status?: Database["public"]["Enums"]["payment_status"];
           updated_at?: string;
@@ -527,6 +529,7 @@ export type Database = {
           order_id?: string;
           provider?: Database["public"]["Enums"]["payment_provider"];
           provider_payment_id?: string | null;
+          zamer_kluc?: never;
           raw_response?: Json | null;
           status?: Database["public"]["Enums"]["payment_status"];
           updated_at?: string;
