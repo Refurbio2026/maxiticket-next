@@ -129,9 +129,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      // Bez ikony si prehliadač pýta /favicon.ico a dostane 404 na každom načítaní.
+      // SVG pre prehliadače, PNG pre Google a ostatné služby (Google chce ikonu
+      // s rozmerom násobku 48 px, SVG nečíta každý). `/favicon.ico` existuje
+      // tiež — roboty si ho pýtajú naslepo a 404 znamenalo „bez loga".
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "apple-touch-icon", href: "/favicon.svg" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/ikona-192.png" },
+      { rel: "icon", type: "image/png", sizes: "512x512", href: "/ikona-512.png" },
+      // iOS SVG ikonu nevie, na plochu aj do náhľadov chce PNG 180×180.
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+    ],
+    scripts: [
+      {
+        // Údaje o firme pre Google a ďalšie služby — odtiaľto si berú logo
+        // do výsledkov vyhľadávania a firemného profilu.
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "eticketo.eu",
+          url: "https://eticketo.eu/",
+          logo: "https://eticketo.eu/ikona-512.png",
+        }),
+      },
     ],
   }),
   shellComponent: RootShell,
