@@ -93,6 +93,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "business-profile-verification",
         content: "UeFMMTYMqd36SPyirGq1gCpJxQ9-GXl4EpmA6oI_SOI",
       },
+      // Overenie vlastníctva domény v Impact (affiliate, 10. 12. 2026). Impact
+      // chce atribút `value`, nie `content`. Nemazať, kým je účet overený.
+      { name: "impact-site-verification", value: "d8383946-fb03-4273-bd2d-22f24e346aab" },
       {
         name: "description",
         content:
