@@ -1,6 +1,6 @@
-// AWIN — produktové feedy (datafeed) obchodníkov, ktorí predávajú vstupenky.
-// Jeden adaptér pre Eventim aj ticket.io; líšia sa len id obchodníka (MID)
-// a feedov.
+// AWIN — jeden generický adaptér pre všetkých merchantov siete AWIN.
+// Merchant sa pridáva len konfiguráciou `AWIN_MERCHANTS`, nie kódom; v DB je
+// provider `awin:<slug>` (napr. `awin:eventim_de`), na webe jeho `label`.
 //
 // Feed je gzip CSV so stovkami MB. Sťahuje sa a parsuje prúdom
 // (fetch → DecompressionStream → TextDecoderStream → csvZaznamy), do pamäte sa
@@ -8,18 +8,23 @@
 //
 // POZOR — mapovanie stĺpcov je odhad. Štandardné stĺpce AWIN (aw_product_id,
 // product_name, aw_deep_link, merchant_deep_link, search_price, currency, …)
-// sú zdokumentované, ale dátum, mesto a miesto konania nesie každý obchodník
-// v inom stĺpci (často custom_1…custom_9). Kým nemáme schválený účet, nevieme
-// to overiť — preto sa dá mapovanie prebiť `AWIN_FIELD_MAP` (JSON) a záznam
-// bez rozpoznaného dátumu sa preskočí (bez dátumu ho nevieme ukázať).
+// sú zdokumentované, ale dátum, mesto a miesto konania nesie každý merchant
+// v inom stĺpci (často custom_1…custom_9). Preto má každý merchant vlastné
+// `fields` v konfigurácii; záznam bez povinného poľa sa preskočí a zaloguje.
 
 import { csvZaznamy } from "./csv-stream.ts";
-import type { Env, ExternalProvider, FetchParams, NormalizedEvent } from "./types.ts";
-import { cislo, cistyText, envList, envStr, httpUrl, kodKrajiny, orezRaw } from "./util.ts";
+import type {
+  Env,
+  ExternalProvider,
+  FetchParams,
+  NormalizedEvent,
+  NormalizedExperience,
+} from "./types.ts";
+import { cislo, cistyText, envStr, httpUrl, kodKrajiny, orezRaw } from "./util.ts";
 
 const FEED_BASE = "https://productdata.awin.com/datafeed";
 
-type Pole =
+export type Pole =
   | "external_id"
   | "title"
   | "description"
@@ -36,10 +41,12 @@ type Pole =
   | "deep_link"
   | "merchant_deep_link"
   | "lat"
-  | "lng";
+  | "lng"
+  | "in_stock"
+  | "rating";
 
 /** Kandidáti na stĺpec pre každé pole — prvý neprázdny vyhráva. */
-const KANDIDATI: Record<Pole, string[]> = {
+export const KANDIDATI: Record<Pole, string[]> = {
   external_id: ["aw_product_id", "merchant_product_id", "product_id"],
   title: ["product_name", "event_name", "title"],
   description: ["description", "product_short_description", "promotional_text"],
@@ -57,6 +64,8 @@ const KANDIDATI: Record<Pole, string[]> = {
   merchant_deep_link: ["merchant_deep_link", "deep_link"],
   lat: ["latitude", "lat"],
   lng: ["longitude", "lng", "lon"],
+  in_stock: ["in_stock", "stock_status", "is_for_sale"],
+  rating: ["average_rating", "rating", "product_rating"],
 };
 
 /** Raw si nechá len tieto stĺpce (ak sú vyplnené) — na ladenie mapovania. */
@@ -68,6 +77,7 @@ const RAW_KLUCE = [
   "merchant_category",
   "category_name",
   "last_updated",
+  "in_stock",
   "custom_1",
   "custom_2",
   "custom_3",
@@ -75,12 +85,93 @@ const RAW_KLUCE = [
   "custom_5",
 ];
 
-type Konfig = {
-  id: "eventim" | "ticketio";
+export type AwinMerchant = {
+  /** Malými písmenami, číslice a `_` — z neho je provider `awin:<slug>`. */
+  slug: string;
+  /** Merchant ID v AWIN (awinmid). */
+  mid: string;
+  /** Feedy; prázdne = nájdu sa v zozname feedov podľa `mid`. */
+  feedIds: string[];
   label: string;
-  /** Prefix premenných: EVENTIM_AWIN_*, TICKETIO_AWIN_*. */
-  prefix: "EVENTIM" | "TICKETIO";
+  /** `events` (default) → external_events, `experiences` → external_experiences. */
+  kind: "events" | "experiences";
+  /** Mapovanie stĺpcov len pre tohto merchanta (pole → stĺpec). */
+  fields: Partial<Record<Pole, string>>;
+  /** Zóna časov bez posunu vo feede (default AWIN_FEED_TIMEZONE / Europe/Berlin). */
+  timezone?: string;
 };
+
+const SLUG = /^[a-z0-9_]{1,40}$/;
+
+/**
+ * `AWIN_MERCHANTS` — JSON pole objektov, alebo CSV `slug:mid:feedId:label[:kind]`
+ * oddelené čiarkou či novým riadkom (viac feedov v jednom: `123|456`, prázdne =
+ * dohľadať podľa mid). Chybná položka sa preskočí s chybou v `chyby` —
+ * nesmie zhodiť sync ani build.
+ */
+export function parsujMerchantov(env: Env): { merchanti: AwinMerchant[]; chyby: string[] } {
+  const s = envStr(env, "AWIN_MERCHANTS");
+  const merchanti: AwinMerchant[] = [];
+  const chyby: string[] = [];
+  if (!s) return { merchanti, chyby };
+
+  const pridaj = (m: Partial<AwinMerchant> & { feedIds?: unknown }, popis: string) => {
+    const slug = String(m.slug ?? "")
+      .trim()
+      .toLowerCase();
+    const mid = String(m.mid ?? "").trim();
+    if (!SLUG.test(slug)) return chyby.push(`${popis}: neplatný slug „${slug}"`);
+    if (!/^\d+$/.test(mid)) return chyby.push(`${popis}: neplatné merchant ID „${mid}"`);
+    if (merchanti.some((x) => x.slug === slug))
+      return chyby.push(`${popis}: duplicitný slug ${slug}`);
+    const feedIds = (Array.isArray(m.feedIds) ? m.feedIds : String(m.feedIds ?? "").split(/[|;]/))
+      .map((x) => String(x).trim())
+      .filter((x) => /^\d+$/.test(x));
+    const fields: Partial<Record<Pole, string>> = {};
+    for (const [k, v] of Object.entries(m.fields ?? {})) {
+      if (k in KANDIDATI && typeof v === "string" && v.trim())
+        fields[k as Pole] = v.trim().toLowerCase();
+    }
+    merchanti.push({
+      slug,
+      mid,
+      feedIds,
+      label: String(m.label ?? "").trim() || slug,
+      kind: m.kind === "experiences" ? "experiences" : "events",
+      fields,
+      timezone: typeof m.timezone === "string" ? m.timezone : undefined,
+    });
+  };
+
+  if (s.startsWith("[")) {
+    try {
+      const pole = JSON.parse(s) as Partial<AwinMerchant>[];
+      if (!Array.isArray(pole)) throw new Error("nie je pole");
+      pole.forEach((m, i) => pridaj(m ?? {}, `AWIN_MERCHANTS[${i}]`));
+    } catch (e) {
+      chyby.push(`AWIN_MERCHANTS nie je platný JSON: ${e instanceof Error ? e.message : e}`);
+    }
+    return { merchanti, chyby };
+  }
+
+  for (const polozka of s
+    .split(/[,\n]/)
+    .map((x) => x.trim())
+    .filter(Boolean)) {
+    const [slug, mid, feed, label, kind] = polozka.split(":").map((x) => x.trim());
+    pridaj(
+      {
+        slug,
+        mid,
+        feedIds: feed as unknown as string[],
+        label,
+        kind: kind as AwinMerchant["kind"],
+      },
+      polozka,
+    );
+  }
+  return { merchanti, chyby };
+}
 
 /** Miestny čas „bez zóny" v danej IANA zóne → UTC. */
 export function lokalnyNaUtc(
@@ -124,17 +215,31 @@ export function parsujDatum(v: string | undefined, zona: string): Date | null {
   return null;
 }
 
-export class AwinProvider implements ExternalProvider {
-  readonly id: "eventim" | "ticketio";
-  readonly label: string;
-  private env: Env;
-  private prefix: string;
+/** `in_stock` = 0 / „out of stock" / „sold out" → vypredané. */
+function vypredane(v: string | undefined): boolean {
+  if (v === undefined) return false;
+  const t = v.trim().toLowerCase();
+  return t === "0" || t === "false" || t === "no" || /out of stock|sold ?out|ausverkauft/.test(t);
+}
 
-  constructor(env: Env, k: Konfig) {
+/** AWIN clickref: písmená a číslice, najviac 50 znakov. */
+function clickref(clickId: string): string {
+  return clickId.replace(/[^A-Za-z0-9]/g, "").slice(0, 50);
+}
+
+export class AwinMerchantProvider implements ExternalProvider {
+  readonly id: `awin:${string}`;
+  readonly label: string;
+  readonly kind: "events" | "experiences";
+  readonly merchant: AwinMerchant;
+  private env: Env;
+
+  constructor(env: Env, merchant: AwinMerchant) {
     this.env = env;
-    this.id = k.id;
-    this.label = k.label;
-    this.prefix = k.prefix;
+    this.merchant = merchant;
+    this.id = `awin:${merchant.slug}`;
+    this.label = merchant.label;
+    this.kind = merchant.kind;
   }
 
   private publisher() {
@@ -143,70 +248,64 @@ export class AwinProvider implements ExternalProvider {
   private apiKey() {
     return envStr(this.env, "AWIN_FEED_API_KEY");
   }
-  private mid() {
-    return envStr(this.env, `${this.prefix}_AWIN_MID`);
-  }
-  private feedIds() {
-    return envList(this.env, `${this.prefix}_AWIN_FEED_IDS`).filter((x) => /^\d+$/.test(x));
-  }
 
+  /** Na odkazy stačí publisher ID; na import aj kľúč k feedom. */
   isEnabled(): boolean {
-    return !!(this.publisher() && this.apiKey() && (this.feedIds().length || this.mid()));
+    return !!this.publisher();
   }
 
-  /**
-   * Deeplink AWIN: cread.php s id obchodníka a publishera, cieľ v `ued`.
-   * Bez MID sa nedá zložiť — vtedy sa odkaz vráti bez zmeny (a do DB sa
-   * taký záznam nedostane, pozri `fetchEvents`).
-   */
-  buildAffiliateUrl(rawUrl: string, mid = this.mid()): string {
+  canImport(): boolean {
+    return !!(this.publisher() && this.apiKey());
+  }
+
+  /** Deeplink AWIN: cread.php s id merchanta a publishera, cieľ v `ued`. */
+  buildAffiliateUrl(rawUrl: string, clickId?: string): string {
     const pub = this.publisher();
-    if (!pub || !mid) return rawUrl;
-    const q = new URLSearchParams({ awinmid: mid, awinaffid: pub, ued: rawUrl });
+    if (!pub) return rawUrl;
+    const q = new URLSearchParams({ awinmid: this.merchant.mid, awinaffid: pub });
+    if (clickId) q.set("clickref", clickref(clickId));
+    q.set("ued", rawUrl);
     return `https://www.awin1.com/cread.php?${q}`;
   }
 
-  /** Mapovanie stĺpcov: `AWIN_FIELD_MAP` / `<PREFIX>_AWIN_FIELD_MAP` prebíja kandidátov. */
-  private mapovanie(): Record<Pole, string[]> {
-    const out = { ...KANDIDATI };
-    for (const kluc of ["AWIN_FIELD_MAP", `${this.prefix}_AWIN_FIELD_MAP`]) {
-      const s = envStr(this.env, kluc);
-      if (!s) continue;
-      try {
-        const m = JSON.parse(s) as Record<string, string>;
-        for (const [pole, stlpec] of Object.entries(m)) {
-          if (pole in out && typeof stlpec === "string") {
-            out[pole as Pole] = [stlpec.toLowerCase(), ...out[pole as Pole]];
-          }
-        }
-      } catch {
-        throw new Error(`${kluc} nie je platný JSON`);
-      }
+  /** Clickref sa pridá len k odkazu AWIN (cread.php aj hotový aw_deep_link). */
+  withClickId(trackedUrl: string, clickId: string): string {
+    try {
+      const u = new URL(trackedUrl);
+      if (u.hostname !== "awin1.com" && !u.hostname.endsWith(".awin1.com")) return trackedUrl;
+      u.searchParams.set("clickref", clickref(clickId));
+      return u.toString();
+    } catch {
+      return trackedUrl;
     }
-    return out;
   }
 
-  /** Feedy obchodníka zo zoznamu AWIN (keď nie sú zadané priamo). */
+  /** Stĺpce pre pole: najprv mapovanie merchanta, potom kandidáti. */
+  private stlpce(p: Pole): string[] {
+    const vlastny = this.merchant.fields[p];
+    return vlastny ? [vlastny, ...KANDIDATI[p]] : KANDIDATI[p];
+  }
+
+  /** Feedy merchanta: zadané priamo, inak zo zoznamu AWIN podľa mid. */
   private async najdiFeedy(log?: FetchParams["log"]): Promise<string[]> {
-    const priame = this.feedIds();
-    if (priame.length) return priame;
+    if (this.merchant.feedIds.length) return this.merchant.feedIds;
     const r = await fetch(`${FEED_BASE}/list/apikey/${encodeURIComponent(this.apiKey()!)}`);
     if (!r.ok || !r.body) throw new Error(`AWIN zoznam feedov HTTP ${r.status}`);
     const ids: string[] = [];
     const text = r.body.pipeThrough(new TextDecoderStream());
     for await (const z of csvZaznamy(text as unknown as AsyncIterable<string>)) {
       const aktivny = !z["membership status"] || /active|joined/i.test(z["membership status"]);
-      if (z["advertiser id"] === this.mid() && aktivny && z["feed id"]) ids.push(z["feed id"]);
+      if (z["advertiser id"] === this.merchant.mid && aktivny && z["feed id"])
+        ids.push(z["feed id"]);
     }
-    log?.(`${this.label}: feedy obchodníka ${this.mid()} → ${ids.join(",") || "žiadne"}`);
+    log?.(`${this.label}: feedy merchanta ${this.merchant.mid} → ${ids.join(",") || "žiadne"}`);
     return ids;
   }
 
-  async fetchEvents(params: FetchParams): Promise<NormalizedEvent[]> {
-    if (!this.isEnabled()) return [];
+  /** Prúd záznamov feedu (alebo nič, keď merchant nemá feed). */
+  private async *zaznamy(params: FetchParams): AsyncGenerator<Record<string, string>> {
     const feedy = await this.najdiFeedy(params.log);
-    if (!feedy.length) return [];
-
+    if (!feedy.length) return;
     const stlpce = envStr(this.env, "AWIN_FEED_COLUMNS");
     const url =
       `${FEED_BASE}/download/apikey/${encodeURIComponent(this.apiKey()!)}` +
@@ -215,53 +314,85 @@ export class AwinProvider implements ExternalProvider {
       `/format/csv/delimiter/%2C/compression/gzip/adultcontent/1/`;
     const r = await fetch(url);
     if (!r.ok || !r.body) throw new Error(`${this.label}: AWIN feed HTTP ${r.status}`);
-
-    const zona = envStr(this.env, "AWIN_FEED_TIMEZONE") ?? "Europe/Berlin";
-    const map = this.mapovanie();
-    const nowIso = new Date().toISOString();
-    const out = new Map<string, NormalizedEvent>();
-    let precitane = 0;
-    let bezDatumu = 0;
-
     const text = r.body
       .pipeThrough(new DecompressionStream("gzip"))
       .pipeThrough(new TextDecoderStream());
-    for await (const z of csvZaznamy(text as unknown as AsyncIterable<string>)) {
+    yield* csvZaznamy(text as unknown as AsyncIterable<string>);
+  }
+
+  /** Spoločné polia oboch druhov: id, názov a sledovaný odkaz. */
+  private zaklad(ber: (p: Pole) => string | undefined, skip: (d: string) => void) {
+    const id = ber("external_id");
+    const title = ber("title");
+    if (!id) return (skip("chýba external_id"), null);
+    if (!title) return (skip("chýba title"), null);
+    const awDeep = httpUrl(ber("deep_link"));
+    const cielovy = httpUrl(ber("merchant_deep_link"));
+    // Hotový aw_deep_link berieme len vtedy, keď nesie náš publisher ID.
+    const url =
+      awDeep && awDeep.includes(`awinaffid=${this.publisher()}`)
+        ? awDeep
+        : cielovy
+          ? this.buildAffiliateUrl(cielovy)
+          : null;
+    if (!url) return (skip("chýba odkaz (aw_deep_link / merchant_deep_link)"), null);
+    return { id: id.slice(0, 200), title: title.slice(0, 300), url };
+  }
+
+  private citac(params: FetchParams) {
+    const dovody = new Map<string, number>();
+    return {
+      skip: (d: string) => {
+        dovody.set(d, (dovody.get(d) ?? 0) + 1);
+        params.preskoc?.(d);
+      },
+      vypis: (precitane: number, vysledok: number) => {
+        params.log?.(
+          `${this.label}: prečítaných ${precitane}, prijatých ${vysledok}`,
+          Object.fromEntries(dovody),
+        );
+        if (precitane > 0 && (dovody.get("chýba start_at") ?? 0) === precitane) {
+          params.log?.(
+            `${this.label}: žiadny záznam nemá rozpoznaný dátum — doplň merchantovi "fields":{"start_at":"<stĺpec>"} v AWIN_MERCHANTS`,
+          );
+        }
+      },
+    };
+  }
+
+  async fetchEvents(params: FetchParams): Promise<NormalizedEvent[]> {
+    if (this.kind !== "events" || !this.canImport()) return [];
+    const zona =
+      this.merchant.timezone ?? envStr(this.env, "AWIN_FEED_TIMEZONE") ?? "Europe/Berlin";
+    const nowIso = new Date().toISOString();
+    const out = new Map<string, NormalizedEvent>();
+    const c = this.citac(params);
+    let precitane = 0;
+
+    for await (const z of this.zaznamy(params)) {
       precitane++;
       const ber = (p: Pole) => {
-        for (const s of map[p]) if (z[s]?.trim()) return z[s].trim();
+        for (const s of this.stlpce(p)) if (z[s]?.trim()) return z[s].trim();
         return undefined;
       };
       const start = parsujDatum(ber("start_at"), zona);
       if (!start) {
-        bezDatumu++;
+        c.skip("chýba start_at");
         continue;
       }
-      if (start < params.from || start > params.to) continue;
-      const id = ber("external_id");
-      const title = ber("title");
-      if (!id || !title) continue;
-
-      // Merchant MID: z konfigurácie, inak zo záznamu (feed ho nesie).
-      const mid = this.mid() ?? z["merchant_id"];
-      const awDeep = httpUrl(ber("deep_link"));
-      const cielovy = httpUrl(ber("merchant_deep_link"));
-      // Hotový aw_deep_link berieme len vtedy, keď nesie náš publisher ID.
-      const url =
-        awDeep && awDeep.includes(`awinaffid=${this.publisher()}`)
-          ? awDeep
-          : cielovy && mid
-            ? this.buildAffiliateUrl(cielovy, mid)
-            : null;
-      if (!url) continue; // bez sledovaného odkazu nemá zmysel ho ukazovať
-
+      if (start < params.from || start > params.to) {
+        c.skip("mimo okna");
+        continue;
+      }
+      const zaklad = this.zaklad(ber, c.skip);
+      if (!zaklad) continue;
       const cena = cislo(ber("price"));
       const cenaMax = cislo(ber("price_max"));
       const koniec = parsujDatum(ber("end_at"), zona);
-      out.set(id, {
+      out.set(zaklad.id, {
         provider: this.id,
-        external_id: id.slice(0, 200),
-        title: title.slice(0, 300),
+        external_id: zaklad.id,
+        title: zaklad.title,
         description: cistyText(ber("description")),
         start_at: start.toISOString(),
         end_at: koniec && koniec > start ? koniec.toISOString() : null,
@@ -276,25 +407,61 @@ export class AwinProvider implements ExternalProvider {
         price_max: cenaMax !== null && cena !== null && cenaMax > cena ? cenaMax : cena,
         currency: ber("currency")?.slice(0, 3).toUpperCase() ?? null,
         category: ber("category")?.slice(0, 120) ?? null,
-        url,
+        sold_out: vypredane(ber("in_stock")),
+        url: zaklad.url,
         raw: orezRaw(z, RAW_KLUCE),
         updated_at: nowIso,
       });
       if (params.limit && out.size >= params.limit) break;
     }
-    params.log?.(
-      `${this.label}: prečítaných ${precitane}, bez rozpoznaného dátumu ${bezDatumu}, v okne ${out.size}`,
-    );
-    if (precitane > 0 && bezDatumu === precitane) {
-      params.log?.(
-        `${this.label}: žiadny záznam nemá rozpoznaný dátum — nastav AWIN_FIELD_MAP (napr. {"start_at":"custom_1"})`,
-      );
+    c.vypis(precitane, out.size);
+    return [...out.values()];
+  }
+
+  async fetchExperiences(params: FetchParams): Promise<NormalizedExperience[]> {
+    if (this.kind !== "experiences" || !this.canImport()) return [];
+    const nowIso = new Date().toISOString();
+    const out = new Map<string, NormalizedExperience>();
+    const c = this.citac(params);
+    let precitane = 0;
+    for await (const z of this.zaznamy(params)) {
+      precitane++;
+      const ber = (p: Pole) => {
+        for (const s of this.stlpce(p)) if (z[s]?.trim()) return z[s].trim();
+        return undefined;
+      };
+      const zaklad = this.zaklad(ber, c.skip);
+      if (!zaklad) continue;
+      const city = ber("city")?.slice(0, 120);
+      if (!city) {
+        c.skip("chýba city");
+        continue;
+      }
+      const rating = cislo(ber("rating"));
+      out.set(zaklad.id, {
+        provider: this.id,
+        external_id: zaklad.id,
+        title: zaklad.title,
+        description: cistyText(ber("description"), 1000),
+        city,
+        country_code: kodKrajiny(ber("country_code")),
+        image_url: httpUrl(ber("image_url")),
+        price_from: cislo(ber("price")),
+        currency: ber("currency")?.slice(0, 3).toUpperCase() ?? null,
+        rating: rating !== null && rating >= 0 && rating <= 5 ? rating : null,
+        url: zaklad.url,
+        raw: orezRaw(z, RAW_KLUCE),
+        updated_at: nowIso,
+      });
+      if (params.limit && out.size >= params.limit) break;
     }
+    c.vypis(precitane, out.size);
     return [...out.values()];
   }
 }
 
-export const eventimProvider = (env: Env) =>
-  new AwinProvider(env, { id: "eventim", label: "Eventim", prefix: "EVENTIM" });
-export const ticketioProvider = (env: Env) =>
-  new AwinProvider(env, { id: "ticketio", label: "ticket.io", prefix: "TICKETIO" });
+/** Všetci AWIN merchanti z konfigurácie ako provideri. */
+export function awinProvideri(env: Env): { provideri: AwinMerchantProvider[]; chyby: string[] } {
+  const { merchanti, chyby } = parsujMerchantov(env);
+  return { provideri: merchanti.map((m) => new AwinMerchantProvider(env, m)), chyby };
+}

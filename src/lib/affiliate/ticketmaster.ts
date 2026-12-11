@@ -112,6 +112,8 @@ export function normalizujTicketmaster(e: TmEvent, nowIso: string): NormalizedEv
     price_max: maxs.length ? Math.max(...maxs) : null,
     currency: ceny[0]?.currency ?? null,
     category: cls?.segment?.name && cls.segment.name !== "Undefined" ? cls.segment.name : null,
+    // `offsale` = predaj u Ticketmastera skončil (spravidla vypredané).
+    sold_out: e.dates?.status?.code === "offsale",
     url,
     raw: orezRaw(
       {
@@ -131,6 +133,7 @@ export function normalizujTicketmaster(e: TmEvent, nowIso: string): NormalizedEv
 export class TicketmasterProvider implements ExternalProvider {
   readonly id = "ticketmaster" as const;
   readonly label = "Ticketmaster";
+  readonly kind = "events" as const;
   private env: Env;
   private posledna = 0;
   private poziadavky = 0;
@@ -141,6 +144,18 @@ export class TicketmasterProvider implements ExternalProvider {
 
   isEnabled(): boolean {
     return !!envStr(this.env, "TICKETMASTER_API_KEY");
+  }
+
+  canImport(): boolean {
+    return this.isEnabled();
+  }
+
+  /**
+   * Odkaz Ticketmastera sa nemení ani o click_id: Impact sleduje cez API kľúč
+   * a cudzí parameter by mohol sledovanie rozbiť. Klik sa u nás zapíše aj tak.
+   */
+  withClickId(trackedUrl: string): string {
+    return trackedUrl;
   }
 
   buildAffiliateUrl(rawUrl: string): string {
