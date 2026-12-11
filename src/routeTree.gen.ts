@@ -93,6 +93,7 @@ import { Route as AdminSalesNotesRouteImport } from './routes/admin.sales.notes'
 import { Route as AdminSalesPaymentsRouteImport } from './routes/admin.sales.payments'
 import { Route as AdminSalesPostaRouteImport } from './routes/admin.sales.posta'
 import { Route as AdminSalesSalesRouteImport } from './routes/admin.sales.sales'
+import { Route as AdminSystemAffiliateRouteImport } from './routes/admin.system.affiliate'
 import { Route as AdminSystemEmailTemplatesRouteImport } from './routes/admin.system.email-templates'
 import { Route as AdminSystemHealthRouteImport } from './routes/admin.system.health'
 import { Route as AdminSystemPaymentsRouteImport } from './routes/admin.system.payments'
@@ -561,6 +562,11 @@ const AdminSalesSalesRoute = AdminSalesSalesRouteImport.update({
   path: '/sales/sales',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSystemAffiliateRoute = AdminSystemAffiliateRouteImport.update({
+  id: '/system/affiliate',
+  path: '/system/affiliate',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSystemEmailTemplatesRoute =
   AdminSystemEmailTemplatesRouteImport.update({
     id: '/system/email-templates',
@@ -845,6 +851,7 @@ export interface FileRoutesByFullPath {
   '/admin/sales/payments': typeof AdminSalesPaymentsRoute
   '/admin/sales/posta': typeof AdminSalesPostaRoute
   '/admin/sales/sales': typeof AdminSalesSalesRoute
+  '/admin/system/affiliate': typeof AdminSystemAffiliateRoute
   '/admin/system/email-templates': typeof AdminSystemEmailTemplatesRoute
   '/admin/system/health': typeof AdminSystemHealthRoute
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
@@ -964,6 +971,7 @@ export interface FileRoutesByTo {
   '/admin/sales/payments': typeof AdminSalesPaymentsRoute
   '/admin/sales/posta': typeof AdminSalesPostaRoute
   '/admin/sales/sales': typeof AdminSalesSalesRoute
+  '/admin/system/affiliate': typeof AdminSystemAffiliateRoute
   '/admin/system/email-templates': typeof AdminSystemEmailTemplatesRoute
   '/admin/system/health': typeof AdminSystemHealthRoute
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
@@ -1088,6 +1096,7 @@ export interface FileRoutesById {
   '/admin/sales/payments': typeof AdminSalesPaymentsRoute
   '/admin/sales/posta': typeof AdminSalesPostaRoute
   '/admin/sales/sales': typeof AdminSalesSalesRoute
+  '/admin/system/affiliate': typeof AdminSystemAffiliateRoute
   '/admin/system/email-templates': typeof AdminSystemEmailTemplatesRoute
   '/admin/system/health': typeof AdminSystemHealthRoute
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
@@ -1213,6 +1222,7 @@ export interface FileRouteTypes {
     | '/admin/sales/payments'
     | '/admin/sales/posta'
     | '/admin/sales/sales'
+    | '/admin/system/affiliate'
     | '/admin/system/email-templates'
     | '/admin/system/health'
     | '/admin/system/payments'
@@ -1332,6 +1342,7 @@ export interface FileRouteTypes {
     | '/admin/sales/payments'
     | '/admin/sales/posta'
     | '/admin/sales/sales'
+    | '/admin/system/affiliate'
     | '/admin/system/email-templates'
     | '/admin/system/health'
     | '/admin/system/payments'
@@ -1455,6 +1466,7 @@ export interface FileRouteTypes {
     | '/admin/sales/payments'
     | '/admin/sales/posta'
     | '/admin/sales/sales'
+    | '/admin/system/affiliate'
     | '/admin/system/email-templates'
     | '/admin/system/health'
     | '/admin/system/payments'
@@ -2139,6 +2151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSalesSalesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/system/affiliate': {
+      id: '/admin/system/affiliate'
+      path: '/system/affiliate'
+      fullPath: '/admin/system/affiliate'
+      preLoaderRoute: typeof AdminSystemAffiliateRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/system/email-templates': {
       id: '/admin/system/email-templates'
       path: '/system/email-templates'
@@ -2459,6 +2478,7 @@ interface AdminRouteChildren {
   AdminSalesPaymentsRoute: typeof AdminSalesPaymentsRoute
   AdminSalesPostaRoute: typeof AdminSalesPostaRoute
   AdminSalesSalesRoute: typeof AdminSalesSalesRoute
+  AdminSystemAffiliateRoute: typeof AdminSystemAffiliateRoute
   AdminSystemEmailTemplatesRoute: typeof AdminSystemEmailTemplatesRoute
   AdminSystemHealthRoute: typeof AdminSystemHealthRoute
   AdminSystemPaymentsRoute: typeof AdminSystemPaymentsRoute
@@ -2512,6 +2532,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSalesPaymentsRoute: AdminSalesPaymentsRoute,
   AdminSalesPostaRoute: AdminSalesPostaRoute,
   AdminSalesSalesRoute: AdminSalesSalesRoute,
+  AdminSystemAffiliateRoute: AdminSystemAffiliateRoute,
   AdminSystemEmailTemplatesRoute: AdminSystemEmailTemplatesRoute,
   AdminSystemHealthRoute: AdminSystemHealthRoute,
   AdminSystemPaymentsRoute: AdminSystemPaymentsRoute,
