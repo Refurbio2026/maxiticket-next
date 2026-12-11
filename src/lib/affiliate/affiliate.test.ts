@@ -135,3 +135,57 @@ describe("orezRaw", () => {
     expect(r.c).toBeUndefined();
   });
 });
+
+describe("Ticketmaster stránkovanie a delenie okien", () => {
+  it("okno nad 1000 rozpolí, stránky číta do hĺbky 1000 a duplicity zlúči", async () => {
+    const { vi } = await import("vitest");
+    vi.useFakeTimers({ toFake: ["setTimeout", "Date"] });
+    vi.setSystemTime(new Date("2027-01-01T00:00:00Z"));
+    const volania: URLSearchParams[] = [];
+    const t0 = new Date("2027-01-01T00:00:00Z").getTime();
+    const fetchMock = vi.fn(async (url: string) => {
+      const q = new URL(url).searchParams;
+      volania.push(q);
+      const od = new Date(q.get("startDateTime")!).getTime();
+      const dni = (new Date(q.get("endDateTime")!).getTime() - od) / 86_400_000;
+      // Prvý týždeň okna má 1500 podujatí, zvyšok 300.
+      const spolu = od < t0 + 7 * 86_400_000 && dni > 7 ? 1500 : 300;
+      const page = Number(q.get("page"));
+      const events = Array.from({ length: 200 }, (_, i) => ({
+        id: `E${od}-${page * 200 + i}`,
+        name: "x",
+        url: "https://www.ticketmaster.de/e",
+        dates: { start: { dateTime: new Date(od + 3_600_000).toISOString() } },
+      }));
+      return new Response(
+        JSON.stringify({
+          _embedded: { events },
+          page: { totalElements: spolu, totalPages: Math.ceil(spolu / 200), number: page },
+        }),
+        { status: 200 },
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const p = new TicketmasterProvider({
+        TICKETMASTER_API_KEY: "k",
+        TICKETMASTER_COUNTRIES: "AT",
+      });
+      const beh = p.fetchEvents({
+        from: new Date("2027-01-01T00:00:00Z"),
+        to: new Date("2027-01-15T00:00:00Z"),
+      });
+      await vi.runAllTimersAsync();
+      const vysledok = await beh;
+      // Okno 14 dní (1500) → dve polovice po 7 dňoch (300 = 2 stránky).
+      expect(volania.filter((q) => q.get("page") === "0").length).toBe(3);
+      expect(volania.every((q) => Number(q.get("page")) * 200 < 1000)).toBe(true);
+      expect(volania.every((q) => q.get("countryCode") === "AT")).toBe(true);
+      // Prvá strana celého okna sa pri rozpolení zahodí: 2 polovice × 2 strany × 200.
+      expect(vysledok.length).toBe(800);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
+});
