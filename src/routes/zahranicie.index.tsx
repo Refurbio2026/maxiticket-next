@@ -33,6 +33,11 @@ const Hladanie = z.object({
     .catch(undefined),
   mesto: z.string().max(120).optional().catch(undefined),
   kategoria: z.string().max(120).optional().catch(undefined),
+  predajca: z
+    .string()
+    .regex(/^(ticketmaster|awin:[a-z0-9_]+|stubhub|tiqets|gyg|classictic|tickadoo)$/)
+    .optional()
+    .catch(undefined),
   od: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -57,6 +62,7 @@ export const Route = createFileRoute("/zahranicie/")({
           country: deps.krajina,
           city: deps.mesto,
           category: deps.kategoria,
+          provider: deps.predajca,
           from: deps.od,
           to: deps.do,
           page: deps.strana ?? 1,
@@ -138,7 +144,10 @@ function ZahraniciePage() {
       </p>
 
       <Card className="p-4 mb-6 bg-card/60 border-border/50">
-        <form onSubmit={odosli} className="grid grid-cols-2 md:grid-cols-6 gap-3 items-end">
+        <form
+          onSubmit={odosli}
+          className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 items-end"
+        >
           <label className="text-xs text-muted-foreground">
             {t("ext.country")}
             <select
@@ -172,6 +181,23 @@ function ZahraniciePage() {
               ))}
             </datalist>
           </label>
+          {filtre.providers.length > 1 && (
+            <label className="text-xs text-muted-foreground">
+              {t("ext.seller")}
+              <select
+                className={selectCls}
+                value={search.predajca ?? ""}
+                onChange={(e) => nastav({ predajca: e.target.value || undefined })}
+              >
+                <option value="">{t("ext.all")}</option>
+                {filtre.providers.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="text-xs text-muted-foreground">
             {t("ext.category")}
             <select
@@ -303,15 +329,19 @@ function ZahraniciePage() {
         </div>
       )}
 
-      {search.mesto && (config.tiqetsPartnerId || config.gygPartnerId) && (
+      {/* Zážitky v meste — samostatné bloky partnerov, odkaz cez /go. */}
+      {search.mesto && config.odkazy.length > 0 && (
         <div className="grid md:grid-cols-2 gap-4 mt-10">
           <Suspense fallback={null}>
-            <AffiliateWidget provider="gyg" city={search.mesto} partnerId={config.gygPartnerId} />
-            <AffiliateWidget
-              provider="tiqets"
-              city={search.mesto}
-              partnerId={config.tiqetsPartnerId}
-            />
+            {config.odkazy.map((o) => (
+              <AffiliateWidget
+                key={o.id}
+                provider={o.id}
+                label={o.label}
+                city={search.mesto!}
+                partnerId={o.id === "gyg" ? config.gygPartnerId : null}
+              />
+            ))}
           </Suspense>
         </div>
       )}

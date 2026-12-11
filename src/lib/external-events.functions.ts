@@ -1,20 +1,28 @@
-// Zahraničné podujatia od affiliate partnerov (`external_events`) — verejné
-// čítanie pre /zahranicie. Úplne oddelené od vlastných podujatí: nič odtiaľto
+// Zahraničné podujatia a zážitky od affiliate partnerov — verejné čítanie pre
+// /zahranicie a /zazitky. Úplne oddelené od vlastných podujatí: nič odtiaľto
 // nesiaha na `events`, objednávky ani katalóg.
 //
-// Kým `EXTERNAL_EVENTS_ENABLED` nie je true, sekcia sa tvári, že neexistuje
+// Kým `EXTERNAL_EVENTS_ENABLED` nie je true, sekcie sa tvária, že neexistujú
 // (zoznam aj detail vracajú null → 404).
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { cachuj } from "@/lib/cache.server";
-import { externalEventsEnabled, NAZVY, type ProviderId } from "@/lib/affiliate/index.ts";
+import {
+  externalEventsEnabled,
+  nazovProvidera,
+  PROVIDER_REGEX,
+  vsetciProvideri,
+} from "@/lib/affiliate/index.ts";
+import { prioritaProviderov } from "@/lib/affiliate/dedup.ts";
+import { smieSekundarnyTrh } from "@/lib/affiliate/stubhub.ts";
+import { mestaZEnv } from "@/lib/affiliate/zazitky-api.ts";
 import { envStr } from "@/lib/affiliate/util.ts";
 
 export type ExternalEventCard = {
   id: string;
-  provider: ProviderId;
+  provider: string;
   provider_label: string;
   title: string;
   start_at: string;
@@ -34,6 +42,8 @@ export type ExternalEventDetail = ExternalEventCard & {
   price_min: number | null;
   price_max: number | null;
   currency: string | null;
+  /** Či ponúknuť sekundárny trh (len vypredaný Ticketmaster a zapnutý StubHub). */
+  sekundarny_trh: boolean;
 };
 
 export type ExternalConfig = {
@@ -41,31 +51,56 @@ export type ExternalConfig = {
   /** Partnerské id widgetov — nie sú tajné, idú aj do HTML widgetu. */
   tiqetsPartnerId: string | null;
   gygPartnerId: string | null;
+  /** Provideri s odkazom na vyhľadávanie (zážitky v meste, klasická hudba …). */
+  odkazy: { id: string; label: string }[];
 };
 
-const KARTA =
-  "id, provider, title, start_at, timezone, venue_name, city, country_code, image_url, category";
-const DETAIL = `${KARTA}, description, end_at, lat, lng, price_min, price_max, currency`;
+export type ExperienceCard = {
+  id: string;
+  provider: string;
+  provider_label: string;
+  title: string;
+  description: string | null;
+  city: string;
+  country_code: string | null;
+  image_url: string | null;
+  price_from: number | null;
+  currency: string | null;
+  rating: number | null;
+};
+
+const DETAIL =
+  "id, provider, title, start_at, timezone, venue_name, city, country_code, image_url, category, description, end_at, lat, lng, price_min, price_max, currency, sold_out";
+const ZAZITOK =
+  "id, provider, title, description, city, country_code, image_url, price_from, currency, rating";
 export const NA_STRANU = 24;
 
 function zapnute() {
   return externalEventsEnabled(process.env);
 }
 
-function karta<T extends { provider: string }>(r: T) {
-  return {
-    ...r,
-    provider: r.provider as ProviderId,
-    provider_label: NAZVY[r.provider as ProviderId] ?? r.provider,
-  };
+function sLabelom<T extends { provider: string }>(r: T) {
+  return { ...r, provider_label: nazovProvidera(process.env, r.provider) };
+}
+
+/** Provideri s vyhľadávacím odkazom, ktorí sú zapnutí (bez importu aj s ním). */
+function odkazovi() {
+  return vsetciProvideri(process.env)
+    .filter((p) => p.isEnabled() && p.searchUrl && p.id !== "stubhub")
+    .map((p) => ({ id: p.id, label: p.label }));
 }
 
 export const getExternalConfig = createServerFn({ method: "POST" }).handler(
-  async (): Promise<ExternalConfig> => ({
-    enabled: zapnute(),
-    tiqetsPartnerId: zapnute() ? (envStr(process.env, "TIQETS_PARTNER_ID") ?? null) : null,
-    gygPartnerId: zapnute() ? (envStr(process.env, "GYG_PARTNER_ID") ?? null) : null,
-  }),
+  async (): Promise<ExternalConfig> => {
+    if (!zapnute())
+      return { enabled: false, tiqetsPartnerId: null, gygPartnerId: null, odkazy: [] };
+    return {
+      enabled: true,
+      tiqetsPartnerId: envStr(process.env, "TIQETS_PARTNER_ID") ?? null,
+      gygPartnerId: envStr(process.env, "GYG_PARTNER_ID") ?? null,
+      odkazy: odkazovi(),
+    };
+  },
 );
 
 const Filtre = z.object({
@@ -75,6 +110,7 @@ const Filtre = z.object({
     .optional(),
   city: z.string().max(120).optional(),
   category: z.string().max(120).optional(),
+  provider: z.string().regex(PROVIDER_REGEX).optional(),
   /** YYYY-MM-DD, od (vrátane) / do (vrátane) — v čase Bratislavy. */
   from: z
     .string()
@@ -98,6 +134,11 @@ function polnocBratislava(den: string, plusDni = 0): string {
   return new Date(odhad - posun).toISOString();
 }
 
+/**
+ * Zoznam s deduplikáciou: ten istý koncert od Ticketmastera aj Eventimu sa
+ * ukáže raz, podľa `AFFILIATE_PROVIDER_PRIORITY`. Robí to databáza
+ * (`external_events_zoznam`), aby sedelo stránkovanie aj počet.
+ */
 export const listExternalEvents = createServerFn({ method: "POST" })
   .inputValidator((input) => Filtre.parse(input ?? {}))
   .handler(
@@ -111,27 +152,25 @@ export const listExternalEvents = createServerFn({ method: "POST" })
     } | null> => {
       if (!zapnute()) return null;
       return cachuj(`external:list:${JSON.stringify(data)}`, 60_000, async () => {
-        const od = data.from ? polnocBratislava(data.from) : new Date().toISOString();
-        let q = supabaseAdmin
-          .from("external_events")
-          .select(KARTA, { count: "exact" })
-          .gte("start_at", od)
-          .order("start_at", { ascending: true })
-          .order("id", { ascending: true });
-        if (data.to) q = q.lt("start_at", polnocBratislava(data.to, 1));
-        if (data.country) q = q.eq("country_code", data.country);
-        if (data.city)
-          q = q.ilike(
-            "city",
-            data.city.replace(/[%_\\]/g, (c) => `\\${c}`),
-          );
-        if (data.category) q = q.eq("category", data.category);
-        const zac = (data.page - 1) * NA_STRANU;
-        const { data: rows, count, error } = await q.range(zac, zac + NA_STRANU - 1);
+        const { data: rows, error } = await supabaseAdmin.rpc("external_events_zoznam", {
+          p_od: data.from ? polnocBratislava(data.from) : new Date().toISOString(),
+          p_do: data.to ? polnocBratislava(data.to, 1) : null,
+          p_krajina: data.country ?? null,
+          p_mesto: data.city ?? null,
+          p_kategoria: data.category ?? null,
+          p_provider: data.provider ?? null,
+          p_priorita: prioritaProviderov(process.env),
+          p_limit: NA_STRANU,
+          p_offset: (data.page - 1) * NA_STRANU,
+        });
         if (error) throw new Error(error.message);
-        const total = count ?? 0;
+        const total = Number(rows?.[0]?.total ?? 0);
         return {
-          items: (rows ?? []).map(karta),
+          items: (rows ?? []).map(({ total: _t, sold_out: _s, ...r }) => {
+            void _t;
+            void _s;
+            return sLabelom(r);
+          }),
           total,
           page: data.page,
           pages: Math.max(1, Math.ceil(total / NA_STRANU)),
@@ -142,19 +181,25 @@ export const listExternalEvents = createServerFn({ method: "POST" })
 
 /** Hodnoty do filtrov — z toho, čo je naozaj v ponuke (budúce podujatia). */
 export const listExternalFilters = createServerFn({ method: "POST" }).handler(
-  async (): Promise<{ countries: string[]; cities: string[]; categories: string[] } | null> => {
+  async (): Promise<{
+    countries: string[];
+    cities: string[];
+    categories: string[];
+    providers: { id: string; label: string }[];
+  } | null> => {
     if (!zapnute()) return null;
     return cachuj("external:filters", 10 * 60_000, async () => {
       const krajiny = new Set<string>();
       const mesta = new Map<string, number>();
       const kategorie = new Set<string>();
+      const provideri = new Set<string>();
       const teraz = new Date().toISOString();
       // Stránkovane — PostgREST vráti najviac 1000 riadkov naraz. Strop 50 strán
       // zodpovedá EXTERNAL_EVENTS_MAX_ROWS.
       for (let od = 0; od < 50_000; od += 1000) {
         const { data, error } = await supabaseAdmin
           .from("external_events")
-          .select("country_code, city, category")
+          .select("country_code, city, category, provider")
           .gte("start_at", teraz)
           .order("id")
           .range(od, od + 999);
@@ -163,6 +208,7 @@ export const listExternalFilters = createServerFn({ method: "POST" }).handler(
           if (r.country_code) krajiny.add(r.country_code);
           if (r.city) mesta.set(r.city, (mesta.get(r.city) ?? 0) + 1);
           if (r.category) kategorie.add(r.category);
+          provideri.add(r.provider);
         }
         if (!data || data.length < 1000) break;
       }
@@ -177,6 +223,9 @@ export const listExternalFilters = createServerFn({ method: "POST" }).handler(
           .map(([c]) => c)
           .sort((a, b) => a.localeCompare(b)),
         categories: [...kategorie].sort((a, b) => a.localeCompare(b)),
+        providers: [...provideri]
+          .map((id) => ({ id, label: nazovProvidera(process.env, id) }))
+          .sort((a, b) => a.label.localeCompare(b.label)),
       };
     });
   },
@@ -193,6 +242,92 @@ export const getExternalEvent = createServerFn({ method: "POST" })
         .eq("id", data.id)
         .maybeSingle();
       if (error) throw new Error(error.message);
-      return row ? karta(row) : null;
+      if (!row) return null;
+      const stubhub = vsetciProvideri(process.env).find((p) => p.id === "stubhub");
+      const { sold_out, ...zvysok } = row;
+      return {
+        ...sLabelom(zvysok),
+        sekundarny_trh:
+          !!stubhub?.isEnabled() && smieSekundarnyTrh({ provider: row.provider, sold_out }),
+      };
     });
   });
+
+// --- Zážitky (/zazitky) ------------------------------------------------------
+
+/**
+ * Mestá so zážitkami: z importovaných záznamov a z TIQETS_CITIES / GYG_CITIES
+ * (pri zapnutom providerovi bez importu ide aspoň odkaz na vyhľadávanie).
+ */
+export const listExperienceCities = createServerFn({ method: "POST" }).handler(
+  async (): Promise<{ city: string; count: number }[] | null> => {
+    if (!zapnute()) return null;
+    return cachuj("experiences:cities", 10 * 60_000, async () => {
+      const pocty = new Map<string, { city: string; count: number }>();
+      const pridaj = (city: string, n: number) => {
+        const k = city.toLowerCase();
+        const x = pocty.get(k);
+        if (x) x.count += n;
+        else pocty.set(k, { city, count: n });
+      };
+      for (let od = 0; od < 50_000; od += 1000) {
+        const { data, error } = await supabaseAdmin
+          .from("external_experiences")
+          .select("city")
+          .order("id")
+          .range(od, od + 999);
+        if (error) throw new Error(error.message);
+        for (const r of data ?? []) pridaj(r.city, 1);
+        if (!data || data.length < 1000) break;
+      }
+      const env = process.env;
+      if (envStr(env, "TIQETS_PARTNER_ID"))
+        for (const m of mestaZEnv(env, "TIQETS_CITIES")) pridaj(m.nazov, 0);
+      if (envStr(env, "GYG_PARTNER_ID"))
+        for (const m of mestaZEnv(env, "GYG_CITIES")) pridaj(m.nazov, 0);
+      return [...pocty.values()].sort((a, b) => b.count - a.count || a.city.localeCompare(b.city));
+    });
+  },
+);
+
+/**
+ * Zážitky v meste zoskupené podľa providera. Tiqets a GetYourGuide sa
+ * nezlučujú — každý má na stránke mesta vlastný blok.
+ */
+export const listExperiencesForCity = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ city: z.string().min(1).max(120) }).parse(input))
+  .handler(
+    async ({
+      data,
+    }): Promise<{
+      city: string;
+      bloky: { provider: string; label: string; items: ExperienceCard[] }[];
+    } | null> => {
+      if (!zapnute()) return null;
+      return cachuj(`experiences:city:${data.city.toLowerCase()}`, 5 * 60_000, async () => {
+        const { data: rows, error } = await supabaseAdmin
+          .from("external_experiences")
+          .select(ZAZITOK)
+          .ilike(
+            "city",
+            data.city.replace(/[%_\\]/g, (c) => `\\${c}`),
+          )
+          .order("rating", { ascending: false, nullsFirst: false })
+          .limit(300);
+        if (error) throw new Error(error.message);
+        const bloky = new Map<string, ExperienceCard[]>();
+        for (const r of rows ?? []) {
+          const k = sLabelom(r);
+          bloky.set(r.provider, [...(bloky.get(r.provider) ?? []), k].slice(0, 24));
+        }
+        return {
+          city: rows?.[0]?.city ?? data.city,
+          bloky: [...bloky].map(([provider, items]) => ({
+            provider,
+            label: nazovProvidera(process.env, provider),
+            items,
+          })),
+        };
+      });
+    },
+  );

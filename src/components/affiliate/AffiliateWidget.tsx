@@ -1,33 +1,31 @@
-// Widget partnera Tiqets / GetYourGuide (zážitky a atrakcie v meste).
+// Odkaz / widget partnera na zážitky v meste (Tiqets, GetYourGuide, Classictic,
+// tickadoo …). Odkaz ide vždy cez /go — zapíše klik s click_id a presmeruje.
 //
-// Bez partnerského id sa nevykreslí nič. Cudzí skript sa načíta až po súhlase
-// s marketingovými cookies A až keď lišta súhlasu partnerov menuje
-// (`VERZIA_SUHLASU >= VERZIA_SO_ZAZITKAMI`). Dovtedy je tu len obyčajný
-// partnerský odkaz — ten cookies na našej stránke nenastavuje.
+// GetYourGuide má navyše widget so skriptom partnera. Ten sa načíta až po
+// súhlase s marketingovými cookies A až keď lišta súhlasu partnerov menuje
+// (`VERZIA_SUHLASU >= VERZIA_SO_ZAZITKAMI`); dovtedy ostáva odkaz. Odkazy
+// vo widgete idú priamo k partnerovi (skript ich skladá sám), nie cez /go.
 //
-// PRI ZAPNUTÍ WIDGETOV: doplň Tiqets a GetYourGuide do popisu marketingu
+// PRI ZAPNUTÍ WIDGETU: doplň GetYourGuide do popisu marketingu
 // v `SuhlasCookies.tsx` a zvýš `VERZIA_SUHLASU` na 5.
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { KLUC_SUHLASU, precitajSuhlas, smieSa, VERZIA_SUHLASU } from "@/lib/merania/suhlas";
+import { AFFILIATE_REL, goHladaj } from "@/lib/affiliate/go";
 
 const VERZIA_SO_ZAZITKAMI = 5;
 
 type Props = {
-  provider: "tiqets" | "gyg";
+  /** Id providera (tiqets, gyg, classictic, tickadoo, awin:<slug>). */
+  provider: string;
+  label: string;
   city: string;
-  partnerId: string | null | undefined;
+  /** Len pre widget GetYourGuide — partnerské id nie je tajné. */
+  partnerId?: string | null;
+  /** Nadpis bloku; default „Zážitky a atrakcie v meste …". */
+  nadpis?: string;
 };
-
-const NAZOV = { tiqets: "Tiqets", gyg: "GetYourGuide" } as const;
-
-function odkaz(provider: Props["provider"], city: string, partnerId: string): string {
-  const q = encodeURIComponent(city);
-  return provider === "tiqets"
-    ? `https://www.tiqets.com/en/search?q=${q}&partner=${encodeURIComponent(partnerId)}`
-    : `https://www.getyourguide.com/s/?q=${q}&partner_id=${encodeURIComponent(partnerId)}`;
-}
 
 /** Načíta skript partnera raz za stránku. */
 function nacitajSkript(src: string, attrs: Record<string, string>) {
@@ -39,36 +37,34 @@ function nacitajSkript(src: string, attrs: Record<string, string>) {
   document.body.appendChild(s);
 }
 
-export function AffiliateWidget({ provider, city, partnerId }: Props) {
+export function AffiliateWidget({ provider, label, city, partnerId, nadpis }: Props) {
   const { t } = useI18n();
   const [skript, setSkript] = useState(false);
+  const widget = provider === "gyg" && !!partnerId;
 
   useEffect(() => {
-    if (!partnerId) return;
+    if (!widget) return;
     const suhlas = precitajSuhlas(localStorage.getItem(KLUC_SUHLASU));
     setSkript(VERZIA_SUHLASU >= VERZIA_SO_ZAZITKAMI && smieSa(suhlas, "marketing"));
-  }, [partnerId]);
+  }, [widget]);
 
   useEffect(() => {
     if (!skript || !partnerId) return;
-    // Tiqets widget potrebuje id destinácie, nie meno mesta — kým ho nemáme,
-    // ostáva pri odkaze. GetYourGuide vie hľadať podľa textu.
-    if (provider === "gyg") {
-      nacitajSkript("https://widget.getyourguide.com/dist/pa.umd.production.min.js", {
-        "data-gyg-partner-id": partnerId,
-      });
-    }
-  }, [skript, partnerId, provider]);
+    nacitajSkript("https://widget.getyourguide.com/dist/pa.umd.production.min.js", {
+      "data-gyg-partner-id": partnerId,
+    });
+  }, [skript, partnerId]);
 
-  if (!partnerId || !city) return null;
+  if (!city) return null;
+  const titulok = nadpis ?? t("ext.moreInCity", { city });
 
-  if (skript && provider === "gyg") {
+  if (skript && widget) {
     return (
       <div className="rounded-xl border border-border/50 bg-card/60 p-4">
-        <div className="text-sm font-medium mb-3">{t("ext.moreInCity", { city })}</div>
+        <div className="text-sm font-medium mb-3">{titulok}</div>
         <div
           data-gyg-widget="auto"
-          data-gyg-partner-id={partnerId}
+          data-gyg-partner-id={partnerId!}
           data-gyg-q={city}
           data-gyg-number-of-items="3"
           data-gyg-locale-code="en-US"
@@ -80,15 +76,15 @@ export function AffiliateWidget({ provider, city, partnerId }: Props) {
 
   return (
     <a
-      href={odkaz(provider, city, partnerId)}
+      href={goHladaj(provider, city)}
       target="_blank"
-      rel="sponsored nofollow noopener"
+      rel={AFFILIATE_REL}
       className="flex items-center justify-between gap-3 rounded-xl border border-border/50 bg-card/60 p-4 hover:border-primary transition"
     >
       <span>
-        <span className="block text-sm font-medium">{t("ext.moreInCity", { city })}</span>
+        <span className="block text-sm font-medium">{titulok}</span>
         <span className="block text-[11px] text-muted-foreground mt-0.5">
-          {t("ext.moreOn", { provider: NAZOV[provider] })} · {t("ext.disclaimer")}
+          {t("ext.moreOn", { provider: label })} · {t("ext.disclaimer")}
         </span>
       </span>
       <ExternalLink className="size-4 shrink-0 text-muted-foreground" />

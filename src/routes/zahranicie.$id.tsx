@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/hooks/use-i18n";
 import { getExternalEvent, type ExternalEventDetail } from "@/lib/external-events.functions";
+import { AFFILIATE_REL, goHladaj, goHref } from "@/lib/affiliate/go";
 
 export const Route = createFileRoute("/zahranicie/$id")({
   loader: async ({ params }) => {
@@ -145,11 +146,7 @@ function Detail() {
             size="lg"
             className="w-full bg-gradient-flame text-primary-foreground shadow-glow"
           >
-            <a
-              href={`/go/${ev.provider}/${ev.id}`}
-              target="_blank"
-              rel="sponsored nofollow noopener"
-            >
+            <a href={goHref(ev.provider, ev.id)} target="_blank" rel={AFFILIATE_REL}>
               <Ticket className="size-4 mr-2" /> {t("ext.buyOn", { provider: ev.provider_label })}
               <ExternalLink className="size-3.5 ml-2 opacity-70" />
             </a>
@@ -157,6 +154,23 @@ function Detail() {
           <p className="text-xs text-muted-foreground border-l-2 border-primary/60 pl-3">
             {t("ext.disclaimer")}
           </p>
+          {/* Sekundárny trh: samostatný blok, len pri vypredanom podujatí
+              Ticketmastera (nikdy pri Eventime) — rozhoduje server. */}
+          {ev.sekundarny_trh && (
+            <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 space-y-2">
+              <div className="font-medium text-sm">{t("ext.resaleTitle")}</div>
+              <p className="text-xs text-muted-foreground">{t("ext.resaleNote")}</p>
+              <a
+                href={goHladaj("stubhub", ev.title)}
+                target="_blank"
+                rel={AFFILIATE_REL}
+                className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+              >
+                {t("ext.resaleCta", { provider: "StubHub" })}
+                <ExternalLink className="size-3.5" />
+              </a>
+            </div>
+          )}
         </Card>
       </div>
     </PageShell>

@@ -49,6 +49,8 @@ import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as SeriaSlugRouteImport } from './routes/seria.$slug'
 import { Route as ZahranicieIndexRouteImport } from './routes/zahranicie.index'
 import { Route as ZahranicieIdRouteImport } from './routes/zahranicie.$id'
+import { Route as ZazitkyIndexRouteImport } from './routes/zazitky.index'
+import { Route as ZazitkyMestoRouteImport } from './routes/zazitky.$mesto'
 import { Route as AdminDataCategoriesRouteImport } from './routes/admin.data.categories'
 import { Route as AdminDataContentRouteImport } from './routes/admin.data.content'
 import { Route as AdminDataGroupsRouteImport } from './routes/admin.data.groups'
@@ -328,6 +330,16 @@ const ZahranicieIndexRoute = ZahranicieIndexRouteImport.update({
 const ZahranicieIdRoute = ZahranicieIdRouteImport.update({
   id: '/zahranicie/$id',
   path: '/zahranicie/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZazitkyIndexRoute = ZazitkyIndexRouteImport.update({
+  id: '/zazitky/',
+  path: '/zazitky/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZazitkyMestoRoute = ZazitkyMestoRouteImport.update({
+  id: '/zazitky/$mesto',
+  path: '/zazitky/$mesto',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDataCategoriesRoute = AdminDataCategoriesRouteImport.update({
@@ -786,9 +798,11 @@ export interface FileRoutesByFullPath {
   '/p/$slug': typeof PSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
   '/zahranicie/$id': typeof ZahranicieIdRoute
+  '/zazitky/$mesto': typeof ZazitkyMestoRoute
   '/admin/': typeof AdminIndexRoute
   '/organizer/': typeof OrganizerIndexRoute
   '/zahranicie/': typeof ZahranicieIndexRoute
+  '/zazitky/': typeof ZazitkyIndexRoute
   '/admin/data/categories': typeof AdminDataCategoriesRouteWithChildren
   '/admin/data/content': typeof AdminDataContentRoute
   '/admin/data/groups': typeof AdminDataGroupsRoute
@@ -903,9 +917,11 @@ export interface FileRoutesByTo {
   '/p/$slug': typeof PSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
   '/zahranicie/$id': typeof ZahranicieIdRoute
+  '/zazitky/$mesto': typeof ZazitkyMestoRoute
   '/admin': typeof AdminIndexRoute
   '/organizer': typeof OrganizerIndexRoute
   '/zahranicie': typeof ZahranicieIndexRoute
+  '/zazitky': typeof ZazitkyIndexRoute
   '/admin/data/categories': typeof AdminDataCategoriesRouteWithChildren
   '/admin/data/content': typeof AdminDataContentRoute
   '/admin/data/groups': typeof AdminDataGroupsRoute
@@ -1025,9 +1041,11 @@ export interface FileRoutesById {
   '/p/$slug': typeof PSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
   '/zahranicie/$id': typeof ZahranicieIdRoute
+  '/zazitky/$mesto': typeof ZazitkyMestoRoute
   '/admin/': typeof AdminIndexRoute
   '/organizer/': typeof OrganizerIndexRoute
   '/zahranicie/': typeof ZahranicieIndexRoute
+  '/zazitky/': typeof ZazitkyIndexRoute
   '/admin/data/categories': typeof AdminDataCategoriesRouteWithChildren
   '/admin/data/content': typeof AdminDataContentRoute
   '/admin/data/groups': typeof AdminDataGroupsRoute
@@ -1148,9 +1166,11 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/seria/$slug'
     | '/zahranicie/$id'
+    | '/zazitky/$mesto'
     | '/admin/'
     | '/organizer/'
     | '/zahranicie/'
+    | '/zazitky/'
     | '/admin/data/categories'
     | '/admin/data/content'
     | '/admin/data/groups'
@@ -1265,9 +1285,11 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/seria/$slug'
     | '/zahranicie/$id'
+    | '/zazitky/$mesto'
     | '/admin'
     | '/organizer'
     | '/zahranicie'
+    | '/zazitky'
     | '/admin/data/categories'
     | '/admin/data/content'
     | '/admin/data/groups'
@@ -1386,9 +1408,11 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/seria/$slug'
     | '/zahranicie/$id'
+    | '/zazitky/$mesto'
     | '/admin/'
     | '/organizer/'
     | '/zahranicie/'
+    | '/zazitky/'
     | '/admin/data/categories'
     | '/admin/data/content'
     | '/admin/data/groups'
@@ -1500,7 +1524,9 @@ export interface RootRouteChildren {
   PSlugRoute: typeof PSlugRoute
   SeriaSlugRoute: typeof SeriaSlugRoute
   ZahranicieIdRoute: typeof ZahranicieIdRoute
+  ZazitkyMestoRoute: typeof ZazitkyMestoRoute
   ZahranicieIndexRoute: typeof ZahranicieIndexRoute
+  ZazitkyIndexRoute: typeof ZazitkyIndexRoute
   ApiWidgetEventsRoute: typeof ApiWidgetEventsRoute
   CheckoutSuccessOrderIdRoute: typeof CheckoutSuccessOrderIdRoute
   CheckoutTransferOrderIdRoute: typeof CheckoutTransferOrderIdRoute
@@ -1803,6 +1829,20 @@ declare module '@tanstack/react-router' {
       path: '/zahranicie/$id'
       fullPath: '/zahranicie/$id'
       preLoaderRoute: typeof ZahranicieIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zazitky/': {
+      id: '/zazitky/'
+      path: '/zazitky'
+      fullPath: '/zazitky/'
+      preLoaderRoute: typeof ZazitkyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zazitky/$mesto': {
+      id: '/zazitky/$mesto'
+      path: '/zazitky/$mesto'
+      fullPath: '/zazitky/$mesto'
+      preLoaderRoute: typeof ZazitkyMestoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/data/categories': {
@@ -2585,7 +2625,9 @@ const rootRouteChildren: RootRouteChildren = {
   PSlugRoute: PSlugRoute,
   SeriaSlugRoute: SeriaSlugRoute,
   ZahranicieIdRoute: ZahranicieIdRoute,
+  ZazitkyMestoRoute: ZazitkyMestoRoute,
   ZahranicieIndexRoute: ZahranicieIndexRoute,
+  ZazitkyIndexRoute: ZazitkyIndexRoute,
   ApiWidgetEventsRoute: ApiWidgetEventsRoute,
   CheckoutSuccessOrderIdRoute: CheckoutSuccessOrderIdRoute,
   CheckoutTransferOrderIdRoute: CheckoutTransferOrderIdRoute,

@@ -28,6 +28,20 @@ type Dict = Record<string, string>;
 
 const sk: Dict = {
   // zahraničné podujatia (affiliate)
+  "ext.seller": "Predajca",
+  "ext.resaleTitle": "Vypredané? Skúste sekundárny trh",
+  "ext.resaleNote":
+    "Vstupenky tu predávajú iní fanúšikovia, nie organizátor. Ceny sa môžu líšiť od nominálnej hodnoty vstupenky.",
+  "ext.resaleCta": "Hľadať na {{provider}}",
+  "exp.nav": "Zážitky",
+  "exp.title": "Atrakcie a zážitky",
+  "exp.subtitle":
+    "Múzeá, prehliadky a zážitky v okolitých metropolách. Vstupenky predávajú naši partneri.",
+  "exp.empty": "Zatiaľ tu nie sú žiadne zážitky.",
+  "exp.count": "Zážitky: {{count}}",
+  "exp.cityTitle": "Atrakcie a zážitky – {{city}}",
+  "exp.back": "Späť na zoznam miest",
+  "exp.from": "od {{price}}",
   "ext.nav": "Zahraničie",
   "ext.eyebrow": "Partnerské podujatia",
   "ext.title": "Zahraničné podujatia",
@@ -420,6 +434,20 @@ const sk: Dict = {
 
 const en: Dict = {
   // zahraničné podujatia (affiliate)
+  "ext.seller": "Seller",
+  "ext.resaleTitle": "Sold out? Try the resale market",
+  "ext.resaleNote":
+    "Tickets here are sold by other fans, not the organiser. Prices may differ from the ticket's face value.",
+  "ext.resaleCta": "Search on {{provider}}",
+  "exp.nav": "Experiences",
+  "exp.title": "Attractions and experiences",
+  "exp.subtitle":
+    "Museums, tours and experiences in nearby capitals. Tickets are sold by our partners.",
+  "exp.empty": "There are no experiences yet.",
+  "exp.count": "Experiences: {{count}}",
+  "exp.cityTitle": "Attractions and experiences – {{city}}",
+  "exp.back": "Back to cities",
+  "exp.from": "from {{price}}",
   "ext.nav": "Abroad",
   "ext.eyebrow": "Partner events",
   "ext.title": "Events abroad",
@@ -810,6 +838,20 @@ const en: Dict = {
 
 const de: Dict = {
   // zahraničné podujatia (affiliate)
+  "ext.seller": "Verkäufer",
+  "ext.resaleTitle": "Ausverkauft? Versuchen Sie den Zweitmarkt",
+  "ext.resaleNote":
+    "Hier verkaufen andere Fans ihre Tickets, nicht der Veranstalter. Die Preise können vom Nennwert abweichen.",
+  "ext.resaleCta": "Auf {{provider}} suchen",
+  "exp.nav": "Erlebnisse",
+  "exp.title": "Sehenswürdigkeiten und Erlebnisse",
+  "exp.subtitle":
+    "Museen, Führungen und Erlebnisse in den Nachbarmetropolen. Tickets verkaufen unsere Partner.",
+  "exp.empty": "Noch keine Erlebnisse vorhanden.",
+  "exp.count": "Erlebnisse: {{count}}",
+  "exp.cityTitle": "Sehenswürdigkeiten und Erlebnisse – {{city}}",
+  "exp.back": "Zurück zur Städteliste",
+  "exp.from": "ab {{price}}",
   "ext.nav": "Ausland",
   "ext.eyebrow": "Partner-Veranstaltungen",
   "ext.title": "Veranstaltungen im Ausland",
@@ -1206,6 +1248,20 @@ const de: Dict = {
 
 const hu: Dict = {
   // zahraničné podujatia (affiliate)
+  "ext.seller": "Értékesítő",
+  "ext.resaleTitle": "Elfogyott? Próbálja a másodlagos piacot",
+  "ext.resaleNote":
+    "Itt más rajongók árulják a jegyeiket, nem a szervező. Az árak eltérhetnek a jegy névértékétől.",
+  "ext.resaleCta": "Keresés itt: {{provider}}",
+  "exp.nav": "Élmények",
+  "exp.title": "Látnivalók és élmények",
+  "exp.subtitle":
+    "Múzeumok, túrák és élmények a környező nagyvárosokban. A jegyeket partnereink árusítják.",
+  "exp.empty": "Még nincsenek élmények.",
+  "exp.count": "Élmények: {{count}}",
+  "exp.cityTitle": "Látnivalók és élmények – {{city}}",
+  "exp.back": "Vissza a városokhoz",
+  "exp.from": "{{price}}-tól",
   "ext.nav": "Külföld",
   "ext.eyebrow": "Partnerrendezvények",
   "ext.title": "Külföldi rendezvények",

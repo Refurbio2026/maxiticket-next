@@ -33,7 +33,7 @@ async function handler() {
     "/doprava-a-platba",
     "/partners",
     // Zahraničné podujatia: len zoznam (detaily sú noindex) a len pri zapnutej sekcii.
-    ...(externalEventsEnabled(process.env) ? ["/zahranicie"] : []),
+    ...(externalEventsEnabled(process.env) ? ["/zahranicie", "/zazitky"] : []),
   ];
   // Obchodné podmienky a ďalšie obsahové stránky — len publikované,
   // nepublikovaná sa navonok tvári, že neexistuje.

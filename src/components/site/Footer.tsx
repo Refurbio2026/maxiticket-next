@@ -63,7 +63,12 @@ export function Footer() {
         i === 0
           ? {
               ...c,
-              l: [...c.l.slice(0, 2), { labelKey: "ext.nav", to: "/zahranicie" }, ...c.l.slice(2)],
+              l: [
+                ...c.l.slice(0, 2),
+                { labelKey: "ext.nav", to: "/zahranicie" },
+                { labelKey: "exp.nav", to: "/zazitky" },
+                ...c.l.slice(2),
+              ],
             }
           : c,
       )
