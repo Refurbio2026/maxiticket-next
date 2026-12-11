@@ -58,6 +58,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { CashierLoginGate } from "@/components/pos/CashierLoginGate";
+import { PosSeatPicker, usePosLayout, type PosSeat } from "@/components/pos/PosSeatPicker";
+import { useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/organizer/pos/")({
   head: () => ({ meta: [{ title: "Pokladňa · eticketo.eu" }] }),
@@ -74,6 +76,9 @@ function PosPage() {
   const [eventId, setEventId] = useState<string>("");
   const [dateId, setDateId] = useState<string>("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  /** Sedadlá vybrané v mape sály — každé je samostatná položka s cenou podľa zóny. */
+  const [seats, setSeats] = useState<PosSeat[]>([]);
+  const queryClient = useQueryClient();
   const [discountPct, setDiscountPct] = useState<number>(0);
   const [promo, setPromo] = useState<string>("");
   /**
@@ -150,6 +155,22 @@ function PosPage() {
     );
   }, [selectedEvent]);
   const activeDate = sellableDates.find((d) => d.id === dateId) ?? sellableDates[0];
+  const { layout: hallLayout } = usePosLayout(selectedEvent);
+  const basePrice = Number(selectedEvent?.base_price ?? selectedEvent?.tickets?.[0]?.price ?? 0);
+  const vipPrice = selectedEvent?.vip_price != null ? Number(selectedEvent.vip_price) : basePrice;
+
+  // Sedadlo patrí termínu — po prepnutí podujatia alebo termínu výber neplatí.
+  useEffect(() => {
+    setSeats([]);
+  }, [eventId, activeDate?.id]);
+
+  const toggleSeat = (s: PosSeat) =>
+    setSeats((prev) =>
+      prev.some((x) => x.seat_id === s.seat_id)
+        ? prev.filter((x) => x.seat_id !== s.seat_id)
+        : [...prev, s],
+    );
+  const pocetPoloziek = cart.length + seats.length;
 
   // Pri prepnutí podujatia sa výber termínu prestaví na najbližší.
   useEffect(() => {
@@ -162,7 +183,8 @@ function PosPage() {
     setPromo("");
   }, [eventId]);
 
-  const subtotal = cart.reduce((s, i) => s + i.ticket.price * i.qty, 0);
+  const subtotal =
+    cart.reduce((s, i) => s + i.ticket.price * i.qty, 0) + seats.reduce((s, x) => s + x.price, 0);
   // Kupón má prednosť pred ručnou zľavou. Zľavu kupónu počíta server
   // (`previewCoupon`) — pri poukaze odráta len zostatok, nie nominál, a
   // pokladňa predtým ukazovala inú sumu, než sa zaúčtovala.
@@ -250,7 +272,7 @@ function PosPage() {
   };
 
   const checkout = async (method: PaymentMethod) => {
-    if (!user || !selectedEvent || cart.length === 0) return;
+    if (!user || !selectedEvent || pocetPoloziek === 0) return;
     if (!activeCashier || !activeSession) {
       toast.error(t("orgPos.loginCashierFirst"));
       return;
@@ -280,7 +302,10 @@ function PosPage() {
         payment_method: method,
         discount_pct: appliedCoupon ? 0 : discountPct,
         promo_code: appliedCoupon ? appliedCoupon.code : null,
-        items: cart.map((i) => ({ ticket_type_id: i.ticket.id, quantity: i.qty })),
+        items: [
+          ...cart.map((i) => ({ ticket_type_id: i.ticket.id, quantity: i.qty })),
+          ...seats.map((x) => ({ seat_id: x.seat_id, seat_label: x.label, quantity: 1 })),
+        ],
       });
 
       setLastSale({
@@ -298,14 +323,18 @@ function PosPage() {
         subtotal: sale.subtotal,
         discount: sale.discount,
         total: sale.total,
-        items: cart.map((i) => ({
-          label: i.ticket.name,
-          quantity: i.qty,
-          unit_price: i.ticket.price,
-        })),
+        items: [
+          ...cart.map((i) => ({
+            label: i.ticket.name,
+            quantity: i.qty,
+            unit_price: i.ticket.price,
+          })),
+          ...seats.map((x) => ({ label: x.label, quantity: 1, unit_price: x.price })),
+        ],
         tickets: sale.tickets,
       });
       setCart([]);
+      setSeats([]);
       setDiscountPct(0);
       clearPromo();
       toast.success(t("orgPos.saleCompleted", { number: sale.receipt_number }));
@@ -313,6 +342,10 @@ function PosPage() {
       toast.error(e instanceof Error ? e.message : t("orgPos.paymentError"));
     } finally {
       setProcessing(false);
+      // Predané (alebo medzitým cudzím predajom obsadené) sedadlá sa ukážu hneď.
+      if (seats.length > 0 && activeDate) {
+        void queryClient.invalidateQueries({ queryKey: ["seat-availability", activeDate.id] });
+      }
     }
   };
 
@@ -353,6 +386,7 @@ function PosPage() {
     setActiveSessionId(null);
     activate(null);
     setCart([]);
+    setSeats([]);
     setEventId("");
     toast.success(t("orgPos.cashierLoggedOut"));
   };
@@ -540,35 +574,49 @@ function PosPage() {
             )}
           </Card>
 
-          <Card className="p-5 bg-card/60 border-border/50">
-            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-3">
-              {t("orgPos.ticketTypes")}
-            </div>
-            {!selectedEvent ? (
-              <p className="text-sm text-muted-foreground">{t("orgPos.selectEventFirst")}</p>
-            ) : selectedEvent.tickets.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("orgPos.noTicketsConfigured")}</p>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {selectedEvent.tickets.map((tk) => (
-                  <button
-                    key={tk.id}
-                    onClick={() => addToCart(tk)}
-                    className="group p-4 rounded-xl border border-border/50 bg-background hover:border-primary hover:shadow-glow transition text-left"
-                  >
-                    <div className="font-display font-semibold leading-tight">{tk.name}</div>
-                    <div className="text-2xl font-bold mt-2">€{tk.price}</div>
-                    <div className="text-[11px] text-muted-foreground mt-1">
-                      {t("orgPos.capacity", { count: tk.quantity })}
-                    </div>
-                    <div className="mt-3 text-xs text-primary opacity-0 group-hover:opacity-100 transition">
-                      {t("orgPos.addToCart")}
-                    </div>
-                  </button>
-                ))}
+          {selectedEvent && activeDate && hallLayout && (
+            <PosSeatPicker
+              eventId={selectedEvent.id}
+              eventDateId={activeDate.id}
+              layout={hallLayout}
+              basePrice={basePrice}
+              vipPrice={vipPrice}
+              selected={seats}
+              onToggle={toggleSeat}
+            />
+          )}
+
+          {!(hallLayout && selectedEvent?.tickets.length === 0) && (
+            <Card className="p-5 bg-card/60 border-border/50">
+              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-3">
+                {t("orgPos.ticketTypes")}
               </div>
-            )}
-          </Card>
+              {!selectedEvent ? (
+                <p className="text-sm text-muted-foreground">{t("orgPos.selectEventFirst")}</p>
+              ) : selectedEvent.tickets.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("orgPos.noTicketsConfigured")}</p>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {selectedEvent.tickets.map((tk) => (
+                    <button
+                      key={tk.id}
+                      onClick={() => addToCart(tk)}
+                      className="group p-4 rounded-xl border border-border/50 bg-background hover:border-primary hover:shadow-glow transition text-left"
+                    >
+                      <div className="font-display font-semibold leading-tight">{tk.name}</div>
+                      <div className="text-2xl font-bold mt-2">€{tk.price}</div>
+                      <div className="text-[11px] text-muted-foreground mt-1">
+                        {t("orgPos.capacity", { count: tk.quantity })}
+                      </div>
+                      <div className="mt-3 text-xs text-primary opacity-0 group-hover:opacity-100 transition">
+                        {t("orgPos.addToCart")}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </Card>
+          )}
         </div>
 
         {/* RIGHT: cart */}
@@ -577,7 +625,23 @@ function PosPage() {
             {t("orgPos.cart")}
           </div>
           <div className="space-y-2 max-h-[300px] overflow-y-auto">
-            {cart.length === 0 ? (
+            {seats.map((x) => (
+              <div key={x.seat_id} className="flex items-center gap-2 p-2 rounded-lg bg-muted/40">
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium truncate">{x.label}</div>
+                  <div className="text-xs text-muted-foreground">€{x.price.toFixed(2)}</div>
+                </div>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="size-7 text-destructive"
+                  onClick={() => toggleSeat(x)}
+                >
+                  <Trash2 className="size-3.5" />
+                </Button>
+              </div>
+            ))}
+            {pocetPoloziek === 0 ? (
               <p className="text-sm text-muted-foreground py-8 text-center">
                 {t("orgPos.cartEmpty")}
               </p>
@@ -667,26 +731,26 @@ function PosPage() {
               icon={<Banknote className="size-5" />}
               label={t("orgPos.payCash")}
               onClick={() => checkout("cash")}
-              disabled={processing || cart.length === 0 || (!!appliedCoupon && !kuponAktualny)}
+              disabled={processing || pocetPoloziek === 0 || (!!appliedCoupon && !kuponAktualny)}
             />
             <PayBtn
               icon={<CreditCard className="size-5" />}
               label={t("orgPos.payCardExternal")}
               onClick={() => checkout("card")}
-              disabled={processing || cart.length === 0 || (!!appliedCoupon && !kuponAktualny)}
+              disabled={processing || pocetPoloziek === 0 || (!!appliedCoupon && !kuponAktualny)}
               primary
             />
             <PayBtn
               icon={<Building2 className="size-5" />}
               label={t("orgPos.payTransfer")}
               onClick={() => checkout("transfer")}
-              disabled={processing || cart.length === 0 || (!!appliedCoupon && !kuponAktualny)}
+              disabled={processing || pocetPoloziek === 0 || (!!appliedCoupon && !kuponAktualny)}
             />
             <PayBtn
               icon={<Gift className="size-5" />}
               label={t("orgPos.payGuestlist")}
               onClick={() => checkout("free")}
-              disabled={processing || cart.length === 0 || (!!appliedCoupon && !kuponAktualny)}
+              disabled={processing || pocetPoloziek === 0 || (!!appliedCoupon && !kuponAktualny)}
             />
           </div>
         </Card>
