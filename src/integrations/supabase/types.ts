@@ -10,24 +10,30 @@ export type Database = {
     Tables: {
       affiliate_clicks: {
         Row: {
+          click_id: string | null;
           created_at: string;
           external_event_id: string | null;
+          external_experience_id: string | null;
           id: string;
           provider: string;
           referrer: string | null;
           user_agent_hash: string | null;
         };
         Insert: {
+          click_id?: string | null;
           created_at?: string;
           external_event_id?: string | null;
+          external_experience_id?: string | null;
           id?: string;
           provider: string;
           referrer?: string | null;
           user_agent_hash?: string | null;
         };
         Update: {
+          click_id?: string | null;
           created_at?: string;
           external_event_id?: string | null;
+          external_experience_id?: string | null;
           id?: string;
           provider?: string;
           referrer?: string | null;
@@ -43,6 +49,63 @@ export type Database = {
           },
         ];
       };
+      external_experiences: {
+        Row: {
+          city: string;
+          country_code: string | null;
+          created_at: string;
+          currency: string | null;
+          description: string | null;
+          external_id: string;
+          id: string;
+          image_url: string | null;
+          price_from: number | null;
+          provider: string;
+          rating: number | null;
+          raw: Json;
+          synced_at: string;
+          title: string;
+          updated_at: string;
+          url: string;
+        };
+        Insert: {
+          city: string;
+          country_code?: string | null;
+          created_at?: string;
+          currency?: string | null;
+          description?: string | null;
+          external_id: string;
+          id?: string;
+          image_url?: string | null;
+          price_from?: number | null;
+          provider: string;
+          rating?: number | null;
+          raw?: Json;
+          synced_at?: string;
+          title: string;
+          updated_at?: string;
+          url: string;
+        };
+        Update: {
+          city?: string;
+          country_code?: string | null;
+          created_at?: string;
+          currency?: string | null;
+          description?: string | null;
+          external_id?: string;
+          id?: string;
+          image_url?: string | null;
+          price_from?: number | null;
+          provider?: string;
+          rating?: number | null;
+          raw?: Json;
+          synced_at?: string;
+          title?: string;
+          updated_at?: string;
+          url?: string;
+        };
+        Relationships: [];
+      };
       external_events: {
         Row: {
           category: string | null;
@@ -50,6 +113,7 @@ export type Database = {
           country_code: string | null;
           created_at: string;
           currency: string | null;
+          dedup_key: string | null;
           description: string | null;
           end_at: string | null;
           external_id: string;
@@ -61,6 +125,7 @@ export type Database = {
           price_min: number | null;
           provider: string;
           raw: Json;
+          sold_out: boolean;
           start_at: string;
           synced_at: string;
           timezone: string | null;
@@ -75,6 +140,7 @@ export type Database = {
           country_code?: string | null;
           created_at?: string;
           currency?: string | null;
+          dedup_key?: string | null;
           description?: string | null;
           end_at?: string | null;
           external_id: string;
@@ -86,6 +152,7 @@ export type Database = {
           price_min?: number | null;
           provider: string;
           raw?: Json;
+          sold_out?: boolean;
           start_at: string;
           synced_at?: string;
           timezone?: string | null;
@@ -100,6 +167,7 @@ export type Database = {
           country_code?: string | null;
           created_at?: string;
           currency?: string | null;
+          dedup_key?: string | null;
           description?: string | null;
           end_at?: string | null;
           external_id?: string;
@@ -111,6 +179,7 @@ export type Database = {
           price_min?: number | null;
           provider?: string;
           raw?: Json;
+          sold_out?: boolean;
           start_at?: string;
           synced_at?: string;
           timezone?: string | null;
@@ -3592,6 +3661,33 @@ export type Database = {
       };
     };
     Functions: {
+      external_events_zoznam: {
+        Args: {
+          p_od: string;
+          p_do: string | null;
+          p_krajina: string | null;
+          p_mesto: string | null;
+          p_kategoria: string | null;
+          p_provider: string | null;
+          p_priorita: string[];
+          p_limit: number;
+          p_offset: number;
+        };
+        Returns: {
+          id: string;
+          provider: string;
+          title: string;
+          start_at: string;
+          timezone: string | null;
+          venue_name: string | null;
+          city: string | null;
+          country_code: string | null;
+          image_url: string | null;
+          category: string | null;
+          sold_out: boolean;
+          total: number;
+        }[];
+      };
       newsletter_segmenty: {
         Args: { p_emails: string[] };
         Returns: {
