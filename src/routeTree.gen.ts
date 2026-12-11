@@ -47,6 +47,8 @@ import { Route as OrganizerProfileRouteImport } from './routes/organizer.profile
 import { Route as OrganizerWidgetRouteImport } from './routes/organizer.widget'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as SeriaSlugRouteImport } from './routes/seria.$slug'
+import { Route as ZahranicieIndexRouteImport } from './routes/zahranicie.index'
+import { Route as ZahranicieIdRouteImport } from './routes/zahranicie.$id'
 import { Route as AdminDataCategoriesRouteImport } from './routes/admin.data.categories'
 import { Route as AdminDataContentRouteImport } from './routes/admin.data.content'
 import { Route as AdminDataGroupsRouteImport } from './routes/admin.data.groups'
@@ -97,6 +99,7 @@ import { Route as AdminSystemWalletRouteImport } from './routes/admin.system.wal
 import { Route as ApiWidgetEventsRouteImport } from './routes/api.widget.events'
 import { Route as CheckoutSuccessOrderIdRouteImport } from './routes/checkout.success.$orderId'
 import { Route as CheckoutTransferOrderIdRouteImport } from './routes/checkout.transfer.$orderId'
+import { Route as GoProviderIdRouteImport } from './routes/go.$provider.$id'
 import { Route as OrganizerEventsIndexRouteImport } from './routes/organizer.events.index'
 import { Route as OrganizerEventsNewRouteImport } from './routes/organizer.events.new'
 import { Route as OrganizerMarketingIndexRouteImport } from './routes/organizer.marketing.index'
@@ -315,6 +318,16 @@ const PSlugRoute = PSlugRouteImport.update({
 const SeriaSlugRoute = SeriaSlugRouteImport.update({
   id: '/seria/$slug',
   path: '/seria/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZahranicieIndexRoute = ZahranicieIndexRouteImport.update({
+  id: '/zahranicie/',
+  path: '/zahranicie/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZahranicieIdRoute = ZahranicieIdRouteImport.update({
+  id: '/zahranicie/$id',
+  path: '/zahranicie/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDataCategoriesRoute = AdminDataCategoriesRouteImport.update({
@@ -577,6 +590,11 @@ const CheckoutTransferOrderIdRoute = CheckoutTransferOrderIdRouteImport.update({
   path: '/checkout/transfer/$orderId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GoProviderIdRoute = GoProviderIdRouteImport.update({
+  id: '/go/$provider/$id',
+  path: '/go/$provider/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrganizerEventsIndexRoute = OrganizerEventsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -767,8 +785,10 @@ export interface FileRoutesByFullPath {
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
+  '/zahranicie/$id': typeof ZahranicieIdRoute
   '/admin/': typeof AdminIndexRoute
   '/organizer/': typeof OrganizerIndexRoute
+  '/zahranicie/': typeof ZahranicieIndexRoute
   '/admin/data/categories': typeof AdminDataCategoriesRouteWithChildren
   '/admin/data/content': typeof AdminDataContentRoute
   '/admin/data/groups': typeof AdminDataGroupsRoute
@@ -819,6 +839,7 @@ export interface FileRoutesByFullPath {
   '/api/widget/events': typeof ApiWidgetEventsRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
+  '/go/$provider/$id': typeof GoProviderIdRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/marketing/new': typeof OrganizerMarketingNewRoute
   '/organizer/pos/cashier-sales': typeof OrganizerPosCashierSalesRoute
@@ -881,8 +902,10 @@ export interface FileRoutesByTo {
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
+  '/zahranicie/$id': typeof ZahranicieIdRoute
   '/admin': typeof AdminIndexRoute
   '/organizer': typeof OrganizerIndexRoute
+  '/zahranicie': typeof ZahranicieIndexRoute
   '/admin/data/categories': typeof AdminDataCategoriesRouteWithChildren
   '/admin/data/content': typeof AdminDataContentRoute
   '/admin/data/groups': typeof AdminDataGroupsRoute
@@ -933,6 +956,7 @@ export interface FileRoutesByTo {
   '/api/widget/events': typeof ApiWidgetEventsRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
+  '/go/$provider/$id': typeof GoProviderIdRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/marketing/new': typeof OrganizerMarketingNewRoute
   '/organizer/pos/cashier-sales': typeof OrganizerPosCashierSalesRoute
@@ -1000,8 +1024,10 @@ export interface FileRoutesById {
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
+  '/zahranicie/$id': typeof ZahranicieIdRoute
   '/admin/': typeof AdminIndexRoute
   '/organizer/': typeof OrganizerIndexRoute
+  '/zahranicie/': typeof ZahranicieIndexRoute
   '/admin/data/categories': typeof AdminDataCategoriesRouteWithChildren
   '/admin/data/content': typeof AdminDataContentRoute
   '/admin/data/groups': typeof AdminDataGroupsRoute
@@ -1052,6 +1078,7 @@ export interface FileRoutesById {
   '/api/widget/events': typeof ApiWidgetEventsRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
+  '/go/$provider/$id': typeof GoProviderIdRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/marketing/new': typeof OrganizerMarketingNewRoute
   '/organizer/pos/cashier-sales': typeof OrganizerPosCashierSalesRoute
@@ -1120,8 +1147,10 @@ export interface FileRouteTypes {
     | '/organizer/widget'
     | '/p/$slug'
     | '/seria/$slug'
+    | '/zahranicie/$id'
     | '/admin/'
     | '/organizer/'
+    | '/zahranicie/'
     | '/admin/data/categories'
     | '/admin/data/content'
     | '/admin/data/groups'
@@ -1172,6 +1201,7 @@ export interface FileRouteTypes {
     | '/api/widget/events'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
+    | '/go/$provider/$id'
     | '/organizer/events/new'
     | '/organizer/marketing/new'
     | '/organizer/pos/cashier-sales'
@@ -1234,8 +1264,10 @@ export interface FileRouteTypes {
     | '/organizer/widget'
     | '/p/$slug'
     | '/seria/$slug'
+    | '/zahranicie/$id'
     | '/admin'
     | '/organizer'
+    | '/zahranicie'
     | '/admin/data/categories'
     | '/admin/data/content'
     | '/admin/data/groups'
@@ -1286,6 +1318,7 @@ export interface FileRouteTypes {
     | '/api/widget/events'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
+    | '/go/$provider/$id'
     | '/organizer/events/new'
     | '/organizer/marketing/new'
     | '/organizer/pos/cashier-sales'
@@ -1352,8 +1385,10 @@ export interface FileRouteTypes {
     | '/organizer/widget'
     | '/p/$slug'
     | '/seria/$slug'
+    | '/zahranicie/$id'
     | '/admin/'
     | '/organizer/'
+    | '/zahranicie/'
     | '/admin/data/categories'
     | '/admin/data/content'
     | '/admin/data/groups'
@@ -1404,6 +1439,7 @@ export interface FileRouteTypes {
     | '/api/widget/events'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
+    | '/go/$provider/$id'
     | '/organizer/events/new'
     | '/organizer/marketing/new'
     | '/organizer/pos/cashier-sales'
@@ -1463,9 +1499,12 @@ export interface RootRouteChildren {
   OSubdomenaRoute: typeof OSubdomenaRoute
   PSlugRoute: typeof PSlugRoute
   SeriaSlugRoute: typeof SeriaSlugRoute
+  ZahranicieIdRoute: typeof ZahranicieIdRoute
+  ZahranicieIndexRoute: typeof ZahranicieIndexRoute
   ApiWidgetEventsRoute: typeof ApiWidgetEventsRoute
   CheckoutSuccessOrderIdRoute: typeof CheckoutSuccessOrderIdRoute
   CheckoutTransferOrderIdRoute: typeof CheckoutTransferOrderIdRoute
+  GoProviderIdRoute: typeof GoProviderIdRoute
   ApiPublicBrevoWebhookRoute: typeof ApiPublicBrevoWebhookRoute
   ApiPublicEventsByTokenRoute: typeof ApiPublicEventsByTokenRoute
   ApiPublicMarketingKlikRoute: typeof ApiPublicMarketingKlikRoute
@@ -1750,6 +1789,20 @@ declare module '@tanstack/react-router' {
       path: '/seria/$slug'
       fullPath: '/seria/$slug'
       preLoaderRoute: typeof SeriaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zahranicie/': {
+      id: '/zahranicie/'
+      path: '/zahranicie'
+      fullPath: '/zahranicie/'
+      preLoaderRoute: typeof ZahranicieIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zahranicie/$id': {
+      id: '/zahranicie/$id'
+      path: '/zahranicie/$id'
+      fullPath: '/zahranicie/$id'
+      preLoaderRoute: typeof ZahranicieIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/data/categories': {
@@ -2100,6 +2153,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout/transfer/$orderId'
       fullPath: '/checkout/transfer/$orderId'
       preLoaderRoute: typeof CheckoutTransferOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/go/$provider/$id': {
+      id: '/go/$provider/$id'
+      path: '/go/$provider/$id'
+      fullPath: '/go/$provider/$id'
+      preLoaderRoute: typeof GoProviderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/organizer/events/': {
@@ -2524,9 +2584,12 @@ const rootRouteChildren: RootRouteChildren = {
   OSubdomenaRoute: OSubdomenaRoute,
   PSlugRoute: PSlugRoute,
   SeriaSlugRoute: SeriaSlugRoute,
+  ZahranicieIdRoute: ZahranicieIdRoute,
+  ZahranicieIndexRoute: ZahranicieIndexRoute,
   ApiWidgetEventsRoute: ApiWidgetEventsRoute,
   CheckoutSuccessOrderIdRoute: CheckoutSuccessOrderIdRoute,
   CheckoutTransferOrderIdRoute: CheckoutTransferOrderIdRoute,
+  GoProviderIdRoute: GoProviderIdRoute,
   ApiPublicBrevoWebhookRoute: ApiPublicBrevoWebhookRoute,
   ApiPublicEventsByTokenRoute: ApiPublicEventsByTokenRoute,
   ApiPublicMarketingKlikRoute: ApiPublicMarketingKlikRoute,
