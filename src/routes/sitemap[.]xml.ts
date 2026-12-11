@@ -8,6 +8,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { siteUrl } from "@/lib/site-url.server";
 import { podujatiaSBuducimTerminom } from "@/lib/podujatia-v-predaji.server";
+import { externalEventsEnabled } from "@/lib/affiliate/index.ts";
 
 /** XML nepustí surové `&`, `<` ani `>` — adresy podujatí ich obsahovať môžu. */
 function xml(text: string): string {
@@ -31,6 +32,8 @@ async function handler() {
     "/contact",
     "/doprava-a-platba",
     "/partners",
+    // Zahraničné podujatia: len zoznam (detaily sú noindex) a len pri zapnutej sekcii.
+    ...(externalEventsEnabled(process.env) ? ["/zahranicie"] : []),
   ];
   // Obchodné podmienky a ďalšie obsahové stránky — len publikované,
   // nepublikovaná sa navonok tvári, že neexistuje.

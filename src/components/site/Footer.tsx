@@ -3,6 +3,7 @@ import { UDALOST_OTVOR } from "@/lib/merania/prehliadac";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listFooterPages } from "@/lib/site-pages.functions";
+import { getExternalConfig } from "@/lib/external-events.functions";
 import { NewsletterPrihlasenie } from "./NewsletterPrihlasenie";
 import { SocialneSiete } from "./SocialneSiete";
 import { useI18n } from "@/hooks/use-i18n";
@@ -50,6 +51,24 @@ export function Footer() {
     queryFn: () => fetchPages({ data: undefined as never }),
   });
 
+  // Zahraničné podujatia (affiliate) sa ukážu len pri zapnutej sekcii.
+  const fetchExternal = useServerFn(getExternalConfig);
+  const { data: externalCfg } = useQuery({
+    queryKey: ["external-config"],
+    queryFn: () => fetchExternal(),
+    staleTime: 10 * 60_000,
+  });
+  const stlpce = externalCfg?.enabled
+    ? cols.map((c, i) =>
+        i === 0
+          ? {
+              ...c,
+              l: [...c.l.slice(0, 2), { labelKey: "ext.nav", to: "/zahranicie" }, ...c.l.slice(2)],
+            }
+          : c,
+      )
+    : cols;
+
   return (
     <footer className="border-t border-border bg-surface/40 pt-20 pb-10">
       <div className="mx-auto max-w-7xl px-4">
@@ -64,7 +83,7 @@ export function Footer() {
             <NewsletterPrihlasenie />
           </div>
 
-          {cols.map((c) => (
+          {stlpce.map((c) => (
             <div key={c.titleKey}>
               <div className="font-display font-semibold mb-4 text-sm">{t(c.titleKey)}</div>
               <ul className="space-y-2.5 text-sm text-muted-foreground">

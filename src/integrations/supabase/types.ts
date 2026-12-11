@@ -8,6 +8,119 @@ export type Database = {
   };
   public: {
     Tables: {
+      affiliate_clicks: {
+        Row: {
+          created_at: string;
+          external_event_id: string | null;
+          id: string;
+          provider: string;
+          referrer: string | null;
+          user_agent_hash: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          external_event_id?: string | null;
+          id?: string;
+          provider: string;
+          referrer?: string | null;
+          user_agent_hash?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          external_event_id?: string | null;
+          id?: string;
+          provider?: string;
+          referrer?: string | null;
+          user_agent_hash?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_clicks_external_event_id_fkey";
+            columns: ["external_event_id"];
+            isOneToOne: false;
+            referencedRelation: "external_events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      external_events: {
+        Row: {
+          category: string | null;
+          city: string | null;
+          country_code: string | null;
+          created_at: string;
+          currency: string | null;
+          description: string | null;
+          end_at: string | null;
+          external_id: string;
+          id: string;
+          image_url: string | null;
+          lat: number | null;
+          lng: number | null;
+          price_max: number | null;
+          price_min: number | null;
+          provider: string;
+          raw: Json;
+          start_at: string;
+          synced_at: string;
+          timezone: string | null;
+          title: string;
+          updated_at: string;
+          url: string;
+          venue_name: string | null;
+        };
+        Insert: {
+          category?: string | null;
+          city?: string | null;
+          country_code?: string | null;
+          created_at?: string;
+          currency?: string | null;
+          description?: string | null;
+          end_at?: string | null;
+          external_id: string;
+          id?: string;
+          image_url?: string | null;
+          lat?: number | null;
+          lng?: number | null;
+          price_max?: number | null;
+          price_min?: number | null;
+          provider: string;
+          raw?: Json;
+          start_at: string;
+          synced_at?: string;
+          timezone?: string | null;
+          title: string;
+          updated_at?: string;
+          url: string;
+          venue_name?: string | null;
+        };
+        Update: {
+          category?: string | null;
+          city?: string | null;
+          country_code?: string | null;
+          created_at?: string;
+          currency?: string | null;
+          description?: string | null;
+          end_at?: string | null;
+          external_id?: string;
+          id?: string;
+          image_url?: string | null;
+          lat?: number | null;
+          lng?: number | null;
+          price_max?: number | null;
+          price_min?: number | null;
+          provider?: string;
+          raw?: Json;
+          start_at?: string;
+          synced_at?: string;
+          timezone?: string | null;
+          title?: string;
+          updated_at?: string;
+          url?: string;
+          venue_name?: string | null;
+        };
+        Relationships: [];
+      };
       email_logs: {
         Row: {
           created_at: string;
