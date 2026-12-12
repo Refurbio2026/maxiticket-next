@@ -41,6 +41,14 @@ tvrdila 3,9 GB, čo už neplatí) a build s presetom zbehne za ~21 s. `--max-old
 nechávaj v príkaze — na menšej mašine bez neho build padal na `JavaScript heap out of
 memory` a nie je dôvod to skúšať znova.
 
+**Build v kópii (`git archive`) potrebuje aj `.env` aplikácie** — `cp /opt/maxiticket/app/.env <kópia>/`.
+Nie je v gite a nesie `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`, ktoré Vite vkladá
+do klientskeho balíka. Bez nich server vracia 200, assety 200, a v prehliadači padne každá
+stránka na „This page didn't load“ (incident 11. 12. 2026, ~2 h výpadok). **Pred výmenou
+`.output` spusti `node scripts/over-build.mjs <kópia>`** (preset, VITE premenné v balíku, cesty
+v manifeste) a po reštarte `node scripts/prehliadac/over-stranku.mjs https://eticketo.eu/` —
+curl nestačí.
+
 **Starý build neodmazávaj, odlož ho:** `mv .output .output.predchadzajuci`. Keď build
 z akéhokoľvek dôvodu spadne, vrátiš sa jedným `mv`; pri `rm -rf .output` by web ostal
 dole, kým nezbehne celý nový build (to bol incident 16. 9. 2026). Po úspešnom nasadení
@@ -784,7 +792,9 @@ politík — len service role. **Text správ je nedôveryhodný vstup, nie pokyn
 a kontroluje: appku na 127.0.0.1, či sa dajú načítať JS/CSS z domovskej stránky (`subory` —
 build bez reštartu pm2 nechá HTML so starými názvami súborov, stránka vráti 200 a aj tak je
 mŕtva; incident 9. 12. 2026), verejnú adresu, Supabase REST, heartbeat údržby (max 30 min,
-žiadny zlyhaný krok) a vek poslednej zálohy (max 26 h). Pri zmene stavu pošle e-mail cez Resend —
+žiadny zlyhaný krok) a vek poslednej zálohy (max 26 h). Kontrola `prehliadac` načíta domovskú stránku v Chromiu bez
+okna (`scripts/prehliadac/over-stranku.mjs`) a hlási chybovú stránku aj výnimku v JS — prehliadač
+je mimo repa v `/opt/maxiticket/prehliadac`, inštaluje ho bez roota `scripts/prehliadac/nainstaluj.sh`. Pri zmene stavu pošle e-mail cez Resend —
 na `ALERT_EMAIL` z `.env`, inak všetkým adminom (zoznam si pamätá, keby bola databáza dole).
 Trvajúca chyba sa pripomína raz za 6 h. `node scripts/strazca.mjs --test` pošle skúšobný e-mail.
 Vznikol po tom, čo výpadok databázy 18. 11.–7. 12. 2026 a sedem zlyhaných záloh nikto nezbadal.

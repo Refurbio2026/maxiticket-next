@@ -9,6 +9,9 @@
 // Kontroluje:
 //   web      — appka na 127.0.0.1:3000 odpovedá
 //   subory   — JS/CSS, na ktoré odkazuje domovská stránka, sa dajú načítať
+//   prehliadac — domovská stránka sa naozaj vykreslí v Chromiu bez okna
+//              (žiadna chybová stránka „This page didn't load“, žiadna
+//              výnimka v JS); prehliadač: scripts/prehliadac/nainstaluj.sh
 //   verejne  — PUBLIC_SITE_URL odpovedá zvonka (DNS, TLS, nginx)
 //   databaza — Supabase REST odpovedá (servisným kľúčom)
 //   cron     — údržbová routa zapísala heartbeat za posledných 30 minút
@@ -25,6 +28,8 @@
 //
 //   node scripts/strazca.mjs [--test]   (--test pošle skúšobný e-mail)
 import fs from "node:fs";
+import { execFile } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const KOREN = "/opt/maxiticket";
 const STAV = `${KOREN}/logs/.strazca.json`;
@@ -96,6 +101,31 @@ async function skontroluj() {
       return zle.length
         ? `${zle.length} z ${subory.length} súborov stránky sa nenačíta, napr. ${zle[0]} — build bez reštartu pm2?`
         : null;
+    }),
+    // Ani 200 na stránke aj súboroch neznamená, že web ide: 11. 12. 2026
+    // build bez VITE_ premenných padol v prehliadači na každej stránke,
+    // pričom „web“ aj „subory“ hlásili v poriadku. Toto ho vidí očami
+    // návštevníka. Samostatný proces s časovým limitom — zaseknutý
+    // prehliadač nesmie zdržať ostatné kontroly.
+    kontrola("prehliadac", async () => {
+      const skript = fileURLToPath(new URL("./prehliadac/over-stranku.mjs", import.meta.url));
+      const { kod, vystup } = await new Promise((ok) =>
+        execFile(
+          process.execPath,
+          [skript, "--json", `http://127.0.0.1:${port}/`],
+          { timeout: 90_000, maxBuffer: 1 << 20 },
+          (e, stdout) => ok({ kod: e ? (e.code ?? "timeout") : 0, vystup: stdout }),
+        ),
+      );
+      let v;
+      try {
+        v = JSON.parse(vystup);
+      } catch {
+        return `kontrola v prehliadači nedobehla (${kod})`;
+      }
+      if (v.chyba) return v.chyba;
+      const zla = v.stranky.find((x) => !x.ok);
+      return zla ? `stránka sa v prehliadači nevykreslí: ${zla.dovod}` : null;
     }),
     kontrola("verejne", async () => {
       if (!env.PUBLIC_SITE_URL) return null;
