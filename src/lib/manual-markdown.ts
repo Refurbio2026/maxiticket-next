@@ -151,3 +151,15 @@ export function parseInline(text: string): InlinePart[] {
   if (last < text.length) parts.push({ t: "text", text: text.slice(last) });
   return parts;
 }
+
+/**
+ * Odsek, ktorý začína tučnou vetou, je upozornenie; „Pozor“ je výstraha.
+ * Spoločné pre web (ManualView) aj PDF, aby zvýrazňovali to isté.
+ */
+export function calloutKind(text: string): "pozor" | "info" | null {
+  const m = /^\*\*(.+?)\*\*/.exec(text);
+  if (!m) return null;
+  if (/^Pozor|nikomu/.test(m[1])) return "pozor";
+  if (/[.!]$/.test(m[1])) return "info";
+  return null;
+}

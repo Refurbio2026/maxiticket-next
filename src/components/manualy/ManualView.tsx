@@ -8,9 +8,11 @@ import {
   BookOpen,
   CalendarDays,
   Clock,
+  Download,
   FileText,
   Hash,
   Info,
+  Loader2,
   LifeBuoy,
   LogIn,
   Megaphone,
@@ -22,9 +24,11 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   blockText,
+  calloutKind,
   normalize,
   parseInline,
   type ManualBlock,
@@ -99,19 +103,10 @@ function Riadok({ text, q }: { text: string; q: string }) {
 
 // ── Bloky ────────────────────────────────────────────────────────────────
 
-/** Odsek, ktorý začína tučnou vetou, je upozornenie. „Pozor“ je výstraha. */
-function druhUpozornenia(text: string): "pozor" | "info" | null {
-  const m = /^\*\*(.+?)\*\*/.exec(text);
-  if (!m) return null;
-  if (/^Pozor|nikomu/.test(m[1])) return "pozor";
-  if (/[.!]$/.test(m[1])) return "info";
-  return null;
-}
-
 function Blok({ b, q }: { b: ManualBlock; q: string }) {
   switch (b.t) {
     case "p": {
-      const druh = druhUpozornenia(b.text);
+      const druh = calloutKind(b.text);
       if (druh) {
         const Ik = druh === "pozor" ? AlertTriangle : Info;
         return (
@@ -222,13 +217,17 @@ export function ManualView({
   title,
   description,
   updated,
+  stiahniPdf,
 }: {
   chapters: ManualChapter[];
   eyebrow: string;
   title: string;
   description: string;
   updated: string;
+  /** Stiahne PDF manuálu; bez neho sa tlačidlo neukáže. */
+  stiahniPdf?: () => Promise<void>;
 }) {
+  const [pdfBezi, setPdfBezi] = useState(false);
   const [hladam, setHladam] = useState("");
   const q = normalize(hladam.trim());
   const [aktivne, setAktivne] = useState<string>(chapters[0]?.id ?? "");
@@ -338,7 +337,29 @@ export function ManualView({
               {title}
             </h1>
             <p className="mt-3 text-[15px] leading-7 text-muted-foreground">{description}</p>
-            <div className="mt-5 flex flex-wrap gap-2 text-xs">
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+              {stiahniPdf && (
+                <Button
+                  size="sm"
+                  className="mr-1 h-8 gap-1.5 rounded-full px-4"
+                  disabled={pdfBezi}
+                  onClick={async () => {
+                    setPdfBezi(true);
+                    try {
+                      await stiahniPdf();
+                    } finally {
+                      setPdfBezi(false);
+                    }
+                  }}
+                >
+                  {pdfBezi ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <Download className="size-3.5" />
+                  )}
+                  {pdfBezi ? "Pripravujem PDF…" : "Stiahnuť PDF"}
+                </Button>
+              )}
               {[
                 { ik: BookOpen, t: `${chapters.length} kapitol · ${stat.sekcie} sekcií` },
                 { ik: Clock, t: `približne ${stat.minut} min čítania` },
