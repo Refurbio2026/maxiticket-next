@@ -728,6 +728,7 @@ export type Database = {
       };
       platform_settings: {
         Row: {
+          admin_2fa_required: boolean;
           social_links: Json;
           transfer_bank_name: string | null;
           transfer_days_to_cancel: number;
@@ -742,6 +743,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          admin_2fa_required?: boolean;
           social_links?: Json;
           transfer_bank_name?: string | null;
           transfer_days_to_cancel?: number;
@@ -756,6 +758,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          admin_2fa_required?: boolean;
           social_links?: Json;
           transfer_bank_name?: string | null;
           transfer_days_to_cancel?: number;
@@ -3759,6 +3762,7 @@ export type Database = {
         Args: { txt: string };
         Returns: string;
       };
+      admin_2fa_vyzadovane: { Args: never; Returns: boolean };
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"];

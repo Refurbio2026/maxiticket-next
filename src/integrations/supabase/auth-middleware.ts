@@ -23,6 +23,17 @@ async function jeAdmin(userId: string): Promise<boolean> {
   return admin;
 }
 
+// Prepínač platform_settings.admin_2fa_required (migrácia 20261214120000) —
+// dočasné vypnutie počas testovania. Keď sa nedá prečítať, platí „zapnuté".
+let dvojfazoveCache: { vyzaduje: boolean; do: number } | null = null;
+async function vyzadujeDvojfazove(): Promise<boolean> {
+  if (dvojfazoveCache && dvojfazoveCache.do > Date.now()) return dvojfazoveCache.vyzaduje;
+  const { data, error } = await supabaseAdmin.rpc("admin_2fa_vyzadovane");
+  const vyzaduje = error ? true : data !== false;
+  dvojfazoveCache = { vyzaduje, do: Date.now() + 60_000 };
+  return vyzaduje;
+}
+
 export const requireSupabaseAuth = createMiddleware({ type: "function" }).server(
   async ({ next }) => {
     const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -81,7 +92,11 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" }).server
       throw new Error("Unauthorized: No user ID found in token");
     }
 
-    if ((data.claims as { aal?: string }).aal !== "aal2" && (await jeAdmin(data.claims.sub))) {
+    if (
+      (data.claims as { aal?: string }).aal !== "aal2" &&
+      (await jeAdmin(data.claims.sub)) &&
+      (await vyzadujeDvojfazove())
+    ) {
       throw new Error(
         "Vyžaduje sa dvojfázové overenie: admin musí zadať kód z overovacej aplikácie.",
       );

@@ -5,7 +5,8 @@
 // pred obsahom prevedie:
 //   - nemá zaregistrovanú aplikáciu → QR kód a prvý kód (nastavenie),
 //   - má ju, ale prihlásil sa len heslom → zadanie 6-miestneho kódu.
-// Ostatných používateľov (organizátor bez roly admin) pustí rovno ďalej.
+// Ostatných používateľov (organizátor bez roly admin) pustí rovno ďalej, adminov
+// aj vtedy, keď je overenie dočasne vypnuté (platform_settings.admin_2fa_required).
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,6 +34,12 @@ export function DvojfazoveOverenie({ children }: { children: ReactNode }) {
     const { data: aal, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (error) return setStav({ krok: "chyba", sprava: error.message });
     if (aal.currentLevel === "aal2") return setStav({ krok: "ok" });
+
+    // Dočasne vypnuté v platform_settings.admin_2fa_required (napr. počas
+    // testovania) — databáza aj server ho vtedy tiež nevyžadujú. Pri chybe
+    // ostáva brána zatvorená, rovnako ako na serveri.
+    const { data: vyzaduje, error: eV } = await supabase.rpc("admin_2fa_vyzadovane");
+    if (!eV && vyzaduje === false) return setStav({ krok: "ok" });
 
     const { data: f, error: e2 } = await supabase.auth.mfa.listFactors();
     if (e2) return setStav({ krok: "chyba", sprava: e2.message });
