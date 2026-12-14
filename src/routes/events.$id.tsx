@@ -10,6 +10,7 @@ import { MeraniaOrganizatora } from "@/components/site/MeraniaOrganizatora";
 import { useEvent, type EventRecord } from "@/hooks/use-events";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { CakackaBox } from "@/components/events/CakackaBox";
+import { OdkazyPodujatiaVerejne } from "@/components/events/OdkazyPodujatia";
 import { getEventById } from "@/lib/events.functions";
 import {
   getSeatAvailability,
@@ -745,6 +746,10 @@ function EventDetail() {
                       {event.description}
                     </p>
                   </div>
+                )}
+
+                {(event.media_links ?? []).length > 0 && (
+                  <OdkazyPodujatiaVerejne odkazy={event.media_links} />
                 )}
 
                 {event.group_name && (

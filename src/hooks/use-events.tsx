@@ -93,6 +93,7 @@ export function toEventInput(e: EventRecord, patch?: Partial<EventInputData>): E
     vat_rate: e.vat_rate,
     max_tickets_per_person: e.max_tickets_per_person,
     facebook_event_url: e.facebook_event_url,
+    media_links: e.media_links ?? [],
     // Zrušenie sa robí vlastnou akciou, nie uložením formulára — späť do
     // predaja sa podujatie vracia publikovaním.
     status: e.status === "cancelled" ? "draft" : e.status,

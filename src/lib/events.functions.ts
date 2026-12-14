@@ -1,6 +1,7 @@
 // Server funkcie pre katalóg podujatí (fáza 2 — presun z localStorage do Supabase).
 // Drž tento súbor tenký: len createServerFn deklarácie a mapovanie riadkov.
 import { createServerFn } from "@tanstack/react-start";
+import { MAX_ODKAZOV, vycistiOdkazy, type OdkazPodujatia } from "./odkazy-podujatia";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { cachuj, zabudni } from "./cache.server";
@@ -13,7 +14,7 @@ import { vsetkyPreHodnoty } from "./db-davky.server";
 // `scanner_token` je zdieľané tajomstvo, ktoré autorizuje skenovanie vstupeniek —
 // nesmie sa dostať do odpovede pre verejnosť. Nikdy tu nepoužívaj select("*").
 const EVENT_COLUMNS =
-  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, max_tickets_per_person, facebook_event_url, created_at, updated_at";
+  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, max_tickets_per_person, facebook_event_url, media_links, created_at, updated_at";
 
 export type EventTicketType = {
   id: string;
@@ -45,6 +46,8 @@ export type EventRecord = {
   max_tickets_per_person: number | null;
   /** Odkaz na Facebook udalosť; ukazuje sa na stránke podujatia. */
   facebook_event_url: string | null;
+  /** Video, sociálne siete a iné odkazy (len https, overené v odkazy-podujatia.ts). */
+  media_links: OdkazPodujatia[];
   event_date: string;
   event_time: string;
   venue: string;
@@ -93,6 +96,9 @@ function mapEvent(
         ? null
         : Number(row.max_tickets_per_person),
     facebook_event_url: (row.facebook_event_url as string | null) ?? null,
+    media_links: vycistiOdkazy(
+      Array.isArray(row.media_links) ? (row.media_links as OdkazPodujatia[]) : [],
+    ),
     event_date: row.event_date as string,
     event_time: row.event_time as string,
     venue: row.venue as string,
@@ -381,6 +387,10 @@ const EventInput = z.object({
     .optional()
     .nullable()
     .or(z.literal("").transform(() => null)),
+  media_links: z
+    .array(z.object({ url: z.string().max(500), nazov: z.string().max(80).optional().nullable() }))
+    .max(MAX_ODKAZOV)
+    .optional(),
   tickets: z.array(TicketTypeInput).max(50).default([]),
 });
 
@@ -451,6 +461,8 @@ export const upsertEvent = createServerFn({ method: "POST" })
       vat_rate: data.vat_rate ?? null,
       max_tickets_per_person: data.max_tickets_per_person ?? null,
       facebook_event_url: data.facebook_event_url ?? null,
+      // Neposlané pole (starší klient) odkazy nemaže.
+      ...(data.media_links ? { media_links: vycistiOdkazy(data.media_links) } : {}),
       venue,
       city,
       address,
@@ -570,7 +582,12 @@ export const deleteEvent = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export type OrganizerOption = { id: string; full_name: string; email: string };
+export type OrganizerOption = {
+  id: string;
+  full_name: string;
+  email: string;
+  company_name: string;
+};
 
 /**
  * Zoznam organizátorov pre admin výber „za koho zakladám podujatie".
@@ -591,9 +608,10 @@ export const listOrganizers = createServerFn({ method: "POST" })
 
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
-      .select("id, full_name")
+      .select("id, full_name, company_name")
       .in("id", ids);
     const names = new Map((profiles || []).map((p) => [p.id, p.full_name || ""]));
+    const firmy = new Map((profiles || []).map((p) => [p.id, p.company_name || ""]));
 
     const { data: authList } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
     const emails = new Map((authList?.users || []).map((u) => [u.id, u.email || ""]));
@@ -603,8 +621,9 @@ export const listOrganizers = createServerFn({ method: "POST" })
         id,
         full_name: names.get(id) || emails.get(id) || id,
         email: emails.get(id) || "",
+        company_name: firmy.get(id) || "",
       }))
-      .sort((a, b) => a.full_name.localeCompare(b.full_name));
+      .sort((a, b) => a.full_name.localeCompare(b.full_name, "sk"));
   });
 
 /**

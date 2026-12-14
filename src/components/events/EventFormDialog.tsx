@@ -15,6 +15,9 @@ import { ImageIcon, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { type SaleType } from "@/lib/local-db";
 import { useI18n } from "@/hooks/use-i18n";
 import { useLayouts } from "@/hooks/use-layouts";
+import { VyberSHladanim } from "@/components/common/VyberSHladanim";
+import { OdkazyEditor } from "@/components/events/OdkazyPodujatia";
+import type { OdkazPodujatia } from "@/lib/odkazy-podujatia";
 import { useUpsertEvent, type EventRecord } from "@/hooks/use-events";
 import { listVenues } from "@/lib/venues.functions";
 import { listOrganizers } from "@/lib/events.functions";
@@ -63,6 +66,8 @@ export type EventFormState = {
   max_per_person: string;
   /** Odkaz na Facebook udalosť; prázdne = žiadna. */
   facebook_event_url: string;
+  /** Video, sociálne siete a ďalšie odkazy; prázdne riadky sa pri uložení zahodia. */
+  media_links: OdkazPodujatia[];
   group_id: string;
   /** Za koho admin podujatie zakladá; prázdne = za seba. */
   organizer_id: string;
@@ -110,6 +115,7 @@ const blankEventForm = (mode: "admin" | "organizer"): EventFormState => ({
   vat_rate: "",
   max_per_person: "",
   facebook_event_url: "",
+  media_links: [],
   group_id: "",
   organizer_id: OWN_ACCOUNT,
   event_date: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
@@ -140,6 +146,7 @@ function eventToForm(e: EventRecord): EventFormState {
     vat_rate: e.vat_rate != null ? String(e.vat_rate) : "",
     max_per_person: e.max_tickets_per_person != null ? String(e.max_tickets_per_person) : "",
     facebook_event_url: e.facebook_event_url ?? "",
+    media_links: e.media_links ?? [],
     group_id: e.group_id ?? "",
     organizer_id: e.organizer_id,
     event_date: e.event_date,
@@ -348,6 +355,7 @@ export function EventFormDialog({
         max_tickets_per_person:
           form.max_per_person.trim() === "" ? null : Number(form.max_per_person),
         facebook_event_url: form.facebook_event_url.trim() || null,
+        media_links: form.media_links.filter((o) => o.url.trim()),
         group_id: form.group_id || null,
         event_date: form.event_date,
         event_time: form.event_time,
@@ -468,6 +476,12 @@ export function EventFormDialog({
               {t("eventForm.facebookEventHint")}
             </p>
           </Field>
+          <Field label="Video a odkazy" className="sm:col-span-2">
+            <OdkazyEditor
+              odkazy={form.media_links}
+              onChange={(media_links) => setForm({ ...form, media_links })}
+            />
+          </Field>
           <Field label={t("eventForm.group")}>
             <Select
               value={form.group_id || "none"}
@@ -488,31 +502,27 @@ export function EventFormDialog({
           </Field>
           {isAdmin && (
             <Field label={t("eventForm.organizer")}>
-              <Select
+              <VyberSHladanim
                 value={form.organizer_id}
-                onValueChange={(v) => setForm({ ...form, organizer_id: v })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={OWN_ACCOUNT}>{t("eventForm.organizerSelf")}</SelectItem>
-                  {organizers.map((o) => (
-                    <SelectItem key={o.id} value={o.id}>
-                      {o.full_name}
-                      {o.email ? ` · ${o.email}` : ""}
-                    </SelectItem>
-                  ))}
-                  {/* Vlastník bez roly organizátora by inak zo zoznamu vypadol
-                      a uloženie by podujatie ticho prepísalo na iného. */}
-                  {form.organizer_id !== OWN_ACCOUNT &&
-                    !organizers.some((o) => o.id === form.organizer_id) && (
-                      <SelectItem value={form.organizer_id}>
-                        {t("eventForm.organizerCurrent")}
-                      </SelectItem>
-                    )}
-                </SelectContent>
-              </Select>
+                onChange={(v) => setForm({ ...form, organizer_id: v })}
+                hladajText="Meno, firma alebo e-mail…"
+                moznosti={[
+                  { value: OWN_ACCOUNT, label: t("eventForm.organizerSelf") },
+                  ...organizers.map((o) => ({
+                    value: o.id,
+                    label: o.company_name || o.full_name || o.email || "—",
+                    popis: [o.company_name ? o.full_name : null, o.email]
+                      .filter(Boolean)
+                      .join(" · "),
+                  })),
+                  // Vlastník bez roly organizátora by inak zo zoznamu vypadol
+                  // a uloženie by podujatie ticho prepísalo na iného.
+                  ...(form.organizer_id !== OWN_ACCOUNT &&
+                  !organizers.some((o) => o.id === form.organizer_id)
+                    ? [{ value: form.organizer_id, label: t("eventForm.organizerCurrent") }]
+                    : []),
+                ]}
+              />
             </Field>
           )}
           <Field label={t("eventForm.date")}>
