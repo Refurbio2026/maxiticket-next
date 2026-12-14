@@ -5,11 +5,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   listLayouts,
+  listLayoutsSprava,
+  kopirujSalu,
+  odosliSaluNaSchvalenie,
+  posudSalu,
   getLayoutById,
   upsertLayout,
   deleteLayout,
   type LayoutInputData,
   type LayoutSummary,
+  type LayoutSpravaSummary,
 } from "@/lib/layouts.functions";
 import type { HallLayout } from "@/lib/layout-types";
 
@@ -25,6 +30,43 @@ export function useLayouts(opts?: { enabled?: boolean }) {
     queryKey: KEY,
     enabled: opts?.enabled ?? true,
     queryFn: async (): Promise<LayoutSummary[]> => fn({ data: undefined }),
+  });
+}
+
+/** Sály so stavom schválenia: admin všetky, organizátor svoje. */
+export function useLayoutsSprava(opts?: { enabled?: boolean }) {
+  const fn = useServerFn(listLayoutsSprava);
+  return useQuery({
+    queryKey: [...KEY, "sprava"],
+    enabled: opts?.enabled ?? true,
+    queryFn: async (): Promise<LayoutSpravaSummary[]> => fn({ data: undefined }),
+  });
+}
+
+export function useKopirujSalu() {
+  const fn = useServerFn(kopirujSalu);
+  const invalidate = useInvalidateLayouts();
+  return useMutation({
+    mutationFn: (data: { id: string; name?: string }) => fn({ data }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useOdosliSalu() {
+  const fn = useServerFn(odosliSaluNaSchvalenie);
+  const invalidate = useInvalidateLayouts();
+  return useMutation({
+    mutationFn: (data: { id: string; spat?: boolean }) => fn({ data }),
+    onSuccess: invalidate,
+  });
+}
+
+export function usePosudSalu() {
+  const fn = useServerFn(posudSalu);
+  const invalidate = useInvalidateLayouts();
+  return useMutation({
+    mutationFn: (data: { id: string; schvalit: boolean; poznamka?: string | null }) => fn({ data }),
+    onSuccess: invalidate,
   });
 }
 

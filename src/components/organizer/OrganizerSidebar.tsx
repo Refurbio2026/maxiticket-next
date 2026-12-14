@@ -15,6 +15,7 @@ import {
   UserCog,
   Code2,
   Wallet,
+  LayoutGrid,
 } from "lucide-react";
 import {
   Sidebar,
@@ -51,6 +52,7 @@ const groups: Group[] = [
     items: [
       { title: "orgNav.myEvents", url: "/organizer/events", icon: CalendarDays },
       { title: "orgNav.addEvent", url: "/organizer/events/new", icon: Plus },
+      { title: "orgNav.halls", url: "/organizer/saly", icon: LayoutGrid },
     ],
   },
   {

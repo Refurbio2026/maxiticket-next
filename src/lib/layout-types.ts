@@ -101,6 +101,24 @@ export type HallLayout = {
   curveGroups?: CurveGroup[];
   created_at: string;
   updated_at: string;
+  /** Schvaľovanie sál od organizátorov (viď `StavSaly`). Chýba = schválená. */
+  status?: StavSaly;
+  review_note?: string;
+  owner_id?: string;
+  source_layout_id?: string;
+};
+
+/**
+ * draft — organizátor ju kreslí, pending — čaká na admina, approved — dá sa
+ * použiť v podujatí, rejected — admin ju vrátil s poznámkou.
+ */
+export type StavSaly = "draft" | "pending" | "approved" | "rejected";
+
+export const STAV_SALY_TEXT: Record<StavSaly, string> = {
+  draft: "Koncept",
+  pending: "Čaká na schválenie",
+  approved: "Schválená",
+  rejected: "Vrátená na opravu",
 };
 
 export const uid = () =>

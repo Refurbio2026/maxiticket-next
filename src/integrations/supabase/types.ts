@@ -1271,6 +1271,12 @@ export type Database = {
           shapes: Json;
           type: string;
           updated_at: string;
+          status: string;
+          review_note: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          submitted_at: string | null;
+          source_layout_id: string | null;
         };
         Insert: {
           address?: string | null;
@@ -1285,6 +1291,12 @@ export type Database = {
           shapes?: Json;
           type?: string;
           updated_at?: string;
+          status?: string;
+          review_note?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          submitted_at?: string | null;
+          source_layout_id?: string | null;
         };
         Update: {
           address?: string | null;
@@ -1299,6 +1311,12 @@ export type Database = {
           shapes?: Json;
           type?: string;
           updated_at?: string;
+          status?: string;
+          review_note?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          submitted_at?: string | null;
+          source_layout_id?: string | null;
         };
         Relationships: [];
       };

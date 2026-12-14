@@ -1,23 +1,31 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, lazy, Suspense } from "react";
 import {
-  useLayouts,
+  useLayoutsSprava,
   useLayout,
   useUpsertLayout,
   useDeleteLayout,
+  useKopirujSalu,
+  usePosudSalu,
   toLayoutInput,
 } from "@/hooks/use-layouts";
-import { emptyLayout, type HallLayout } from "@/lib/layout-types";
-import type { LayoutSummary } from "@/lib/layouts.functions";
+import { emptyLayout, STAV_SALY_TEXT, type HallLayout } from "@/lib/layout-types";
+import type { LayoutSpravaSummary } from "@/lib/layouts.functions";
+import { VyberSHladanim } from "@/components/common/VyberSHladanim";
+import { StavSalyStitok } from "@/components/common/StavSaly";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { ChevronRight, List, Loader2, Plus, Trash2, LayoutGrid } from "lucide-react";
+  Check,
+  ChevronRight,
+  Copy,
+  List,
+  Loader2,
+  Plus,
+  Trash2,
+  LayoutGrid,
+  Undo2,
+} from "lucide-react";
 import {
   HromadnaLista,
   useVyber,
@@ -39,7 +47,7 @@ export const Route = createFileRoute("/admin/events/venue-layouts")({
   component: VenueLayoutsPage,
 });
 
-const idRiadku = (l: LayoutSummary) => l.id;
+const idRiadku = (l: LayoutSpravaSummary) => l.id;
 
 function VenueLayoutsPage() {
   const [mounted, setMounted] = useState(false);
@@ -49,9 +57,16 @@ function VenueLayoutsPage() {
     if (sala) setActiveId(sala);
   }, [sala]);
 
-  const { data: layouts = [], isLoading } = useLayouts();
+  const { data: vsetkySaly = [], isLoading } = useLayoutsSprava();
   const upsert = useUpsertLayout();
   const del = useDeleteLayout();
+  const kopiruj = useKopirujSalu();
+  const posud = usePosudSalu();
+  const [lenNaSchvalenie, setLenNaSchvalenie] = useState(false);
+  const [poznamka, setPoznamka] = useState("");
+  const naSchvalenie = vsetkySaly.filter((l) => l.status === "pending");
+  const layouts = lenNaSchvalenie ? naSchvalenie : vsetkySaly;
+  const aktivnaSprava = vsetkySaly.find((l) => l.id === activeId) ?? null;
   // Zoznam je bez plánu; samotné tvary sa doťahujú až pre otvorenú sálu —
   // po importe zo starého systému majú všetky sály dokopy vyše 45 MB tvarov.
   const { data: activeLayout } = useLayout(activeId ?? undefined);
@@ -77,6 +92,29 @@ function VenueLayoutsPage() {
       toast.success("Vytvorené nové rozloženie");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Rozloženie sa nepodarilo vytvoriť");
+    }
+  };
+
+  const kopirujAktivnu = async () => {
+    if (!active) return;
+    try {
+      const { id } = await kopiruj.mutateAsync({ id: active.id });
+      setLenNaSchvalenie(false);
+      setActiveId(id);
+      toast.success("Kópia sály je vytvorená a otvorená v editore");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Kópiu sa nepodarilo vytvoriť");
+    }
+  };
+
+  const posudAktivnu = async (schvalit: boolean) => {
+    if (!active) return;
+    try {
+      await posud.mutateAsync({ id: active.id, schvalit, poznamka: poznamka || null });
+      setPoznamka("");
+      toast.success(schvalit ? "Sála je schválená" : "Sála je vrátená organizátorovi");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Uloženie zlyhalo");
     }
   };
 
@@ -115,19 +153,40 @@ function VenueLayoutsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {layouts.length > 0 && activeId && (
-            <Select value={activeId} onValueChange={setActiveId}>
-              <SelectTrigger className="h-8 w-56 text-xs">
-                <SelectValue placeholder="Vyber rozloženie" />
-              </SelectTrigger>
-              <SelectContent>
-                {layouts.map((l) => (
-                  <SelectItem key={l.id} value={l.id} className="text-xs">
-                    {l.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          {vsetkySaly.length > 0 && (
+            <div className="w-64">
+              <VyberSHladanim
+                value={activeId ?? ""}
+                onChange={setActiveId}
+                moznosti={layouts.map((l) => ({
+                  value: l.id,
+                  label: l.name,
+                  popis: [
+                    l.status !== "approved" ? STAV_SALY_TEXT[l.status] : null,
+                    l.owner_name,
+                    l.city,
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
+                }))}
+                placeholder="Vyber rozloženie"
+                hladajText="Hľadať sálu…"
+                prazdne="Žiadna sála"
+              />
+            </div>
+          )}
+          {naSchvalenie.length > 0 && (
+            <Button
+              size="sm"
+              variant={lenNaSchvalenie ? "secondary" : "outline"}
+              onClick={() => {
+                setLenNaSchvalenie((v) => !v);
+                setZoznamOtvoreny(true);
+              }}
+              className="h-8 gap-1.5 border-amber-500/50 text-amber-600 dark:text-amber-400"
+            >
+              Na schválenie ({naSchvalenie.length})
+            </Button>
           )}
           {layouts.length > 0 && (
             <Button
@@ -147,6 +206,19 @@ function VenueLayoutsPage() {
           {active && (
             <Button
               size="sm"
+              variant="outline"
+              onClick={kopirujAktivnu}
+              disabled={kopiruj.isPending}
+              className="gap-1.5 h-8"
+              title="Vytvorí kópiu sály, napr. vlastnú sálu pre jedno podujatie"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Kopírovať
+            </Button>
+          )}
+          {active && (
+            <Button
+              size="sm"
               variant="ghost"
               onClick={deleteActive}
               className="gap-1.5 h-8 text-destructive hover:text-destructive"
@@ -157,6 +229,50 @@ function VenueLayoutsPage() {
         </div>
       </header>
 
+      {aktivnaSprava && aktivnaSprava.status !== "approved" && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-amber-500/30 bg-amber-500/5 px-4 py-2 text-sm">
+          <StavSalyStitok stav={aktivnaSprava.status} />
+          <span className="text-muted-foreground">
+            {aktivnaSprava.owner_name ? `Organizátor: ${aktivnaSprava.owner_name}` : null}
+            {aktivnaSprava.submitted_at
+              ? ` · odoslaná ${new Date(aktivnaSprava.submitted_at).toLocaleString("sk-SK")}`
+              : null}
+          </span>
+          {aktivnaSprava.review_note && aktivnaSprava.status === "rejected" && (
+            <span className="text-xs text-muted-foreground">
+              Poznámka: {aktivnaSprava.review_note}
+            </span>
+          )}
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Input
+              value={poznamka}
+              onChange={(e) => setPoznamka(e.target.value)}
+              placeholder="Poznámka pre organizátora (pri vrátení povinná)"
+              className="h-8 w-72 text-xs"
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-8 gap-1.5"
+              disabled={posud.isPending || !poznamka.trim()}
+              onClick={() => posudAktivnu(false)}
+            >
+              <Undo2 className="h-3.5 w-3.5" />
+              Vrátiť na opravu
+            </Button>
+            <Button
+              size="sm"
+              className="h-8 gap-1.5"
+              disabled={posud.isPending}
+              onClick={() => posudAktivnu(true)}
+            >
+              <Check className="h-3.5 w-3.5" />
+              Schváliť
+            </Button>
+          </div>
+        </div>
+      )}
+
       {zoznamOtvoreny && (
         <div className="max-h-[45vh] shrink-0 overflow-auto border-b border-border/40 bg-card/40">
           <table className="w-full text-sm">
@@ -166,6 +282,8 @@ function VenueLayoutsPage() {
                   <VyberVsetky vyber={vyber} />
                 </th>
                 <th className="px-4 py-2 font-medium">Rozloženie</th>
+                <th className="px-4 py-2 font-medium">Stav</th>
+                <th className="px-4 py-2 font-medium">Vlastník</th>
                 <th className="px-4 py-2 font-medium">Mesto</th>
                 <th className="px-4 py-2 font-medium text-right">Kapacita</th>
                 <th className="px-4 py-2 font-medium">Upravené</th>
@@ -184,6 +302,10 @@ function VenueLayoutsPage() {
                     <VyberRiadok vyber={vyber} id={l.id} />
                   </td>
                   <td className="px-4 py-2 font-medium">{l.name}</td>
+                  <td className="px-4 py-2">
+                    <StavSalyStitok stav={l.status} />
+                  </td>
+                  <td className="px-4 py-2 text-muted-foreground">{l.owner_name || "—"}</td>
                   <td className="px-4 py-2 text-muted-foreground">{l.city || "—"}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{l.capacity ?? "—"}</td>
                   <td className="px-4 py-2 text-xs text-muted-foreground whitespace-nowrap">
@@ -208,6 +330,8 @@ function VenueLayoutsPage() {
           stlpce: [
             { nazov: "Rozloženie", hodnota: (l) => l.name },
             { nazov: "Typ", hodnota: (l) => l.type },
+            { nazov: "Stav", hodnota: (l) => STAV_SALY_TEXT[l.status] },
+            { nazov: "Vlastník", hodnota: (l) => l.owner_name },
             { nazov: "Mesto", hodnota: (l) => l.city },
             { nazov: "Kapacita", hodnota: (l) => l.capacity },
             { nazov: "Upravené", hodnota: (l) => l.updated_at },

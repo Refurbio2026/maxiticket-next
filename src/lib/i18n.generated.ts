@@ -83,6 +83,12 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.ticketTypesEmpty": "Žiadny typ. Kupujúci potom platí základnú cenu.",
     "eventForm.wavesHint":
       "Cenové vlny: založte typ pre každú vlnu (Early bird, 2. vlna…) a nastavte mu obdobie predaja. Po skončení jednej vlny sa ponúkne ďalšia sama.",
+    "eventForm.layoutSearch": "Hľadať sálu…",
+    "eventForm.layoutCopy": "Kópia pre toto podujatie",
+    "eventForm.layoutCopied": "Sála je skopírovaná a vybraná. Upravíte ju v Editore hál.",
+    "eventForm.layoutCopyHint":
+      "Kópia sály patrí len tomuto podujatiu — úpravy nezasiahnu ostatné podujatia.",
+    "eventForm.layoutOwnHint": "Vlastnú sálu si nakreslíte (aj z kópie) v sekcii",
     "eventForm.ticketTypesHint":
       "Uplatnia sa pri predaji bez mapy sedenia a v pokladni. Pri mape sedenia rozhoduje cena vstupenky a VIP cena vyššie.",
     "eventForm.time": "Čas začiatku",
@@ -302,6 +308,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgNav.groupOverview": "Prehľad",
     "orgNav.groupSales": "Predaj",
     "orgNav.launchAd": "Spustiť reklamu",
+    "orgNav.halls": "Moje sály",
     "orgNav.widget": "Widget na web",
     "orgNav.marketingCenter": "Marketing Center",
     "orgNav.myEvents": "Moje podujatia",
@@ -722,6 +729,12 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.ticketTypesEmpty": "No type. The buyer then pays the base price.",
     "eventForm.wavesHint":
       "Price waves: add a ticket type for each wave (Early bird, 2nd wave…) and set its sale period. When one wave ends, the next one is offered automatically.",
+    "eventForm.layoutSearch": "Search halls…",
+    "eventForm.layoutCopy": "Copy for this event",
+    "eventForm.layoutCopied": "Hall copied and selected. Edit it in the hall editor.",
+    "eventForm.layoutCopyHint":
+      "A hall copy belongs only to this event — edits won't affect other events.",
+    "eventForm.layoutOwnHint": "Draw your own hall (also from a copy) in",
     "eventForm.ticketTypesHint":
       "They apply to sales without a seating map and at the POS. With a seating map, the ticket price and VIP price above decide.",
     "eventForm.time": "Start time",
@@ -942,6 +955,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgNav.groupOverview": "Overview",
     "orgNav.groupSales": "Sales",
     "orgNav.launchAd": "Launch ad",
+    "orgNav.halls": "My halls",
     "orgNav.widget": "Website widget",
     "orgNav.marketingCenter": "Marketing Center",
     "orgNav.myEvents": "My events",
@@ -1362,6 +1376,12 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.ticketTypesEmpty": "Keine Art. Der Käufer zahlt dann den Grundpreis.",
     "eventForm.wavesHint":
       "Preisstufen: Legen Sie für jede Stufe (Early Bird, 2. Welle…) einen Tickettyp an und setzen Sie den Verkaufszeitraum. Endet eine Stufe, wird die nächste automatisch angeboten.",
+    "eventForm.layoutSearch": "Saal suchen…",
+    "eventForm.layoutCopy": "Kopie für diese Veranstaltung",
+    "eventForm.layoutCopied": "Saal kopiert und ausgewählt. Bearbeiten Sie ihn im Saal-Editor.",
+    "eventForm.layoutCopyHint":
+      "Eine Saalkopie gehört nur zu dieser Veranstaltung — Änderungen betreffen keine anderen.",
+    "eventForm.layoutOwnHint": "Eigenen Saal zeichnen (auch aus einer Kopie) unter",
     "eventForm.ticketTypesHint":
       "Sie gelten beim Verkauf ohne Sitzplan und an der Kasse. Beim Sitzplan entscheiden der Ticketpreis und der VIP-Preis von oben.",
     "eventForm.time": "Beginn",
@@ -1583,6 +1603,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgNav.groupOverview": "Übersicht",
     "orgNav.groupSales": "Verkauf",
     "orgNav.launchAd": "Anzeige starten",
+    "orgNav.halls": "Meine Säle",
     "orgNav.widget": "Website-Widget",
     "orgNav.marketingCenter": "Marketing-Center",
     "orgNav.myEvents": "Meine Veranstaltungen",
@@ -2008,6 +2029,13 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.ticketTypesEmpty": "Nincs típus. A vásárló ekkor az alapárat fizeti.",
     "eventForm.wavesHint":
       "Árhullámok: minden hullámhoz (Early bird, 2. hullám…) hozzon létre jegytípust és állítsa be az értékesítési időszakot. Egy hullám végén a következő automatikusan elérhető.",
+    "eventForm.layoutSearch": "Terem keresése…",
+    "eventForm.layoutCopy": "Másolat ehhez az eseményhez",
+    "eventForm.layoutCopied":
+      "A terem átmásolva és kiválasztva. A teremszerkesztőben módosíthatja.",
+    "eventForm.layoutCopyHint":
+      "A terem másolata csak ehhez az eseményhez tartozik — a módosítás más eseményt nem érint.",
+    "eventForm.layoutOwnHint": "Saját termet (másolatból is) itt rajzolhat:",
     "eventForm.ticketTypesHint":
       "Az ülőhelytérkép nélküli értékesítésnél és a pénztárban érvényesek. Ülőhelytérkép esetén a fenti jegyár és VIP ár dönt.",
     "eventForm.time": "Kezdés időpontja",
@@ -2229,6 +2257,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "orgNav.groupOverview": "Áttekintés",
     "orgNav.groupSales": "Értékesítés",
     "orgNav.launchAd": "Hirdetés indítása",
+    "orgNav.halls": "Saját termeim",
     "orgNav.widget": "Weboldal-widget",
     "orgNav.marketingCenter": "Marketing központ",
     "orgNav.myEvents": "Eseményeim",

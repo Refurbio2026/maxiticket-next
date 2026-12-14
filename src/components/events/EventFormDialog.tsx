@@ -14,7 +14,7 @@ import { ImageIcon, Loader2, Plus, Trash2, Upload } from "lucide-react";
 
 import { type SaleType } from "@/lib/local-db";
 import { useI18n } from "@/hooks/use-i18n";
-import { useLayouts } from "@/hooks/use-layouts";
+import { useKopirujSalu, useLayouts } from "@/hooks/use-layouts";
 import { VyberSHladanim } from "@/components/common/VyberSHladanim";
 import { OdkazyEditor } from "@/components/events/OdkazyPodujatia";
 import type { OdkazPodujatia } from "@/lib/odkazy-podujatia";
@@ -224,6 +224,7 @@ export function EventFormDialog({
   const isAdmin = mode === "admin";
   const upsert = useUpsertEvent();
   const { data: layouts = [] } = useLayouts();
+  const kopiruSalu = useKopirujSalu();
 
   const fetchVenues = useServerFn(listVenues);
   const { data: venues = [] } = useQuery({
@@ -763,21 +764,62 @@ export function EventFormDialog({
                   )}
                 </div>
               ) : (
-                <Select
-                  value={form.venue_layout_id}
-                  onValueChange={(v) => setForm({ ...form, venue_layout_id: v })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder={t("eventForm.layoutPick")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {layouts.map((l) => (
-                      <SelectItem key={l.id} value={l.id}>
-                        {l.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="space-y-1.5">
+                  <div className="flex gap-2">
+                    <div className="min-w-0 flex-1">
+                      <VyberSHladanim
+                        value={form.venue_layout_id}
+                        onChange={(v) => setForm({ ...form, venue_layout_id: v })}
+                        moznosti={layouts.map((l) => ({
+                          value: l.id,
+                          label: l.name,
+                          popis: [l.city, l.capacity ? `${l.capacity}` : null]
+                            .filter(Boolean)
+                            .join(" · "),
+                        }))}
+                        placeholder={t("eventForm.layoutPick")}
+                        hladajText={t("eventForm.layoutSearch")}
+                        prazdne={t("eventForm.layoutNone")}
+                      />
+                    </div>
+                    {isAdmin && form.venue_layout_id && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={kopiruSalu.isPending}
+                        onClick={async () => {
+                          try {
+                            const { id } = await kopiruSalu.mutateAsync({
+                              id: form.venue_layout_id,
+                              name: form.title
+                                ? `${layouts.find((l) => l.id === form.venue_layout_id)?.name ?? "Sála"} – ${form.title}`
+                                : undefined,
+                            });
+                            setForm((f) => ({ ...f, venue_layout_id: id }));
+                            toast.success(t("eventForm.layoutCopied"));
+                          } catch (err) {
+                            toast.error(err instanceof Error ? err.message : String(err));
+                          }
+                        }}
+                        title={t("eventForm.layoutCopyHint")}
+                      >
+                        {t("eventForm.layoutCopy")}
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    {isAdmin ? (
+                      t("eventForm.layoutCopyHint")
+                    ) : (
+                      <>
+                        {t("eventForm.layoutOwnHint")}{" "}
+                        <Link to="/organizer/saly" className="underline">
+                          {t("orgNav.halls")}
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                </div>
               )}
             </Field>
           )}

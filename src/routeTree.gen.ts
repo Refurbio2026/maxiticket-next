@@ -44,6 +44,7 @@ import { Route as OrganizerEventsRouteImport } from './routes/organizer.events'
 import { Route as OrganizerMarketingRouteImport } from './routes/organizer.marketing'
 import { Route as OrganizerPayoutsRouteImport } from './routes/organizer.payouts'
 import { Route as OrganizerProfileRouteImport } from './routes/organizer.profile'
+import { Route as OrganizerSalyRouteImport } from './routes/organizer.saly'
 import { Route as OrganizerWidgetRouteImport } from './routes/organizer.widget'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as SeriaSlugRouteImport } from './routes/seria.$slug'
@@ -308,6 +309,11 @@ const OrganizerPayoutsRoute = OrganizerPayoutsRouteImport.update({
 const OrganizerProfileRoute = OrganizerProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => OrganizerRoute,
+} as any)
+const OrganizerSalyRoute = OrganizerSalyRouteImport.update({
+  id: '/saly',
+  path: '/saly',
   getParentRoute: () => OrganizerRoute,
 } as any)
 const OrganizerWidgetRoute = OrganizerWidgetRouteImport.update({
@@ -812,6 +818,7 @@ export interface FileRoutesByFullPath {
   '/organizer/marketing': typeof OrganizerMarketingRouteWithChildren
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
+  '/organizer/saly': typeof OrganizerSalyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
@@ -934,6 +941,7 @@ export interface FileRoutesByTo {
   '/o/$subdomena': typeof OSubdomenaRoute
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
+  '/organizer/saly': typeof OrganizerSalyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
@@ -1061,6 +1069,7 @@ export interface FileRoutesById {
   '/organizer/marketing': typeof OrganizerMarketingRouteWithChildren
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
+  '/organizer/saly': typeof OrganizerSalyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
@@ -1189,6 +1198,7 @@ export interface FileRouteTypes {
     | '/organizer/marketing'
     | '/organizer/payouts'
     | '/organizer/profile'
+    | '/organizer/saly'
     | '/organizer/widget'
     | '/p/$slug'
     | '/seria/$slug'
@@ -1311,6 +1321,7 @@ export interface FileRouteTypes {
     | '/o/$subdomena'
     | '/organizer/payouts'
     | '/organizer/profile'
+    | '/organizer/saly'
     | '/organizer/widget'
     | '/p/$slug'
     | '/seria/$slug'
@@ -1437,6 +1448,7 @@ export interface FileRouteTypes {
     | '/organizer/marketing'
     | '/organizer/payouts'
     | '/organizer/profile'
+    | '/organizer/saly'
     | '/organizer/widget'
     | '/p/$slug'
     | '/seria/$slug'
@@ -1830,6 +1842,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/organizer/profile'
       preLoaderRoute: typeof OrganizerProfileRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/saly': {
+      id: '/organizer/saly'
+      path: '/saly'
+      fullPath: '/organizer/saly'
+      preLoaderRoute: typeof OrganizerSalyRouteImport
       parentRoute: typeof OrganizerRoute
     }
     '/organizer/widget': {
@@ -2627,6 +2646,7 @@ interface OrganizerRouteChildren {
   OrganizerMarketingRoute: typeof OrganizerMarketingRouteWithChildren
   OrganizerPayoutsRoute: typeof OrganizerPayoutsRoute
   OrganizerProfileRoute: typeof OrganizerProfileRoute
+  OrganizerSalyRoute: typeof OrganizerSalyRoute
   OrganizerWidgetRoute: typeof OrganizerWidgetRoute
   OrganizerIndexRoute: typeof OrganizerIndexRoute
   OrganizerPosCashierSalesRoute: typeof OrganizerPosCashierSalesRoute
@@ -2643,6 +2663,7 @@ const OrganizerRouteChildren: OrganizerRouteChildren = {
   OrganizerMarketingRoute: OrganizerMarketingRouteWithChildren,
   OrganizerPayoutsRoute: OrganizerPayoutsRoute,
   OrganizerProfileRoute: OrganizerProfileRoute,
+  OrganizerSalyRoute: OrganizerSalyRoute,
   OrganizerWidgetRoute: OrganizerWidgetRoute,
   OrganizerIndexRoute: OrganizerIndexRoute,
   OrganizerPosCashierSalesRoute: OrganizerPosCashierSalesRoute,
