@@ -4,7 +4,14 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertTriangle, FileSpreadsheet, FileText, Loader2, ImageOff } from "lucide-react";
+import {
+  AlertTriangle,
+  BarChart3,
+  FileSpreadsheet,
+  FileText,
+  Loader2,
+  ImageOff,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +20,7 @@ import { useI18n } from "@/hooks/use-i18n";
 import { downloadBase64 } from "@/lib/download";
 import { errorMessage } from "@/lib/error-message";
 import { slabyPredaj } from "@/lib/slaby-predaj";
+import { StatistikyPodujatiaDialog } from "@/components/stats/StatistikyPodujatia";
 import {
   exportPrehladuPodujati,
   prehladPodujati,
@@ -84,11 +92,13 @@ function Riadok({
   od,
   doDna,
   sOrganizatorom,
+  onStatistiky,
 }: {
   e: PodujatieVPrehlade;
   od: string;
   doDna: string;
   sOrganizatorom: boolean;
+  onStatistiky: () => void;
 }) {
   const { t } = useI18n();
   const pct = e.obsadenost === null ? null : Math.round(e.obsadenost * 100);
@@ -159,8 +169,18 @@ function Riadok({
             {e.obdobie.konverzia !== null && ` · ${percento(e.obdobie.konverzia)}`}
           </div>
         </div>
-        <div className="justify-self-end">
+        <div className="flex items-center gap-2 justify-self-end">
           <Sparkline dni={e.dni} od={od} doDna={doDna} />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 shrink-0 text-muted-foreground hover:text-primary"
+            onClick={onStatistiky}
+            title={t("prehlad.statistiky")}
+            aria-label={`${t("prehlad.statistiky")}: ${e.title}`}
+          >
+            <BarChart3 className="h-4 w-4" />
+          </Button>
         </div>
       </div>
     </div>
@@ -178,6 +198,7 @@ export function PrehladPodujati({ organizerId }: { organizerId?: string | null }
   const [vlastneDo, setVlastneDo] = useState(() => dnes());
   const [exportuje, setExportuje] = useState<"xlsx" | "pdf" | null>(null);
   const [vsetky, setVsetky] = useState(false);
+  const [statistiky, setStatistiky] = useState<{ id: string; title: string } | null>(null);
 
   const doDna = obdobie === "vlastne" ? vlastneDo : dnes();
   const od = obdobie === "vlastne" ? vlastneOd : minus(doDna, Number(obdobie) - 1);
@@ -343,6 +364,7 @@ export function PrehladPodujati({ organizerId }: { organizerId?: string | null }
                   od={data!.od}
                   doDna={data!.do}
                   sOrganizatorom={sOrganizatorom}
+                  onStatistiky={() => setStatistiky({ id: e.id, title: e.title })}
                 />
               ))}
             </div>
@@ -359,6 +381,11 @@ export function PrehladPodujati({ organizerId }: { organizerId?: string | null }
           </>
         )}
       </CardContent>
+      <StatistikyPodujatiaDialog
+        eventId={statistiky?.id ?? null}
+        nazov={statistiky?.title}
+        onClose={() => setStatistiky(null)}
+      />
     </Card>
   );
 }
