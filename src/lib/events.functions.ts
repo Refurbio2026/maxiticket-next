@@ -21,6 +21,9 @@ export type EventTicketType = {
   name: string;
   price: number;
   quantity: number;
+  /** Cenová vlna: predáva sa len v tomto okne (NULL = bez obmedzenia). */
+  sale_from: string | null;
+  sale_to: string | null;
 };
 
 /** Termín podujatia tak, ako ho potrebuje katalóg a výber dátumu pri nákupe. */
@@ -140,12 +143,19 @@ async function loadTicketTypes(eventIds: string[]): Promise<Map<string, EventTic
   if (eventIds.length === 0) return byEvent;
   const { data } = await supabaseAdmin
     .from("ticket_types")
-    .select("id, event_id, name, price, quantity")
+    .select("id, event_id, name, price, quantity, sale_from, sale_to")
     .in("event_id", eventIds)
     .order("created_at", { ascending: true });
   for (const t of data || []) {
     const list = byEvent.get(t.event_id) || [];
-    list.push({ id: t.id, name: t.name, price: Number(t.price), quantity: t.quantity });
+    list.push({
+      id: t.id,
+      name: t.name,
+      price: Number(t.price),
+      quantity: t.quantity,
+      sale_from: t.sale_from,
+      sale_to: t.sale_to,
+    });
     byEvent.set(t.event_id, list);
   }
   return byEvent;
@@ -342,12 +352,19 @@ async function nacitajPodujatie(data: { id: string; viewer_id?: string }) {
   }
 }
 
-const TicketTypeInput = z.object({
-  id: z.string().uuid().optional(),
-  name: z.string().min(1).max(200),
-  price: z.number().nonnegative(),
-  quantity: z.number().int().nonnegative(),
-});
+const TicketTypeInput = z
+  .object({
+    id: z.string().uuid().optional(),
+    name: z.string().min(1).max(200),
+    price: z.number().nonnegative(),
+    quantity: z.number().int().nonnegative(),
+    sale_from: z.string().datetime({ offset: true }).optional().nullable(),
+    sale_to: z.string().datetime({ offset: true }).optional().nullable(),
+  })
+  .refine(
+    (t) => !t.sale_from || !t.sale_to || Date.parse(t.sale_from) < Date.parse(t.sale_to),
+    (t) => ({ message: `Pri vstupenke „${t.name}" je začiatok predaja po jeho konci.` }),
+  );
 
 const EventInput = z.object({
   id: z.string().uuid().optional(),
@@ -541,7 +558,14 @@ export const upsertEvent = createServerFn({ method: "POST" })
       await supabaseAdmin.from("ticket_types").delete().in("id", toDelete);
     }
     for (const t of data.tickets) {
-      const payload = { event_id: eventId, name: t.name, price: t.price, quantity: t.quantity };
+      const payload = {
+        event_id: eventId,
+        name: t.name,
+        price: t.price,
+        quantity: t.quantity,
+        sale_from: t.sale_from ?? null,
+        sale_to: t.sale_to ?? null,
+      };
       // BEZPEČNOSŤ: typ sa mení len v rámci tohto podujatia. Predtým stačilo
       // poslať id typu z cudzieho podujatia a presunul sa sem.
       if (t.id) {

@@ -10,6 +10,7 @@ import { MeraniaOrganizatora } from "@/components/site/MeraniaOrganizatora";
 import { useEvent, type EventRecord } from "@/hooks/use-events";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { CakackaBox } from "@/components/events/CakackaBox";
+import { casVlny, jeVPredaji, stavVlny } from "@/lib/cenove-vlny";
 import { OdkazyPodujatiaVerejne } from "@/components/events/OdkazyPodujatia";
 import { getEventById } from "@/lib/events.functions";
 import {
@@ -313,6 +314,7 @@ function EventDetail() {
   const [localHolds, setLocalHolds] = useState<SeatInventoryRow[]>([]);
   const [selected, setSelected] = useState<Selected[]>([]);
   const [qty, setQty] = useState(1);
+  const [qtyTypu, setQtyTypu] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
   const [dateId, setDateId] = useState<string>("");
   const loaded = !isLoading;
@@ -430,6 +432,19 @@ function EventDetail() {
 
   const isMap = !!layout && event?.sale_type !== "standing";
   const basePrice = event?.base_price ?? Number(event?.tickets?.[0]?.price ?? 0);
+  // Typy vstupeniek (aj cenové vlny) — bez mapy sály si ich zákazník vyberá
+  // sám. Podujatie bez typov sa správa ako doteraz: jedna vstupenka za základnú cenu.
+  const typy = useMemo(() => event?.tickets ?? [], [event?.tickets]);
+  const maTypy = !isMap && typy.length > 0;
+  const typyVPredaji = useMemo(() => typy.filter((t) => jeVPredaji(t)), [typy]);
+  const typyNeskor = useMemo(
+    () =>
+      typy
+        .filter((t) => stavVlny(t) === "pred")
+        .sort((a, b) => (a.sale_from ?? "").localeCompare(b.sale_from ?? "")),
+    [typy],
+  );
+  const pocetKusov = maTypy ? typyVPredaji.reduce((sum, t) => sum + (qtyTypu[t.id] ?? 0), 0) : qty;
   const vipPrice = event?.vip_price ?? basePrice;
   // „Cena od" musí rátať aj s cenami zón — sála so zónami (typicky prenesená zo
   // starého systému) nemusí predať ani jedno sedadlo za základnú cenu.
@@ -578,7 +593,11 @@ function EventDetail() {
     return () => clearInterval(t);
   }, [activeDate, selected.length]);
 
-  const total = isMap ? selected.reduce((sum, s) => sum + s.price, 0) : qty * basePrice;
+  const total = isMap
+    ? selected.reduce((sum, s) => sum + s.price, 0)
+    : maTypy
+      ? typyVPredaji.reduce((sum, t) => sum + (qtyTypu[t.id] ?? 0) * t.price, 0)
+      : qty * basePrice;
 
   const checkout = () => {
     if (!event) return;
@@ -595,10 +614,18 @@ function EventDetail() {
             price: s.price,
             is_vip: s.is_vip,
           }))
-        : Array.from({ length: qty }).map((_, i) => ({
-            label: `Vstupenka ${i + 1}`,
-            price: basePrice,
-          }));
+        : maTypy
+          ? typyVPredaji.flatMap((t) =>
+              Array.from({ length: qtyTypu[t.id] ?? 0 }).map(() => ({
+                ticket_type_id: t.id,
+                label: t.name,
+                price: t.price,
+              })),
+            )
+          : Array.from({ length: qty }).map((_, i) => ({
+              label: `Vstupenka ${i + 1}`,
+              price: basePrice,
+            }));
       if (items.length === 0) {
         toast.error("Vyber aspoň jednu vstupenku");
         setSubmitting(false);
@@ -872,29 +899,95 @@ function EventDetail() {
                 ) : (
                   <Card className="p-6 bg-card/60 border-border/50">
                     <h2 className="font-display font-semibold text-lg mb-3">Vstupenky</h2>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="font-medium">
-                          {event.sale_type === "standing" ? "Státie" : "Sedenie"}
+                    {maTypy ? (
+                      <div className="space-y-3">
+                        {typyVPredaji.length === 0 && (
+                          <p className="text-sm text-muted-foreground">
+                            Momentálne sa nepredáva žiadna vstupenka.
+                          </p>
+                        )}
+                        {typyVPredaji.map((t) => {
+                          const n = qtyTypu[t.id] ?? 0;
+                          const nastav = (v: number) =>
+                            setQtyTypu((q) => ({ ...q, [t.id]: Math.max(0, Math.min(20, v)) }));
+                          return (
+                            <div key={t.id} className="flex items-center justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="font-medium">{t.name}</div>
+                                <div className="text-sm text-muted-foreground">
+                                  €{t.price.toFixed(2)} / ks
+                                  {t.sale_to && (
+                                    <span className="text-primary">
+                                      {" "}
+                                      · táto cena do {casVlny(t.sale_to)}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-2">
+                                <Button
+                                  size="icon"
+                                  variant="outline"
+                                  onClick={() => nastav(n - 1)}
+                                  disabled={n === 0}
+                                  aria-label={`Ubrať ${t.name}`}
+                                >
+                                  <Minus className="size-4" />
+                                </Button>
+                                <div className="w-8 text-center font-semibold">{n}</div>
+                                <Button
+                                  size="icon"
+                                  variant="outline"
+                                  onClick={() => nastav(n + 1)}
+                                  aria-label={`Pridať ${t.name}`}
+                                >
+                                  <Plus className="size-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                        {typyNeskor.length > 0 && (
+                          <div className="border-t border-border/40 pt-3 space-y-1.5">
+                            {typyNeskor.map((t) => (
+                              <div
+                                key={t.id}
+                                className="flex items-center justify-between gap-3 text-sm text-muted-foreground"
+                              >
+                                <span>{t.name}</span>
+                                <span>
+                                  €{t.price.toFixed(2)} od {casVlny(t.sale_from!)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="font-medium">
+                            {event.sale_type === "standing" ? "Státie" : "Sedenie"}
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            €{basePrice.toFixed(2)} / ks
+                          </div>
                         </div>
-                        <div className="text-sm text-muted-foreground">
-                          €{basePrice.toFixed(2)} / ks
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            onClick={() => setQty(Math.max(1, qty - 1))}
+                          >
+                            <Minus className="size-4" />
+                          </Button>
+                          <div className="w-10 text-center font-semibold">{qty}</div>
+                          <Button size="icon" variant="outline" onClick={() => setQty(qty + 1)}>
+                            <Plus className="size-4" />
+                          </Button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          size="icon"
-                          variant="outline"
-                          onClick={() => setQty(Math.max(1, qty - 1))}
-                        >
-                          <Minus className="size-4" />
-                        </Button>
-                        <div className="w-10 text-center font-semibold">{qty}</div>
-                        <Button size="icon" variant="outline" onClick={() => setQty(qty + 1)}>
-                          <Plus className="size-4" />
-                        </Button>
-                      </div>
-                    </div>
+                    )}
                   </Card>
                 )}
 
@@ -977,7 +1070,7 @@ function EventDetail() {
                 <div className="flex items-center justify-between mb-1">
                   <h2 className="font-display font-semibold text-xl">Košík</h2>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                    {isMap ? selected.length : qty} ks
+                    {isMap ? selected.length : pocetKusov} ks
                   </span>
                 </div>
                 <div className="text-xs text-muted-foreground mb-4">
@@ -1038,12 +1131,27 @@ function EventDetail() {
                   <div className="rounded-md border border-border/40 bg-muted/20 p-3 text-sm">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Počet vstupeniek</span>
-                      <span className="font-semibold">{qty}</span>
+                      <span className="font-semibold">{pocetKusov}</span>
                     </div>
-                    <div className="mt-2 flex items-center justify-between">
-                      <span className="text-muted-foreground">Cena za kus</span>
-                      <span className="font-display font-semibold">€{basePrice.toFixed(2)}</span>
-                    </div>
+                    {maTypy ? (
+                      typyVPredaji
+                        .filter((t) => (qtyTypu[t.id] ?? 0) > 0)
+                        .map((t) => (
+                          <div key={t.id} className="mt-2 flex items-center justify-between gap-2">
+                            <span className="min-w-0 truncate text-muted-foreground">
+                              {qtyTypu[t.id]} × {t.name}
+                            </span>
+                            <span className="font-display font-semibold">
+                              €{((qtyTypu[t.id] ?? 0) * t.price).toFixed(2)}
+                            </span>
+                          </div>
+                        ))
+                    ) : (
+                      <div className="mt-2 flex items-center justify-between">
+                        <span className="text-muted-foreground">Cena za kus</span>
+                        <span className="font-display font-semibold">€{basePrice.toFixed(2)}</span>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1094,7 +1202,7 @@ function EventDetail() {
             <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur px-4 py-3 flex items-center gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]">
               <div className="flex-1 min-w-0">
                 <div className="text-[11px] text-muted-foreground">
-                  {isMap ? `${selected.length} sedadiel vybraných` : `${qty} ks vstupeniek`}
+                  {isMap ? `${selected.length} sedadiel vybraných` : `${pocetKusov} ks vstupeniek`}
                 </div>
                 <div className="font-display text-xl font-bold leading-none">
                   €{total.toFixed(2)}

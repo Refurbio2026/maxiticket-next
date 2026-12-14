@@ -27,6 +27,8 @@ export type OrderStatus =
 
 export type OrderItem = {
   seat_id?: string; // empty for standing/general
+  /** Typ vstupenky (aj cenová vlna); cenu podľa neho určí server. */
+  ticket_type_id?: string;
   label: string;
   // Orientačná cena pre zobrazenie v košíku. Záväznú cenu určuje server pri
   // `submitOrder` z databázy — táto hodnota sa naň neposiela.

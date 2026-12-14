@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { jeVPredaji } from "@/lib/cenove-vlny";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
@@ -597,22 +598,24 @@ function PosPage() {
                 <p className="text-sm text-muted-foreground">{t("orgPos.noTicketsConfigured")}</p>
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {selectedEvent.tickets.map((tk) => (
-                    <button
-                      key={tk.id}
-                      onClick={() => addToCart(tk)}
-                      className="group p-4 rounded-xl border border-border/50 bg-background hover:border-primary hover:shadow-glow transition text-left"
-                    >
-                      <div className="font-display font-semibold leading-tight">{tk.name}</div>
-                      <div className="text-2xl font-bold mt-2">€{tk.price}</div>
-                      <div className="text-[11px] text-muted-foreground mt-1">
-                        {t("orgPos.capacity", { count: tk.quantity })}
-                      </div>
-                      <div className="mt-3 text-xs text-primary opacity-0 group-hover:opacity-100 transition">
-                        {t("orgPos.addToCart")}
-                      </div>
-                    </button>
-                  ))}
+                  {selectedEvent.tickets
+                    .filter((tk) => jeVPredaji(tk))
+                    .map((tk) => (
+                      <button
+                        key={tk.id}
+                        onClick={() => addToCart(tk)}
+                        className="group p-4 rounded-xl border border-border/50 bg-background hover:border-primary hover:shadow-glow transition text-left"
+                      >
+                        <div className="font-display font-semibold leading-tight">{tk.name}</div>
+                        <div className="text-2xl font-bold mt-2">€{tk.price}</div>
+                        <div className="text-[11px] text-muted-foreground mt-1">
+                          {t("orgPos.capacity", { count: tk.quantity })}
+                        </div>
+                        <div className="mt-3 text-xs text-primary opacity-0 group-hover:opacity-100 transition">
+                          {t("orgPos.addToCart")}
+                        </div>
+                      </button>
+                    ))}
                 </div>
               )}
             </Card>

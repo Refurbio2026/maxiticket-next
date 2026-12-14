@@ -1,6 +1,7 @@
 // Server functions pre checkout: platobné brány + SuperFaktúra.
 // Keep this file thin: only createServerFn declarations and their imports.
 import { presnyLike } from "./like";
+import { dovodMimoPredaja } from "./cenove-vlny";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -347,7 +348,7 @@ export const submitOrder = createServerFn({ method: "POST" })
 
     const { data: ticketTypes } = await supabaseAdmin
       .from("ticket_types")
-      .select("id, name, price, quantity")
+      .select("id, name, price, quantity, sale_from, sale_to")
       .eq("event_id", data.event_id);
     const typeById = new Map((ticketTypes || []).map((t) => [t.id, t]));
 
@@ -368,6 +369,9 @@ export const submitOrder = createServerFn({ method: "POST" })
       if (it.ticket_type_id) {
         const tt = typeById.get(it.ticket_type_id);
         if (!tt) throw new Error("Neplatný typ vstupenky");
+        // Cenová vlna: mimo svojho okna sa typ nepredáva (ani starým odkazom).
+        const mimo = dovodMimoPredaja(tt);
+        if (mimo) throw new Error(mimo);
         return {
           ticket_type_id: tt.id,
           seat_id: it.seat_id || null,

@@ -81,6 +81,8 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.ticketRemove": "Odstrániť typ",
     "eventForm.ticketTypes": "Typy vstupeniek",
     "eventForm.ticketTypesEmpty": "Žiadny typ. Kupujúci potom platí základnú cenu.",
+    "eventForm.wavesHint":
+      "Cenové vlny: založte typ pre každú vlnu (Early bird, 2. vlna…) a nastavte mu obdobie predaja. Po skončení jednej vlny sa ponúkne ďalšia sama.",
     "eventForm.ticketTypesHint":
       "Uplatnia sa pri predaji bez mapy sedenia a v pokladni. Pri mape sedenia rozhoduje cena vstupenky a VIP cena vyššie.",
     "eventForm.time": "Čas začiatku",
@@ -718,6 +720,8 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.ticketRemove": "Remove type",
     "eventForm.ticketTypes": "Ticket types",
     "eventForm.ticketTypesEmpty": "No type. The buyer then pays the base price.",
+    "eventForm.wavesHint":
+      "Price waves: add a ticket type for each wave (Early bird, 2nd wave…) and set its sale period. When one wave ends, the next one is offered automatically.",
     "eventForm.ticketTypesHint":
       "They apply to sales without a seating map and at the POS. With a seating map, the ticket price and VIP price above decide.",
     "eventForm.time": "Start time",
@@ -1356,6 +1360,8 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.ticketRemove": "Art entfernen",
     "eventForm.ticketTypes": "Ticketarten",
     "eventForm.ticketTypesEmpty": "Keine Art. Der Käufer zahlt dann den Grundpreis.",
+    "eventForm.wavesHint":
+      "Preisstufen: Legen Sie für jede Stufe (Early Bird, 2. Welle…) einen Tickettyp an und setzen Sie den Verkaufszeitraum. Endet eine Stufe, wird die nächste automatisch angeboten.",
     "eventForm.ticketTypesHint":
       "Sie gelten beim Verkauf ohne Sitzplan und an der Kasse. Beim Sitzplan entscheiden der Ticketpreis und der VIP-Preis von oben.",
     "eventForm.time": "Beginn",
@@ -2000,6 +2006,8 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.ticketRemove": "Típus eltávolítása",
     "eventForm.ticketTypes": "Jegytípusok",
     "eventForm.ticketTypesEmpty": "Nincs típus. A vásárló ekkor az alapárat fizeti.",
+    "eventForm.wavesHint":
+      "Árhullámok: minden hullámhoz (Early bird, 2. hullám…) hozzon létre jegytípust és állítsa be az értékesítési időszakot. Egy hullám végén a következő automatikusan elérhető.",
     "eventForm.ticketTypesHint":
       "Az ülőhelytérkép nélküli értékesítésnél és a pénztárban érvényesek. Ülőhelytérkép esetén a fenti jegyár és VIP ár dönt.",
     "eventForm.time": "Kezdés időpontja",

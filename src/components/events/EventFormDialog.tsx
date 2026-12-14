@@ -53,7 +53,30 @@ import {
 } from "@/components/ui/dialog";
 
 /** Riadok v editore typov vstupeniek. Čísla držíme ako text, nech sa dá pole vyprázdniť. */
-export type TicketRow = { id?: string; name: string; price: string; quantity: string };
+export type TicketRow = {
+  id?: string;
+  name: string;
+  price: string;
+  quantity: string;
+  /** Cenová vlna — `datetime-local` v čase prehliadača; prázdne = bez obmedzenia. */
+  sale_from?: string;
+  sale_to?: string;
+};
+
+/** ISO → hodnota pre `<input type="datetime-local">` v miestnom čase. */
+function doVstupu(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** Hodnota z `datetime-local` → ISO s časovou zónou, prázdne → null. */
+function zVstupu(v: string | undefined): string | null {
+  if (!v) return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
 
 export type EventFormState = {
   /** Prázdne = zakladá sa nové podujatie. */
@@ -172,6 +195,8 @@ function eventToForm(e: EventRecord): EventFormState {
       name: t.name,
       price: String(t.price),
       quantity: String(t.quantity),
+      sale_from: doVstupu(t.sale_from),
+      sale_to: doVstupu(t.sale_to),
     })),
     zone_prices: {},
     date_count: e.dates?.length ?? 0,
@@ -377,6 +402,8 @@ export function EventFormDialog({
           name: x.name.trim(),
           price: Number(x.price) || 0,
           quantity: Number(x.quantity) || 0,
+          sale_from: zVstupu(x.sale_from),
+          sale_to: zVstupu(x.sale_to),
         })),
       });
       // Ceny zón sa ukladajú zvlášť — potrebujú id podujatia, ktoré pri
@@ -833,6 +860,7 @@ export function EventFormDialog({
               </Button>
             </div>
             <p className="text-[11px] text-muted-foreground">{t("eventForm.ticketTypesHint")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("eventForm.wavesHint")}</p>
             {form.tickets.length === 0 ? (
               <p className="rounded-md border border-dashed border-border/60 p-3 text-xs text-muted-foreground">
                 {t("eventForm.ticketTypesEmpty")}
@@ -840,50 +868,78 @@ export function EventFormDialog({
             ) : (
               <div className="space-y-2">
                 {form.tickets.map((x, i) => (
-                  <div key={x.id ?? `new-${i}`} className="flex items-end gap-2">
-                    <div className="flex-1 min-w-0 space-y-1">
-                      <Label className="text-[10px] text-muted-foreground">
-                        {t("eventForm.ticketName")}
-                      </Label>
-                      <Input
-                        value={x.name}
-                        placeholder={t("eventForm.ticketNamePlaceholder")}
-                        onChange={(e) => setTicket(i, { name: e.target.value })}
-                      />
+                  <div
+                    key={x.id ?? `new-${i}`}
+                    className="space-y-2 rounded-md border border-border/40 p-2"
+                  >
+                    <div className="flex items-end gap-2">
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <Label className="text-[10px] text-muted-foreground">
+                          {t("eventForm.ticketName")}
+                        </Label>
+                        <Input
+                          value={x.name}
+                          placeholder={t("eventForm.ticketNamePlaceholder")}
+                          onChange={(e) => setTicket(i, { name: e.target.value })}
+                        />
+                      </div>
+                      <div className="w-24 space-y-1">
+                        <Label className="text-[10px] text-muted-foreground">
+                          {t("eventForm.ticketPrice")}
+                        </Label>
+                        <Input
+                          type="number"
+                          min={0}
+                          step={0.5}
+                          value={x.price}
+                          onChange={(e) => setTicket(i, { price: e.target.value })}
+                        />
+                      </div>
+                      <div className="w-24 space-y-1">
+                        <Label className="text-[10px] text-muted-foreground">
+                          {t("eventForm.ticketCapacity")}
+                        </Label>
+                        <Input
+                          type="number"
+                          min={0}
+                          step={1}
+                          value={x.quantity}
+                          onChange={(e) => setTicket(i, { quantity: e.target.value })}
+                        />
+                      </div>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => removeTicket(i)}
+                        title={t("eventForm.ticketRemove")}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
                     </div>
-                    <div className="w-24 space-y-1">
-                      <Label className="text-[10px] text-muted-foreground">
-                        {t("eventForm.ticketPrice")}
-                      </Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        step={0.5}
-                        value={x.price}
-                        onChange={(e) => setTicket(i, { price: e.target.value })}
-                      />
+                    <div className="flex flex-wrap items-end gap-2">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <Label className="text-[10px] text-muted-foreground">Predaj od</Label>
+                        <Input
+                          type="datetime-local"
+                          value={x.sale_from ?? ""}
+                          onChange={(e) => setTicket(i, { sale_from: e.target.value })}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <Label className="text-[10px] text-muted-foreground">Predaj do</Label>
+                        <Input
+                          type="datetime-local"
+                          value={x.sale_to ?? ""}
+                          onChange={(e) => setTicket(i, { sale_to: e.target.value })}
+                        />
+                      </div>
                     </div>
-                    <div className="w-24 space-y-1">
-                      <Label className="text-[10px] text-muted-foreground">
-                        {t("eventForm.ticketCapacity")}
-                      </Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        step={1}
-                        value={x.quantity}
-                        onChange={(e) => setTicket(i, { quantity: e.target.value })}
-                      />
-                    </div>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => removeTicket(i)}
-                      title={t("eventForm.ticketRemove")}
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
+                    {x.sale_from && x.sale_to && x.sale_from >= x.sale_to && (
+                      <p className="text-[11px] text-destructive">
+                        Začiatok predaja musí byť pred jeho koncom.
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

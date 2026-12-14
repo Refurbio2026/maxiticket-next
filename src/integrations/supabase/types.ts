@@ -1146,6 +1146,8 @@ export type Database = {
           name: string;
           price: number;
           quantity: number;
+          sale_from: string | null;
+          sale_to: string | null;
         };
         Insert: {
           created_at?: string;
@@ -1154,6 +1156,8 @@ export type Database = {
           name: string;
           price?: number;
           quantity?: number;
+          sale_from?: string | null;
+          sale_to?: string | null;
         };
         Update: {
           created_at?: string;
@@ -1162,6 +1166,8 @@ export type Database = {
           name?: string;
           price?: number;
           quantity?: number;
+          sale_from?: string | null;
+          sale_to?: string | null;
         };
         Relationships: [
           {

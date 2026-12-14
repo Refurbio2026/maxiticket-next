@@ -4,6 +4,7 @@
 // web — líši sa len `channel = 'pos'` a spôsobom platby. Vďaka tomu funguje
 // skener, kapacita, štatistiky aj vyúčtovanie organizátorovi bez ďalšej vetvy.
 import { zapisZapornuPlatbu } from "./zaporna-platba.server";
+import { dovodMimoPredaja } from "./cenove-vlny";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import crypto from "crypto";
@@ -567,7 +568,7 @@ export const createPosSale = createServerFn({ method: "POST" })
 
     const { data: ticketTypes } = await supabaseAdmin
       .from("ticket_types")
-      .select("id, name, price, quantity")
+      .select("id, name, price, quantity, sale_from, sale_to")
       .eq("event_id", data.event_id);
     const typeById = new Map((ticketTypes || []).map((t) => [t.id, t]));
 
@@ -587,6 +588,9 @@ export const createPosSale = createServerFn({ method: "POST" })
       if (it.ticket_type_id) {
         const tt = typeById.get(it.ticket_type_id);
         if (!tt) throw new Error("Neplatný typ vstupenky");
+        // Cenová vlna: mimo svojho okna sa typ nepredáva (ani starým odkazom).
+        const mimo = dovodMimoPredaja(tt);
+        if (mimo) throw new Error(mimo);
         return {
           ticket_type_id: tt.id,
           seat_id: it.seat_id || null,

@@ -259,6 +259,7 @@ function CheckoutPage() {
               : undefined,
           // Ceny sa neposielajú — server si ich odvodí z databázy.
           items: order.items.map((it) => ({
+            ticket_type_id: it.ticket_type_id || undefined,
             seat_id: it.seat_id || undefined,
             seat_label: it.seat_id ? it.label : undefined,
             is_vip: it.is_vip ?? false,
