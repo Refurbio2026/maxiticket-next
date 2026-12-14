@@ -51,8 +51,11 @@ type Form = {
   id?: string;
   code: string;
   event_id: string;
-  discount_type: "percent" | "amount";
+  discount_type: "percent" | "amount" | "bundle";
   discount_value: string;
+  /** Kupón „N + M zdarma“. */
+  bundle_size: string;
+  bundle_free: string;
   max_uses: string;
   max_uses_per_email: string;
   min_order_amount: string;
@@ -67,6 +70,8 @@ const emptyForm: Form = {
   event_id: ALL_EVENTS,
   discount_type: "percent",
   discount_value: "10",
+  bundle_size: "3",
+  bundle_free: "1",
   max_uses: "",
   max_uses_per_email: "1",
   min_order_amount: "",
@@ -83,6 +88,8 @@ function toForm(c: CouponRecord): Form {
     event_id: c.event_id ?? ALL_EVENTS,
     discount_type: c.discount_type,
     discount_value: String(c.discount_value),
+    bundle_size: String(c.bundle_size ?? 3),
+    bundle_free: String(c.bundle_free ?? 1),
     max_uses: c.max_uses ? String(c.max_uses) : "",
     max_uses_per_email: c.max_uses_per_email ? String(c.max_uses_per_email) : "",
     min_order_amount: c.min_order_amount ? String(c.min_order_amount) : "",
@@ -95,6 +102,7 @@ function toForm(c: CouponRecord): Form {
 
 function formatValue(c: CouponRecord) {
   if (c.discount_type === "percent") return `−${c.discount_value} %`;
+  if (c.discount_type === "bundle") return `${c.bundle_size} ks → ${c.bundle_free} zdarma`;
   // Darčekový poukaz sa míňa po častiach — rozhoduje zostatok, nie nominál.
   if (c.remaining_amount !== null) {
     return `€${c.remaining_amount.toFixed(2)} z €${c.discount_value.toFixed(2)}`;
@@ -150,7 +158,10 @@ function Page() {
         code: form.code,
         event_id: form.event_id === ALL_EVENTS ? null : form.event_id,
         discount_type: form.discount_type,
-        discount_value: Number(form.discount_value) || 0,
+        discount_value:
+          form.discount_type === "bundle" ? undefined : Number(form.discount_value) || 0,
+        bundle_size: form.discount_type === "bundle" ? Number(form.bundle_size) || null : null,
+        bundle_free: form.discount_type === "bundle" ? Number(form.bundle_free) || null : null,
         max_uses: form.max_uses ? Number(form.max_uses) : null,
         max_uses_per_email: form.max_uses_per_email ? Number(form.max_uses_per_email) : null,
         min_order_amount: form.min_order_amount ? Number(form.min_order_amount) : 0,
@@ -385,8 +396,12 @@ function Page() {
             { nazov: "Kód", hodnota: (c) => c.code },
             { nazov: "Organizátor", hodnota: (c) => c.organizer_name ?? "platforma" },
             { nazov: "Podujatie", hodnota: (c) => c.event_title ?? "všetky" },
-            { nazov: "Druh", hodnota: (c) => (c.discount_type === "percent" ? "%" : "€") },
-            { nazov: "Hodnota", hodnota: (c) => c.discount_value },
+            {
+              nazov: "Druh",
+              hodnota: (c) =>
+                c.discount_type === "percent" ? "%" : c.discount_type === "bundle" ? "N + M" : "€",
+            },
+            { nazov: "Hodnota", hodnota: (c) => formatValue(c) },
             { nazov: "Zostatok", hodnota: (c) => c.remaining_amount },
             { nazov: "Platí od", hodnota: (c) => c.valid_from },
             { nazov: "Platí do", hodnota: (c) => c.valid_until },
@@ -482,19 +497,53 @@ function Page() {
                   <SelectContent>
                     <SelectItem value="percent">Percento z objednávky</SelectItem>
                     <SelectItem value="amount">Pevná suma v eurách</SelectItem>
+                    <SelectItem value="bundle">
+                      Vstupenky zdarma (napr. kúp 3, zaplatíš 2)
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label>{editing.discount_type === "percent" ? "Zľava v %" : "Zľava v €"}</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={editing.discount_value}
-                  onChange={(e) => setEditing({ ...editing, discount_value: e.target.value })}
-                />
-              </div>
+              {editing.discount_type === "bundle" ? (
+                <div className="space-y-2">
+                  <Label>Za každých … vstupeniek je … zdarma</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      min={2}
+                      max={50}
+                      value={editing.bundle_size}
+                      onChange={(e) => setEditing({ ...editing, bundle_size: e.target.value })}
+                      aria-label="Počet vstupeniek v balíku"
+                    />
+                    <span className="shrink-0 text-sm text-muted-foreground">ks →</span>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={49}
+                      value={editing.bundle_free}
+                      onChange={(e) => setEditing({ ...editing, bundle_free: e.target.value })}
+                      aria-label="Počet vstupeniek zdarma"
+                    />
+                    <span className="shrink-0 text-sm text-muted-foreground">zdarma</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    Zdarma sú vždy najlacnejšie vstupenky v objednávke. Pri{" "}
+                    {editing.bundle_size || "N"} kusoch je zdarma {editing.bundle_free || "M"}, pri
+                    dvojnásobku dvojnásobok.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label>{editing.discount_type === "percent" ? "Zľava v %" : "Zľava v €"}</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={editing.discount_value}
+                    onChange={(e) => setEditing({ ...editing, discount_value: e.target.value })}
+                  />
+                </div>
+              )}
               <div className="space-y-2">
                 <Label>Celkový počet použití</Label>
                 <Input
@@ -575,7 +624,14 @@ function Page() {
             <Button
               onClick={() => editing && saveMutation.mutate(editing)}
               disabled={
-                saveMutation.isPending || !editing?.code || !Number(editing?.discount_value ?? 0)
+                saveMutation.isPending ||
+                !editing?.code ||
+                (editing?.discount_type === "bundle"
+                  ? !(
+                      Number(editing.bundle_free) > 0 &&
+                      Number(editing.bundle_free) < Number(editing.bundle_size)
+                    )
+                  : !Number(editing?.discount_value ?? 0))
               }
             >
               {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}

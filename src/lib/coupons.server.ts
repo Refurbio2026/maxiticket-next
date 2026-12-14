@@ -20,6 +20,7 @@ const MESSAGES: Record<string, string> = {
   min_amount: "Objednávka je pod minimálnou sumou pre tento kupón.",
   exhausted: "Kupón je už vyčerpaný.",
   email_limit: "Tento kupón si už z tejto adresy použil.",
+  bundle_min: "Na tento kupón treba mať v košíku viac vstupeniek.",
 };
 
 export function couponErrorMessage(code: string): string {
@@ -39,6 +40,11 @@ export async function checkCoupon(opts: {
   amount: number;
   email?: string | null;
   claim?: boolean;
+  /**
+   * Ceny jednotlivých vstupeniek (jeden kus = jedna položka) — potrebuje ich
+   * kupón „N + M zdarma". Pri predaji ich musí dať server z vlastného ocenenia.
+   */
+  unitPrices?: number[] | null;
 }): Promise<CouponCheck> {
   const code = opts.code.trim();
   if (!code) return { ok: false, error: "not_found" };
@@ -49,6 +55,7 @@ export async function checkCoupon(opts: {
     p_amount: opts.amount,
     p_email: opts.email ?? null,
     p_claim: !!opts.claim,
+    p_unit_prices: opts.unitPrices ?? null,
   });
   if (error) throw new Error(error.message);
 
@@ -65,6 +72,13 @@ export async function checkCoupon(opts: {
  * o ňu vráti zostatok — bez nej by poukaz o tú časť hodnoty prišiel, hoci
  * zákazník nič nezaplatil. Bežný kupón ju ignoruje.
  */
+/** Ceny po kusoch z ocenených položiek (položka s počtom 3 = tri ceny). */
+export function cenyPoKusoch(polozky: { unit_price: number; quantity: number }[]): number[] {
+  return polozky.flatMap((p) =>
+    Array.from({ length: Math.max(0, p.quantity) }, () => p.unit_price),
+  );
+}
+
 export async function releaseCoupon(couponId: string, discount?: number): Promise<void> {
   const { error } = await supabaseAdmin.rpc("release_coupon", {
     p_coupon_id: couponId,

@@ -186,6 +186,11 @@ function PosPage() {
 
   const subtotal =
     cart.reduce((s, i) => s + i.ticket.price * i.qty, 0) + seats.reduce((s, x) => s + x.price, 0);
+  // Ceny po kusoch pre náhľad kupónu „N + M zdarma“ (záväzne počíta server).
+  const cenyKusov = [
+    ...cart.flatMap((i) => Array.from({ length: i.qty }, () => i.ticket.price)),
+    ...seats.map((x) => x.price),
+  ];
   // Kupón má prednosť pred ručnou zľavou. Zľavu kupónu počíta server
   // (`previewCoupon`) — pri poukaze odráta len zostatok, nie nominál, a
   // pokladňa predtým ukazovala inú sumu, než sa zaúčtovala.
@@ -202,7 +207,14 @@ function PosPage() {
   useEffect(() => {
     if (!appliedCoupon || appliedCoupon.preSumu === subtotal || !eventId) return;
     let zrusene = false;
-    checkCouponFn({ data: { code: appliedCoupon.code, event_id: eventId, amount: subtotal } })
+    checkCouponFn({
+      data: {
+        code: appliedCoupon.code,
+        event_id: eventId,
+        amount: subtotal,
+        unit_prices: cenyKusov,
+      },
+    })
       .then((r) => {
         if (zrusene) return;
         if (!r.ok) {
@@ -218,6 +230,9 @@ function PosPage() {
     return () => {
       zrusene = true;
     };
+    // `cenyKusov` je nové pole pri každom vykreslení; prepočet má zmysel len pri
+    // zmene sumy košíka (zloženie sa bez zmeny sumy nemení).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appliedCoupon, subtotal, eventId, checkCouponFn, t]);
 
   const addToCart = (t: Ticket) => {
@@ -249,7 +264,7 @@ function PosPage() {
     setCheckingPromo(true);
     try {
       const result = await checkCouponFn({
-        data: { code, event_id: eventId, amount: subtotal },
+        data: { code, event_id: eventId, amount: subtotal, unit_prices: cenyKusov },
       });
       if (!result.ok) {
         setAppliedCoupon(null);

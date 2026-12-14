@@ -1514,6 +1514,8 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           discount_type: string;
+          bundle_size: number | null;
+          bundle_free: number | null;
           discount_value: number;
           event_id: string | null;
           id: string;
@@ -1534,6 +1536,8 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           discount_type?: string;
+          bundle_size?: number | null;
+          bundle_free?: number | null;
           discount_value: number;
           event_id?: string | null;
           id?: string;
@@ -1554,6 +1558,8 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           discount_type?: string;
+          bundle_size?: number | null;
+          bundle_free?: number | null;
           discount_value?: number;
           event_id?: string | null;
           id?: string;
@@ -3829,6 +3835,7 @@ export type Database = {
           p_amount: number;
           p_email?: string | null;
           p_claim?: boolean;
+          p_unit_prices?: number[] | null;
         };
         Returns: { coupon_id: string | null; discount: number; error_code: string | null }[];
       };

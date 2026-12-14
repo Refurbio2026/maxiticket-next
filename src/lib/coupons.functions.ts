@@ -14,8 +14,11 @@ export type CouponRecord = {
   organizer_name: string | null;
   event_id: string | null;
   event_title: string | null;
-  discount_type: "percent" | "amount";
+  discount_type: "percent" | "amount" | "bundle";
   discount_value: number;
+  /** Len pri `bundle`: za každých `bundle_size` vstupeniek je `bundle_free` zdarma. */
+  bundle_size: number | null;
+  bundle_free: number | null;
   max_uses: number | null;
   max_uses_per_email: number | null;
   used_count: number;
@@ -50,7 +53,7 @@ export const listCoupons = createServerFn({ method: "POST" })
     let q = supabaseAdmin
       .from("coupons")
       .select(
-        "id, code, organizer_id, event_id, discount_type, discount_value, max_uses, max_uses_per_email, used_count, min_order_amount, valid_from, valid_until, status, note, created_at, remaining_amount",
+        "id, code, organizer_id, event_id, discount_type, discount_value, bundle_size, bundle_free, max_uses, max_uses_per_email, used_count, min_order_amount, valid_from, valid_until, status, note, created_at, remaining_amount",
       )
       .order("created_at", { ascending: false });
     if (!admin) q = q.eq("organizer_id", context.userId);
@@ -95,8 +98,10 @@ export const listCoupons = createServerFn({ method: "POST" })
       organizer_name: c.organizer_id ? (organizerName.get(c.organizer_id) ?? null) : null,
       event_id: c.event_id,
       event_title: c.event_id ? (eventTitle.get(c.event_id) ?? null) : null,
-      discount_type: c.discount_type === "amount" ? "amount" : "percent",
+      discount_type: typZlavy(c.discount_type),
       discount_value: Number(c.discount_value),
+      bundle_size: c.bundle_size ?? null,
+      bundle_free: c.bundle_free ?? null,
       max_uses: c.max_uses,
       max_uses_per_email: c.max_uses_per_email,
       used_count: c.used_count,
@@ -111,6 +116,10 @@ export const listCoupons = createServerFn({ method: "POST" })
     }));
   });
 
+function typZlavy(t: string | null | undefined): "percent" | "amount" | "bundle" {
+  return t === "amount" || t === "bundle" ? t : "percent";
+}
+
 const CouponInput = z.object({
   id: z.string().uuid().optional(),
   code: z
@@ -119,8 +128,11 @@ const CouponInput = z.object({
     .max(40)
     .regex(/^[A-Za-z0-9_-]+$/, "Kód smie mať len písmená, číslice, pomlčku a podčiarkovník"),
   event_id: z.string().uuid().optional().nullable(),
-  discount_type: z.enum(["percent", "amount"]).default("percent"),
-  discount_value: z.number().positive(),
+  discount_type: z.enum(["percent", "amount", "bundle"]).default("percent"),
+  /** Pri `bundle` sa ignoruje (databáza drží v ňom počet kusov zdarma). */
+  discount_value: z.number().positive().optional(),
+  bundle_size: z.number().int().min(2).max(50).optional().nullable(),
+  bundle_free: z.number().int().min(1).max(49).optional().nullable(),
   max_uses: z.number().int().nonnegative().optional().nullable(),
   max_uses_per_email: z.number().int().nonnegative().optional().nullable(),
   min_order_amount: z.number().nonnegative().default(0),
@@ -140,7 +152,16 @@ export const upsertCoupon = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<{ id: string }> => {
     const admin = await isAdmin(context.userId);
 
-    if (data.discount_type === "percent" && data.discount_value > 100) {
+    const balik = data.discount_type === "bundle";
+    if (balik) {
+      if (!data.bundle_size || !data.bundle_free || data.bundle_free >= data.bundle_size) {
+        throw new Error(
+          "Pri kupóne „N + M zdarma“ musí byť kusov zdarma menej než kusov v balíku.",
+        );
+      }
+    } else if (!data.discount_value) {
+      throw new Error("Zadajte výšku zľavy.");
+    } else if (data.discount_type === "percent" && data.discount_value > 100) {
       throw new Error("Percentuálna zľava nemôže byť viac ako 100 %.");
     }
 
@@ -166,7 +187,9 @@ export const upsertCoupon = createServerFn({ method: "POST" })
       organizer_id: organizerId,
       event_id: data.event_id || null,
       discount_type: data.discount_type,
-      discount_value: data.discount_value,
+      discount_value: balik ? data.bundle_free! : data.discount_value!,
+      bundle_size: balik ? data.bundle_size! : null,
+      bundle_free: balik ? data.bundle_free! : null,
       max_uses: data.max_uses ? data.max_uses : null,
       max_uses_per_email: data.max_uses_per_email ? data.max_uses_per_email : null,
       min_order_amount: data.min_order_amount,
@@ -291,7 +314,7 @@ export type CouponPreview = {
    * Typ a hodnota zľavy, aby si pokladňa vedela prepočítať sumu pri zmene
    * košíka bez ďalšieho dotazu na server. Záväzný je vždy až server.
    */
-  discount_type?: "percent" | "amount";
+  discount_type?: "percent" | "amount" | "bundle";
   discount_value?: number;
   message?: string;
 };
@@ -308,6 +331,8 @@ export const previewCoupon = createServerFn({ method: "POST" })
         event_id: z.string().uuid(),
         amount: z.number().nonnegative(),
         email: z.string().email().optional().nullable(),
+        /** Ceny po kusoch pre kupón „N + M zdarma" — len náhľad, záväzne počíta predaj. */
+        unit_prices: z.array(z.number().nonnegative()).max(100).optional().nullable(),
       })
       .parse(input),
   )
@@ -343,6 +368,7 @@ export const previewCoupon = createServerFn({ method: "POST" })
       eventId: data.event_id,
       amount: data.amount,
       email: data.email ?? null,
+      unitPrices: data.unit_prices ?? null,
     });
     if (!result.ok) {
       return {
@@ -363,7 +389,7 @@ export const previewCoupon = createServerFn({ method: "POST" })
       ok: true,
       code: data.code.trim().toUpperCase(),
       discount: result.discount,
-      discount_type: coupon?.discount_type === "amount" ? "amount" : "percent",
+      discount_type: typZlavy(coupon?.discount_type),
       discount_value: Number(coupon?.discount_value ?? 0),
     };
   });

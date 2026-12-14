@@ -14,7 +14,13 @@ import { zabudni } from "./cache.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { newSignedTicket } from "./qr-token.server";
 import { loadSeatPricing } from "./seat-pricing.server";
-import { checkCoupon, couponErrorMessage, releaseCoupon, recordRedemption } from "./coupons.server";
+import {
+  checkCoupon,
+  couponErrorMessage,
+  releaseCoupon,
+  recordRedemption,
+  cenyPoKusoch,
+} from "./coupons.server";
 import { buildClosingDocument } from "./pos-documents.server";
 import type { Database } from "@/integrations/supabase/types";
 import { vsetkyPreHodnoty, vsetkyStrany } from "./db-davky.server";
@@ -674,6 +680,7 @@ export const createPosSale = createServerFn({ method: "POST" })
         amount: subtotal,
         email: data.customer_email ?? null,
         claim: true,
+        unitPrices: cenyPoKusoch(priced),
       });
       if (!result.ok) throw new Error(couponErrorMessage(result.error));
       couponId = result.coupon_id;

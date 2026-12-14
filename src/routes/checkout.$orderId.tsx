@@ -169,6 +169,7 @@ function CheckoutPage() {
           event_id: order.event_id,
           amount: order.total_amount,
           email: form.email || undefined,
+          unit_prices: order.items.map((it) => it.price),
         },
       });
       if (!result.ok) {

@@ -1,6 +1,6 @@
 // Hlášky pri neúspešnom kupóne. Zákazník musí vedieť, čo sa stalo.
 import { describe, it, expect } from "vitest";
-import { couponErrorMessage } from "./coupons.server";
+import { cenyPoKusoch, couponErrorMessage } from "./coupons.server";
 
 describe("couponErrorMessage", () => {
   it("preloží každý známy dôvod do slovenčiny", () => {
@@ -13,6 +13,7 @@ describe("couponErrorMessage", () => {
       "min_amount",
       "exhausted",
       "email_limit",
+      "bundle_min",
     ];
     for (const kod of kody) {
       const hlaska = couponErrorMessage(kod);
@@ -30,5 +31,16 @@ describe("couponErrorMessage", () => {
   it("neznámy kód dostane náhradnú hlášku, nie prázdno", () => {
     expect(couponErrorMessage("nieco_ine")).toBe("Kupón sa nepodarilo uplatniť.");
     expect(couponErrorMessage("")).toBe("Kupón sa nepodarilo uplatniť.");
+  });
+});
+
+describe("kupón N + M zdarma", () => {
+  it("rozloží položky na ceny po kusoch", () => {
+    expect(
+      cenyPoKusoch([
+        { unit_price: 10, quantity: 2 },
+        { unit_price: 30, quantity: 1 },
+      ]),
+    ).toEqual([10, 10, 30]);
   });
 });

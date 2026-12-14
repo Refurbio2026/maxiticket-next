@@ -11,7 +11,13 @@ import { siteUrl } from "./site-url.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { signOrderAccess, signReturnUrl, verifyOrderAccess } from "./order-access.server";
 import { sendTicketsEmail } from "./ticket-mail.server";
-import { checkCoupon, couponErrorMessage, releaseCoupon, recordRedemption } from "./coupons.server";
+import {
+  checkCoupon,
+  couponErrorMessage,
+  releaseCoupon,
+  recordRedemption,
+  cenyPoKusoch,
+} from "./coupons.server";
 import { loadSeatPricing } from "./seat-pricing.server";
 import { errorMessage } from "./error-message";
 import { pocetVstupeniek } from "./plural";
@@ -501,6 +507,7 @@ export const submitOrder = createServerFn({ method: "POST" })
         amount: subtotal,
         email,
         claim: true,
+        unitPrices: cenyPoKusoch(priced),
       });
       if (!result.ok) throw new Error(couponErrorMessage(result.error));
       couponId = result.coupon_id;
