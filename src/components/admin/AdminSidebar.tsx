@@ -48,6 +48,8 @@ import {
   History,
   UserPlus,
   UserCheck,
+  BookOpen,
+  Library,
 } from "lucide-react";
 import {
   Sidebar,
@@ -219,6 +221,13 @@ const groups: Group[] = [
     label: "Reporty",
     items: [{ title: "Reporty predajov", url: "/admin/reports/sales", icon: TrendingUp }],
   },
+  {
+    label: "Manuály",
+    items: [
+      { title: "Všetky manuály", url: "/admin/manualy", icon: Library },
+      { title: "Manuál pre adminov", url: "/admin/manualy/admin", icon: BookOpen },
+    ],
+  },
 ];
 
 export function AdminSidebar() {
@@ -229,6 +238,15 @@ export function AdminSidebar() {
   // Nič sa neskrýva — skrytá položka sa ľahko zabudne. Stav je vidieť na bodke
   // za názvom: plná = beží na databáze, dutá = ukladá len do prehliadača.
   const visibleGroups = groups;
+  // Svieti len položka s najdlhšou zhodou — inak by /admin/marketing svietilo
+  // aj na /admin/marketing-automation a zoznam manuálov aj na jednom manuáli.
+  const aktivnaUrl =
+    currentPath === "/admin"
+      ? "/admin"
+      : groups
+          .flatMap((g) => g.items.map((i) => i.url))
+          .filter((u) => u !== "/admin" && currentPath.startsWith(u))
+          .sort((a, b) => b.length - a.length)[0];
   const all = groups.flatMap((g) => g.items);
   const localCount = all.filter((i) => i.local).length;
   const liveCount = all.length - localCount;
@@ -262,10 +280,7 @@ export function AdminSidebar() {
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => {
-                  const active =
-                    item.url === "/admin"
-                      ? currentPath === "/admin"
-                      : currentPath.startsWith(item.url);
+                  const active = item.url === aktivnaUrl;
                   return (
                     <SidebarMenuItem key={item.url}>
                       <SidebarMenuButton
