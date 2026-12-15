@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { jeVPredaji } from "@/lib/cenove-vlny";
+import { cenaTypu } from "@/lib/typ-vstupenky";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
@@ -79,6 +80,8 @@ function PosPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   /** Sedadlá vybrané v mape sály — každé je samostatná položka s cenou podľa zóny. */
   const [seats, setSeats] = useState<PosSeat[]>([]);
+  /** Typ vstupenky pri sedadle (ZŤP…) — len typy s povolením pre sedadlá. */
+  const [typSedadla, setTypSedadla] = useState<Record<string, string>>({});
   const queryClient = useQueryClient();
   const [discountPct, setDiscountPct] = useState<number>(0);
   const [promo, setPromo] = useState<string>("");
@@ -158,6 +161,17 @@ function PosPage() {
   const activeDate = sellableDates.find((d) => d.id === dateId) ?? sellableDates[0];
   const { layout: hallLayout } = usePosLayout(selectedEvent);
   const basePrice = Number(selectedEvent?.base_price ?? selectedEvent?.tickets?.[0]?.price ?? 0);
+  const typyPreSedadla = (selectedEvent?.tickets ?? []).filter(
+    (tk) => tk.for_seats && jeVPredaji(tk),
+  );
+  const typPreSedadlo = (seatId: string) =>
+    typyPreSedadla.find((tk) => tk.id === typSedadla[seatId]) ?? null;
+  /** Rovnaký výpočet ako server (`cenaTypu`) — pokladník vidí, čo sa naúčtuje. */
+  const cenaSedadla = (x: PosSeat) => {
+    const typ = typPreSedadlo(x.seat_id);
+    return typ ? cenaTypu(typ, x.price) : x.price;
+  };
+  const cenaListka = (tk: Ticket) => cenaTypu(tk, basePrice);
   const vipPrice = selectedEvent?.vip_price != null ? Number(selectedEvent.vip_price) : basePrice;
 
   // Sedadlo patrí termínu — po prepnutí podujatia alebo termínu výber neplatí.
@@ -185,11 +199,12 @@ function PosPage() {
   }, [eventId]);
 
   const subtotal =
-    cart.reduce((s, i) => s + i.ticket.price * i.qty, 0) + seats.reduce((s, x) => s + x.price, 0);
+    cart.reduce((s, i) => s + cenaListka(i.ticket) * i.qty, 0) +
+    seats.reduce((s, x) => s + cenaSedadla(x), 0);
   // Ceny po kusoch pre náhľad kupónu „N + M zdarma“ (záväzne počíta server).
   const cenyKusov = [
-    ...cart.flatMap((i) => Array.from({ length: i.qty }, () => i.ticket.price)),
-    ...seats.map((x) => x.price),
+    ...cart.flatMap((i) => Array.from({ length: i.qty }, () => cenaListka(i.ticket))),
+    ...seats.map((x) => cenaSedadla(x)),
   ];
   // Kupón má prednosť pred ručnou zľavou. Zľavu kupónu počíta server
   // (`previewCoupon`) — pri poukaze odráta len zostatok, nie nominál, a
@@ -320,7 +335,12 @@ function PosPage() {
         promo_code: appliedCoupon ? appliedCoupon.code : null,
         items: [
           ...cart.map((i) => ({ ticket_type_id: i.ticket.id, quantity: i.qty })),
-          ...seats.map((x) => ({ seat_id: x.seat_id, seat_label: x.label, quantity: 1 })),
+          ...seats.map((x) => ({
+            seat_id: x.seat_id,
+            seat_label: x.label,
+            quantity: 1,
+            ...(typPreSedadlo(x.seat_id) ? { ticket_type_id: typSedadla[x.seat_id] } : {}),
+          })),
         ],
       });
 
@@ -343,9 +363,15 @@ function PosPage() {
           ...cart.map((i) => ({
             label: i.ticket.name,
             quantity: i.qty,
-            unit_price: i.ticket.price,
+            unit_price: cenaListka(i.ticket),
           })),
-          ...seats.map((x) => ({ label: x.label, quantity: 1, unit_price: x.price })),
+          ...seats.map((x) => ({
+            label: typPreSedadlo(x.seat_id)
+              ? `${x.label} · ${typPreSedadlo(x.seat_id)!.name}`
+              : x.label,
+            quantity: 1,
+            unit_price: cenaSedadla(x),
+          })),
         ],
         tickets: sale.tickets,
       });
@@ -614,7 +640,8 @@ function PosPage() {
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {selectedEvent.tickets
-                    .filter((tk) => jeVPredaji(tk))
+                    // Typ pre sedadlá (ZŤP…) sa pri sále vyberá pri sedadle v košíku.
+                    .filter((tk) => jeVPredaji(tk) && !(hallLayout && tk.for_seats))
                     .map((tk) => (
                       <button
                         key={tk.id}
@@ -622,7 +649,7 @@ function PosPage() {
                         className="group p-4 rounded-xl border border-border/50 bg-background hover:border-primary hover:shadow-glow transition text-left"
                       >
                         <div className="font-display font-semibold leading-tight">{tk.name}</div>
-                        <div className="text-2xl font-bold mt-2">€{tk.price}</div>
+                        <div className="text-2xl font-bold mt-2">€{cenaListka(tk).toFixed(2)}</div>
                         <div className="text-[11px] text-muted-foreground mt-1">
                           {t("orgPos.capacity", { count: tk.quantity })}
                         </div>
@@ -647,7 +674,24 @@ function PosPage() {
               <div key={x.seat_id} className="flex items-center gap-2 p-2 rounded-lg bg-muted/40">
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">{x.label}</div>
-                  <div className="text-xs text-muted-foreground">€{x.price.toFixed(2)}</div>
+                  {typyPreSedadla.length > 0 && (
+                    <select
+                      aria-label="Druh vstupenky"
+                      className="mt-1 h-7 w-full rounded-md border border-border/60 bg-background px-1.5 text-xs"
+                      value={typSedadla[x.seat_id] ?? ""}
+                      onChange={(e) =>
+                        setTypSedadla((m) => ({ ...m, [x.seat_id]: e.target.value }))
+                      }
+                    >
+                      <option value="">Plné vstupné · €{x.price.toFixed(2)}</option>
+                      {typyPreSedadla.map((tk) => (
+                        <option key={tk.id} value={tk.id}>
+                          {tk.name} · €{cenaTypu(tk, x.price).toFixed(2)}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <div className="text-xs text-muted-foreground">€{cenaSedadla(x).toFixed(2)}</div>
                 </div>
                 <Button
                   size="icon"
@@ -672,7 +716,7 @@ function PosPage() {
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium truncate">{i.ticket.name}</div>
                     <div className="text-xs text-muted-foreground">
-                      €{i.ticket.price} × {i.qty}
+                      €{cenaListka(i.ticket).toFixed(2)} × {i.qty}
                     </div>
                   </div>
                   <Button

@@ -250,6 +250,7 @@ export type Database = {
           event_date: string;
           event_time: string;
           id: string;
+          gallery: Json;
           group_id: string | null;
           image_url: string | null;
           max_tickets_per_person: number | null;
@@ -282,6 +283,7 @@ export type Database = {
           event_date: string;
           event_time: string;
           id?: string;
+          gallery?: Json;
           group_id?: string | null;
           image_url?: string | null;
           max_tickets_per_person?: number | null;
@@ -314,6 +316,7 @@ export type Database = {
           event_date?: string;
           event_time?: string;
           id?: string;
+          gallery?: Json;
           group_id?: string | null;
           image_url?: string | null;
           max_tickets_per_person?: number | null;
@@ -1143,6 +1146,8 @@ export type Database = {
           created_at: string;
           event_id: string;
           id: string;
+          discount_pct: number | null;
+          for_seats: boolean;
           name: string;
           price: number;
           quantity: number;
@@ -1153,6 +1158,8 @@ export type Database = {
           created_at?: string;
           event_id: string;
           id?: string;
+          discount_pct?: number | null;
+          for_seats?: boolean;
           name: string;
           price?: number;
           quantity?: number;
@@ -1163,6 +1170,8 @@ export type Database = {
           created_at?: string;
           event_id?: string;
           id?: string;
+          discount_pct?: number | null;
+          for_seats?: boolean;
           name?: string;
           price?: number;
           quantity?: number;

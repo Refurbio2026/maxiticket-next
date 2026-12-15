@@ -1,5 +1,6 @@
 // Server funkcie pre katalóg podujatí (fáza 2 — presun z localStorage do Supabase).
 // Drž tento súbor tenký: len createServerFn deklarácie a mapovanie riadkov.
+import { MAX_GALERIA, vycistiGaleriu } from "./galeria";
 import { createServerFn } from "@tanstack/react-start";
 import { MAX_ODKAZOV, vycistiOdkazy, type OdkazPodujatia } from "./odkazy-podujatia";
 import { z } from "zod";
@@ -14,7 +15,7 @@ import { vsetkyPreHodnoty } from "./db-davky.server";
 // `scanner_token` je zdieľané tajomstvo, ktoré autorizuje skenovanie vstupeniek —
 // nesmie sa dostať do odpovede pre verejnosť. Nikdy tu nepoužívaj select("*").
 const EVENT_COLUMNS =
-  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, max_tickets_per_person, facebook_event_url, media_links, created_at, updated_at";
+  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, max_tickets_per_person, facebook_event_url, media_links, gallery, created_at, updated_at";
 
 export type EventTicketType = {
   id: string;
@@ -24,6 +25,10 @@ export type EventTicketType = {
   /** Cenová vlna: predáva sa len v tomto okne (NULL = bez obmedzenia). */
   sale_from: string | null;
   sale_to: string | null;
+  /** Zľava v % z ceny sedadla / základnej ceny; `null` = pevná cena `price`. */
+  discount_pct: number | null;
+  /** Ponúka sa aj pri sedadlách (ZŤP, dôchodca…). */
+  for_seats: boolean;
 };
 
 /** Termín podujatia tak, ako ho potrebuje katalóg a výber dátumu pri nákupe. */
@@ -51,6 +56,8 @@ export type EventRecord = {
   facebook_event_url: string | null;
   /** Video, sociálne siete a iné odkazy (len https, overené v odkazy-podujatia.ts). */
   media_links: OdkazPodujatia[];
+  /** Galéria obrázkov (https odkazy do úložiska), najviac 12. */
+  gallery: string[];
   event_date: string;
   event_time: string;
   venue: string;
@@ -99,6 +106,7 @@ function mapEvent(
         ? null
         : Number(row.max_tickets_per_person),
     facebook_event_url: (row.facebook_event_url as string | null) ?? null,
+    gallery: vycistiGaleriu(row.gallery),
     media_links: vycistiOdkazy(
       Array.isArray(row.media_links) ? (row.media_links as OdkazPodujatia[]) : [],
     ),
@@ -143,7 +151,7 @@ async function loadTicketTypes(eventIds: string[]): Promise<Map<string, EventTic
   if (eventIds.length === 0) return byEvent;
   const { data } = await supabaseAdmin
     .from("ticket_types")
-    .select("id, event_id, name, price, quantity, sale_from, sale_to")
+    .select("id, event_id, name, price, quantity, sale_from, sale_to, discount_pct, for_seats")
     .in("event_id", eventIds)
     .order("created_at", { ascending: true });
   for (const t of data || []) {
@@ -155,6 +163,8 @@ async function loadTicketTypes(eventIds: string[]): Promise<Map<string, EventTic
       quantity: t.quantity,
       sale_from: t.sale_from,
       sale_to: t.sale_to,
+      discount_pct: t.discount_pct === null ? null : Number(t.discount_pct),
+      for_seats: !!t.for_seats,
     });
     byEvent.set(t.event_id, list);
   }
@@ -360,6 +370,8 @@ const TicketTypeInput = z
     quantity: z.number().int().nonnegative(),
     sale_from: z.string().datetime({ offset: true }).optional().nullable(),
     sale_to: z.string().datetime({ offset: true }).optional().nullable(),
+    discount_pct: z.number().gt(0).max(100).optional().nullable(),
+    for_seats: z.boolean().optional(),
   })
   .refine(
     (t) => !t.sale_from || !t.sale_to || Date.parse(t.sale_from) < Date.parse(t.sale_to),
@@ -408,6 +420,7 @@ const EventInput = z.object({
     .array(z.object({ url: z.string().max(500), nazov: z.string().max(80).optional().nullable() }))
     .max(MAX_ODKAZOV)
     .optional(),
+  gallery: z.array(z.string().max(1000)).max(MAX_GALERIA).optional(),
   tickets: z.array(TicketTypeInput).max(50).default([]),
 });
 
@@ -480,6 +493,7 @@ export const upsertEvent = createServerFn({ method: "POST" })
       facebook_event_url: data.facebook_event_url ?? null,
       // Neposlané pole (starší klient) odkazy nemaže.
       ...(data.media_links ? { media_links: vycistiOdkazy(data.media_links) } : {}),
+      ...(data.gallery ? { gallery: vycistiGaleriu(data.gallery) } : {}),
       venue,
       city,
       address,
@@ -565,6 +579,8 @@ export const upsertEvent = createServerFn({ method: "POST" })
         quantity: t.quantity,
         sale_from: t.sale_from ?? null,
         sale_to: t.sale_to ?? null,
+        discount_pct: t.discount_pct ?? null,
+        for_seats: !!t.for_seats,
       };
       // BEZPEČNOSŤ: typ sa mení len v rámci tohto podujatia. Predtým stačilo
       // poslať id typu z cudzieho podujatia a presunul sa sem.

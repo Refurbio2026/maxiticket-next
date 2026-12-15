@@ -36,6 +36,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { GaleriaEditor } from "@/components/events/GaleriaPodujatia";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -61,6 +63,10 @@ export type TicketRow = {
   /** Cenová vlna — `datetime-local` v čase prehliadača; prázdne = bez obmedzenia. */
   sale_from?: string;
   sale_to?: string;
+  /** „price“ = pevná cena, „pct“ = zľava v % z ceny sedadla / základnej ceny. */
+  zlava?: "price" | "pct";
+  discount_pct?: string;
+  for_seats?: boolean;
 };
 
 /** ISO → hodnota pre `<input type="datetime-local">` v miestnom čase. */
@@ -91,6 +97,7 @@ export type EventFormState = {
   facebook_event_url: string;
   /** Video, sociálne siete a ďalšie odkazy; prázdne riadky sa pri uložení zahodia. */
   media_links: OdkazPodujatia[];
+  gallery: string[];
   group_id: string;
   /** Za koho admin podujatie zakladá; prázdne = za seba. */
   organizer_id: string;
@@ -139,6 +146,7 @@ const blankEventForm = (mode: "admin" | "organizer"): EventFormState => ({
   max_per_person: "",
   facebook_event_url: "",
   media_links: [],
+  gallery: [],
   group_id: "",
   organizer_id: OWN_ACCOUNT,
   event_date: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
@@ -170,6 +178,7 @@ function eventToForm(e: EventRecord): EventFormState {
     max_per_person: e.max_tickets_per_person != null ? String(e.max_tickets_per_person) : "",
     facebook_event_url: e.facebook_event_url ?? "",
     media_links: e.media_links ?? [],
+    gallery: e.gallery ?? [],
     group_id: e.group_id ?? "",
     organizer_id: e.organizer_id,
     event_date: e.event_date,
@@ -197,6 +206,9 @@ function eventToForm(e: EventRecord): EventFormState {
       quantity: String(t.quantity),
       sale_from: doVstupu(t.sale_from),
       sale_to: doVstupu(t.sale_to),
+      zlava: t.discount_pct ? "pct" : "price",
+      discount_pct: t.discount_pct ? String(t.discount_pct) : "",
+      for_seats: !!t.for_seats,
     })),
     zone_prices: {},
     date_count: e.dates?.length ?? 0,
@@ -382,6 +394,7 @@ export function EventFormDialog({
           form.max_per_person.trim() === "" ? null : Number(form.max_per_person),
         facebook_event_url: form.facebook_event_url.trim() || null,
         media_links: form.media_links.filter((o) => o.url.trim()),
+        gallery: form.gallery,
         group_id: form.group_id || null,
         event_date: form.event_date,
         event_time: form.event_time,
@@ -401,10 +414,13 @@ export function EventFormDialog({
         tickets: form.tickets.map((x) => ({
           id: x.id,
           name: x.name.trim(),
-          price: Number(x.price) || 0,
+          // Pri zľave v % sa pevná cena nepoužíva; stĺpec je povinný, tak 0.
+          price: x.zlava === "pct" ? 0 : Number(x.price) || 0,
           quantity: Number(x.quantity) || 0,
           sale_from: zVstupu(x.sale_from),
           sale_to: zVstupu(x.sale_to),
+          discount_pct: x.zlava === "pct" ? Number(x.discount_pct) || null : null,
+          for_seats: !!x.for_seats,
         })),
       });
       // Ceny zón sa ukladajú zvlášť — potrebujú id podujatia, ktoré pri
@@ -509,6 +525,13 @@ export function EventFormDialog({
               odkazy={form.media_links}
               onChange={(media_links) => setForm({ ...form, media_links })}
             />
+          </Field>
+          <Field label={t("eventForm.gallery")} className="sm:col-span-2">
+            <GaleriaEditor
+              obrazky={form.gallery}
+              onChange={(gallery) => setForm((f) => ({ ...f, gallery }))}
+            />
+            <p className="text-[11px] text-muted-foreground mt-1">{t("eventForm.galleryHint")}</p>
           </Field>
           <Field label={t("eventForm.group")}>
             <Select
@@ -925,17 +948,41 @@ export function EventFormDialog({
                           onChange={(e) => setTicket(i, { name: e.target.value })}
                         />
                       </div>
-                      <div className="w-24 space-y-1">
+                      <div className="w-36 space-y-1">
                         <Label className="text-[10px] text-muted-foreground">
-                          {t("eventForm.ticketPrice")}
+                          {x.zlava === "pct"
+                            ? t("eventForm.ticketDiscount")
+                            : t("eventForm.ticketPrice")}
                         </Label>
-                        <Input
-                          type="number"
-                          min={0}
-                          step={0.5}
-                          value={x.price}
-                          onChange={(e) => setTicket(i, { price: e.target.value })}
-                        />
+                        <div className="flex">
+                          <Input
+                            type="number"
+                            min={0}
+                            max={x.zlava === "pct" ? 100 : undefined}
+                            step={x.zlava === "pct" ? 1 : 0.5}
+                            className="rounded-r-none"
+                            value={x.zlava === "pct" ? (x.discount_pct ?? "") : x.price}
+                            onChange={(e) =>
+                              setTicket(
+                                i,
+                                x.zlava === "pct"
+                                  ? { discount_pct: e.target.value }
+                                  : { price: e.target.value },
+                              )
+                            }
+                          />
+                          <select
+                            aria-label={t("eventForm.ticketPriceMode")}
+                            className="h-9 rounded-r-md border border-l-0 border-input bg-muted/40 px-1.5 text-sm"
+                            value={x.zlava ?? "price"}
+                            onChange={(e) =>
+                              setTicket(i, { zlava: e.target.value as "price" | "pct" })
+                            }
+                          >
+                            <option value="price">€</option>
+                            <option value="pct">%</option>
+                          </select>
+                        </div>
                       </div>
                       <div className="w-24 space-y-1">
                         <Label className="text-[10px] text-muted-foreground">
@@ -977,6 +1024,27 @@ export function EventFormDialog({
                         />
                       </div>
                     </div>
+                    {form.sale_type === "seating_map" && (
+                      <label className="flex items-start gap-2 text-xs">
+                        <Checkbox
+                          className="mt-0.5"
+                          checked={!!x.for_seats}
+                          onCheckedChange={(v) => setTicket(i, { for_seats: v === true })}
+                        />
+                        <span>
+                          {t("eventForm.ticketForSeats")}
+                          <span className="block text-[11px] text-muted-foreground">
+                            {t("eventForm.ticketForSeatsHint")}
+                          </span>
+                        </span>
+                      </label>
+                    )}
+                    {x.zlava === "pct" &&
+                      !(Number(x.discount_pct) > 0 && Number(x.discount_pct) <= 100) && (
+                        <p className="text-[11px] text-destructive">
+                          {t("eventForm.ticketDiscountInvalid")}
+                        </p>
+                      )}
                     {x.sale_from && x.sale_to && x.sale_from >= x.sale_to && (
                       <p className="text-[11px] text-destructive">
                         Začiatok predaja musí byť pred jeho koncom.

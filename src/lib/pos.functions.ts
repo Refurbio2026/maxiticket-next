@@ -5,6 +5,7 @@
 // skener, kapacita, štatistiky aj vyúčtovanie organizátorovi bez ďalšej vetvy.
 import { zapisZapornuPlatbu } from "./zaporna-platba.server";
 import { dovodMimoPredaja } from "./cenove-vlny";
+import { cenaTypu } from "./typ-vstupenky";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import crypto from "crypto";
@@ -574,7 +575,7 @@ export const createPosSale = createServerFn({ method: "POST" })
 
     const { data: ticketTypes } = await supabaseAdmin
       .from("ticket_types")
-      .select("id, name, price, quantity, sale_from, sale_to")
+      .select("id, name, price, quantity, sale_from, sale_to, discount_pct, for_seats")
       .eq("event_id", data.event_id);
     const typeById = new Map((ticketTypes || []).map((t) => [t.id, t]));
 
@@ -597,13 +598,21 @@ export const createPosSale = createServerFn({ method: "POST" })
         // Cenová vlna: mimo svojho okna sa typ nepredáva (ani starým odkazom).
         const mimo = dovodMimoPredaja(tt);
         if (mimo) throw new Error(mimo);
+        // Typ pri sedadle (ZŤP, dôchodca…) len keď ho organizátor povolil —
+        // inak by si kupujúci k VIP sedadlu poslal najlacnejší typ.
+        if (it.seat_id && !tt.for_seats) {
+          throw new Error(`Typ „${tt.name}“ sa pri sedadlách nepredáva.`);
+        }
+        // Percento sa počíta z ceny sedadla (jeho zóny), bez sedadla zo
+        // základnej ceny podujatia. Spoločné s zobrazením: `cenaTypu`.
+        const zaklad = it.seat_id ? pricing.priceFor(it.seat_id) : basePrice;
         return {
           ticket_type_id: tt.id,
           seat_id: it.seat_id || null,
-          label: tt.name,
-          unit_price: Number(tt.price),
-          quantity: it.quantity,
-          is_vip: false,
+          label: it.seat_id ? `${it.seat_label || it.seat_id} · ${tt.name}` : tt.name,
+          unit_price: cenaTypu(tt, zaklad),
+          quantity: it.seat_id ? 1 : it.quantity,
+          is_vip: it.seat_id ? pricing.isVip(it.seat_id) : false,
         };
       }
       if (it.seat_id) {
@@ -637,7 +646,8 @@ export const createPosSale = createServerFn({ method: "POST" })
     //
     // POZOR: toto je len rýchla kontrola vopred, nech pokladník vidí zrozumiteľnú
     // hlášku hneď. Záväzné slovo má `assert_order_capacity` po zápise položiek.
-    const seatless = priced.filter((p) => !p.seat_id);
+    // Sedadlo s typom (ZŤP…) míňa aj počet kusov typu; sedadlo bez typu nie.
+    const seatless = priced.filter((p) => !p.seat_id || p.ticket_type_id);
     const byType = new Map<string | null, number>();
     for (const p of seatless) {
       byType.set(p.ticket_type_id, (byType.get(p.ticket_type_id) || 0) + p.quantity);
@@ -651,10 +661,12 @@ export const createPosSale = createServerFn({ method: "POST" })
         .from("order_items")
         .select("quantity, orders!inner(event_date_id, status)")
         .eq("orders.event_date_id", eventDate.id)
-        .in("orders.status", ["pending", "awaiting_payment", "paid"])
-        // Sedadlové položky si kapacitu strážia samy cez `seat_inventory`.
-        .is("seat_id", null);
-      q = typeId ? q.eq("ticket_type_id", typeId) : q.is("ticket_type_id", null);
+        .in("orders.status", ["pending", "awaiting_payment", "paid"]);
+      // Sedadlá bez typu si kapacitu strážia samy cez `seat_inventory`;
+      // sedadlo s typom sa do počtu kusov typu ráta (ako v assert_order_capacity).
+      q = typeId
+        ? q.eq("ticket_type_id", typeId)
+        : q.is("ticket_type_id", null).is("seat_id", null);
       const { data: taken } = await q;
       const used = (taken || []).reduce((s, r: { quantity: number }) => s + (r.quantity || 0), 0);
       if (used + requested > capacity) {

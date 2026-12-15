@@ -11,6 +11,8 @@ import { useEvent, type EventRecord } from "@/hooks/use-events";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { CakackaBox } from "@/components/events/CakackaBox";
 import { casVlny, jeVPredaji, stavVlny } from "@/lib/cenove-vlny";
+import { cenaTypu } from "@/lib/typ-vstupenky";
+import { GaleriaVerejna } from "@/components/events/GaleriaPodujatia";
 import { OdkazyPodujatiaVerejne } from "@/components/events/OdkazyPodujatia";
 import { getEventById } from "@/lib/events.functions";
 import {
@@ -315,6 +317,8 @@ function EventDetail() {
   const [selected, setSelected] = useState<Selected[]>([]);
   const [qty, setQty] = useState(1);
   const [qtyTypu, setQtyTypu] = useState<Record<string, number>>({});
+  // Typ vstupenky pri sedadle (ZŤP, dôchodca…) — len typy, ktoré to majú povolené.
+  const [typSedadla, setTypSedadla] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [dateId, setDateId] = useState<string>("");
   const loaded = !isLoading;
@@ -444,6 +448,17 @@ function EventDetail() {
         .sort((a, b) => (a.sale_from ?? "").localeCompare(b.sale_from ?? "")),
     [typy],
   );
+  const typyPreSedadla = useMemo(
+    () => (isMap ? typyVPredaji.filter((t) => t.for_seats) : []),
+    [isMap, typyVPredaji],
+  );
+  const typPreSedadlo = (seatId: string) =>
+    typyPreSedadla.find((t) => t.id === typSedadla[seatId]) ?? null;
+  /** Cena sedadla po zvolenom type — rovnaký výpočet ako na serveri. */
+  const cenaSedadla = (s: { seat_id: string; price: number }) => {
+    const typ = typPreSedadlo(s.seat_id);
+    return typ ? cenaTypu(typ, s.price) : s.price;
+  };
   const pocetKusov = maTypy ? typyVPredaji.reduce((sum, t) => sum + (qtyTypu[t.id] ?? 0), 0) : qty;
   const vipPrice = event?.vip_price ?? basePrice;
   // „Cena od" musí rátať aj s cenami zón — sála so zónami (typicky prenesená zo
@@ -594,9 +609,9 @@ function EventDetail() {
   }, [activeDate, selected.length]);
 
   const total = isMap
-    ? selected.reduce((sum, s) => sum + s.price, 0)
+    ? selected.reduce((sum, s) => sum + cenaSedadla(s), 0)
     : maTypy
-      ? typyVPredaji.reduce((sum, t) => sum + (qtyTypu[t.id] ?? 0) * t.price, 0)
+      ? typyVPredaji.reduce((sum, t) => sum + (qtyTypu[t.id] ?? 0) * cenaTypu(t, basePrice), 0)
       : qty * basePrice;
 
   const checkout = () => {
@@ -608,18 +623,22 @@ function EventDetail() {
     setSubmitting(true);
     try {
       const items = isMap
-        ? selected.map((s) => ({
-            seat_id: s.seat_id,
-            label: s.label,
-            price: s.price,
-            is_vip: s.is_vip,
-          }))
+        ? selected.map((s) => {
+            const typ = typPreSedadlo(s.seat_id);
+            return {
+              seat_id: s.seat_id,
+              label: typ ? `${s.label} · ${typ.name}` : s.label,
+              price: cenaSedadla(s),
+              is_vip: s.is_vip,
+              ...(typ ? { ticket_type_id: typ.id } : {}),
+            };
+          })
         : maTypy
           ? typyVPredaji.flatMap((t) =>
               Array.from({ length: qtyTypu[t.id] ?? 0 }).map(() => ({
                 ticket_type_id: t.id,
                 label: t.name,
-                price: t.price,
+                price: cenaTypu(t, basePrice),
               })),
             )
           : Array.from({ length: qty }).map((_, i) => ({
@@ -915,7 +934,7 @@ function EventDetail() {
                               <div className="min-w-0">
                                 <div className="font-medium">{t.name}</div>
                                 <div className="text-sm text-muted-foreground">
-                                  €{t.price.toFixed(2)} / ks
+                                  €{cenaTypu(t, basePrice).toFixed(2)} / ks
                                   {t.sale_to && (
                                     <span className="text-primary">
                                       {" "}
@@ -956,7 +975,7 @@ function EventDetail() {
                               >
                                 <span>{t.name}</span>
                                 <span>
-                                  €{t.price.toFixed(2)} od {casVlny(t.sale_from!)}
+                                  €{cenaTypu(t, basePrice).toFixed(2)} od {casVlny(t.sale_from!)}
                                 </span>
                               </div>
                             ))}
@@ -1011,6 +1030,8 @@ function EventDetail() {
                     {event.address ? `, ${event.address}` : ""}, {event.city}
                   </p>
                 </div>
+
+                <GaleriaVerejna obrazky={event.gallery ?? []} nazov={event.title} />
 
                 {/* Conditions + FAQ */}
                 <div>
@@ -1116,10 +1137,29 @@ function EventDetail() {
                                 <X className="size-4" />
                               </button>
                             </div>
+                            {typyPreSedadla.length > 0 && (
+                              <select
+                                aria-label="Druh vstupenky"
+                                className="mt-2 h-8 w-full rounded-md border border-border/60 bg-background px-2 text-sm"
+                                value={typSedadla[s.seat_id] ?? ""}
+                                onChange={(e) =>
+                                  setTypSedadla((m) => ({ ...m, [s.seat_id]: e.target.value }))
+                                }
+                              >
+                                <option value="">Plné vstupné · €{s.price.toFixed(2)}</option>
+                                {typyPreSedadla.map((t) => (
+                                  <option key={t.id} value={t.id}>
+                                    {t.name} · €{cenaTypu(t, s.price).toFixed(2)}
+                                  </option>
+                                ))}
+                              </select>
+                            )}
                             <div className="mt-2 flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">Cena sedadla</span>
+                              <span className="text-muted-foreground">
+                                {typPreSedadlo(s.seat_id)?.name ?? "Cena sedadla"}
+                              </span>
                               <span className="font-display font-semibold">
-                                €{s.price.toFixed(2)}
+                                €{cenaSedadla(s).toFixed(2)}
                               </span>
                             </div>
                           </div>
@@ -1142,7 +1182,7 @@ function EventDetail() {
                               {qtyTypu[t.id]} × {t.name}
                             </span>
                             <span className="font-display font-semibold">
-                              €{((qtyTypu[t.id] ?? 0) * t.price).toFixed(2)}
+                              €{((qtyTypu[t.id] ?? 0) * cenaTypu(t, basePrice)).toFixed(2)}
                             </span>
                           </div>
                         ))

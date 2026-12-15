@@ -89,6 +89,20 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.layoutCopyHint":
       "Kópia sály patrí len tomuto podujatiu — úpravy nezasiahnu ostatné podujatia.",
     "eventForm.layoutOwnHint": "Vlastnú sálu si nakreslíte (aj z kópie) v sekcii",
+    "eventForm.ticketDiscount": "Zľava",
+    "eventForm.ticketPriceMode": "Pevná cena alebo zľava v %",
+    "eventForm.ticketDiscountInvalid": "Zľava musí byť od 1 do 100 %.",
+    "eventForm.ticketForSeats": "Ponúknuť aj pri sedadlách",
+    "eventForm.ticketForSeatsHint":
+      "Zákazník si typ vyberie pri sedadle v košíku (napr. ZŤP). Počet kusov typu platí aj pre sedadlá — obmedzí, koľko zľavnených miest sa predá.",
+    "eventForm.gallery": "Galéria obrázkov",
+    "eventForm.galleryHint":
+      "Zobrazí sa na stránke podujatia pod mapou miesta konania. Najviac 12 obrázkov, každý do 5 MB.",
+    "eventForm.galleryAdd": "Pridať obrázky",
+    "eventForm.galleryLimit": "Galéria má najviac {{max}} obrázkov.",
+    "eventForm.galleryMoveLeft": "Posunúť doľava",
+    "eventForm.galleryMoveRight": "Posunúť doprava",
+    "eventForm.galleryRemove": "Odstrániť obrázok",
     "eventForm.ticketTypesHint":
       "Uplatnia sa pri predaji bez mapy sedenia a v pokladni. Pri mape sedenia rozhoduje cena vstupenky a VIP cena vyššie.",
     "eventForm.time": "Čas začiatku",
@@ -735,6 +749,20 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.layoutCopyHint":
       "A hall copy belongs only to this event — edits won't affect other events.",
     "eventForm.layoutOwnHint": "Draw your own hall (also from a copy) in",
+    "eventForm.ticketDiscount": "Discount",
+    "eventForm.ticketPriceMode": "Fixed price or % discount",
+    "eventForm.ticketDiscountInvalid": "The discount must be between 1 and 100 %.",
+    "eventForm.ticketForSeats": "Offer for seats too",
+    "eventForm.ticketForSeatsHint":
+      "Customers pick the type for a seat in the cart (e.g. disabled). The quantity also applies to seats — it limits how many discounted seats are sold.",
+    "eventForm.gallery": "Image gallery",
+    "eventForm.galleryHint":
+      "Shown on the event page below the venue map. Up to 12 images, 5 MB each.",
+    "eventForm.galleryAdd": "Add images",
+    "eventForm.galleryLimit": "The gallery holds at most {{max}} images.",
+    "eventForm.galleryMoveLeft": "Move left",
+    "eventForm.galleryMoveRight": "Move right",
+    "eventForm.galleryRemove": "Remove image",
     "eventForm.ticketTypesHint":
       "They apply to sales without a seating map and at the POS. With a seating map, the ticket price and VIP price above decide.",
     "eventForm.time": "Start time",
@@ -1382,6 +1410,20 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.layoutCopyHint":
       "Eine Saalkopie gehört nur zu dieser Veranstaltung — Änderungen betreffen keine anderen.",
     "eventForm.layoutOwnHint": "Eigenen Saal zeichnen (auch aus einer Kopie) unter",
+    "eventForm.ticketDiscount": "Rabatt",
+    "eventForm.ticketPriceMode": "Festpreis oder Rabatt in %",
+    "eventForm.ticketDiscountInvalid": "Der Rabatt muss zwischen 1 und 100 % liegen.",
+    "eventForm.ticketForSeats": "Auch bei Sitzplätzen anbieten",
+    "eventForm.ticketForSeatsHint":
+      "Der Kunde wählt den Typ beim Sitzplatz im Warenkorb (z. B. Schwerbehindert). Die Stückzahl gilt auch für Sitzplätze und begrenzt die ermäßigten Plätze.",
+    "eventForm.gallery": "Bildergalerie",
+    "eventForm.galleryHint":
+      "Wird auf der Veranstaltungsseite unter der Karte angezeigt. Bis zu 12 Bilder, je 5 MB.",
+    "eventForm.galleryAdd": "Bilder hinzufügen",
+    "eventForm.galleryLimit": "Die Galerie fasst höchstens {{max}} Bilder.",
+    "eventForm.galleryMoveLeft": "Nach links",
+    "eventForm.galleryMoveRight": "Nach rechts",
+    "eventForm.galleryRemove": "Bild entfernen",
     "eventForm.ticketTypesHint":
       "Sie gelten beim Verkauf ohne Sitzplan und an der Kasse. Beim Sitzplan entscheiden der Ticketpreis und der VIP-Preis von oben.",
     "eventForm.time": "Beginn",
@@ -2036,6 +2078,20 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.layoutCopyHint":
       "A terem másolata csak ehhez az eseményhez tartozik — a módosítás más eseményt nem érint.",
     "eventForm.layoutOwnHint": "Saját termet (másolatból is) itt rajzolhat:",
+    "eventForm.ticketDiscount": "Kedvezmény",
+    "eventForm.ticketPriceMode": "Fix ár vagy % kedvezmény",
+    "eventForm.ticketDiscountInvalid": "A kedvezmény 1 és 100 % között lehet.",
+    "eventForm.ticketForSeats": "Ülőhelyeknél is felkínálni",
+    "eventForm.ticketForSeatsHint":
+      "A vásárló a kosárban az ülőhelynél választja (pl. ZŤP). A darabszám az ülőhelyekre is érvényes — korlátozza a kedvezményes helyek számát.",
+    "eventForm.gallery": "Képgaléria",
+    "eventForm.galleryHint":
+      "Az esemény oldalán a helyszín térképe alatt jelenik meg. Legfeljebb 12 kép, egyenként 5 MB.",
+    "eventForm.galleryAdd": "Képek hozzáadása",
+    "eventForm.galleryLimit": "A galéria legfeljebb {{max}} képet tartalmazhat.",
+    "eventForm.galleryMoveLeft": "Balra",
+    "eventForm.galleryMoveRight": "Jobbra",
+    "eventForm.galleryRemove": "Kép eltávolítása",
     "eventForm.ticketTypesHint":
       "Az ülőhelytérkép nélküli értékesítésnél és a pénztárban érvényesek. Ülőhelytérkép esetén a fenti jegyár és VIP ár dönt.",
     "eventForm.time": "Kezdés időpontja",
