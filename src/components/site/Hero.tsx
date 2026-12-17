@@ -21,6 +21,7 @@ import { getLiveBuyersCount } from "@/lib/live-stats.functions";
 import { cislo, getPublicStats } from "@/lib/public-stats.functions";
 import { HeroKolaz } from "@/components/site/HeroKolaz";
 import hero from "@/assets/hero-concert.jpg";
+import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 
 /**
  * Od koľkých kupujúcich sa odznak „Práve teraz" vôbec zobrazí.
@@ -234,7 +235,7 @@ export function Hero() {
                 {najblizsie.map((e) => (
                   <button
                     key={e.id}
-                    onClick={() => navigate({ to: "/events/$id", params: { id: e.id } })}
+                    onClick={() => navigate(odkazNaPodujatie(e))}
                     className="max-w-[16rem] truncate rounded-full border border-border px-3 py-1 transition-colors hover:border-primary hover:text-primary"
                     title={e.title}
                   >

@@ -258,6 +258,7 @@ export type Database = {
           organizer_id: string;
           sale_type: Database["public"]["Enums"]["sale_type"];
           scanner_token: string;
+          slug: string | null;
           status: Database["public"]["Enums"]["event_status"];
           title: string;
           total_tickets: number | null;
@@ -291,6 +292,7 @@ export type Database = {
           organizer_id: string;
           sale_type?: Database["public"]["Enums"]["sale_type"];
           scanner_token?: string;
+          slug?: string | null;
           status?: Database["public"]["Enums"]["event_status"];
           title: string;
           total_tickets?: number | null;
@@ -324,6 +326,7 @@ export type Database = {
           organizer_id?: string;
           sale_type?: Database["public"]["Enums"]["sale_type"];
           scanner_token?: string;
+          slug?: string | null;
           status?: Database["public"]["Enums"]["event_status"];
           title?: string;
           total_tickets?: number | null;
@@ -3372,6 +3375,24 @@ export type Database = {
           slug?: string;
           sort_order?: number;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      event_slug_redirects: {
+        Row: {
+          created_at: string;
+          event_id: string;
+          slug: string;
+        };
+        Insert: {
+          created_at?: string;
+          event_id: string;
+          slug: string;
+        };
+        Update: {
+          created_at?: string;
+          event_id?: string;
+          slug?: string;
         };
         Relationships: [];
       };

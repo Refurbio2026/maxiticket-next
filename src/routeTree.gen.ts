@@ -49,6 +49,7 @@ import { Route as OrganizerProfileRouteImport } from './routes/organizer.profile
 import { Route as OrganizerSalyRouteImport } from './routes/organizer.saly'
 import { Route as OrganizerWidgetRouteImport } from './routes/organizer.widget'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
+import { Route as PodujatiaSlugRouteImport } from './routes/podujatia.$slug'
 import { Route as SeriaSlugRouteImport } from './routes/seria.$slug'
 import { Route as ZahranicieIndexRouteImport } from './routes/zahranicie.index'
 import { Route as ZahranicieIdRouteImport } from './routes/zahranicie.$id'
@@ -337,6 +338,11 @@ const OrganizerWidgetRoute = OrganizerWidgetRouteImport.update({
 const PSlugRoute = PSlugRouteImport.update({
   id: '/p/$slug',
   path: '/p/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PodujatiaSlugRoute = PodujatiaSlugRouteImport.update({
+  id: '/podujatia/$slug',
+  path: '/podujatia/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeriaSlugRoute = SeriaSlugRouteImport.update({
@@ -841,6 +847,7 @@ export interface FileRoutesByFullPath {
   '/organizer/saly': typeof OrganizerSalyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
+  '/podujatia/$slug': typeof PodujatiaSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
   '/zahranicie/$id': typeof ZahranicieIdRoute
   '/zazitky/$mesto': typeof ZazitkyMestoRoute
@@ -967,6 +974,7 @@ export interface FileRoutesByTo {
   '/organizer/saly': typeof OrganizerSalyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
+  '/podujatia/$slug': typeof PodujatiaSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
   '/zahranicie/$id': typeof ZahranicieIdRoute
   '/zazitky/$mesto': typeof ZazitkyMestoRoute
@@ -1098,6 +1106,7 @@ export interface FileRoutesById {
   '/organizer/saly': typeof OrganizerSalyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
+  '/podujatia/$slug': typeof PodujatiaSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
   '/zahranicie/$id': typeof ZahranicieIdRoute
   '/zazitky/$mesto': typeof ZazitkyMestoRoute
@@ -1230,6 +1239,7 @@ export interface FileRouteTypes {
     | '/organizer/saly'
     | '/organizer/widget'
     | '/p/$slug'
+    | '/podujatia/$slug'
     | '/seria/$slug'
     | '/zahranicie/$id'
     | '/zazitky/$mesto'
@@ -1356,6 +1366,7 @@ export interface FileRouteTypes {
     | '/organizer/saly'
     | '/organizer/widget'
     | '/p/$slug'
+    | '/podujatia/$slug'
     | '/seria/$slug'
     | '/zahranicie/$id'
     | '/zazitky/$mesto'
@@ -1486,6 +1497,7 @@ export interface FileRouteTypes {
     | '/organizer/saly'
     | '/organizer/widget'
     | '/p/$slug'
+    | '/podujatia/$slug'
     | '/seria/$slug'
     | '/zahranicie/$id'
     | '/zazitky/$mesto'
@@ -1607,6 +1619,7 @@ export interface RootRouteChildren {
   NewsletterPotvrditRoute: typeof NewsletterPotvrditRoute
   OSubdomenaRoute: typeof OSubdomenaRoute
   PSlugRoute: typeof PSlugRoute
+  PodujatiaSlugRoute: typeof PodujatiaSlugRoute
   SeriaSlugRoute: typeof SeriaSlugRoute
   ZahranicieIdRoute: typeof ZahranicieIdRoute
   ZazitkyMestoRoute: typeof ZazitkyMestoRoute
@@ -1914,6 +1927,13 @@ declare module '@tanstack/react-router' {
       path: '/p/$slug'
       fullPath: '/p/$slug'
       preLoaderRoute: typeof PSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/podujatia/$slug': {
+      id: '/podujatia/$slug'
+      path: '/podujatia/$slug'
+      fullPath: '/podujatia/$slug'
+      preLoaderRoute: typeof PodujatiaSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/seria/$slug': {
@@ -2770,6 +2790,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsletterPotvrditRoute: NewsletterPotvrditRoute,
   OSubdomenaRoute: OSubdomenaRoute,
   PSlugRoute: PSlugRoute,
+  PodujatiaSlugRoute: PodujatiaSlugRoute,
   SeriaSlugRoute: SeriaSlugRoute,
   ZahranicieIdRoute: ZahranicieIdRoute,
   ZazitkyMestoRoute: ZazitkyMestoRoute,

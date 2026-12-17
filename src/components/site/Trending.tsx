@@ -14,6 +14,7 @@ import { Link } from "@tanstack/react-router";
 import { Calendar, MapPin, Flame } from "lucide-react";
 import { useEvents, type EventRecord } from "@/hooks/use-events";
 import { odznakKategorie } from "@/lib/kategorie";
+import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 
 const MotionLink = motion(Link);
 
@@ -81,9 +82,8 @@ export function Trending({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
           {karty.map((e, i) => (
             <MotionLink
               key={e.id}
-              to="/events/$id"
               // `motion(Link)` stráca typ parametrov cesty; samotná adresa je správna.
-              params={{ id: e.id } as never}
+              {...(odkazNaPodujatie(e) as object)}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}

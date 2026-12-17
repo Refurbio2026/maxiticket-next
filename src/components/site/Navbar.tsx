@@ -24,8 +24,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { kategoriaKluc, nazovKategorie } from "@/lib/kategorie";
 
-type Polozka = { nazov: string; pocet: number };
+/** `nazov` ide do adresy filtra, `stitok` (ak je) sa ukazuje človeku. */
+type Polozka = { nazov: string; pocet: number; stitok?: string };
 
 /** Hodnoty s počtom podujatí, zoradené podľa počtu a potom abecedne. */
 function spocitaj(hodnoty: (string | null | undefined)[]): Polozka[] {
@@ -54,7 +56,15 @@ export function Navbar() {
 
   const { data: podujatia = [] } = useEvents();
   const mesta = useMemo(() => spocitaj(podujatia.map((e) => e.city)), [podujatia]);
-  const zanre = useMemo(() => spocitaj(podujatia.map((e) => e.category)), [podujatia]);
+  // Žánre cez jednotný kľúč, popis z číselníka názvov („divadlo" aj „Divadlo" → Divadlo).
+  const zanre = useMemo(
+    () =>
+      spocitaj(podujatia.map((e) => kategoriaKluc(e.category))).map((p) => ({
+        ...p,
+        stitok: nazovKategorie(p.nazov),
+      })),
+    [podujatia],
+  );
 
   const jeAktivny = (to: string) => pathname === to || pathname.startsWith(`${to}/`);
   const zavri = () => setOpen(false);
@@ -322,7 +332,7 @@ function Rozbalovacie({
                   search={hladanie(p.nazov) as never}
                   className="flex items-center justify-between gap-6 rounded-xl px-3 py-2 text-sm text-foreground/75 hover:bg-foreground/5 hover:text-foreground"
                 >
-                  <span className="truncate">{p.nazov}</span>
+                  <span className="truncate">{p.stitok ?? p.nazov}</span>
                   <span className="rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[11px] tabular-nums text-muted-foreground">
                     {p.pocet}
                   </span>

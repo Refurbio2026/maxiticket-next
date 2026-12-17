@@ -10,12 +10,13 @@ import { deleteEventImageIfUnused } from "./event-images.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { podujatiaSBuducimTerminom } from "./podujatia-v-predaji.server";
 import { vsetkyPreHodnoty } from "./db-davky.server";
+import { MAX_DLZKA_SLUGU, SLUG_PODUJATIA } from "./adresa-podujatia";
 
 // BEZPEČNOSŤ: supabaseAdmin obchádza RLS, takže stĺpce vymenúvame ručne.
 // `scanner_token` je zdieľané tajomstvo, ktoré autorizuje skenovanie vstupeniek —
 // nesmie sa dostať do odpovede pre verejnosť. Nikdy tu nepoužívaj select("*").
 const EVENT_COLUMNS =
-  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, max_tickets_per_person, facebook_event_url, media_links, gallery, created_at, updated_at";
+  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, max_tickets_per_person, facebook_event_url, media_links, gallery, slug, created_at, updated_at";
 
 export type EventTicketType = {
   id: string;
@@ -47,6 +48,8 @@ export type EventRecord = {
   organizer_id: string;
   organizer_name?: string;
   title: string;
+  /** Textová adresa `/podujatia/<slug>`; chýba len pri podujatí spred migrácie. */
+  slug?: string;
   category: string;
   /** Sadzba DPH pre vstupné v percentách; `null` = predvolená sadzba platformy. */
   vat_rate: number | null;
@@ -99,6 +102,7 @@ function mapEvent(
     organizer_id: row.organizer_id as string,
     organizer_name: organizerName,
     title: row.title as string,
+    slug: opt<string>(row.slug),
     category: row.category as string,
     vat_rate: row.vat_rate === null || row.vat_rate === undefined ? null : Number(row.vat_rate),
     max_tickets_per_person:
@@ -321,6 +325,62 @@ export const getEventById = createServerFn({ method: "POST" })
     return cachuj(`podujatie:${data.id}`, 30_000, () => nacitajPodujatie({ id: data.id }));
   });
 
+/**
+ * Detail podľa textovej adresy. Vráti podujatie, alebo pokyn na presmerovanie
+ * (adresa sa zmenila a stará je v `event_slug_redirects`), alebo `null`.
+ * Len publikované — koncept sa náhľadom otvára cez `/events/<id>`.
+ */
+export type PodujatiePodlaAdresy = { event: EventRecord } | { presmeruj: string } | null;
+
+export const getEventBySlug = createServerFn({ method: "POST" })
+  .inputValidator((input) =>
+    z.object({ slug: z.string().min(1).max(MAX_DLZKA_SLUGU).regex(SLUG_PODUJATIA) }).parse(input),
+  )
+  .handler(async ({ data }): Promise<PodujatiePodlaAdresy> => {
+    return cachuj(`podujatie-adresa:${data.slug}`, 30_000, () => najdiPodlaAdresy(data.slug));
+  });
+
+async function najdiPodlaAdresy(slug: string): Promise<PodujatiePodlaAdresy> {
+  const { data: row, error } = await supabaseAdmin
+    .from("events")
+    .select("id")
+    .eq("slug", slug)
+    .maybeSingle();
+  // Chyba databázy nie je „neexistuje" — vyhodíme ju, loader ju rozlíši.
+  if (error) throw new Error(error.message);
+  if (row) {
+    const event = await cachuj(`podujatie:${row.id}`, 30_000, () =>
+      nacitajPodujatie({ id: row.id }),
+    );
+    return event ? { event } : null;
+  }
+  const { data: stara, error: chybaStarej } = await supabaseAdmin
+    .from("event_slug_redirects")
+    .select("event_id")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (chybaStarej) throw new Error(chybaStarej.message);
+  if (!stara) return null;
+  const { data: ciel } = await supabaseAdmin
+    .from("events")
+    .select("slug, status")
+    .eq("id", stara.event_id)
+    .maybeSingle();
+  if (!ciel?.slug || ciel.status !== "published") return null;
+  return { presmeruj: ciel.slug };
+}
+
+/** Obsadená adresa (unique index `events_slug_key`) → zrozumiteľná hláška. */
+function chybaAdresy(error: { code?: string; message?: string }): string | null {
+  if (error.code === "23505" && /events_slug_key/.test(error.message ?? "")) {
+    return "Táto adresa podujatia je už obsadená. Zvoľ inú.";
+  }
+  if (error.code === "23514" && /events_slug_format/.test(error.message ?? "")) {
+    return "Adresa smie obsahovať len malé písmená bez diakritiky, číslice a pomlčky.";
+  }
+  return null;
+}
+
 /** Detail pre prihláseného — koncept vráti len vlastníkovi alebo adminovi. */
 export const getMyEventById = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -421,6 +481,21 @@ const EventInput = z.object({
     .max(MAX_ODKAZOV)
     .optional(),
   gallery: z.array(z.string().max(1000)).max(MAX_GALERIA).optional(),
+  /**
+   * Ručne zvolená adresa. Prázdna = nemeniť (nové podujatie ju dostane od
+   * databázy). Stará adresa sa pri zmene zapíše do presmerovaní.
+   */
+  slug: z
+    .string()
+    .trim()
+    .max(MAX_DLZKA_SLUGU, "Adresa môže mať najviac 100 znakov.")
+    .regex(
+      SLUG_PODUJATIA,
+      "Adresa smie obsahovať len malé písmená bez diakritiky, číslice a pomlčky.",
+    )
+    .optional()
+    .nullable()
+    .or(z.literal("").transform(() => null)),
   tickets: z.array(TicketTypeInput).max(50).default([]),
 });
 
@@ -494,6 +569,9 @@ export const upsertEvent = createServerFn({ method: "POST" })
       // Neposlané pole (starší klient) odkazy nemaže.
       ...(data.media_links ? { media_links: vycistiOdkazy(data.media_links) } : {}),
       ...(data.gallery ? { gallery: vycistiGaleriu(data.gallery) } : {}),
+      // Adresu meníme len vtedy, keď ju niekto naozaj zadal — inak by formulár
+      // bez poľa (starší klient) adresu zmazal a databáza by vymyslela novú.
+      ...(data.slug ? { slug: data.slug } : {}),
       venue,
       city,
       address,
@@ -514,7 +592,7 @@ export const upsertEvent = createServerFn({ method: "POST" })
     let eventId: string;
     if (data.id) {
       const { error } = await supabaseAdmin.from("events").update(row).eq("id", data.id);
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(chybaAdresy(error) ?? error.message);
       eventId = data.id;
       if (povodnyObrazok && povodnyObrazok !== row.image_url) {
         await deleteEventImageIfUnused(povodnyObrazok);
@@ -525,7 +603,10 @@ export const upsertEvent = createServerFn({ method: "POST" })
         .insert({ ...row, event_date: data.event_date, event_time: data.event_time })
         .select("id")
         .single();
-      if (error || !created) throw new Error(error?.message || "Podujatie sa nepodarilo vytvoriť");
+      if (error || !created)
+        throw new Error(
+          (error && chybaAdresy(error)) || error?.message || "Podujatie sa nepodarilo vytvoriť",
+        );
       eventId = created.id;
     }
 

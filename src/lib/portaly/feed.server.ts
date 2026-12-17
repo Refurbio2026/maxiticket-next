@@ -16,7 +16,7 @@ export async function terminyNaExport(limit = STROP): Promise<TerminFeed[]> {
   const { data, error } = await supabaseAdmin
     .from("events")
     .select(
-      "id, title, description, image_url, venue, address, city, category, base_price, status, v_exporte, event_dates(event_date, event_time, status), ticket_types(price)",
+      "id, slug, title, description, image_url, venue, address, city, category, base_price, status, v_exporte, event_dates(event_date, event_time, status), ticket_types(price)",
     )
     .eq("status", "published")
     // Skúšobné podujatia a darčekové poukazy na webe byť musia, na cudzom
@@ -48,6 +48,7 @@ export async function terminyNaExport(limit = STROP): Promise<TerminFeed[]> {
       if (d.event_date < dnes) continue;
       terminy.push({
         podujatieId: e.id,
+        slug: e.slug ?? null,
         nazov: e.title,
         popis: e.description,
         obrazok: e.image_url,

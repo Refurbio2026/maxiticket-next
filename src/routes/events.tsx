@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useEvents, type EventRecord } from "@/hooks/use-events";
 import { prvePodujatia } from "@/lib/podujatia-ssr";
 import { pocetPodujati } from "@/lib/plural";
+import { kategoriaKluc, nazovKategorie, odznakKategorie } from "@/lib/kategorie";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { Card } from "@/components/ui/card";
@@ -22,6 +23,7 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { Calendar, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
+import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 
 export const Route = createFileRoute("/events")({
   head: () => ({
@@ -60,7 +62,9 @@ function EventsPage() {
   // filters (prefilled from URL search params on first render)
   const [q, setQ] = useState(search.q ?? "");
   const [city, setCity] = useState<string>(search.city || ALL);
-  const [category, setCategory] = useState<string>(search.category || ALL);
+  const [category, setCategory] = useState<string>(
+    search.category ? kategoriaKluc(search.category) : ALL,
+  );
   const [group, setGroup] = useState<string>(search.group || ALL);
   const [dateFrom, setDateFrom] = useState(search.date ?? "");
   const [dateTo, setDateTo] = useState(search.date ?? "");
@@ -71,7 +75,8 @@ function EventsPage() {
   useEffect(() => {
     if (search.q !== undefined) setQ(search.q);
     if (search.city !== undefined) setCity(search.city || ALL);
-    if (search.category !== undefined) setCategory(search.category || ALL);
+    if (search.category !== undefined)
+      setCategory(search.category ? kategoriaKluc(search.category) : ALL);
     if (search.group !== undefined) setGroup(search.group || ALL);
     if (search.date !== undefined) {
       setDateFrom(search.date);
@@ -86,7 +91,8 @@ function EventsPage() {
     let max = 0;
     events.forEach((e) => {
       if (e.city) c.add(e.city);
-      if (e.category) k.add(e.category);
+      // Kľúč, nie surový text — „divadlo" a „Divadlo" je jeden žáner.
+      if (e.category) k.add(kategoriaKluc(e.category));
       // Séria sa v ponuke objaví, len keď do nej niečo naozaj patrí.
       if (e.group_name) g.add(e.group_name);
       const p = priceOf(e);
@@ -94,7 +100,9 @@ function EventsPage() {
     });
     return {
       cities: Array.from(c).sort(),
-      categories: Array.from(k).sort(),
+      categories: Array.from(k).sort((a, b) =>
+        nazovKategorie(a).localeCompare(nazovKategorie(b), "sk"),
+      ),
       groups: Array.from(g).sort(),
       priceCeiling: Math.max(50, Math.ceil(max / 10) * 10),
     };
@@ -105,7 +113,7 @@ function EventsPage() {
     return events.filter((e) => {
       if (qq && !`${e.title} ${e.venue} ${e.city}`.toLowerCase().includes(qq)) return false;
       if (city !== ALL && e.city !== city) return false;
-      if (category !== ALL && e.category !== category) return false;
+      if (category !== ALL && kategoriaKluc(e.category) !== kategoriaKluc(category)) return false;
       if (group !== ALL && e.group_name !== group) return false;
       // Podľa termínov, nie podľa `event_date` — ten je len najbližší z nich,
       // takže podujatie, ktoré v hľadanom období hrá, podľa neho vypadlo.
@@ -164,7 +172,7 @@ function EventsPage() {
             <SelectItem value={ALL}>Všetky mestá</SelectItem>
             {cities.map((c) => (
               <SelectItem key={c} value={c}>
-                {c}
+                {nazovKategorie(c)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -297,8 +305,7 @@ function EventsPage() {
                         className="overflow-hidden bg-card/60 border-border/50 hover:border-primary/40 hover:shadow-glow transition group"
                       >
                         <Link
-                          to="/events/$id"
-                          params={{ id: e.id }}
+                          {...odkazNaPodujatie(e)}
                           className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         >
                           <Plagat
@@ -308,7 +315,7 @@ function EventsPage() {
                           />
                           <div className="p-5 space-y-2">
                             <span className="text-[10px] font-semibold uppercase tracking-widest text-primary">
-                              {e.category}
+                              {odznakKategorie(e.category)}
                             </span>
                             <h3 className="font-display font-semibold text-lg leading-tight">
                               {e.title}

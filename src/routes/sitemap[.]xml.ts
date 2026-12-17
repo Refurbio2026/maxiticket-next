@@ -9,6 +9,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { siteUrl } from "@/lib/site-url.server";
 import { podujatiaSBuducimTerminom } from "@/lib/podujatia-v-predaji.server";
 import { externalEventsEnabled } from "@/lib/affiliate/index.ts";
+import { cestaPodujatia } from "@/lib/adresa-podujatia";
 
 /** XML nepustí surové `&`, `<` ani `>` — adresy podujatí ich obsahovať môžu. */
 function xml(text: string): string {
@@ -52,7 +53,7 @@ async function handler() {
     .limit(2000);
   const { data: podujatia } = await supabaseAdmin
     .from("events")
-    .select("id, updated_at")
+    .select("id, slug, updated_at")
     .eq("status", "published")
     .order("updated_at", { ascending: false })
     .limit(5000);
@@ -92,7 +93,8 @@ async function handler() {
       .filter((e) => buduce.has(e.id))
       .map(
         (e) =>
-          `  <url><loc>${xml(`${origin}/events/${e.id}`)}</loc>` +
+          // Kanonická textová adresa; stará `/events/<id>` na ňu presmeruje.
+          `  <url><loc>${xml(`${origin}${cestaPodujatia(e)}`)}</loc>` +
           `<lastmod>${new Date(e.updated_at).toISOString().slice(0, 10)}</lastmod>` +
           `<changefreq>daily</changefreq></url>`,
       ),

@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, MapPin } from "lucide-react";
 import type { EventRecord } from "@/hooks/use-events";
+import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 
 /** Natočenie, posun a hĺbka pre každú kartu v koláži. */
 const ROZLOZENIE = [
@@ -62,8 +63,7 @@ export function HeroKolaz({ podujatia }: { podujatia: EventRecord[] }) {
             className="absolute w-[220px] sm:w-[244px]"
           >
             <Link
-              to="/events/$id"
-              params={{ id: e.id }}
+              {...odkazNaPodujatie(e)}
               tabIndex={-1}
               className="block overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)] transition-transform duration-300 hover:-translate-y-1"
             >

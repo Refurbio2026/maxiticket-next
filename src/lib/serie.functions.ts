@@ -10,6 +10,8 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export type PredstavenieSerie = {
   event_id: string;
+  /** Textová adresa podujatia (`/podujatia/<slug>`); chýba len pred migráciou. */
+  slug: string | null;
   title: string;
   /** Dátum predstavenia — termín v predaji, inak dátum podujatia. */
   datum: string;
@@ -46,7 +48,7 @@ export const serieBySlug = createServerFn({ method: "GET" })
     const { data: podujatia, error: chyba } = await supabaseAdmin
       .from("events")
       .select(
-        "id, title, category, venue, city, event_date, event_time, base_price, status, event_dates(event_date, event_time, status), ticket_types(price)",
+        "id, slug, title, category, venue, city, event_date, event_time, base_price, status, event_dates(event_date, event_time, status), ticket_types(price)",
       )
       .eq("group_id", skupina.id)
       .eq("status", "published");
@@ -70,6 +72,7 @@ export const serieBySlug = createServerFn({ method: "GET" })
 
       return {
         event_id: e.id,
+        slug: e.slug ?? null,
         title: e.title,
         datum: terminy[0]?.event_date ?? e.event_date,
         cas: terminy[0]?.event_time ?? e.event_time,

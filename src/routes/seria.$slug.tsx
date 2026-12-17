@@ -19,6 +19,7 @@ import { serieBySlug, type PredstavenieSerie } from "@/lib/serie.functions";
 import { den, hodina, rozsah } from "@/lib/terminy-popis";
 import { pocetMiest } from "@/lib/serie";
 import { cn } from "@/lib/utils";
+import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 
 export const Route = createFileRoute("/seria/$slug")({
   head: () => ({ meta: [{ title: "Séria podujatí · eticketo.eu" }] }),
@@ -177,8 +178,7 @@ function Riadok({ p }: { p: PredstavenieSerie }) {
         )}
         {p.vPredaji ? (
           <Link
-            to="/events/$id"
-            params={{ id: p.event_id }}
+            {...odkazNaPodujatie({ id: p.event_id, slug: p.slug })}
             className={cn(
               buttonVariants({ size: "sm" }),
               "bg-gradient-flame text-primary-foreground shadow-glow shrink-0",

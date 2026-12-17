@@ -20,10 +20,27 @@ export const NAZVY_KATEGORII: Record<string, string> = {
   ostatne: "Ostatné",
 };
 
+/**
+ * Jednotný kľúč kategórie. V `events.category` sa stretávajú dva zápisy —
+ * kľúč (`divadlo`, z importu) a názov z číselníka (`Divadlo`, z formulára).
+ * Filter ich bez toho ukazoval ako dva rôzne žánre a pri výbere jedného
+ * schoval polovicu podujatí. Dáta sa neprepisujú; zjednotí ich až porovnanie.
+ */
+export function kategoriaKluc(kategoria: string | null | undefined): string {
+  return (kategoria ?? "")
+    .trim()
+    .toLocaleLowerCase("sk")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "-");
+}
+
 /** Názov kategórie v množnom čísle („Koncerty") — na dlaždice a filtre. */
 export function nazovKategorie(slug: string): string {
+  const cisty = (slug ?? "").trim();
   return (
-    NAZVY_KATEGORII[slug] ?? (slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "Podujatie")
+    NAZVY_KATEGORII[kategoriaKluc(cisty)] ??
+    (cisty ? cisty.charAt(0).toUpperCase() + cisty.slice(1) : "Podujatie")
   );
 }
 

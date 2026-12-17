@@ -19,6 +19,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getPublicOrganizer } from "@/lib/organizers-public.functions";
 import { LINK_PLATFORMS } from "@/lib/organizer-profile";
+import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 
 export const Route = createFileRoute("/o/$subdomena")({
   // Profil ťahá loader, nie dopyt v prehliadači: neexistujúci alebo neschválený
@@ -155,8 +156,7 @@ function Page() {
                   className="group overflow-hidden bg-card/60 border-border/50 transition hover:border-primary/40 hover:shadow-glow"
                 >
                   <Link
-                    to="/events/$id"
-                    params={{ id: e.id }}
+                    {...odkazNaPodujatie(e)}
                     className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <Plagat

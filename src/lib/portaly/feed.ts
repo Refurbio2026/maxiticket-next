@@ -16,10 +16,13 @@
 // databázu je v `feed.server.ts`.
 
 import { sZonou, utcZnacka, utcZnackaZDatumu } from "@/lib/datum-zona";
+import { cestaPodujatia } from "@/lib/adresa-podujatia";
 
 export type TerminFeed = {
   /** Identifikátor podujatia; s dátumom skladá stabilné `guid`/`UID`. */
   podujatieId: string;
+  /** Textová adresa podujatia; s ňou ide odkaz na `/podujatia/<slug>`. */
+  slug?: string | null;
   nazov: string;
   popis?: string | null;
   obrazok?: string | null;
@@ -44,9 +47,13 @@ export type HlavickaFeedu = {
   popis?: string;
 };
 
-/** Odkaz na podujatie na našom webe — to je cieľ, kam portál posiela ľudí. */
-export function odkazPodujatia(origin: string, podujatieId: string): string {
-  return `${origin.replace(/\/+$/, "")}/events/${podujatieId}`;
+/**
+ * Odkaz na podujatie na našom webe — to je cieľ, kam portál posiela ľudí.
+ * S textovou adresou rovno na ňu; stará `/events/<id>` by fungovala tiež,
+ * ale len cez presmerovanie.
+ */
+export function odkazPodujatia(origin: string, podujatieId: string, slug?: string | null): string {
+  return `${origin.replace(/\/+$/, "")}${cestaPodujatia({ id: podujatieId, slug })}`;
 }
 
 /** XML nepustí surové `&`, `<`, `>` ani `"` — v názvoch podujatí bývajú. */
@@ -141,7 +148,7 @@ export function rss(terminy: TerminFeed[], h: HlavickaFeedu): string {
 
   const polozky = terminy
     .map((t) => {
-      const odkaz = odkazPodujatia(origin, t.podujatieId);
+      const odkaz = odkazPodujatia(origin, t.podujatieId, t.slug);
       const kedy = sZonou(t.datum, t.cas);
       const kategoria = t.kategoria ? `\n      <category>${xmlText(t.kategoria)}</category>` : "";
       // `enclosure` je spôsob, akým RSS prenáša obrázok. Dĺžku nevieme
@@ -253,7 +260,7 @@ export function ical(terminy: TerminFeed[], h: HlavickaFeedu): string {
       `SUMMARY:${icalText(t.zrusene ? `ZRUŠENÉ: ${t.nazov}` : t.nazov)}`,
       `DESCRIPTION:${icalText(popisTerminu(t))}`,
       `LOCATION:${icalText([t.miesto, t.adresa, t.mesto].filter(Boolean).join(", "))}`,
-      `URL:${icalText(odkazPodujatia(origin, t.podujatieId))}`,
+      `URL:${icalText(odkazPodujatia(origin, t.podujatieId, t.slug))}`,
       `STATUS:${t.zrusene ? "CANCELLED" : "CONFIRMED"}`,
       "END:VEVENT",
     );
@@ -285,7 +292,7 @@ export function json(terminy: TerminFeed[], h: HlavickaFeedu) {
         identifier: idTerminu(t),
         name: t.nazov,
         description: popisTerminu(t),
-        url: odkazPodujatia(origin, t.podujatieId),
+        url: odkazPodujatia(origin, t.podujatieId, t.slug),
         startDate: sZonou(t.datum, t.cas),
         eventStatus: t.zrusene
           ? "https://schema.org/EventCancelled"
@@ -309,7 +316,7 @@ export function json(terminy: TerminFeed[], h: HlavickaFeedu) {
                 "@type": "Offer",
                 price: t.cenaOd,
                 priceCurrency: "EUR",
-                url: odkazPodujatia(origin, t.podujatieId),
+                url: odkazPodujatia(origin, t.podujatieId, t.slug),
                 availability: t.zrusene
                   ? "https://schema.org/SoldOut"
                   : "https://schema.org/InStock",

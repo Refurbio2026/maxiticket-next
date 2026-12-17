@@ -38,6 +38,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { GaleriaEditor } from "@/components/events/GaleriaPodujatia";
+import { SLUG_PODUJATIA, slugZTextu } from "@/lib/adresa-podujatia";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -95,6 +96,8 @@ export type EventFormState = {
   max_per_person: string;
   /** Odkaz na Facebook udalosť; prázdne = žiadna. */
   facebook_event_url: string;
+  /** Textová adresa `/podujatia/<slug>`; prázdne = vytvorí ju databáza z názvu. */
+  slug: string;
   /** Video, sociálne siete a ďalšie odkazy; prázdne riadky sa pri uložení zahodia. */
   media_links: OdkazPodujatia[];
   gallery: string[];
@@ -145,6 +148,7 @@ const blankEventForm = (mode: "admin" | "organizer"): EventFormState => ({
   vat_rate: "",
   max_per_person: "",
   facebook_event_url: "",
+  slug: "",
   media_links: [],
   gallery: [],
   group_id: "",
@@ -177,6 +181,7 @@ function eventToForm(e: EventRecord): EventFormState {
     vat_rate: e.vat_rate != null ? String(e.vat_rate) : "",
     max_per_person: e.max_tickets_per_person != null ? String(e.max_tickets_per_person) : "",
     facebook_event_url: e.facebook_event_url ?? "",
+    slug: e.slug ?? "",
     media_links: e.media_links ?? [],
     gallery: e.gallery ?? [],
     group_id: e.group_id ?? "",
@@ -393,6 +398,7 @@ export function EventFormDialog({
         max_tickets_per_person:
           form.max_per_person.trim() === "" ? null : Number(form.max_per_person),
         facebook_event_url: form.facebook_event_url.trim() || null,
+        slug: form.slug.trim() || null,
         media_links: form.media_links.filter((o) => o.url.trim()),
         gallery: form.gallery,
         group_id: form.group_id || null,
@@ -518,6 +524,28 @@ export function EventFormDialog({
             />
             <p className="text-[11px] text-muted-foreground mt-1">
               {t("eventForm.facebookEventHint")}
+            </p>
+          </Field>
+          <Field label="Adresa podujatia (URL)" className="sm:col-span-2">
+            <div className="flex items-stretch overflow-hidden rounded-md border border-input focus-within:ring-2 focus-within:ring-ring">
+              <span className="flex items-center bg-muted px-3 text-xs text-muted-foreground whitespace-nowrap">
+                eticketo.eu/podujatia/
+              </span>
+              <input
+                className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none"
+                value={form.slug}
+                onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                onBlur={() => form.slug.trim() && setForm({ ...form, slug: slugZTextu(form.slug) })}
+                placeholder={
+                  slugZTextu(`${form.title} ${form.city}`) || "vytvorí sa automaticky z názvu"
+                }
+                aria-invalid={!!form.slug.trim() && !SLUG_PODUJATIA.test(form.slug.trim())}
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              {editing
+                ? "Zmena adresy je bezpečná — stará adresa presmeruje na novú, odkazy v e-mailoch a reklamách fungujú ďalej."
+                : "Nechaj prázdne a adresa sa vytvorí sama z názvu, mesta a roka. Neskôr sa už nemení, ani keď pridáš termín."}
             </p>
           </Field>
           <Field label="Video a odkazy" className="sm:col-span-2">

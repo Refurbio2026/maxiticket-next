@@ -61,7 +61,7 @@ export function useEvents(opts?: {
 }
 
 /** Detail jedného podujatia. Koncept uvidí len vlastník alebo admin. */
-export function useEvent(id: string | undefined) {
+export function useEvent(id: string | undefined, pociatocne?: EventRecord | null) {
   const { user } = useAuth();
   const fn = useServerFn(getEventById);
   const fnMoje = useServerFn(getMyEventById);
@@ -73,6 +73,9 @@ export function useEvent(id: string | undefined) {
     // určí na serveri z prihlásenia, nie z id poslaného klientom.
     queryFn: async (): Promise<EventRecord | null> =>
       user ? fnMoje({ data: { id: id! } }) : fn({ data: { id: id! } }),
+    // Podujatie z loadera routy (SSR) — obsah detailu je tak už v HTML zo
+    // servera (vyhľadávače, náhľady) a prehliadač ho len obnoví.
+    placeholderData: pociatocne ?? undefined,
   });
 }
 
@@ -100,6 +103,7 @@ export function toEventInput(e: EventRecord, patch?: Partial<EventInputData>): E
     facebook_event_url: e.facebook_event_url,
     media_links: e.media_links ?? [],
     gallery: e.gallery ?? [],
+    slug: e.slug ?? null,
     // Zrušenie sa robí vlastnou akciou, nie uložením formulára — späť do
     // predaja sa podujatie vracia publikovaním.
     status: e.status === "cancelled" ? "draft" : e.status,

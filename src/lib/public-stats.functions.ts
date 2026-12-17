@@ -10,6 +10,7 @@
 // zobrazovať vôbec — radšej menej než vymyslené.
 import { createServerFn } from "@tanstack/react-start";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { kategoriaKluc } from "./kategorie";
 
 export type VerejneStatistiky = {
   /** Vydané vstupenky — vrátane prenesených zo starého systému. */
@@ -44,7 +45,8 @@ export const getPublicStats = createServerFn({ method: "GET" }).handler(
       const spocitaj = (kluc: "city" | "category") => {
         const mapa = new Map<string, number>();
         for (const e of zoznam) {
-          const v = (e[kluc] ?? "").trim();
+          // Kategória ide cez jednotný kľúč — „Divadlo" a „divadlo" je jedna dlaždica.
+          const v = kluc === "category" ? kategoriaKluc(e[kluc]) : (e[kluc] ?? "").trim();
           if (!v) continue;
           mapa.set(v, (mapa.get(v) ?? 0) + 1);
         }
