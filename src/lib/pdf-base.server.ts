@@ -10,6 +10,7 @@
 import { jsPDF } from "jspdf";
 import QRCode from "qrcode";
 import { DEJAVU_SANS_BASE64 } from "./fonts/dejavu-sans";
+import { DEJAVU_SANS_BOLD_BASE64 } from "./fonts/dejavu-sans-bold";
 
 export const FONT = "DejaVuSans";
 
@@ -48,7 +49,11 @@ export function newDoc(
   });
   doc.addFileToVFS("DejaVuSans.ttf", DEJAVU_SANS_BASE64);
   doc.addFont("DejaVuSans.ttf", FONT, "normal");
-  doc.setFont(FONT);
+  // Tučný rez toho istého fontu. `putOnlyUsedFonts` ho do PDF vloží len vtedy,
+  // keď ho dokument naozaj použije — doklady bez tučného písma neztučnejú.
+  doc.addFileToVFS("DejaVuSans-Bold.ttf", DEJAVU_SANS_BOLD_BASE64);
+  doc.addFont("DejaVuSans-Bold.ttf", FONT, "bold");
+  doc.setFont(FONT, "normal");
   return doc;
 }
 
