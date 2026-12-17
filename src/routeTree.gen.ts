@@ -16,6 +16,7 @@ import { Route as ArtistsRouteImport } from './routes/artists'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DopravaAPlatbaRouteImport } from './routes/doprava-a-platba'
 import { Route as EventsRouteImport } from './routes/events'
+import { Route as ImpressumRouteImport } from './routes/impressum'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -168,6 +169,11 @@ const DopravaAPlatbaRoute = DopravaAPlatbaRouteImport.update({
 const EventsRoute = EventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImpressumRoute = ImpressumRouteImport.update({
+  id: '/impressum',
+  path: '/impressum',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -792,6 +798,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
   '/events': typeof EventsRouteWithChildren
+  '/impressum': typeof ImpressumRoute
   '/login': typeof LoginRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/onboarding': typeof OnboardingRoute
@@ -918,6 +925,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
   '/events': typeof EventsRouteWithChildren
+  '/impressum': typeof ImpressumRoute
   '/login': typeof LoginRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/onboarding': typeof OnboardingRoute
@@ -1043,6 +1051,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
   '/events': typeof EventsRouteWithChildren
+  '/impressum': typeof ImpressumRoute
   '/login': typeof LoginRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/onboarding': typeof OnboardingRoute
@@ -1172,6 +1181,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/doprava-a-platba'
     | '/events'
+    | '/impressum'
     | '/login'
     | '/manifest.webmanifest'
     | '/onboarding'
@@ -1298,6 +1308,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/doprava-a-platba'
     | '/events'
+    | '/impressum'
     | '/login'
     | '/manifest.webmanifest'
     | '/onboarding'
@@ -1422,6 +1433,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/doprava-a-platba'
     | '/events'
+    | '/impressum'
     | '/login'
     | '/manifest.webmanifest'
     | '/onboarding'
@@ -1550,6 +1562,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DopravaAPlatbaRoute: typeof DopravaAPlatbaRoute
   EventsRoute: typeof EventsRouteWithChildren
+  ImpressumRoute: typeof ImpressumRoute
   LoginRoute: typeof LoginRoute
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -1646,6 +1659,13 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/events'
       preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impressum': {
+      id: '/impressum'
+      path: '/impressum'
+      fullPath: '/impressum'
+      preLoaderRoute: typeof ImpressumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -2687,6 +2707,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DopravaAPlatbaRoute: DopravaAPlatbaRoute,
   EventsRoute: EventsRouteWithChildren,
+  ImpressumRoute: ImpressumRoute,
   LoginRoute: LoginRoute,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   OnboardingRoute: OnboardingRoute,

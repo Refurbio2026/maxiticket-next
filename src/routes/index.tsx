@@ -14,6 +14,7 @@ import { Cities } from "@/components/site/Cities";
 import { Organizers } from "@/components/site/Organizers";
 import { Faq } from "@/components/site/Faq";
 import { Footer } from "@/components/site/Footer";
+import { prvePodujatia } from "@/lib/podujatia-ssr";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,6 +32,8 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
+  // Podujatia už v HTML zo servera (vyhľadávače, overovatelia bez JS).
+  loader: async () => ({ pociatocne: await prvePodujatia() }),
   component: Index,
 });
 
@@ -40,7 +43,7 @@ function Index() {
       <Navbar />
       <main>
         <Hero />
-        <Trending />
+        <Trending pociatocne={Route.useLoaderData().pociatocne} />
         <Categories />
         <Cities />
         <Organizers />

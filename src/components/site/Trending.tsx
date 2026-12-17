@@ -12,7 +12,7 @@ import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { Calendar, MapPin, Flame } from "lucide-react";
-import { useEvents } from "@/hooks/use-events";
+import { useEvents, type EventRecord } from "@/hooks/use-events";
 import { odznakKategorie } from "@/lib/kategorie";
 
 const MotionLink = motion(Link);
@@ -39,8 +39,8 @@ function cena(od: number | null | undefined): string | null {
   return `od ${od.toFixed(2).replace(".", ",")} €`;
 }
 
-export function Trending() {
-  const { data: podujatia = [] } = useEvents();
+export function Trending({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
+  const { data: podujatia = [] } = useEvents({ pociatocne });
 
   const karty = useMemo(() => {
     const dnes = new Date().toISOString().slice(0, 10);

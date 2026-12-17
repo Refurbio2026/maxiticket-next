@@ -43,6 +43,12 @@ export const PREVADZKOVATEL = {
   poloha: { lat: 48.28002, lon: 17.26224 },
 } as const;
 
+/**
+ * Kontakt prevádzkovateľa do Impressa (17. 12. 2026, zadanie Patrika).
+ * Zákaznícka podpora ostáva `PREVADZKOVATEL.email` (podpora@eticketo.eu).
+ */
+export const IMPRESSUM_EMAIL = "info@eticketo.eu";
+
 /** Jednoriadková identifikácia do pätičky a dokumentov. */
 export function identifikaciaJedenRiadok(): string {
   const p = PREVADZKOVATEL;

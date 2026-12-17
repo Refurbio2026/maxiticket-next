@@ -4,6 +4,7 @@ import { den, popisTerminov, rozsah, vRozsahu } from "@/lib/terminy-popis";
 import { pocetMiest, popisMiest, zoskupPodujatia } from "@/lib/serie";
 import { useEffect, useMemo, useState } from "react";
 import { useEvents, type EventRecord } from "@/hooks/use-events";
+import { prvePodujatia } from "@/lib/podujatia-ssr";
 import { pocetPodujati } from "@/lib/plural";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -32,6 +33,8 @@ export const Route = createFileRoute("/events")({
       },
     ],
   }),
+  // Prvé podujatia už v HTML zo servera; plný zoznam dotiahne prehliadač.
+  loader: async () => ({ pociatocne: await prvePodujatia() }),
   component: EventsPage,
 });
 
@@ -51,7 +54,8 @@ function EventsPage() {
     date?: string;
   };
   // Katalóg číta publikované podujatia z databázy (server ich už radí podľa dátumu).
-  const { data: events = [], isLoading } = useEvents();
+  const { pociatocne } = Route.useLoaderData();
+  const { data: events = [], isLoading } = useEvents({ pociatocne });
 
   // filters (prefilled from URL search params on first render)
   const [q, setQ] = useState(search.q ?? "");

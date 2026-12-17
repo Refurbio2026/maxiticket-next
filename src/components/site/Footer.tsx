@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { UDALOST_OTVOR } from "@/lib/merania/prehliadac";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -28,6 +28,7 @@ const cols: Col[] = [
       { labelKey: "nav.contact", to: "/contact" },
       { labelKey: "nav.support", to: "/support" },
       { labelKey: "footer.payments", to: "/doprava-a-platba" },
+      { labelKey: "footer.impressum", to: "/impressum" },
     ],
   },
   {
@@ -45,10 +46,15 @@ export function Footer() {
 
   // Obsahové stránky (O nás, obchodné podmienky…) sa v pätičke objavia až keď
   // sú naozaj napísané a publikované — inak by odkazovala do prázdna.
+  // Prvý zoznam prichádza z loadera koreňovej routy, teda už v HTML zo
+  // servera; dotaz ho potom len obnovuje.
+  const { footerPages } = getRouteApi("__root__").useLoaderData();
   const fetchPages = useServerFn(listFooterPages);
   const { data: pages = [] } = useQuery({
     queryKey: ["footer-pages"],
     queryFn: () => fetchPages({ data: undefined as never }),
+    initialData: footerPages,
+    staleTime: 10 * 60_000,
   });
 
   // Zahraničné podujatia (affiliate) sa ukážu len pri zapnutej sekcii.

@@ -14,6 +14,7 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import { listFooterPages, type SitePageLink } from "@/lib/site-pages.functions";
 import { Providers } from "@/components/providers";
 import { SupportChat } from "@/components/support/SupportChat";
 
@@ -154,6 +155,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
   }),
   shellComponent: RootShell,
+  // Obsahové stránky do pätičky (obchodné podmienky, ochrana údajov…) už
+  // v HTML zo servera — overovatelia (affiliate siete, brány) JS nespúšťajú.
+  // Zlyhanie nesmie zhodiť stránku: pätička bez odkazov je menšie zlo.
+  loader: async (): Promise<{ footerPages: SitePageLink[] }> => {
+    try {
+      return { footerPages: await listFooterPages() };
+    } catch {
+      return { footerPages: [] };
+    }
+  },
+  staleTime: 10 * 60_000,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,

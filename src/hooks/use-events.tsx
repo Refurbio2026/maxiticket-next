@@ -28,7 +28,11 @@ const KEY = ["events"] as const;
  * `scope: "mine"` vráti podujatia prihláseného organizátora vrátane konceptov,
  * adminovi všetky.
  */
-export function useEvents(opts?: { scope?: "public" | "mine" | "all" }) {
+export function useEvents(opts?: {
+  scope?: "public" | "mine" | "all";
+  /** Prvé podujatia z loadera routy (HTML zo servera), kým nepríde plný zoznam. */
+  pociatocne?: EventRecord[];
+}) {
   const scope = opts?.scope ?? "public";
   const { user } = useAuth();
   const fn = useServerFn(listEvents);
@@ -43,6 +47,7 @@ export function useEvents(opts?: { scope?: "public" | "mine" | "all" }) {
   return useQuery({
     queryKey: [...KEY, scope, user?.id ?? null, user?.role ?? null, organizerZoSubdomeny],
     enabled: scope === "public" ? !subdomena.isLoading : !!user,
+    placeholderData: scope === "public" ? opts?.pociatocne : undefined,
     queryFn: async (): Promise<EventRecord[]> => {
       if (scope === "public") {
         return fn({
