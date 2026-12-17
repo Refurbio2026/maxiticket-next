@@ -40,7 +40,7 @@ export const renderOrderTicketsPdf = createServerFn({ method: "POST" })
     const [{ data: tickets }, event] = await Promise.all([
       supabaseAdmin
         .from("tickets")
-        .select("seat_label, qr_code")
+        .select("seat_label, seat_id, qr_code")
         .eq("order_id", order.id)
         .order("issued_at", { ascending: true }),
       // Dátum berieme z termínu objednávky, nie z podujatia.
@@ -57,6 +57,7 @@ export const renderOrderTicketsPdf = createServerFn({ method: "POST" })
       event,
       tickets: tickets.map((t) => ({
         seat_label: t.seat_label ?? "Vstupenka",
+        has_seat: Boolean(t.seat_id),
         qr_code: t.qr_code ?? "",
       })),
     });
@@ -100,7 +101,9 @@ export const renderEventTicketsPdf = createServerFn({ method: "POST" })
     // čo je to, s čím organizátor naozaj príde k dverám.
     let ticketQuery = supabaseAdmin
       .from("tickets")
-      .select("seat_label, qr_code, order_id, used_at, orders ( customer_name, customer_email )")
+      .select(
+        "seat_label, seat_id, qr_code, order_id, used_at, orders ( customer_name, customer_email )",
+      )
       .eq("event_id", event.id);
     if (data.event_date_id) ticketQuery = ticketQuery.eq("event_date_id", data.event_date_id);
     const { data: tickets } = await ticketQuery.order("issued_at", { ascending: true });
@@ -114,6 +117,7 @@ export const renderEventTicketsPdf = createServerFn({ method: "POST" })
       event: info,
       tickets: tickets.map((t) => ({
         seat_label: t.seat_label ?? "Vstupenka",
+        has_seat: Boolean(t.seat_id),
         qr_code: t.qr_code ?? "",
         order_id: t.order_id,
         customer_name: t.orders?.customer_name ?? null,

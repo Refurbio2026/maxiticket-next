@@ -7,3 +7,4 @@ package-lock.json
 bun.lock
 routeTree.gen.ts
 src/lib/fonts/dejavu-sans.ts
+src/lib/fonts/dejavu-sans-bold.ts

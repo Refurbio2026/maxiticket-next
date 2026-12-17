@@ -46,7 +46,7 @@ export async function sendTicketsEmail(
   const [{ data: tickets }, event] = await Promise.all([
     supabaseAdmin
       .from("tickets")
-      .select("seat_label, qr_code")
+      .select("seat_label, seat_id, qr_code")
       .eq("order_id", orderId)
       .order("issued_at", { ascending: true }),
     // Dátum patrí termínu objednávky, nie podujatiu — repríza nesmie prepísať
@@ -67,6 +67,7 @@ export async function sendTicketsEmail(
       event: event as MailEvent | null,
       tickets: tickets.map((t) => ({
         seat_label: t.seat_label ?? "Vstupenka",
+        has_seat: Boolean(t.seat_id),
         qr_code: t.qr_code ?? "",
       })),
     });
