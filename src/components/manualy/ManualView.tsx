@@ -13,8 +13,11 @@ import {
   Hash,
   Info,
   Loader2,
+  LayoutGrid,
   LifeBuoy,
   LogIn,
+  BarChart3,
+  UserRound,
   Megaphone,
   ScanLine,
   Search,
@@ -46,6 +49,15 @@ const IKONY: Record<string, LucideIcon> = {
   "obsah-webu-a-e-maily": FileText,
   system: Settings,
   "caste-situacie": LifeBuoy,
+  // manuál pre organizátorov
+  "uvod-a-registracia": LogIn,
+  "profil-organizatora": UserRound,
+  saly: LayoutGrid,
+  pokladna: ShoppingCart,
+  "skener-na-vstupe": ScanLine,
+  "predaj-a-statistiky": BarChart3,
+  "peniaze-a-vyplaty": Wallet,
+  "marketing-a-widget": Megaphone,
 };
 const ikona = (id: string) => IKONY[id] ?? BookOpen;
 const dvojmiestne = (n: number) => String(n).padStart(2, "0");

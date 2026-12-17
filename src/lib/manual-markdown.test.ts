@@ -51,6 +51,15 @@ describe("parseManual", () => {
     const ids = chs.flatMap((c) => [c.id, ...c.sections.map((s) => s.id)]);
     expect(new Set(ids).size).toBe(ids.length);
   });
+
+  it("manuál pre organizátorov sa rozoberie bez straty kapitol", () => {
+    const md = readFileSync(new URL("../content/manualy/organizator.md", import.meta.url), "utf8");
+    const chs = parseManual(md);
+    expect(chs.length).toBe(10);
+    expect(chs.every((c) => c.sections.length > 0)).toBe(true);
+    const ids = chs.flatMap((c) => [c.id, ...c.sections.map((s) => s.id)]);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
 });
 
 describe("parseInline", () => {

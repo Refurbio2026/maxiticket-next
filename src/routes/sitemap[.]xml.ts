@@ -32,6 +32,7 @@ async function handler() {
     "/contact",
     "/doprava-a-platba",
     "/partners",
+    "/impressum",
     // Zahraničné podujatia: len zoznam (detaily sú noindex) a len pri zapnutej sekcii.
     ...(externalEventsEnabled(process.env) ? ["/zahranicie", "/zazitky"] : []),
   ];

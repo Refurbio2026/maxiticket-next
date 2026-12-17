@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarHeart, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/admin/manualy/")({
   head: () => ({ meta: [{ title: "Manuály · eticketo.eu Admin" }] }),
@@ -15,6 +15,13 @@ const MANUALY = [
     text: "Podujatia, predaj a refundácie, pokladňa a skener, vyúčtovanie organizátorov, marketing a nastavenia systému.",
     icon: ShieldCheck,
     meta: "9 kapitol",
+  },
+  {
+    to: "/admin/manualy/organizator" as const,
+    title: "Manuál pre organizátorov",
+    text: "Ten istý text, aký organizátor vidí vo svojom rozhraní: podujatia, pokladňa, skener, predaj a výplaty.",
+    icon: CalendarHeart,
+    meta: "pre organizátorov",
   },
 ];
 

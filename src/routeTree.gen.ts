@@ -42,6 +42,7 @@ import { Route as NewsletterPotvrditRouteImport } from './routes/newsletter.potv
 import { Route as OSubdomenaRouteImport } from './routes/o.$subdomena'
 import { Route as OrganizerIndexRouteImport } from './routes/organizer.index'
 import { Route as OrganizerEventsRouteImport } from './routes/organizer.events'
+import { Route as OrganizerManualRouteImport } from './routes/organizer.manual'
 import { Route as OrganizerMarketingRouteImport } from './routes/organizer.marketing'
 import { Route as OrganizerPayoutsRouteImport } from './routes/organizer.payouts'
 import { Route as OrganizerProfileRouteImport } from './routes/organizer.profile'
@@ -86,6 +87,7 @@ import { Route as AdminFinancePaymentsRouteImport } from './routes/admin.finance
 import { Route as AdminFinanceStatsRouteImport } from './routes/admin.finance.stats'
 import { Route as AdminManualyIndexRouteImport } from './routes/admin.manualy.index'
 import { Route as AdminManualyAdminRouteImport } from './routes/admin.manualy.admin'
+import { Route as AdminManualyOrganizatorRouteImport } from './routes/admin.manualy.organizator'
 import { Route as AdminPosCashiersRouteImport } from './routes/admin.pos.cashiers'
 import { Route as AdminPosClosingsRouteImport } from './routes/admin.pos.closings'
 import { Route as AdminPosFiscalRouteImport } from './routes/admin.pos.fiscal'
@@ -300,6 +302,11 @@ const OrganizerIndexRoute = OrganizerIndexRouteImport.update({
 const OrganizerEventsRoute = OrganizerEventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => OrganizerRoute,
+} as any)
+const OrganizerManualRoute = OrganizerManualRouteImport.update({
+  id: '/manual',
+  path: '/manual',
   getParentRoute: () => OrganizerRoute,
 } as any)
 const OrganizerMarketingRoute = OrganizerMarketingRouteImport.update({
@@ -529,6 +536,11 @@ const AdminManualyIndexRoute = AdminManualyIndexRouteImport.update({
 const AdminManualyAdminRoute = AdminManualyAdminRouteImport.update({
   id: '/manualy/admin',
   path: '/manualy/admin',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminManualyOrganizatorRoute = AdminManualyOrganizatorRouteImport.update({
+  id: '/manualy/organizator',
+  path: '/manualy/organizator',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPosCashiersRoute = AdminPosCashiersRouteImport.update({
@@ -822,6 +834,7 @@ export interface FileRoutesByFullPath {
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
   '/organizer/events': typeof OrganizerEventsRouteWithChildren
+  '/organizer/manual': typeof OrganizerManualRoute
   '/organizer/marketing': typeof OrganizerMarketingRouteWithChildren
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
@@ -867,6 +880,7 @@ export interface FileRoutesByFullPath {
   '/admin/finance/payments': typeof AdminFinancePaymentsRoute
   '/admin/finance/stats': typeof AdminFinanceStatsRoute
   '/admin/manualy/admin': typeof AdminManualyAdminRoute
+  '/admin/manualy/organizator': typeof AdminManualyOrganizatorRoute
   '/admin/pos/cashiers': typeof AdminPosCashiersRoute
   '/admin/pos/closings': typeof AdminPosClosingsRoute
   '/admin/pos/fiscal': typeof AdminPosFiscalRoute
@@ -947,6 +961,7 @@ export interface FileRoutesByTo {
   '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
+  '/organizer/manual': typeof OrganizerManualRoute
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
   '/organizer/saly': typeof OrganizerSalyRoute
@@ -991,6 +1006,7 @@ export interface FileRoutesByTo {
   '/admin/finance/payments': typeof AdminFinancePaymentsRoute
   '/admin/finance/stats': typeof AdminFinanceStatsRoute
   '/admin/manualy/admin': typeof AdminManualyAdminRoute
+  '/admin/manualy/organizator': typeof AdminManualyOrganizatorRoute
   '/admin/pos/cashiers': typeof AdminPosCashiersRoute
   '/admin/pos/closings': typeof AdminPosClosingsRoute
   '/admin/pos/fiscal': typeof AdminPosFiscalRoute
@@ -1075,6 +1091,7 @@ export interface FileRoutesById {
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
   '/organizer/events': typeof OrganizerEventsRouteWithChildren
+  '/organizer/manual': typeof OrganizerManualRoute
   '/organizer/marketing': typeof OrganizerMarketingRouteWithChildren
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
@@ -1120,6 +1137,7 @@ export interface FileRoutesById {
   '/admin/finance/payments': typeof AdminFinancePaymentsRoute
   '/admin/finance/stats': typeof AdminFinanceStatsRoute
   '/admin/manualy/admin': typeof AdminManualyAdminRoute
+  '/admin/manualy/organizator': typeof AdminManualyOrganizatorRoute
   '/admin/pos/cashiers': typeof AdminPosCashiersRoute
   '/admin/pos/closings': typeof AdminPosClosingsRoute
   '/admin/pos/fiscal': typeof AdminPosFiscalRoute
@@ -1205,6 +1223,7 @@ export interface FileRouteTypes {
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
     | '/organizer/events'
+    | '/organizer/manual'
     | '/organizer/marketing'
     | '/organizer/payouts'
     | '/organizer/profile'
@@ -1250,6 +1269,7 @@ export interface FileRouteTypes {
     | '/admin/finance/payments'
     | '/admin/finance/stats'
     | '/admin/manualy/admin'
+    | '/admin/manualy/organizator'
     | '/admin/pos/cashiers'
     | '/admin/pos/closings'
     | '/admin/pos/fiscal'
@@ -1330,6 +1350,7 @@ export interface FileRouteTypes {
     | '/newsletter/odhlasit'
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
+    | '/organizer/manual'
     | '/organizer/payouts'
     | '/organizer/profile'
     | '/organizer/saly'
@@ -1374,6 +1395,7 @@ export interface FileRouteTypes {
     | '/admin/finance/payments'
     | '/admin/finance/stats'
     | '/admin/manualy/admin'
+    | '/admin/manualy/organizator'
     | '/admin/pos/cashiers'
     | '/admin/pos/closings'
     | '/admin/pos/fiscal'
@@ -1457,6 +1479,7 @@ export interface FileRouteTypes {
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
     | '/organizer/events'
+    | '/organizer/manual'
     | '/organizer/marketing'
     | '/organizer/payouts'
     | '/organizer/profile'
@@ -1502,6 +1525,7 @@ export interface FileRouteTypes {
     | '/admin/finance/payments'
     | '/admin/finance/stats'
     | '/admin/manualy/admin'
+    | '/admin/manualy/organizator'
     | '/admin/pos/cashiers'
     | '/admin/pos/closings'
     | '/admin/pos/fiscal'
@@ -1843,6 +1867,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerEventsRouteImport
       parentRoute: typeof OrganizerRoute
     }
+    '/organizer/manual': {
+      id: '/organizer/manual'
+      path: '/manual'
+      fullPath: '/organizer/manual'
+      preLoaderRoute: typeof OrganizerManualRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
     '/organizer/marketing': {
       id: '/organizer/marketing'
       path: '/marketing'
@@ -2149,6 +2180,13 @@ declare module '@tanstack/react-router' {
       path: '/manualy/admin'
       fullPath: '/admin/manualy/admin'
       preLoaderRoute: typeof AdminManualyAdminRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/manualy/organizator': {
+      id: '/admin/manualy/organizator'
+      path: '/manualy/organizator'
+      fullPath: '/admin/manualy/organizator'
+      preLoaderRoute: typeof AdminManualyOrganizatorRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/pos/cashiers': {
@@ -2545,6 +2583,7 @@ interface AdminRouteChildren {
   AdminFinancePaymentsRoute: typeof AdminFinancePaymentsRoute
   AdminFinanceStatsRoute: typeof AdminFinanceStatsRoute
   AdminManualyAdminRoute: typeof AdminManualyAdminRoute
+  AdminManualyOrganizatorRoute: typeof AdminManualyOrganizatorRoute
   AdminPosCashiersRoute: typeof AdminPosCashiersRoute
   AdminPosClosingsRoute: typeof AdminPosClosingsRoute
   AdminPosFiscalRoute: typeof AdminPosFiscalRoute
@@ -2601,6 +2640,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminFinancePaymentsRoute: AdminFinancePaymentsRoute,
   AdminFinanceStatsRoute: AdminFinanceStatsRoute,
   AdminManualyAdminRoute: AdminManualyAdminRoute,
+  AdminManualyOrganizatorRoute: AdminManualyOrganizatorRoute,
   AdminPosCashiersRoute: AdminPosCashiersRoute,
   AdminPosClosingsRoute: AdminPosClosingsRoute,
   AdminPosFiscalRoute: AdminPosFiscalRoute,
@@ -2663,6 +2703,7 @@ const OrganizerMarketingRouteWithChildren =
 
 interface OrganizerRouteChildren {
   OrganizerEventsRoute: typeof OrganizerEventsRouteWithChildren
+  OrganizerManualRoute: typeof OrganizerManualRoute
   OrganizerMarketingRoute: typeof OrganizerMarketingRouteWithChildren
   OrganizerPayoutsRoute: typeof OrganizerPayoutsRoute
   OrganizerProfileRoute: typeof OrganizerProfileRoute
@@ -2680,6 +2721,7 @@ interface OrganizerRouteChildren {
 
 const OrganizerRouteChildren: OrganizerRouteChildren = {
   OrganizerEventsRoute: OrganizerEventsRouteWithChildren,
+  OrganizerManualRoute: OrganizerManualRoute,
   OrganizerMarketingRoute: OrganizerMarketingRouteWithChildren,
   OrganizerPayoutsRoute: OrganizerPayoutsRoute,
   OrganizerProfileRoute: OrganizerProfileRoute,

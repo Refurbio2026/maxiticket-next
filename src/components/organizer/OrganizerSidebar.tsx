@@ -16,6 +16,7 @@ import {
   Code2,
   Wallet,
   LayoutGrid,
+  BookOpen,
 } from "lucide-react";
 import {
   Sidebar,
@@ -45,6 +46,7 @@ const groups: Group[] = [
     items: [
       { title: "orgNav.dashboard", url: "/organizer", icon: LayoutDashboard, exact: true },
       { title: "orgNav.publicProfile", url: "/organizer/profile", icon: Globe },
+      { title: "orgNav.manual", url: "/organizer/manual", icon: BookOpen },
     ],
   },
   {

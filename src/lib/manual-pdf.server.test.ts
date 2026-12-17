@@ -17,4 +17,14 @@ describe("generateManualPdfBase64", () => {
     expect(strany).toBeGreaterThanOrEqual(chapters.length + 1);
     expect(pdf.length).toBeLessThan(1_500_000);
   });
+
+  it("vytvorí PDF manuálu pre organizátorov", () => {
+    const m = MANUALY.organizator;
+    const chapters = parseManual(m.text);
+    const pdf = Buffer.from(generateManualPdfBase64(chapters, m), "base64");
+    if (process.env.MANUAL_ORG_PDF_OUT) writeFileSync(process.env.MANUAL_ORG_PDF_OUT, pdf);
+    expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+    const strany = (pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length;
+    expect(strany).toBeGreaterThanOrEqual(chapters.length + 1);
+  });
 });

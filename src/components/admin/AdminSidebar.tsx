@@ -226,6 +226,7 @@ const groups: Group[] = [
     items: [
       { title: "Všetky manuály", url: "/admin/manualy", icon: Library },
       { title: "Manuál pre adminov", url: "/admin/manualy/admin", icon: BookOpen },
+      { title: "Manuál pre organizátorov", url: "/admin/manualy/organizator", icon: BookOpen },
     ],
   },
 ];
