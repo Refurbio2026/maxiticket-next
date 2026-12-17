@@ -67,7 +67,24 @@ describe("popisPodujatia", () => {
         { event_date: "2027-02-01", event_time: "10:00:00", status: "cancelled" },
       ],
     });
-    expect(popisPodujatia(p, DNES)).toContain("2 termínov od 24. 1. 2027 do 1. 3. 2027.");
+    expect(popisPodujatia(p, DNES)).toContain("2 termíny od 24. 1. 2027 do 1. 3. 2027.");
+  });
+  it("dve predstavenia v jeden deň: dátum a časy", () => {
+    const p = podujatie({
+      dates: [
+        { event_date: "2027-01-24", event_time: "15:00:00", status: "on_sale" },
+        { event_date: "2027-01-24", event_time: "10:00:00", status: "on_sale" },
+      ],
+    });
+    expect(popisPodujatia(p, DNES)).toContain("2 termíny 24. 1. 2027 o 10:00, 15:00.");
+  });
+  it('päť a viac termínov: „termínov"', () => {
+    const dates = ["01", "02", "03", "04", "05"].map((d) => ({
+      event_date: `2027-02-${d}`,
+      event_time: "19:00:00",
+      status: "on_sale",
+    }));
+    expect(popisPodujatia(podujatie({ dates }), DNES)).toContain("5 termínov od 1. 2. 2027");
   });
   it("odohrané podujatie to povie", () => {
     const p = podujatie({

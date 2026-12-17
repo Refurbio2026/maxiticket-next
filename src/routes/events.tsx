@@ -172,7 +172,7 @@ function EventsPage() {
             <SelectItem value={ALL}>Všetky mestá</SelectItem>
             {cities.map((c) => (
               <SelectItem key={c} value={c}>
-                {nazovKategorie(c)}
+                {c}
               </SelectItem>
             ))}
           </SelectContent>
@@ -188,7 +188,7 @@ function EventsPage() {
             <SelectItem value={ALL}>Všetky kategórie</SelectItem>
             {categories.map((c) => (
               <SelectItem key={c} value={c}>
-                {c}
+                {nazovKategorie(c)}
               </SelectItem>
             ))}
           </SelectContent>

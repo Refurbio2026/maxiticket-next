@@ -113,9 +113,19 @@ export function popisPodujatia(e: PodujatieSeo, dnes: string): string {
     jadro = `${e.title} – ${kde}, ${kedy}.`;
     doplnok = `Informácie o podujatí a online predaj vstupeniek na ${ZNACKA}.`;
   } else {
-    const prvy = datum(terminy[0].event_date);
-    const posledny = datum(terminy[terminy.length - 1].event_date);
-    jadro = `${e.title} – ${kde}. ${terminy.length} termínov od ${prvy} do ${posledny}.`;
+    const n = terminy.length;
+    const slovo = n >= 2 && n <= 4 ? "termíny" : "termínov";
+    const prvy = terminy[0].event_date;
+    const posledny = terminy[n - 1].event_date;
+    // Dve predstavenia v ten istý deň: jeden dátum a časy, nie „od 24. 1. do 24. 1.".
+    const kedy =
+      prvy === posledny
+        ? `${datum(prvy)} o ${terminy
+            .map((t) => cas(t.event_time))
+            .filter(Boolean)
+            .join(", ")}`
+        : `od ${datum(prvy)} do ${datum(posledny)}`;
+    jadro = `${e.title} – ${kde}. ${n} ${slovo} ${kedy}.`;
     doplnok = `Pozrite si dostupné termíny a online predaj vstupeniek na ${ZNACKA}.`;
   }
   const cele = `${jadro} ${doplnok}`;
