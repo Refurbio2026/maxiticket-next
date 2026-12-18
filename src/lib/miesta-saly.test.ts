@@ -5,6 +5,7 @@ import {
   kapacitaMapy,
   maPredajneMiesta,
   platneMiesto,
+  popisyRadov,
   rozlozIdMiesta,
   skupinyMiest,
   volneMiestoPlochy,
@@ -99,5 +100,43 @@ describe("skupinyMiest", () => {
     expect(plocha.miesta).toHaveLength(145);
     expect(plocha.miesta[0]).toBe("P::m1");
     expect(sk.some((s) => s.nazov.startsWith("Státie"))).toBe(false);
+  });
+});
+
+describe("popisyRadov", () => {
+  const sedadlo = (id: string, label: string, row: string, x: number, y: number): Shape =>
+    tvar({ id, kind: "seats", label, row, x, y, width: 13, height: 13 });
+
+  it("rad cez dva sektory dostane číslo len na vonkajších koncoch", () => {
+    const sala = [
+      sedadlo("a1", "Vľavo", "1", 100, 50),
+      sedadlo("a2", "Vľavo", "1", 116, 50),
+      sedadlo("b1", "Vpravo", "1", 132, 50),
+      sedadlo("b2", "Vpravo", "1", 148, 51),
+      sedadlo("c1", "Vľavo", "2", 100, 66),
+    ];
+    const p = popisyRadov(sala);
+    const rad1 = p.filter((x) => x.text === "1");
+    expect(rad1).toHaveLength(2);
+    expect(rad1.find((x) => x.zarovnanie === "right")!.x + rad1[0].sirka).toBeLessThan(100);
+    expect(rad1.find((x) => x.zarovnanie === "left")!.x).toBeGreaterThan(161);
+    expect(p.filter((x) => x.text === "2")).toHaveLength(2);
+  });
+
+  it("popis, ktorý by zasiahol do sedadla, vynechá", () => {
+    const sala = [
+      sedadlo("a1", "Vľavo", "1", 100, 50),
+      sedadlo("b1", "Vpravo", "2", 118, 50), // tesne vedľa, iný rad
+    ];
+    const p = popisyRadov(sala);
+    expect(p.find((x) => x.text === "1" && x.zarovnanie === "left")).toBeUndefined();
+    expect(p.find((x) => x.text === "2" && x.zarovnanie === "right")).toBeUndefined();
+    expect(p.find((x) => x.text === "1" && x.zarovnanie === "right")).toBeDefined();
+  });
+
+  it("mriežky a sedadlá bez radu nechá tak", () => {
+    expect(
+      popisyRadov(SALA.filter((s) => s.id !== "s1" && s.id !== "s2" && s.id !== "s3")),
+    ).toEqual([]);
   });
 });

@@ -179,3 +179,75 @@ export function skupinyMiest(shapes: TvarMiest[]): SkupinaMiest[] {
   }
   return skupiny;
 }
+
+/** Popis radu, ktorý mapa nakreslí vedľa samostatných sedadiel. */
+export type PopisRadu = {
+  key: string;
+  text: string;
+  /** Ľavý horný roh textového poľa (šírka `sirka`, výška `velkost`). */
+  x: number;
+  y: number;
+  sirka: number;
+  velkost: number;
+  zarovnanie: "left" | "right";
+};
+
+/**
+ * Čísla radov pre samostatné sedadlá (importované sály). Mriežky si popisy
+ * kreslia samy. Rad sa skladá zo sedadiel s rovnakým číslom radu, ktoré sú
+ * približne v jednej výške — aj keď patria do rôznych sektorov (Vľavo/Vpravo),
+ * aby sa číslo nekreslilo do uličky medzi nimi. Popis ide na oba vonkajšie
+ * konce; ten, ktorý by zasiahol do iného sedadla, sa vynechá.
+ */
+export function popisyRadov(shapes: Shape[]): PopisRadu[] {
+  const sedadla = shapes.filter(
+    (s) =>
+      s.kind === "seats" &&
+      (s.rows ?? 0) * (s.cols ?? 0) <= 1 &&
+      s.row != null &&
+      `${s.row}`.trim() !== "",
+  );
+  if (!sedadla.length) return [];
+
+  type Rad = { row: string; y: number; h: number; miesta: Shape[] };
+  const rady: Rad[] = [];
+  for (const s of [...sedadla].sort((a, b) => a.y - b.y)) {
+    const row = `${s.row}`.trim();
+    const stred = s.y + s.height / 2;
+    const rad = rady.find((r) => r.row === row && Math.abs(r.y - stred) < Math.max(r.h, s.height));
+    if (rad) {
+      rad.miesta.push(s);
+      rad.y = (rad.y * (rad.miesta.length - 1) + stred) / rad.miesta.length;
+    } else rady.push({ row, y: stred, h: s.height, miesta: [s] });
+  }
+
+  const zasahuje = (x: number, y: number, w: number, h: number) =>
+    sedadla.some((s) => x < s.x + s.width && x + w > s.x && y < s.y + s.height && y + h > s.y);
+
+  const out: PopisRadu[] = [];
+  for (const r of rady) {
+    const velkost = Math.max(7, Math.min(11, Math.round(r.h * 0.75)));
+    const sirka = Math.max(velkost, r.row.length * velkost * 0.65) + 2;
+    const medzera = Math.max(3, r.h * 0.35);
+    const lavy = r.miesta.reduce((a, b) => (b.x < a.x ? b : a));
+    const pravy = r.miesta.reduce((a, b) => (b.x + b.width > a.x + a.width ? b : a));
+    const kandidati = [
+      { s: lavy, x: lavy.x - medzera - sirka, zarovnanie: "right" as const },
+      { s: pravy, x: pravy.x + pravy.width + medzera, zarovnanie: "left" as const },
+    ];
+    for (const k of kandidati) {
+      const y = k.s.y + k.s.height / 2 - velkost / 2;
+      if (zasahuje(k.x, y, sirka, velkost)) continue;
+      out.push({
+        key: `${r.row}:${Math.round(r.y)}:${k.zarovnanie}`,
+        text: r.row,
+        x: k.x,
+        y,
+        sirka,
+        velkost,
+        zarovnanie: k.zarovnanie,
+      });
+    }
+  }
+  return out;
+}

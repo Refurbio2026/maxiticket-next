@@ -11,7 +11,7 @@ import {
   type Shape,
 } from "@/lib/layout-types";
 import type { SeatInventoryRow } from "@/lib/ticketing-db";
-import { jePredajnaPlocha, volneMiestoPlochy } from "@/lib/miesta-saly";
+import { jePredajnaPlocha, popisyRadov, volneMiestoPlochy } from "@/lib/miesta-saly";
 
 export type CustomerSeat = {
   seat_id: string;
@@ -141,6 +141,9 @@ export function CustomerSeatingMap({
     }
     return { minX, minY, maxX, maxY };
   }, [layout.shapes]);
+
+  // Čísla radov pri samostatných (importovaných) sedadlách — mriežka si ich kreslí sama.
+  const popisyRadovMapy = useMemo(() => popisyRadov(layout.shapes), [layout.shapes]);
 
   const getBoundedPosition = useCallback(
     (next: { x: number; y: number }, targetScale: number) => {
@@ -284,6 +287,19 @@ export function CustomerSeatingMap({
         }}
       >
         <Layer>
+          {popisyRadovMapy.map((p) => (
+            <KText
+              key={`rad-${p.key}`}
+              x={p.x}
+              y={p.y}
+              width={p.sirka}
+              text={p.text}
+              align={p.zarovnanie}
+              fontSize={p.velkost}
+              fill="#64748b"
+              listening={false}
+            />
+          ))}
           {layout.shapes.map((s) => {
             // Expand a "seats" grid (rows x cols) into individual clickable seats
             if (s.kind === "seats" && (s.rows ?? 0) * (s.cols ?? 0) > 1) {
