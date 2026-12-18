@@ -17,6 +17,7 @@ import {
   Wallet,
   LayoutGrid,
   BookOpen,
+  DoorOpen,
 } from "lucide-react";
 import {
   Sidebar,
@@ -55,6 +56,7 @@ const groups: Group[] = [
       { title: "orgNav.myEvents", url: "/organizer/events", icon: CalendarDays },
       { title: "orgNav.addEvent", url: "/organizer/events/new", icon: Plus },
       { title: "orgNav.halls", url: "/organizer/saly", icon: LayoutGrid },
+      { title: "orgNav.entries", url: "/organizer/vstupy", icon: DoorOpen },
     ],
   },
   {

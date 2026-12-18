@@ -8,8 +8,8 @@ import { supabaseAdmin } from "./client.server";
 // Admin musí byť prihlásený s druhým faktorom (aal2). Rovnaké pravidlo stráži
 // databáza v has_role() — toto je to isté pre server funkcie, ktoré idú cez
 // service role a RLS obchádzajú. Kto je admin, sa pamätá minútu.
-const adminCache = new Map<string, { admin: boolean; do: number }>();
-async function jeAdmin(userId: string): Promise<boolean> {
+export const adminCache = new Map<string, { admin: boolean; do: number }>();
+export async function jeAdmin(userId: string): Promise<boolean> {
   const c = adminCache.get(userId);
   if (c && c.do > Date.now()) return c.admin;
   const { data } = await supabaseAdmin
@@ -26,7 +26,7 @@ async function jeAdmin(userId: string): Promise<boolean> {
 // Prepínač platform_settings.admin_2fa_required (migrácia 20261214120000) —
 // dočasné vypnutie počas testovania. Keď sa nedá prečítať, platí „zapnuté".
 let dvojfazoveCache: { vyzaduje: boolean; do: number } | null = null;
-async function vyzadujeDvojfazove(): Promise<boolean> {
+export async function vyzadujeDvojfazove(): Promise<boolean> {
   if (dvojfazoveCache && dvojfazoveCache.do > Date.now()) return dvojfazoveCache.vyzaduje;
   const { data, error } = await supabaseAdmin.rpc("admin_2fa_vyzadovane");
   const vyzaduje = error ? true : data !== false;

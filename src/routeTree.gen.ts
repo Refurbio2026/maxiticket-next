@@ -47,6 +47,7 @@ import { Route as OrganizerMarketingRouteImport } from './routes/organizer.marke
 import { Route as OrganizerPayoutsRouteImport } from './routes/organizer.payouts'
 import { Route as OrganizerProfileRouteImport } from './routes/organizer.profile'
 import { Route as OrganizerSalyRouteImport } from './routes/organizer.saly'
+import { Route as OrganizerVstupyRouteImport } from './routes/organizer.vstupy'
 import { Route as OrganizerWidgetRouteImport } from './routes/organizer.widget'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as PodujatiaSlugRouteImport } from './routes/podujatia.$slug'
@@ -106,6 +107,11 @@ import { Route as AdminSystemHealthRouteImport } from './routes/admin.system.hea
 import { Route as AdminSystemPaymentsRouteImport } from './routes/admin.system.payments'
 import { Route as AdminSystemUsersRouteImport } from './routes/admin.system.users'
 import { Route as AdminSystemWalletRouteImport } from './routes/admin.system.wallet'
+import { Route as ApiSkenerBalikRouteImport } from './routes/api.skener.balik'
+import { Route as ApiSkenerPodujatiaRouteImport } from './routes/api.skener.podujatia'
+import { Route as ApiSkenerSkenRouteImport } from './routes/api.skener.sken'
+import { Route as ApiSkenerStavRouteImport } from './routes/api.skener.stav'
+import { Route as ApiSkenerSyncRouteImport } from './routes/api.skener.sync'
 import { Route as ApiWidgetEventsRouteImport } from './routes/api.widget.events'
 import { Route as CheckoutSuccessOrderIdRouteImport } from './routes/checkout.success.$orderId'
 import { Route as CheckoutTransferOrderIdRouteImport } from './routes/checkout.transfer.$orderId'
@@ -328,6 +334,11 @@ const OrganizerProfileRoute = OrganizerProfileRouteImport.update({
 const OrganizerSalyRoute = OrganizerSalyRouteImport.update({
   id: '/saly',
   path: '/saly',
+  getParentRoute: () => OrganizerRoute,
+} as any)
+const OrganizerVstupyRoute = OrganizerVstupyRouteImport.update({
+  id: '/vstupy',
+  path: '/vstupy',
   getParentRoute: () => OrganizerRoute,
 } as any)
 const OrganizerWidgetRoute = OrganizerWidgetRouteImport.update({
@@ -635,6 +646,31 @@ const AdminSystemWalletRoute = AdminSystemWalletRouteImport.update({
   path: '/system/wallet',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiSkenerBalikRoute = ApiSkenerBalikRouteImport.update({
+  id: '/api/skener/balik',
+  path: '/api/skener/balik',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSkenerPodujatiaRoute = ApiSkenerPodujatiaRouteImport.update({
+  id: '/api/skener/podujatia',
+  path: '/api/skener/podujatia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSkenerSkenRoute = ApiSkenerSkenRouteImport.update({
+  id: '/api/skener/sken',
+  path: '/api/skener/sken',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSkenerStavRoute = ApiSkenerStavRouteImport.update({
+  id: '/api/skener/stav',
+  path: '/api/skener/stav',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSkenerSyncRoute = ApiSkenerSyncRouteImport.update({
+  id: '/api/skener/sync',
+  path: '/api/skener/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiWidgetEventsRoute = ApiWidgetEventsRouteImport.update({
   id: '/api/widget/events',
   path: '/api/widget/events',
@@ -845,6 +881,7 @@ export interface FileRoutesByFullPath {
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
   '/organizer/saly': typeof OrganizerSalyRoute
+  '/organizer/vstupy': typeof OrganizerVstupyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
   '/podujatia/$slug': typeof PodujatiaSlugRoute
@@ -905,6 +942,11 @@ export interface FileRoutesByFullPath {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
+  '/api/skener/balik': typeof ApiSkenerBalikRoute
+  '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
+  '/api/skener/sken': typeof ApiSkenerSkenRoute
+  '/api/skener/stav': typeof ApiSkenerStavRoute
+  '/api/skener/sync': typeof ApiSkenerSyncRoute
   '/api/widget/events': typeof ApiWidgetEventsRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
@@ -972,6 +1014,7 @@ export interface FileRoutesByTo {
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
   '/organizer/saly': typeof OrganizerSalyRoute
+  '/organizer/vstupy': typeof OrganizerVstupyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
   '/podujatia/$slug': typeof PodujatiaSlugRoute
@@ -1032,6 +1075,11 @@ export interface FileRoutesByTo {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
+  '/api/skener/balik': typeof ApiSkenerBalikRoute
+  '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
+  '/api/skener/sken': typeof ApiSkenerSkenRoute
+  '/api/skener/stav': typeof ApiSkenerStavRoute
+  '/api/skener/sync': typeof ApiSkenerSyncRoute
   '/api/widget/events': typeof ApiWidgetEventsRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
@@ -1104,6 +1152,7 @@ export interface FileRoutesById {
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
   '/organizer/saly': typeof OrganizerSalyRoute
+  '/organizer/vstupy': typeof OrganizerVstupyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
   '/podujatia/$slug': typeof PodujatiaSlugRoute
@@ -1164,6 +1213,11 @@ export interface FileRoutesById {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
+  '/api/skener/balik': typeof ApiSkenerBalikRoute
+  '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
+  '/api/skener/sken': typeof ApiSkenerSkenRoute
+  '/api/skener/stav': typeof ApiSkenerStavRoute
+  '/api/skener/sync': typeof ApiSkenerSyncRoute
   '/api/widget/events': typeof ApiWidgetEventsRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
@@ -1237,6 +1291,7 @@ export interface FileRouteTypes {
     | '/organizer/payouts'
     | '/organizer/profile'
     | '/organizer/saly'
+    | '/organizer/vstupy'
     | '/organizer/widget'
     | '/p/$slug'
     | '/podujatia/$slug'
@@ -1297,6 +1352,11 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
+    | '/api/skener/balik'
+    | '/api/skener/podujatia'
+    | '/api/skener/sken'
+    | '/api/skener/stav'
+    | '/api/skener/sync'
     | '/api/widget/events'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
@@ -1364,6 +1424,7 @@ export interface FileRouteTypes {
     | '/organizer/payouts'
     | '/organizer/profile'
     | '/organizer/saly'
+    | '/organizer/vstupy'
     | '/organizer/widget'
     | '/p/$slug'
     | '/podujatia/$slug'
@@ -1424,6 +1485,11 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
+    | '/api/skener/balik'
+    | '/api/skener/podujatia'
+    | '/api/skener/sken'
+    | '/api/skener/stav'
+    | '/api/skener/sync'
     | '/api/widget/events'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
@@ -1495,6 +1561,7 @@ export interface FileRouteTypes {
     | '/organizer/payouts'
     | '/organizer/profile'
     | '/organizer/saly'
+    | '/organizer/vstupy'
     | '/organizer/widget'
     | '/p/$slug'
     | '/podujatia/$slug'
@@ -1555,6 +1622,11 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
+    | '/api/skener/balik'
+    | '/api/skener/podujatia'
+    | '/api/skener/sken'
+    | '/api/skener/stav'
+    | '/api/skener/sync'
     | '/api/widget/events'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
@@ -1625,6 +1697,11 @@ export interface RootRouteChildren {
   ZazitkyMestoRoute: typeof ZazitkyMestoRoute
   ZahranicieIndexRoute: typeof ZahranicieIndexRoute
   ZazitkyIndexRoute: typeof ZazitkyIndexRoute
+  ApiSkenerBalikRoute: typeof ApiSkenerBalikRoute
+  ApiSkenerPodujatiaRoute: typeof ApiSkenerPodujatiaRoute
+  ApiSkenerSkenRoute: typeof ApiSkenerSkenRoute
+  ApiSkenerStavRoute: typeof ApiSkenerStavRoute
+  ApiSkenerSyncRoute: typeof ApiSkenerSyncRoute
   ApiWidgetEventsRoute: typeof ApiWidgetEventsRoute
   CheckoutSuccessOrderIdRoute: typeof CheckoutSuccessOrderIdRoute
   CheckoutTransferOrderIdRoute: typeof CheckoutTransferOrderIdRoute
@@ -1913,6 +1990,13 @@ declare module '@tanstack/react-router' {
       path: '/saly'
       fullPath: '/organizer/saly'
       preLoaderRoute: typeof OrganizerSalyRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/vstupy': {
+      id: '/organizer/vstupy'
+      path: '/vstupy'
+      fullPath: '/organizer/vstupy'
+      preLoaderRoute: typeof OrganizerVstupyRouteImport
       parentRoute: typeof OrganizerRoute
     }
     '/organizer/widget': {
@@ -2328,6 +2412,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSystemWalletRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/skener/balik': {
+      id: '/api/skener/balik'
+      path: '/api/skener/balik'
+      fullPath: '/api/skener/balik'
+      preLoaderRoute: typeof ApiSkenerBalikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/skener/podujatia': {
+      id: '/api/skener/podujatia'
+      path: '/api/skener/podujatia'
+      fullPath: '/api/skener/podujatia'
+      preLoaderRoute: typeof ApiSkenerPodujatiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/skener/sken': {
+      id: '/api/skener/sken'
+      path: '/api/skener/sken'
+      fullPath: '/api/skener/sken'
+      preLoaderRoute: typeof ApiSkenerSkenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/skener/stav': {
+      id: '/api/skener/stav'
+      path: '/api/skener/stav'
+      fullPath: '/api/skener/stav'
+      preLoaderRoute: typeof ApiSkenerStavRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/skener/sync': {
+      id: '/api/skener/sync'
+      path: '/api/skener/sync'
+      fullPath: '/api/skener/sync'
+      preLoaderRoute: typeof ApiSkenerSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/widget/events': {
       id: '/api/widget/events'
       path: '/api/widget/events'
@@ -2728,6 +2847,7 @@ interface OrganizerRouteChildren {
   OrganizerPayoutsRoute: typeof OrganizerPayoutsRoute
   OrganizerProfileRoute: typeof OrganizerProfileRoute
   OrganizerSalyRoute: typeof OrganizerSalyRoute
+  OrganizerVstupyRoute: typeof OrganizerVstupyRoute
   OrganizerWidgetRoute: typeof OrganizerWidgetRoute
   OrganizerIndexRoute: typeof OrganizerIndexRoute
   OrganizerPosCashierSalesRoute: typeof OrganizerPosCashierSalesRoute
@@ -2746,6 +2866,7 @@ const OrganizerRouteChildren: OrganizerRouteChildren = {
   OrganizerPayoutsRoute: OrganizerPayoutsRoute,
   OrganizerProfileRoute: OrganizerProfileRoute,
   OrganizerSalyRoute: OrganizerSalyRoute,
+  OrganizerVstupyRoute: OrganizerVstupyRoute,
   OrganizerWidgetRoute: OrganizerWidgetRoute,
   OrganizerIndexRoute: OrganizerIndexRoute,
   OrganizerPosCashierSalesRoute: OrganizerPosCashierSalesRoute,
@@ -2796,6 +2917,11 @@ const rootRouteChildren: RootRouteChildren = {
   ZazitkyMestoRoute: ZazitkyMestoRoute,
   ZahranicieIndexRoute: ZahranicieIndexRoute,
   ZazitkyIndexRoute: ZazitkyIndexRoute,
+  ApiSkenerBalikRoute: ApiSkenerBalikRoute,
+  ApiSkenerPodujatiaRoute: ApiSkenerPodujatiaRoute,
+  ApiSkenerSkenRoute: ApiSkenerSkenRoute,
+  ApiSkenerStavRoute: ApiSkenerStavRoute,
+  ApiSkenerSyncRoute: ApiSkenerSyncRoute,
   ApiWidgetEventsRoute: ApiWidgetEventsRoute,
   CheckoutSuccessOrderIdRoute: CheckoutSuccessOrderIdRoute,
   CheckoutTransferOrderIdRoute: CheckoutTransferOrderIdRoute,

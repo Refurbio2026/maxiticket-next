@@ -909,6 +909,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      skener_stav: {
+        Row: {
+          ticket_key: string;
+          event_id: string | null;
+          event_date_id: string | null;
+          vnutri: boolean;
+          prvy_vstup_at: string | null;
+          posledny_sken_at: string | null;
+          vstupov: number;
+          vystupov: number;
+        };
+        Insert: {
+          ticket_key: string;
+          event_id?: string | null;
+          event_date_id?: string | null;
+          vnutri?: boolean;
+          prvy_vstup_at?: string | null;
+          posledny_sken_at?: string | null;
+          vstupov?: number;
+          vystupov?: number;
+        };
+        Update: {
+          ticket_key?: string;
+          event_id?: string | null;
+          event_date_id?: string | null;
+          vnutri?: boolean;
+          prvy_vstup_at?: string | null;
+          posledny_sken_at?: string | null;
+          vstupov?: number;
+          vystupov?: number;
+        };
+        Relationships: [];
+      };
       settlements: {
         Row: {
           commission_amount: number;
@@ -1119,6 +1152,16 @@ export type Database = {
           scanner_name: string | null;
           ticket_id: string | null;
           user_agent: string | null;
+          direction: string | null;
+          event_date_id: string | null;
+          device_id: string | null;
+          client_scan_id: string | null;
+          scanned_at_client: string | null;
+          offline: boolean;
+          source: string;
+          ticket_key: string | null;
+          seat_label: string | null;
+          message: string | null;
         };
         Insert: {
           created_at?: string;
@@ -1130,6 +1173,16 @@ export type Database = {
           scanner_name?: string | null;
           ticket_id?: string | null;
           user_agent?: string | null;
+          direction?: string | null;
+          event_date_id?: string | null;
+          device_id?: string | null;
+          client_scan_id?: string | null;
+          scanned_at_client?: string | null;
+          offline?: boolean;
+          source?: string;
+          ticket_key?: string | null;
+          seat_label?: string | null;
+          message?: string | null;
         };
         Update: {
           created_at?: string;
@@ -1141,6 +1194,16 @@ export type Database = {
           scanner_name?: string | null;
           ticket_id?: string | null;
           user_agent?: string | null;
+          direction?: string | null;
+          event_date_id?: string | null;
+          device_id?: string | null;
+          client_scan_id?: string | null;
+          scanned_at_client?: string | null;
+          offline?: boolean;
+          source?: string;
+          ticket_key?: string | null;
+          seat_label?: string | null;
+          message?: string | null;
         };
         Relationships: [];
       };
@@ -3833,6 +3896,37 @@ export type Database = {
         };
         Returns: boolean;
       };
+      skener_zapis: {
+        Args: {
+          p_ticket_key: string;
+          p_event_id: string;
+          p_event_date_id: string;
+          p_smer: string;
+          p_uz_pouzita: boolean;
+          p_cas: string;
+        };
+        Returns: string;
+      };
+      skener_suhrn: {
+        Args: { p_event_date_id: string };
+        Returns: {
+          predane: number;
+          vnutri: number;
+          vstupov: number;
+          vystupov: number;
+          odmietnute: number;
+        }[];
+      };
+      om_vstupenky_terminu: {
+        Args: { p_event_date_id: string };
+        Returns: {
+          id_seat: number;
+          barcode: number;
+          platna: boolean;
+          refundovana: boolean;
+          uz_pouzita: boolean;
+        }[];
+      };
       zablokuj_miesta: {
         Args: { p_event_date_id: string; p_seats: string[]; p_blokovat: boolean };
         Returns: { seat_id: string }[];
@@ -3968,7 +4062,8 @@ export type Database = {
       sale_type: "standing" | "seating" | "seating_map";
       seat_status: "available" | "reserved" | "sold" | "blocked";
       sf_log_status: "ok" | "error";
-      ticket_scan_result: "valid" | "duplicate" | "invalid" | "reentry" | "refunded";
+      ticket_scan_result:
+        "valid" | "duplicate" | "invalid" | "reentry" | "refunded" | "exit" | "not_inside";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -4107,7 +4202,15 @@ export const Constants = {
       sale_type: ["standing", "seating", "seating_map"],
       seat_status: ["available", "reserved", "sold", "blocked"],
       sf_log_status: ["ok", "error"],
-      ticket_scan_result: ["valid", "duplicate", "invalid", "reentry", "refunded"],
+      ticket_scan_result: [
+        "valid",
+        "duplicate",
+        "invalid",
+        "reentry",
+        "refunded",
+        "exit",
+        "not_inside",
+      ],
     },
   },
 } as const;

@@ -13,6 +13,8 @@ type ScanResult = "valid" | "duplicate" | "invalid" | "reentry" | "refunded";
 async function logScan(payload: {
   ticket_id: string | null;
   event_id: string | null;
+  event_date_id?: string | null;
+  direction?: "in" | "out";
   qr_token: string;
   result: ScanResult;
   scanned_by?: string | null;
@@ -280,6 +282,9 @@ export const Route = createFileRoute("/api/public/tickets/scan")({
         await logScan({
           ticket_id: ticket.id,
           event_id: ticket.event_id,
+          // Termín a smer, aby webová čítačka rátala do prehľadu „Vstupy naživo“.
+          event_date_id: ticket.event_date_id,
+          direction: "in",
           qr_token: token,
           result,
           scanned_by: scannedBy,
