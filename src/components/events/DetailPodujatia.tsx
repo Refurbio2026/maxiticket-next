@@ -8,7 +8,7 @@ import { prvyRaz } from "@/lib/navstevnost/prehliadac";
 import { MeraniaOrganizatora } from "@/components/site/MeraniaOrganizatora";
 import { useEvent, type EventRecord } from "@/hooks/use-events";
 import { CakackaBox } from "@/components/events/CakackaBox";
-import { jePredajnaPlocha, kapacitaMapy } from "@/lib/miesta-saly";
+import { jeMiestoPlochy, jePredajnaPlocha, kapacitaMapy } from "@/lib/miesta-saly";
 import {
   predajOnline,
   STAV_TERMINU_TEXT,
@@ -649,7 +649,8 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   </span>
                   {sellableDates.length > 1 && (
                     <span className="inline-flex items-center gap-1.5">
-                      <Ticket className="size-4" /> {sellableDates.length} termínov
+                      <Ticket className="size-4" /> {sellableDates.length}{" "}
+                      {sellableDates.length <= 4 ? "termíny" : "termínov"}
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1.5">
@@ -1060,7 +1061,9 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                               <div className="min-w-0 text-sm">
                                 <div className="font-medium truncate">{meta.sector}</div>
                                 <div className="mt-1 text-xs text-muted-foreground">
-                                  Rad {meta.row} · Sedadlo {meta.number}
+                                  {jeMiestoPlochy(s.seat_id)
+                                    ? "Miesto bez čísla"
+                                    : `Rad ${meta.row} · Sedadlo ${meta.number}`}
                                 </div>
                                 {s.is_vip && (
                                   <div className="mt-1 text-[10px] font-semibold text-yellow-500">
@@ -1095,7 +1098,8 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                             )}
                             <div className="mt-2 flex items-center justify-between text-sm">
                               <span className="text-muted-foreground">
-                                {typPreSedadlo(s.seat_id)?.name ?? "Cena sedadla"}
+                                {typPreSedadlo(s.seat_id)?.name ??
+                                  (jeMiestoPlochy(s.seat_id) ? "Cena" : "Cena sedadla")}
                               </span>
                               <span className="font-display font-semibold">
                                 €{cenaSedadla(s).toFixed(2)}
