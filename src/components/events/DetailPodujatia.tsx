@@ -8,6 +8,14 @@ import { prvyRaz } from "@/lib/navstevnost/prehliadac";
 import { MeraniaOrganizatora } from "@/components/site/MeraniaOrganizatora";
 import { useEvent, type EventRecord } from "@/hooks/use-events";
 import { CakackaBox } from "@/components/events/CakackaBox";
+import { jePredajnaPlocha, kapacitaMapy } from "@/lib/miesta-saly";
+import {
+  predajOnline,
+  STAV_TERMINU_TEXT,
+  STAV_TERMINU_ZAKAZNIK,
+  viditelnyTermin,
+  type StavTerminu,
+} from "@/lib/stav-terminu";
 import { casVlny, jeVPredaji, stavVlny } from "@/lib/cenove-vlny";
 import { cenaTypu } from "@/lib/typ-vstupenky";
 import { GaleriaVerejna } from "@/components/events/GaleriaPodujatia";
@@ -173,7 +181,9 @@ function defaultLayoutForEvent(event: EventRecord): HallLayout {
 }
 
 function hasSelectableSeats(layout?: HallLayout | null): layout is HallLayout {
-  return !!layout?.shapes.some((shape) => shape.kind === "seats" && !shape.blocked);
+  return !!layout?.shapes.some(
+    (shape) => (shape.kind === "seats" && !shape.blocked) || jePredajnaPlocha(shape),
+  );
 }
 
 /**
@@ -212,15 +222,25 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
   const [dateId, setDateId] = useState<string>("");
   const loaded = !isLoading;
 
-  // Kupuje sa konkrétny termín. Predvolí sa najbližší v predaji — pri
+  // Kupuje sa konkrétny termín. Ukazujú sa všetky neodohrané a nezrušené —
+  // aj vypredané, pripravované a tie, ktoré sa predávajú len na pokladni;
+  // kúpiť sa dá len termín v predaji. Predvolí sa najbližší v predaji, pri
   // jednodňovom podujatí je to jediná možnosť a výber sa vôbec nezobrazí.
   const sellableDates = useMemo(() => {
     // Odohraný termín sa nekupuje. Porovnávame na deň, aby dnešné večerné
     // predstavenie ostalo v predaji ešte aj popoludní.
     const today = new Date().toISOString().slice(0, 10);
-    return (event?.dates ?? []).filter((d) => d.status === "on_sale" && d.event_date >= today);
+    return (event?.dates ?? []).filter((d) => viditelnyTermin(d.status) && d.event_date >= today);
   }, [event]);
-  const activeDate = sellableDates.find((d) => d.id === dateId) ?? sellableDates[0];
+  const activeDate =
+    sellableDates.find((d) => d.id === dateId) ??
+    sellableDates.find((d) => predajOnline(d.status)) ??
+    sellableDates[0];
+  /** Stav vybraného termínu, keď sa online nepredáva (inak `null`). */
+  const stavMimo =
+    activeDate && !predajOnline(activeDate.status)
+      ? (activeDate.status as Exclude<StavTerminu, "on_sale">)
+      : null;
 
   useEffect(() => {
     if (!activeDate) return;
@@ -374,9 +394,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
   // ako samostatný tvar bez `rows`/`cols`. S nulou by kapacita takej sály vyšla
   // na nula a stránka by hlásila vypredané.
   const totalCapacity =
-    layout?.shapes
-      .filter((s) => s.kind === "seats")
-      .reduce((sum, s) => sum + (s.rows ?? 1) * (s.cols ?? 1), 0) ??
+    (layout ? kapacitaMapy(layout.shapes) : undefined) ??
     activeDate?.total_tickets ??
     event?.total_tickets ??
     0;
@@ -384,8 +402,8 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
     ? inventory.filter((r) => r.status !== "available").length
     : (availability.data?.taken_count ?? 0);
   const availableCount = Math.max(0, totalCapacity - takenCount);
-  /** Vypredané vieme povedať len tam, kde je kapacita vôbec určená. */
-  const vypredane = totalCapacity > 0 && availableCount === 0;
+  /** Vypredané: ručne nastavený stav termínu, alebo už nie je voľná kapacita. */
+  const vypredane = stavMimo === "sold_out" || (totalCapacity > 0 && availableCount === 0);
   const lowAvailability = totalCapacity > 0 && availableCount / totalCapacity < 0.2;
 
   // Výber sedadla ho hneď podrží v databáze, takže ho ostatní vidia obsadené.
@@ -509,6 +527,10 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
       toast.error("Toto podujatie nemá termín v predaji.");
       return;
     }
+    if (stavMimo) {
+      toast.error(STAV_TERMINU_ZAKAZNIK[stavMimo]);
+      return;
+    }
     setSubmitting(true);
     try {
       const items = isMap
@@ -603,9 +625,14 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                       Posledné vstupenky
                     </Badge>
                   )}
-                  {availableCount === 0 && totalCapacity > 0 && (
+                  {vypredane && (
                     <Badge variant="secondary" className="border-0">
                       Vypredané
+                    </Badge>
+                  )}
+                  {stavMimo && stavMimo !== "sold_out" && (
+                    <Badge variant="secondary" className="border-0">
+                      {STAV_TERMINU_TEXT[stavMimo]}
                     </Badge>
                   )}
                 </div>
@@ -650,11 +677,13 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                     icon={<Info className="size-4" />}
                     label="Dostupnosť"
                     value={
-                      totalCapacity > 0
-                        ? availableCount === 0
+                      stavMimo && stavMimo !== "sold_out"
+                        ? STAV_TERMINU_TEXT[stavMimo]
+                        : vypredane
                           ? "Vypredané"
-                          : `${availableCount} voľných`
-                        : "K dispozícii"
+                          : totalCapacity > 0
+                            ? `${availableCount} voľných`
+                            : "K dispozícii"
                     }
                     accent={lowAvailability ? "warn" : undefined}
                   />
@@ -771,6 +800,11 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                               {dayNames[new Date(`${d.event_date}T00:00:00`).getDay()]}
                               {d.note ? ` · ${d.note}` : ""}
                             </div>
+                            {!predajOnline(d.status) && (
+                              <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                                {STAV_TERMINU_TEXT[d.status]}
+                              </div>
+                            )}
                           </button>
                         );
                       })}
@@ -784,7 +818,23 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   </Card>
                 )}
 
-                {isMap && layout ? (
+                {stavMimo ? (
+                  <Card className="p-6 bg-card/60 border-border/50">
+                    <h2 className="font-display font-semibold text-lg mb-2">
+                      {STAV_TERMINU_TEXT[stavMimo]}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      {STAV_TERMINU_ZAKAZNIK[stavMimo]}
+                    </p>
+                    {stavMimo === "sold_out" && (
+                      <CakackaBox
+                        eventId={event.id}
+                        eventDateId={activeDate?.id ?? null}
+                        className="mt-4 lg:hidden"
+                      />
+                    )}
+                  </Card>
+                ) : isMap && layout ? (
                   <div className="min-w-0">
                     <h2 className="font-display font-semibold text-lg mb-3">
                       Vyber sedadlá v hale
@@ -1092,7 +1142,11 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   vrátane DPH · žiadne skryté poplatky
                 </div>
 
-                {vypredane ? (
+                {stavMimo && stavMimo !== "sold_out" ? (
+                  <p className="mt-5 rounded-lg border border-dashed border-border/60 p-4 text-sm text-muted-foreground">
+                    {STAV_TERMINU_ZAKAZNIK[stavMimo]}
+                  </p>
+                ) : vypredane ? (
                   <CakackaBox
                     eventId={event.id}
                     eventDateId={activeDate?.id ?? null}
@@ -1139,7 +1193,9 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
               </div>
               <Button
                 onClick={checkout}
-                disabled={submitting || !activeDate || (isMap && selected.length === 0)}
+                disabled={
+                  submitting || !activeDate || !!stavMimo || (isMap && selected.length === 0)
+                }
                 className="bg-gradient-flame text-primary-foreground shadow-glow"
               >
                 <Ticket className="size-4 mr-2" />

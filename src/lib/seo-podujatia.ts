@@ -9,6 +9,7 @@
 // Čisté funkcie bez prístupu k databáze — volá ich `head` oboch ciest
 // (`/podujatia/$slug` aj `/events/$id`) a pokrývajú ich testy.
 import { sZonou } from "./datum-zona";
+import { viditelnyTermin } from "./stav-terminu";
 import { kategoriaKluc } from "./kategorie";
 import { cestaPodujatia } from "./adresa-podujatia";
 
@@ -40,13 +41,36 @@ export function dnesSk(teraz = new Date()): string {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Bratislava" }).format(teraz);
 }
 
-/** Termíny v predaji dnes alebo neskôr, zoradené. */
+/**
+ * Budúce termíny, ktoré verejnosť vidí — aj vypredané, pripravované a tie,
+ * ktoré sa predávajú len na pokladni. Zrušené nie. Zoradené.
+ */
 export function buduceTerminy(e: PodujatieSeo, dnes: string) {
   return (e.dates ?? [])
-    .filter((d) => d.status === "on_sale" && d.event_date >= dnes)
+    .filter((d) => viditelnyTermin(d.status) && d.event_date >= dnes)
     .sort((a, b) =>
       `${a.event_date} ${a.event_time}`.localeCompare(`${b.event_date} ${b.event_time}`),
     );
+}
+
+/** Dostupnosť vstupeniek pre schema.org podľa stavu termínu. */
+function dostupnost(stav: string): string {
+  switch (stav) {
+    case "on_sale":
+      return "https://schema.org/InStock";
+    case "box_office":
+      return "https://schema.org/InStoreOnly";
+    case "coming_soon":
+      return "https://schema.org/PreOrder";
+    default:
+      return "https://schema.org/SoldOut";
+  }
+}
+
+/** Za celé podujatie platí najlepšia ponuka spomedzi termínov. */
+function najlepsiStav(stavy: string[]): string {
+  for (const s of ["on_sale", "box_office", "coming_soon"]) if (stavy.includes(s)) return s;
+  return "sold_out";
 }
 
 /** Má podujatie zmysel indexovať? Len publikované s budúcim termínom. */
@@ -175,11 +199,13 @@ export function strukturovaneUdaje(e: PodujatieSeo, origin: string, dnes: string
           priceCurrency: "EUR",
           availability:
             e.status === "published" && terminy.length > 0
-              ? "https://schema.org/InStock"
+              ? dostupnost(najlepsiStav(terminy.map((d) => d.status)))
               : "https://schema.org/SoldOut",
           url,
         }
       : undefined;
+  const ponukaTerminu = (stav: string) =>
+    offers ? { offers: { ...offers, availability: dostupnost(stav) } } : {};
   const zaklad = {
     "@context": "https://schema.org",
     "@type": typ,
@@ -217,7 +243,7 @@ export function strukturovaneUdaje(e: PodujatieSeo, origin: string, dnes: string
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       location,
-      ...(offers ? { offers } : {}),
+      ...ponukaTerminu(d.status),
     })),
   };
 }

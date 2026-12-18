@@ -2,8 +2,12 @@
 // Drž tento súbor tenký: len createServerFn deklarácie a mapovanie riadkov.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { chybaPredajaOnline, STAVY_TERMINU, stavTerminu, type StavTerminu } from "./stav-terminu";
+import { platneMiesto } from "./miesta-saly";
+import type { Shape } from "./layout-types";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { cachuj, zabudni } from "./cache.server";
+import { vsetkyStrany } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ipBucket } from "./client-ip.server";
 
@@ -75,7 +79,7 @@ export type EventDateRecord = {
   event_id: string;
   event_date: string;
   event_time: string;
-  status: "on_sale" | "cancelled";
+  status: StavTerminu;
   total_tickets?: number;
   note?: string;
   /** Vydané vstupenky na tento termín. */
@@ -157,7 +161,7 @@ function mapDate(row: DateRow, sold: number, reserved: number): EventDateRecord 
     event_id: row.event_id,
     event_date: row.event_date,
     event_time: (row.event_time || "").slice(0, 5),
-    status: row.status === "cancelled" ? "cancelled" : "on_sale",
+    status: stavTerminu(row.status),
     total_tickets: row.total_tickets ?? undefined,
     note: row.note ?? undefined,
     sold,
@@ -285,7 +289,7 @@ const DateInput = z.object({
   event_id: z.string().uuid(),
   event_date: z.string().min(1),
   event_time: z.string().min(1),
-  status: z.enum(["on_sale", "cancelled"]).default("on_sale"),
+  status: z.enum(STAVY_TERMINU).default("on_sale"),
   total_tickets: z.number().int().nonnegative().optional().nullable(),
   note: z.string().max(2000).optional().nullable(),
 });
@@ -444,20 +448,35 @@ async function nacitajDostupnost(data: { event_date_id: string }): Promise<SeatA
       .maybeSingle();
     if (!date) return { taken: [], capacity: 0, taken_count: 0 };
 
-    const { data: rows } = await supabaseAdmin
-      .from("seat_inventory")
-      .select("seat_id, status, reserved_until")
-      .eq("event_date_id", data.event_date_id)
-      .in("status", ["reserved", "sold"]);
+    // Po stránkach: PostgREST vráti najviac 1000 riadkov a veľká sála so
+    // zablokovanými miestami by ich mala viac — zvyšok by na mape vyzeral voľný.
+    const rows = await vsetkyStrany<{
+      seat_id: string;
+      status: string;
+      reserved_until: string | null;
+    }>((od, po) =>
+      supabaseAdmin
+        .from("seat_inventory")
+        .select("seat_id, status, reserved_until")
+        .eq("event_date_id", data.event_date_id)
+        .in("status", ["reserved", "sold", "blocked"])
+        .order("seat_id")
+        .range(od, po),
+    );
 
     const now = Date.now();
     const taken = (rows || [])
       .filter((r) => {
-        if (r.status === "sold") return true;
+        // Zablokované miesto sa nepredáva — pre kupujúceho je to obsadené
+        // miesto ako predané (dôvod mu nič nehovorí).
+        if (r.status === "sold" || r.status === "blocked") return true;
         const until = r.reserved_until ? new Date(r.reserved_until).getTime() : Infinity;
         return until > now;
       })
-      .map((r) => ({ seat_id: r.seat_id as string, status: r.status as "reserved" | "sold" }));
+      .map((r) => ({
+        seat_id: r.seat_id as string,
+        status: (r.status === "reserved" ? "reserved" : "sold") as "reserved" | "sold",
+      }));
 
     let capacity = date.total_tickets ?? 0;
     if (!capacity) {
@@ -502,6 +521,38 @@ const SedadloVstup = z.object({
   is_vip: z.boolean().optional(),
 });
 
+async function pravidlaDrzania(eventDateId: string): Promise<{
+  eventId: string;
+  chyba: string | null;
+  tvary: Shape[] | null;
+} | null> {
+  const { data: termin } = await supabaseAdmin
+    .from("event_dates")
+    .select("event_id, status, event_date")
+    .eq("id", eventDateId)
+    .maybeSingle();
+  if (!termin) return null;
+  const dnes = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
+  const chyba =
+    chybaPredajaOnline(termin.status) ??
+    (termin.event_date < dnes ? "Tento termín už prebehol" : null);
+  const { data: event } = await supabaseAdmin
+    .from("events")
+    .select("venue_layout_id")
+    .eq("id", termin.event_id)
+    .maybeSingle();
+  let tvary: Shape[] | null = null;
+  if (event?.venue_layout_id) {
+    const { data: layout } = await supabaseAdmin
+      .from("venue_layouts")
+      .select("shapes")
+      .eq("id", event.venue_layout_id)
+      .maybeSingle();
+    tvary = (layout?.shapes as Shape[] | null) ?? null;
+  }
+  return { eventId: termin.event_id, chyba, tvary };
+}
+
 /** Podrží sedadlá pre danú nákupnú reláciu. Vráti tie, ktoré sa naozaj podarilo získať. */
 export const holdSeats = createServerFn({ method: "POST" })
   .inputValidator((input) =>
@@ -517,6 +568,18 @@ export const holdSeats = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<{ held: string[] }> => {
     if (!(await pustiDrzanie(data.session, data.seats.length))) throw new Error(SPRAVA_STROPU);
+
+    // Podržať sa dá len miesto, ktoré sála má, na termíne, ktorý sa online
+    // predáva. Záväzne to ešte raz overí `submitOrder`; tu ide o to, aby sa
+    // skriptom nedali blokovať miesta na termín mimo predaja či mimo sály.
+    const pravidla = await cachuj(`drzanie:${data.event_date_id}`, 15_000, () =>
+      pravidlaDrzania(data.event_date_id),
+    );
+    if (!pravidla || pravidla.eventId !== data.event_id) throw new Error("Termín sa nenašiel");
+    if (pravidla.chyba) throw new Error(pravidla.chyba);
+    if (pravidla.tvary && data.seats.some((s) => !platneMiesto(pravidla.tvary!, s.seat_id))) {
+      throw new Error("Vybrané miesto v sále neexistuje. Obnov stránku a vyber ho znova.");
+    }
 
     const until = new Date(Date.now() + data.minutes * 60_000).toISOString();
     const { data: rows, error } = await supabaseAdmin.rpc("hold_seats", {
@@ -579,3 +642,128 @@ export const extendHolds = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { extended: Number(pocet || 0) };
   });
+
+// ---------------------------------------------------------------------------
+// Blokovanie miest na termín
+// ---------------------------------------------------------------------------
+//
+// Jedna sála slúži viacerým termínom a na každý sa púšťa do predaja iný počet
+// miest. Zablokované miesto je riadok `seat_inventory` so stavom `blocked`;
+// zapisuje ho výhradne databázová funkcia `zablokuj_miesta`, ktorá si berie
+// len voľné miesta — predané ani práve držané miesto nezablokuje.
+
+const MAX_MIEST_NARAZ = 5000;
+
+export type BlokovanieMiest = {
+  event_id: string;
+  venue_layout_id: string | null;
+  /** Zablokované miesta tohto termínu. */
+  zablokovane: string[];
+  /** Predané alebo práve rezervované — tie sa zablokovať nedajú. */
+  obsadene: string[];
+};
+
+async function terminNaBlokovanie(eventDateId: string, userId: string) {
+  const { data: termin } = await supabaseAdmin
+    .from("event_dates")
+    .select("id, event_id")
+    .eq("id", eventDateId)
+    .maybeSingle();
+  if (!termin) throw new Error("Termín sa nenašiel");
+  await assertEventAccess(termin.event_id, userId);
+  const { data: event } = await supabaseAdmin
+    .from("events")
+    .select("venue_layout_id")
+    .eq("id", termin.event_id)
+    .maybeSingle();
+  return {
+    eventId: termin.event_id as string,
+    layoutId: (event?.venue_layout_id as string) ?? null,
+  };
+}
+
+export const nacitajBlokovanieMiest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ event_date_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }): Promise<BlokovanieMiest> => {
+    const { eventId, layoutId } = await terminNaBlokovanie(data.event_date_id, context.userId);
+    const rows = await vsetkyStrany<{
+      seat_id: string;
+      status: string;
+      reserved_until: string | null;
+    }>((od, po) =>
+      supabaseAdmin
+        .from("seat_inventory")
+        .select("seat_id, status, reserved_until")
+        .eq("event_date_id", data.event_date_id)
+        .in("status", ["reserved", "sold", "blocked"])
+        .order("seat_id")
+        .range(od, po),
+    );
+    const teraz = Date.now();
+    const zablokovane: string[] = [];
+    const obsadene: string[] = [];
+    for (const r of rows) {
+      if (r.status === "blocked") zablokovane.push(r.seat_id);
+      else if (r.status === "sold") obsadene.push(r.seat_id);
+      else if (!r.reserved_until || new Date(r.reserved_until).getTime() > teraz) {
+        obsadene.push(r.seat_id);
+      }
+    }
+    return { event_id: eventId, venue_layout_id: layoutId, zablokovane, obsadene };
+  });
+
+export const ulozBlokovanieMiest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z
+      .object({
+        event_date_id: z.string().uuid(),
+        zablokovat: z.array(z.string().min(1).max(120)).max(MAX_MIEST_NARAZ).default([]),
+        odblokovat: z.array(z.string().min(1).max(120)).max(MAX_MIEST_NARAZ).default([]),
+      })
+      .parse(input),
+  )
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<{ zablokovane: number; odblokovane: number; nezablokovane: string[] }> => {
+      const { layoutId } = await terminNaBlokovanie(data.event_date_id, context.userId);
+      if (!layoutId) throw new Error("Podujatie nemá priradenú sálu — nie je čo blokovať.");
+      const { data: layout } = await supabaseAdmin
+        .from("venue_layouts")
+        .select("shapes")
+        .eq("id", layoutId)
+        .maybeSingle();
+      const tvary = (layout?.shapes as Shape[] | null) ?? [];
+      const zle = [...data.zablokovat, ...data.odblokovat].find((id) => !platneMiesto(tvary, id));
+      if (zle) throw new Error(`Miesto ${zle} v sále neexistuje. Obnov stránku.`);
+
+      let odblokovane = 0;
+      if (data.odblokovat.length) {
+        const { data: rows, error } = await supabaseAdmin.rpc("zablokuj_miesta", {
+          p_event_date_id: data.event_date_id,
+          p_seats: data.odblokovat,
+          p_blokovat: false,
+        });
+        if (error) throw new Error(error.message);
+        odblokovane = (rows || []).length;
+      }
+      let zablokovane = 0;
+      let nezablokovane: string[] = [];
+      if (data.zablokovat.length) {
+        const { data: rows, error } = await supabaseAdmin.rpc("zablokuj_miesta", {
+          p_event_date_id: data.event_date_id,
+          p_seats: data.zablokovat,
+          p_blokovat: true,
+        });
+        if (error) throw new Error(error.message);
+        const hotove = new Set((rows || []).map((r: { seat_id: string }) => r.seat_id));
+        zablokovane = hotove.size;
+        nezablokovane = data.zablokovat.filter((id) => !hotove.has(id));
+      }
+      zabudni(`dostupnost:${data.event_date_id}`);
+      return { zablokovane, odblokovane, nezablokovane };
+    },
+  );

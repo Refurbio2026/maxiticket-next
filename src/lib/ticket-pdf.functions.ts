@@ -1,6 +1,7 @@
 // Vydávanie PDF vstupeniek klientovi. Samotné kreslenie žije v
 // `ticket-pdf.server.ts`, tu je len autorizácia a načítanie dát.
 import { createServerFn } from "@tanstack/react-start";
+import { jeMiestoPlochy } from "./miesta-saly";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -57,7 +58,7 @@ export const renderOrderTicketsPdf = createServerFn({ method: "POST" })
       event,
       tickets: tickets.map((t) => ({
         seat_label: t.seat_label ?? "Vstupenka",
-        has_seat: Boolean(t.seat_id),
+        has_seat: Boolean(t.seat_id) && !jeMiestoPlochy(t.seat_id),
         qr_code: t.qr_code ?? "",
       })),
     });
@@ -117,7 +118,7 @@ export const renderEventTicketsPdf = createServerFn({ method: "POST" })
       event: info,
       tickets: tickets.map((t) => ({
         seat_label: t.seat_label ?? "Vstupenka",
-        has_seat: Boolean(t.seat_id),
+        has_seat: Boolean(t.seat_id) && !jeMiestoPlochy(t.seat_id),
         qr_code: t.qr_code ?? "",
         order_id: t.order_id,
         customer_name: t.orders?.customer_name ?? null,

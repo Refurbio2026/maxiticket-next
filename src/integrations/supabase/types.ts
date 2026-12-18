@@ -3833,6 +3833,10 @@ export type Database = {
         };
         Returns: boolean;
       };
+      zablokuj_miesta: {
+        Args: { p_event_date_id: string; p_seats: string[]; p_blokovat: boolean };
+        Returns: { seat_id: string }[];
+      };
       reserve_seats: {
         Args: {
           p_event_id: string;
@@ -3962,7 +3966,7 @@ export type Database = {
         "gopay" | "gpwebpay" | "tatrapayplus" | "prevod" | "stripe" | "comgate" | "pos";
       payment_status: "pending" | "authorized" | "paid" | "failed" | "cancelled" | "refunded";
       sale_type: "standing" | "seating" | "seating_map";
-      seat_status: "available" | "reserved" | "sold";
+      seat_status: "available" | "reserved" | "sold" | "blocked";
       sf_log_status: "ok" | "error";
       ticket_scan_result: "valid" | "duplicate" | "invalid" | "reentry" | "refunded";
     };
@@ -4101,7 +4105,7 @@ export const Constants = {
       payment_provider: ["gopay", "gpwebpay", "tatrapayplus", "prevod", "stripe", "comgate", "pos"],
       payment_status: ["pending", "authorized", "paid", "failed", "cancelled", "refunded"],
       sale_type: ["standing", "seating", "seating_map"],
-      seat_status: ["available", "reserved", "sold"],
+      seat_status: ["available", "reserved", "sold", "blocked"],
       sf_log_status: ["ok", "error"],
       ticket_scan_result: ["valid", "duplicate", "invalid", "reentry", "refunded"],
     },

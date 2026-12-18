@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { predajNaPokladni } from "@/lib/stav-terminu";
 import { jeVPredaji } from "@/lib/cenove-vlny";
 import { cenaTypu } from "@/lib/typ-vstupenky";
 import { useEffect, useMemo, useState } from "react";
@@ -155,7 +156,7 @@ function PosPage() {
     // a 1:00/2:00 ponúkla včerajší termín a server by predaj odmietol.
     const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
     return (selectedEvent?.dates ?? []).filter(
-      (d) => d.status === "on_sale" && d.event_date >= today,
+      (d) => predajNaPokladni(d.status) && d.event_date >= today,
     );
   }, [selectedEvent]);
   const activeDate = sellableDates.find((d) => d.id === dateId) ?? sellableDates[0];

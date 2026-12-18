@@ -8,6 +8,7 @@
 // vstupenky vydané; e-mail vie admin poslať znovu.
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { jeMiestoPlochy } from "./miesta-saly";
 import { sendMail, isMailConfigured } from "./mailer.server";
 import { generateTicketsPdfBase64 } from "./ticket-pdf.server";
 import { signOrderAccess } from "./order-access.server";
@@ -67,7 +68,7 @@ export async function sendTicketsEmail(
       event: event as MailEvent | null,
       tickets: tickets.map((t) => ({
         seat_label: t.seat_label ?? "Vstupenka",
-        has_seat: Boolean(t.seat_id),
+        has_seat: Boolean(t.seat_id) && !jeMiestoPlochy(t.seat_id),
         qr_code: t.qr_code ?? "",
       })),
     });

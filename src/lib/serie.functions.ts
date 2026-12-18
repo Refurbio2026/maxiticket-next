@@ -5,6 +5,7 @@
 // a klikol priamo na to svoje. Tak to robí aj Ticketportal; u nás je každé
 // predstavenie vlastné podujatie, lebo `event_dates` nemá miesto.
 import { createServerFn } from "@tanstack/react-start";
+import { viditelnyTermin } from "./stav-terminu";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
@@ -63,7 +64,7 @@ export const serieBySlug = createServerFn({ method: "GET" })
           status: string | null;
         }> | null) || []
       )
-        .filter((d) => d.status === "on_sale" && d.event_date >= dnes)
+        .filter((d) => viditelnyTermin(d.status) && d.event_date >= dnes)
         .sort((a, b) => a.event_date.localeCompare(b.event_date));
 
       const typy = (e.ticket_types as Array<{ price: number | null }> | null) || [];

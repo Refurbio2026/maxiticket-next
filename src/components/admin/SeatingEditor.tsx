@@ -2088,6 +2088,20 @@ function PropertiesPanel({
                 onChange={(e) => onChange({ capacity: Math.max(0, +e.target.value || 0) })}
                 onBlur={onCommit}
               />
+              {(shape.kind === "standing" || shape.kind === "vip") && (
+                <label className="flex items-start gap-2 pt-1 text-xs leading-snug cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={!!shape.predajNaMape}
+                    onChange={(e) => onChange({ predajNaMape: e.target.checked })}
+                  />
+                  <span>
+                    Predávať na mape — zákazník klikne na plochu a kúpi jedno z{" "}
+                    {shape.capacity ?? 0} miest bez čísla (voľné sedenie, státie, stôl).
+                  </span>
+                </label>
+              )}
             </div>
           )}
 

@@ -15,6 +15,7 @@ import { zabudni } from "./cache.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { newSignedTicket } from "./qr-token.server";
 import { loadSeatPricing } from "./seat-pricing.server";
+import { predajNaPokladni, STAVY_POKLADNA, STAV_TERMINU_CHYBA } from "./stav-terminu";
 import {
   checkCoupon,
   couponErrorMessage,
@@ -556,7 +557,15 @@ export const createPosSale = createServerFn({ method: "POST" })
         .eq("id", data.event_date_id)
         .maybeSingle();
       if (!row || row.event_id !== data.event_id) throw new Error("Termín sa nenašiel");
-      if (row.status !== "on_sale") throw new Error("Tento termín nie je v predaji");
+      // Pokladňa predáva aj termín „Iba na pokladni“; vypredaný a pripravovaný nie.
+      if (!predajNaPokladni(row.status)) {
+        throw new Error(
+          row.status === "on_sale"
+            ? "Tento termín nie je v predaji"
+            : (STAV_TERMINU_CHYBA[row.status as keyof typeof STAV_TERMINU_CHYBA] ??
+                "Tento termín nie je v predaji"),
+        );
+      }
       if (row.event_date && row.event_date < today) throw new Error("Termín sa už odohral");
       eventDate = { id: row.id, total_tickets: row.total_tickets };
     } else {
@@ -564,7 +573,7 @@ export const createPosSale = createServerFn({ method: "POST" })
         .from("event_dates")
         .select("id, total_tickets")
         .eq("event_id", data.event_id)
-        .eq("status", "on_sale")
+        .in("status", STAVY_POKLADNA)
         .gte("event_date", today)
         .order("event_date", { ascending: true })
         .order("event_time", { ascending: true })
@@ -590,6 +599,12 @@ export const createPosSale = createServerFn({ method: "POST" })
       basePrice,
       vipPrice,
     });
+
+    for (const it of data.items) {
+      if (it.seat_id && !pricing.existuje(it.seat_id)) {
+        throw new Error("Vybrané miesto v sále neexistuje. Obnov mapu a vyber ho znova.");
+      }
+    }
 
     const priced = data.items.map((it) => {
       if (it.ticket_type_id) {

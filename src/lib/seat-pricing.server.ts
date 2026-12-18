@@ -12,9 +12,14 @@
 //
 // Vďaka bodom 2 a 3 sa podujatie bez nastavených zón správa presne ako predtým.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { Shape } from "./layout-types";
+import { platneMiesto } from "./miesta-saly";
 
-/** Tvar z rozloženia sály — potrebujeme z neho len id, druh a cenovú zónu. */
-type LayoutShape = { id: string; kind?: string; priceCategory?: string };
+/** Tvar z rozloženia sály — id, druh, cenová zóna a to, čo určuje miesta. */
+type LayoutShape = Pick<
+  Shape,
+  "id" | "rows" | "cols" | "capacity" | "predajNaMape" | "label" | "row"
+> & { kind?: string; priceCategory?: string };
 
 export type SeatPricing = {
   /** Cena sedadla podľa jeho zóny. */
@@ -23,6 +28,11 @@ export type SeatPricing = {
   isVip: (seatId: string) => boolean;
   /** Názov zóny, do ktorej sedadlo patrí (pre popis položky). */
   zoneOf: (seatId: string) => string | undefined;
+  /**
+   * Je to miesto, ktoré sála naozaj má? Podujatie bez priradenej sály nevie
+   * miesta overiť — tam ostáva pôvodné správanie (prejde všetko).
+   */
+  existuje: (seatId: string) => boolean;
 };
 
 /**
@@ -40,13 +50,15 @@ export async function loadSeatPricing(opts: {
   // Zóna tvaru → názov kategórie; VIP tvary poznáme aj podľa `kind`.
   const zoneByShape = new Map<string, string>();
   const vipShapes = new Set<string>();
+  let tvary: LayoutShape[] | null = null;
   if (venueLayoutId) {
     const { data: layout } = await supabaseAdmin
       .from("venue_layouts")
       .select("shapes")
       .eq("id", venueLayoutId)
       .maybeSingle();
-    for (const shape of (layout?.shapes as LayoutShape[] | null) ?? []) {
+    tvary = (layout?.shapes as LayoutShape[] | null) ?? null;
+    for (const shape of tvary ?? []) {
       if (shape.priceCategory) zoneByShape.set(shape.id, shape.priceCategory);
       if (shape.kind === "vip" || shape.priceCategory === "VIP") vipShapes.add(shape.id);
     }
@@ -67,6 +79,7 @@ export async function loadSeatPricing(opts: {
   const shapeOf = (seatId: string) => seatId.split("::")[0];
 
   return {
+    existuje: (seatId) => (tvary ? platneMiesto(tvary as Shape[], seatId) : true),
     zoneOf: (seatId) => zoneByShape.get(shapeOf(seatId)),
     isVip: (seatId) => vipShapes.has(shapeOf(seatId)),
     priceFor: (seatId) => {

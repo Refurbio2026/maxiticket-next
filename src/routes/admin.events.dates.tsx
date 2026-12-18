@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { STAVY_TERMINU, STAV_TERMINU_TEXT, type StavTerminu } from "@/lib/stav-terminu";
 import {
   Dialog,
   DialogContent,
@@ -32,7 +33,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, CalendarClock, Pencil, Plus, Trash2, Ban, RotateCcw, Copy } from "lucide-react";
+import {
+  Loader2,
+  CalendarClock,
+  Pencil,
+  Plus,
+  Trash2,
+  Ban,
+  RotateCcw,
+  Copy,
+  Lock,
+} from "lucide-react";
+import { BlokovanieMiestDialog } from "@/components/admin/BlokovanieMiestDialog";
 import {
   listAllEventDates,
   upsertEventDate,
@@ -51,7 +63,7 @@ type Form = {
   event_id: string;
   event_date: string;
   event_time: string;
-  status: "on_sale" | "cancelled";
+  status: StavTerminu;
   total_tickets: string;
   note: string;
 };
@@ -66,6 +78,22 @@ const emptyForm: Form = {
 };
 
 const dayNames = ["ne", "po", "ut", "st", "št", "pi", "so"];
+
+const FARBA_STAVU: Record<StavTerminu, string> = {
+  on_sale: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+  box_office: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
+  coming_soon: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
+  sold_out: "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300",
+  cancelled: "bg-destructive text-destructive-foreground",
+};
+
+function StavTerminuStitok({ stav }: { stav: StavTerminu }) {
+  return (
+    <Badge className={`${FARBA_STAVU[stav]} border-0 text-[10px] whitespace-nowrap`}>
+      {STAV_TERMINU_TEXT[stav]}
+    </Badge>
+  );
+}
 
 function formatDate(iso: string) {
   const d = new Date(`${iso}T00:00:00`);
@@ -112,6 +140,7 @@ function Page() {
   const [when, setWhen] = useState<"upcoming" | "past" | "all">("upcoming");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Form | null>(null);
+  const [blokovanie, setBlokovanie] = useState<{ id: string; nazov: string } | null>(null);
 
   const dates = useQuery({
     queryKey: ["event-dates", when, search],
@@ -284,15 +313,7 @@ function Page() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      {d.status === "cancelled" ? (
-                        <Badge variant="destructive" className="text-[10px]">
-                          zrušený
-                        </Badge>
-                      ) : (
-                        <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-0 text-[10px]">
-                          v predaji
-                        </Badge>
-                      )}
+                      <StavTerminuStitok stav={d.status} />
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
                       {d.total_tickets ?? "—"}
@@ -309,6 +330,21 @@ function Page() {
                         <Button size="sm" variant="outline" onClick={() => setEditing(toForm(d))}>
                           <Pencil className="size-3.5 mr-1.5" /> Upraviť
                         </Button>
+                        {d.sale_type === "seating_map" && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            title="Blokovať miesta na tento termín"
+                            onClick={() =>
+                              setBlokovanie({
+                                id: d.id,
+                                nazov: `${d.event_title} · ${formatDate(d.event_date)} ${d.event_time}`,
+                              })
+                            }
+                          >
+                            <Lock className="size-3.5" />
+                          </Button>
+                        )}
                         <Button
                           size="sm"
                           variant="ghost"
@@ -379,7 +415,7 @@ function Page() {
             { nazov: "Miesto", hodnota: (d) => [d.venue, d.city].filter(Boolean).join(", ") },
             { nazov: "Dátum", hodnota: (d) => d.event_date },
             { nazov: "Čas", hodnota: (d) => d.event_time },
-            { nazov: "Stav", hodnota: (d) => (d.status === "cancelled" ? "zrušený" : "v predaji") },
+            { nazov: "Stav", hodnota: (d) => STAV_TERMINU_TEXT[d.status] },
             { nazov: "Kapacita", hodnota: (d) => d.total_tickets },
             { nazov: "Predané", hodnota: (d) => d.sold },
             { nazov: "Držané", hodnota: (d) => d.reserved },
@@ -410,6 +446,11 @@ function Page() {
         ]}
       />
 
+      <BlokovanieMiestDialog
+        eventDateId={blokovanie?.id ?? null}
+        nazov={blokovanie?.nazov ?? ""}
+        onClose={() => setBlokovanie(null)}
+      />
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
@@ -478,8 +519,11 @@ function Page() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="on_sale">V predaji</SelectItem>
-                    <SelectItem value="cancelled">Zrušený</SelectItem>
+                    {STAVY_TERMINU.map((st) => (
+                      <SelectItem key={st} value={st}>
+                        {STAV_TERMINU_TEXT[st]}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

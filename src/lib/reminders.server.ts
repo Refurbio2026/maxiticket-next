@@ -6,6 +6,7 @@
 // Idempotencia stojí na `orders.reminder_sent_at` — sken beží opakovane
 // a bez toho by posielal ďalší e-mail pri každom behu.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { STAVY_VIDITELNE } from "./stav-terminu";
 import { renderEmail } from "./email-templates.server";
 import { sendMail } from "./mailer.server";
 import { siteUrl } from "./site-url.server";
@@ -39,7 +40,9 @@ export async function posliPripomienky(zaKolkoDni = 1): Promise<VysledokPripomie
     .from("event_dates")
     .select("id, event_id, event_date, event_time, status")
     .eq("event_date", cielovyDen)
-    .eq("status", "on_sale");
+    // Pripomienka patrí každému, kto má vstupenku — aj na vypredaný termín
+    // či termín predávaný už len na pokladni. Nie na zrušený.
+    .in("status", STAVY_VIDITELNE);
   if (!terminy || terminy.length === 0) return vysledok;
 
   for (const termin of terminy) {

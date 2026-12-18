@@ -11,6 +11,7 @@ import {
   type Shape,
 } from "@/lib/layout-types";
 import type { SeatInventoryRow } from "@/lib/ticketing-db";
+import { jePredajnaPlocha, volneMiestoPlochy } from "@/lib/miesta-saly";
 
 export type CustomerSeat = {
   seat_id: string;
@@ -33,6 +34,8 @@ type Props = {
   selected: string[];
   onToggle: (seat: CustomerSeat) => void;
   customerSeatMapMode?: boolean;
+  /** Popis vybraných miest v legende — v blokovaní miest „Zablokované“. */
+  popisVybranych?: string;
 };
 
 /** Rovnaké poradie rozhodovania ako na serveri: zóna → VIP → základná cena. */
@@ -83,6 +86,7 @@ export function CustomerSeatingMap({
   selected,
   onToggle,
   customerSeatMapMode = true,
+  popisVybranych = "Vybrané",
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 800, h: 520 });
@@ -459,6 +463,79 @@ export function CustomerSeatingMap({
                 </Group>
               );
             }
+            // Predajná plocha (voľné sedenie, státie, stôl): klik pridá jedno
+            // jej voľné miesto. Miesta nemajú polohu, takže sa berie prvé voľné.
+            if (jePredajnaPlocha(s)) {
+              const kapacita = s.capacity ?? 0;
+              const obsadene = (id: string) => {
+                const st = invMap.get(id)?.status;
+                return (!!st && st !== "available") || selectedSet.has(id);
+              };
+              let vybrane = 0;
+              let volne = 0;
+              for (let k = 1; k <= kapacita; k++) {
+                const id = `${s.id}::m${k}`;
+                if (selectedSet.has(id)) vybrane++;
+                else if (!obsadene(id)) volne++;
+              }
+              const isVip = s.kind === "vip" || s.priceCategory === "VIP";
+              const unitPrice = seatPrice(s.priceCategory, isVip, basePrice, vipPrice, zonePrices);
+              const pridaj = () => {
+                const id = volneMiestoPlochy(s, obsadene);
+                if (!id) return;
+                onToggle({
+                  seat_id: id,
+                  label: s.label || "Plocha",
+                  price: unitPrice,
+                  is_vip: isVip,
+                });
+              };
+              const plna = volne === 0;
+              const text = `${s.label || "Plocha"}\n${plna ? "obsadené" : `voľných ${volne}`}${
+                vybrane ? ` · ${popisVybranych.toLowerCase()} ${vybrane}` : ""
+              }`;
+              return (
+                <Group
+                  key={s.id}
+                  x={s.x}
+                  y={s.y}
+                  rotation={s.rotation ?? 0}
+                  onMouseEnter={(e) => {
+                    const stage = e.target.getStage();
+                    if (stage && !plna) stage.container().style.cursor = "pointer";
+                  }}
+                  onMouseLeave={(e) => {
+                    const stage = e.target.getStage();
+                    if (stage) stage.container().style.cursor = "default";
+                  }}
+                  onClick={pridaj}
+                  onTap={pridaj}
+                >
+                  <Rect
+                    width={s.width}
+                    height={s.height}
+                    fill={
+                      plna ? COLORS.sold : vybrane ? COLORS.selected : (s.color ?? COLORS.standing)
+                    }
+                    opacity={0.9}
+                    cornerRadius={6}
+                    stroke={vybrane ? "#1d4ed8" : "rgba(0,0,0,0.2)"}
+                    strokeWidth={vybrane ? 2 : 1}
+                  />
+                  <KText
+                    text={text}
+                    width={s.width}
+                    height={s.height}
+                    align="center"
+                    verticalAlign="middle"
+                    fontStyle="bold"
+                    fontSize={Math.max(9, Math.min(16, s.height / 3.2))}
+                    fill="#fff"
+                    padding={2}
+                  />
+                </Group>
+              );
+            }
             // non-seat shapes (sector, stage, standing, vip area, label, etc.)
             const fill =
               s.kind === "stage"
@@ -518,7 +595,7 @@ export function CustomerSeatingMap({
       {/* Legend overlay */}
       <div className="absolute bottom-2 left-2 right-2 flex flex-wrap gap-3 rounded-lg bg-background/90 backdrop-blur px-3 py-2 text-[11px] border border-border/40">
         <LegendDot color={COLORS.available} label="Voľné" />
-        <LegendDot color={COLORS.selected} label="Vybrané" />
+        <LegendDot color={COLORS.selected} label={popisVybranych} />
         <LegendDot color={COLORS.reserved} label="Rezervované" />
         <LegendDot color={COLORS.sold} label="Predané" />
         <LegendDot color={COLORS.vipAvailable} label="VIP" />

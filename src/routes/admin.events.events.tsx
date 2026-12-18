@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { viditelnyTermin } from "@/lib/stav-terminu";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import {
@@ -46,7 +47,7 @@ const dnesBa = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/
 function stavPodujatia(e: EventRecord, dnes: string): Exclude<FilterStavu, "vsetky"> {
   if (e.status === "cancelled") return "zrusene";
   if (e.status !== "published") return "koncepty";
-  const buduci = (e.dates ?? []).some((d) => d.status === "on_sale" && d.event_date >= dnes);
+  const buduci = (e.dates ?? []).some((d) => viditelnyTermin(d.status) && d.event_date >= dnes);
   return buduci ? "aktivne" : "odohrane";
 }
 

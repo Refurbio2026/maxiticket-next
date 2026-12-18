@@ -29,6 +29,12 @@ export type Shape = {
   rowLabelMode?: "ABC" | "123";
   priceCategory?: string;
   capacity?: number;
+  /**
+   * Plocha (státie, voľné sedenie, VIP plocha) sa predáva na mape: zákazník
+   * klikne na plochu a dostane jedno z `capacity` miest bez čísla. Bez príznaku
+   * je plocha len kresba — tak sa správali všetky plochy pred 18. 12. 2026.
+   */
+  predajNaMape?: boolean;
   blocked?: boolean;
   // individual seat metadata (curved rows etc.)
   row?: string;

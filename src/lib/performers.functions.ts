@@ -4,6 +4,7 @@
 // vystupuje na viacerých podujatiach. Verejná stránka `/artists` číta ten istý
 // zoznam ako admin, takže sa nemôžu rozísť.
 import { createServerFn } from "@tanstack/react-start";
+import { STAVY_VIDITELNE } from "./stav-terminu";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -170,7 +171,7 @@ async function loadEventRefs(eventIds: string[]): Promise<Map<string, PerformerE
       .from("event_dates")
       .select("event_id, event_date")
       .in("event_id", eventIds)
-      .eq("status", "on_sale")
+      .in("status", STAVY_VIDITELNE)
       .gte("event_date", today),
   ]);
 

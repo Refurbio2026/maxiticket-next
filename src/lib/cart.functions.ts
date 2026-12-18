@@ -11,6 +11,7 @@
 // nevznikne objednávka, takže o takom výbere databáza nevie. Drží ho
 // prehliadač (`sessionStorage`) a košík v hlavičke ho pripočíta.
 import { createServerFn } from "@tanstack/react-start";
+import { predajOnline } from "./stav-terminu";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
@@ -85,7 +86,7 @@ export const getCart = createServerFn({ method: "POST" })
       const date = dateById.get(dateId);
       // Podujatie, ktoré medzitým stiahli z predaja alebo zrušili, do košíka
       // nepatrí — kupujúci by sa z neho nedostal k zaplateniu.
-      if (!event || !date || event.status !== "published" || date.status === "cancelled") continue;
+      if (!event || !date || event.status !== "published" || !predajOnline(date.status)) continue;
 
       const seats: CartSeat[] = dateRows.map((r) => ({
         seat_id: r.seat_id,

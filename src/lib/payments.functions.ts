@@ -20,6 +20,7 @@ import {
   cenyPoKusoch,
 } from "./coupons.server";
 import { loadSeatPricing } from "./seat-pricing.server";
+import { chybaPredajaOnline } from "./stav-terminu";
 import { errorMessage } from "./error-message";
 import { pocetVstupeniek } from "./plural";
 import { branaPodlaId, branyPreZakaznika } from "./payment-gateways/index.server";
@@ -336,7 +337,8 @@ export const submitOrder = createServerFn({ method: "POST" })
         .eq("id", data.event_date_id)
         .maybeSingle();
       if (!row || row.event_id !== data.event_id) throw new Error("Termín sa nenašiel");
-      if (row.status !== "on_sale") throw new Error("Tento termín nie je v predaji");
+      const mimoPredaja = chybaPredajaOnline(row.status);
+      if (mimoPredaja) throw new Error(mimoPredaja);
       if (row.event_date < today) throw new Error("Tento termín už prebehol");
       eventDate = { id: row.id, total_tickets: row.total_tickets };
     } else {
@@ -371,6 +373,14 @@ export const submitOrder = createServerFn({ method: "POST" })
       basePrice,
       vipPrice,
     });
+
+    // Miesto musí v sále naozaj existovať — inak by sa dalo predať sedadlo,
+    // ktoré na mape nie je, alebo miesto plochy nad jej kapacitu.
+    for (const it of data.items) {
+      if (it.seat_id && !pricing.existuje(it.seat_id)) {
+        throw new Error("Vybrané miesto v sále neexistuje. Obnov stránku a vyber ho znova.");
+      }
+    }
 
     // --- Ocenenie na serveri ---
     const priced: PricedItem[] = data.items.map((it) => {

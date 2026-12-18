@@ -10,6 +10,7 @@
 // Výber konkrétneho termínu patrí na detail podujatia — ten to u nás vie
 // („Vyber termín") už dnes.
 import { plural } from "./plural";
+import { viditelnyTermin } from "./stav-terminu";
 
 export type TerminLite = {
   event_date: string;
@@ -17,14 +18,17 @@ export type TerminLite = {
   status?: string | null;
 };
 
-/** Termíny, ktoré sa dnes dajú kúpiť — v predaji a neodohrané. */
+/**
+ * Neodohrané termíny, ktoré verejnosť vidí — v predaji, ale aj vypredané,
+ * pripravované a predávané len na pokladni (zrušené nie).
+ */
 export function terminyVPredaji(terminy: TerminLite[] | undefined, dnes?: string): TerminLite[] {
   const den = dnes ?? new Date().toISOString().slice(0, 10);
   return (
     (terminy ?? [])
       // Porovnáva sa na deň, aby dnešné večerné predstavenie zostalo v predaji
       // ešte aj popoludní — rovnako ako na detaile podujatia.
-      .filter((t) => t.status === "on_sale" && t.event_date >= den)
+      .filter((t) => viditelnyTermin(t.status) && t.event_date >= den)
       .slice()
       .sort((a, b) =>
         `${a.event_date}T${a.event_time ?? ""}`.localeCompare(

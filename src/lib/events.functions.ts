@@ -4,6 +4,7 @@ import { MAX_GALERIA, vycistiGaleriu } from "./galeria";
 import { createServerFn } from "@tanstack/react-start";
 import { MAX_ODKAZOV, vycistiOdkazy, type OdkazPodujatia } from "./odkazy-podujatia";
 import { z } from "zod";
+import { stavTerminu, type StavTerminu } from "./stav-terminu";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { cachuj, zabudni } from "./cache.server";
 import { deleteEventImageIfUnused } from "./event-images.server";
@@ -37,7 +38,7 @@ export type EventDateSummary = {
   id: string;
   event_date: string;
   event_time: string;
-  status: "on_sale" | "cancelled";
+  status: StavTerminu;
   total_tickets?: number;
   note?: string;
 };
@@ -191,7 +192,7 @@ async function loadDates(eventIds: string[]): Promise<Map<string, EventDateSumma
       id: d.id,
       event_date: d.event_date,
       event_time: (d.event_time || "").slice(0, 5),
-      status: d.status === "cancelled" ? "cancelled" : "on_sale",
+      status: stavTerminu(d.status),
       total_tickets: d.total_tickets ?? undefined,
       note: d.note ?? undefined,
     });

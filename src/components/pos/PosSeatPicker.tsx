@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo } from "react";
+import { jePredajnaPlocha, kapacitaMapy } from "@/lib/miesta-saly";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Card } from "@/components/ui/card";
@@ -18,7 +19,7 @@ const CustomerSeatingMap = lazy(() =>
 export type PosSeat = CustomerSeat;
 
 function maSedadla(layout?: HallLayout | null): layout is HallLayout {
-  return !!layout?.shapes.some((s) => s.kind === "seats" && !s.blocked);
+  return !!layout?.shapes.some((s) => (s.kind === "seats" && !s.blocked) || jePredajnaPlocha(s));
 }
 
 /** Či podujatie predáva miesta z mapy sály (rovnaké pravidlo ako web, bez náhradnej sály). */
@@ -87,9 +88,7 @@ export function PosSeatPicker({
     [availability.data, eventDateId],
   );
 
-  const kapacita = layout.shapes
-    .filter((s) => s.kind === "seats")
-    .reduce((sum, s) => sum + (s.rows ?? 1) * (s.cols ?? 1), 0);
+  const kapacita = kapacitaMapy(layout.shapes);
   const obsadene = inventory.length;
 
   return (

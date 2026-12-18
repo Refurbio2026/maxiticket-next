@@ -18,9 +18,17 @@ const t = (datum: string, cas = "18:00:00", status = "on_sale"): TerminLite => (
 });
 
 describe("výber termínov", () => {
-  it("berie len tie v predaji", () => {
-    const v = terminyVPredaji([t("2026-11-17"), t("2026-11-18", "18:00:00", "draft")], DNES);
-    expect(v.map((x) => x.event_date)).toEqual(["2026-11-17"]);
+  it("berie len viditeľné termíny — aj vypredané, nie zrušené ani neznáme", () => {
+    const v = terminyVPredaji(
+      [
+        t("2026-11-17"),
+        t("2026-11-18", "18:00:00", "draft"),
+        t("2026-11-19", "18:00:00", "cancelled"),
+        t("2026-11-20", "18:00:00", "sold_out"),
+      ],
+      DNES,
+    );
+    expect(v.map((x) => x.event_date)).toEqual(["2026-11-17", "2026-11-20"]);
   });
 
   it("odohraný termín vynechá, dnešný ponechá", () => {
