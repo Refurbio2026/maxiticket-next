@@ -43,3 +43,6 @@ yarn-error.*
 # Natívne priečinky generuje `npx expo prebuild` — needitujú sa ručne
 /android
 /ios
+
+# náhľad generátora ikon
+/ikona-nahlad.png
