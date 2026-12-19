@@ -47,8 +47,26 @@ npx eas-cli@latest build -p ios --profile preview       # potrebuje Apple Develo
 npx eas-cli@latest build -p android --profile production   # AAB pre Google Play
 ```
 
-Lokálny Android build bez EAS: JDK 17 + Android SDK (API 37), potom
-`npx expo prebuild -p android && cd android && ./gradlew assembleRelease`.
+### Lokálny Android build (na serveri, bez EAS)
+
+JDK 17 a Android SDK sú v `~/android` (`jdk`, `sdk`: platform-tools, platforms;android-37.0,
+build-tools;37.0.0, ndk;27.1.12297006). Build trvá ~15 min:
+
+```bash
+export JAVA_HOME=~/android/jdk ANDROID_HOME=~/android/sdk PATH=~/android/jdk/bin:$PATH
+CI=1 npx expo prebuild -p android --no-install
+sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64-v8a/' android/gradle.properties
+(cd android && ./gradlew assembleRelease --no-daemon)
+# šablóna podpisuje release verejne známym debug kľúčom → prepodpísať vlastným:
+~/android/sdk/build-tools/37.0.0/apksigner sign \
+  --ks ~/android/eticketo-skener.keystore --ks-key-alias eticketo-skener \
+  --ks-pass file:$HOME/android/eticketo-skener.heslo \
+  --out /opt/maxiticket/mobil/eticketo-skener-<verzia>.apk android/app/build/outputs/apk/release/app-release.apk
+```
+
+**Podpisový kľúč `~/android/eticketo-skener.keystore` nestratiť** — aktualizácia appky sa
+dá nainštalovať len s APK podpísaným tým istým kľúčom. Pred novým vydaním zvýš
+`expo.version` a `expo.android.versionCode` v `app.json`.
 iOS sa dá postaviť len na Macu s Xcode alebo cez EAS.
 
 Identifikátor aplikácie: `eu.eticketo.skener` (iOS aj Android).
