@@ -6,6 +6,7 @@
 // sľuboval zľavové kódy a early access, ktoré neexistujú. Vrátiť ich možno
 // vtedy, keď bude čo zobraziť a kam adresu uložiť.
 import { createFileRoute } from "@tanstack/react-router";
+import { verejnaAdresa } from "@/lib/site-url.server";
 import { Navbar } from "@/components/site/Navbar";
 import { Hero } from "@/components/site/Hero";
 import { Trending } from "@/components/site/Trending";
@@ -17,7 +18,9 @@ import { Footer } from "@/components/site/Footer";
 import { prvePodujatia } from "@/lib/podujatia-ssr";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  head: ({ loaderData }) => ({
+    // Filtre (?city=, ?category=) sú tá istá stránka — kanonická je bez nich.
+    links: [{ rel: "canonical", href: `${loaderData?.origin ?? ""}/` }],
     meta: [
       { title: "eticketo.eu — Vstupenky na koncerty, festivaly a kultúru" },
       {
@@ -33,7 +36,13 @@ export const Route = createFileRoute("/")({
     ],
   }),
   // Podujatia už v HTML zo servera (vyhľadávače, overovatelia bez JS).
-  loader: async () => ({ pociatocne: await prvePodujatia() }),
+  loader: async () => {
+    const [pociatocne, origin] = await Promise.all([
+      prvePodujatia(),
+      verejnaAdresa().catch(() => ""),
+    ]);
+    return { pociatocne, origin };
+  },
   component: Index,
 });
 

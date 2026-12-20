@@ -10,6 +10,8 @@ import { siteUrl } from "@/lib/site-url.server";
 import { podujatiaSBuducimTerminom } from "@/lib/podujatia-v-predaji.server";
 import { externalEventsEnabled } from "@/lib/affiliate/index.ts";
 import { cestaPodujatia } from "@/lib/adresa-podujatia";
+import { listEvents } from "@/lib/events.functions";
+import { MIN_PRE_INDEX, prehlad } from "@/lib/landing";
 
 /** XML nepustí surové `&`, `<` ani `>` — adresy podujatí ich obsahovať môžu. */
 function xml(text: string): string {
@@ -34,6 +36,7 @@ async function handler() {
     "/doprava-a-platba",
     "/partners",
     "/impressum",
+    "/vstupenky",
     // Zahraničné podujatia: len zoznam (detaily sú noindex) a len pri zapnutej sekcii.
     ...(externalEventsEnabled(process.env) ? ["/zahranicie", "/zazitky"] : []),
   ];
@@ -53,7 +56,7 @@ async function handler() {
     .limit(2000);
   const { data: podujatia } = await supabaseAdmin
     .from("events")
-    .select("id, slug, updated_at")
+    .select("id, slug, updated_at, image_url, title")
     .eq("status", "published")
     .order("updated_at", { ascending: false })
     .limit(5000);
@@ -67,8 +70,25 @@ async function handler() {
     .eq("active", true)
     .limit(500);
 
+  // Vstupné stránky (mesto, mesto × kategória, kategória, miesto konania) —
+  // len tie, ktoré majú aspoň MIN_PRE_INDEX podujatí; tenšie sú noindex.
+  const vstupne: string[] = [];
+  try {
+    const p = prehlad(await listEvents({ data: { limit: 500 } }));
+    const plne = <T extends { pocet: number }>(x: T[]) => x.filter((y) => y.pocet >= MIN_PRE_INDEX);
+    for (const m of plne(p.mesta)) vstupne.push(`/vstupenky/${m.kluc}`);
+    for (const mk of plne(p.mestoKategoria)) vstupne.push(`/vstupenky/${mk.mesto}/${mk.kategoria}`);
+    for (const k of plne(p.kategorie)) vstupne.push(`/kategoria/${k.kluc}`);
+    for (const mi of plne(p.miesta)) vstupne.push(`/miesto/${mi.kluc}`);
+  } catch {
+    // Mapa bez vstupných stránok je lepšia než mapa, ktorá spadne.
+  }
+
   const polozky = [
     ...staticke.map(
+      (cesta) => `  <url><loc>${xml(origin + cesta)}</loc><changefreq>daily</changefreq></url>`,
+    ),
+    ...vstupne.map(
       (cesta) => `  <url><loc>${xml(origin + cesta)}</loc><changefreq>daily</changefreq></url>`,
     ),
     ...(stranky || []).map(
@@ -96,12 +116,16 @@ async function handler() {
           // Kanonická textová adresa; stará `/events/<id>` na ňu presmeruje.
           `  <url><loc>${xml(`${origin}${cestaPodujatia(e)}`)}</loc>` +
           `<lastmod>${new Date(e.updated_at).toISOString().slice(0, 10)}</lastmod>` +
+          // Plagát do Google Obrázkov — GoOut ho v mape nemá.
+          (e.image_url && /^https:\/\//.test(e.image_url)
+            ? `<image:image><image:loc>${xml(e.image_url)}</image:loc></image:image>`
+            : "") +
           `<changefreq>daily</changefreq></url>`,
       ),
   ];
 
   const telo = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${polozky.join("\n")}
 </urlset>
 `;

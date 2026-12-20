@@ -7,7 +7,7 @@
 //
 // U nás je každé predstavenie turné vlastné podujatie, lebo `event_dates`
 // nemá miesto; séria ich drží spolu cez `event_groups`.
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Navbar } from "@/components/site/Navbar";
@@ -15,16 +15,82 @@ import { Footer } from "@/components/site/Footer";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { Calendar, Clock, Loader2, MapPin, Ticket } from "lucide-react";
-import { serieBySlug, type PredstavenieSerie } from "@/lib/serie.functions";
+import { serieBySlug, type PredstavenieSerie, type SerieDetail } from "@/lib/serie.functions";
+import { verejnaAdresa } from "@/lib/site-url.server";
+import { strukturovaneOmrvinky } from "@/lib/landing";
 import { den, hodina, rozsah } from "@/lib/terminy-popis";
 import { pocetMiest } from "@/lib/serie";
 import { cn } from "@/lib/utils";
-import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
+import { cestaPodujatia, odkazNaPodujatie } from "@/lib/adresa-podujatia";
 
 export const Route = createFileRoute("/seria/$slug")({
-  head: () => ({ meta: [{ title: "Séria podujatí · eticketo.eu" }] }),
+  // Séria ide v HTML zo servera: predtým mala všeobecný titulok bez popisu
+  // a zoznam predstavení dotiahol až prehliadač — vyhľadávač nevidel nič.
+  loader: async ({ params }) => {
+    const [data, origin] = await Promise.all([
+      serieBySlug({ data: { slug: params.slug } }).catch(() => undefined),
+      verejnaAdresa().catch(() => ""),
+    ]);
+    if (data === null) throw notFound();
+    return { data, origin };
+  },
+  head: ({ loaderData, params }) =>
+    hlavickaSerie(loaderData?.data ?? null, loaderData?.origin ?? "", params.slug),
   component: SeriaPage,
 });
+
+function hlavickaSerie(d: SerieDetail | null, origin: string, slug: string) {
+  if (!d) return { meta: [{ title: "Séria podujatí · eticketo.eu" }] };
+  const cesta = `/seria/${slug}`;
+  const p = d.predstavenia;
+  const vPredaji = p.filter((x) => x.vPredaji);
+  const mesta = [...new Set(p.map((x) => x.city).filter(Boolean))];
+  const titulok = `${d.nazov} – termíny a vstupenky | eticketo.eu`;
+  const kedy = p.length ? ` ${rozsah(p[0].datum, p[p.length - 1].datum)}` : "";
+  let popis = `${d.nazov}: ${p.length} ${p.length === 1 ? "predstavenie" : p.length < 5 ? "predstavenia" : "predstavení"}${kedy}`;
+  if (mesta.length) popis += ` – ${mesta.slice(0, 6).join(", ")}`;
+  popis += ". Vstupenky online, hneď v e-maile.";
+  if (popis.length > 160) popis = `${popis.slice(0, 157).trimEnd()}…`;
+  const omrvinky = [
+    { nazov: "Domov", cesta: "/" },
+    { nazov: "Podujatia", cesta: "/events" },
+    { nazov: d.nazov, cesta },
+  ];
+  return {
+    meta: [
+      { title: titulok },
+      { name: "description", content: popis },
+      ...(vPredaji.length ? [] : [{ name: "robots", content: "noindex, follow" }]),
+      { property: "og:title", content: titulok.replace(" | eticketo.eu", "") },
+      { property: "og:description", content: popis },
+      { property: "og:url", content: `${origin}${cesta}` },
+      ...(d.obrazok ? [{ property: "og:image", content: d.obrazok }] : []),
+    ],
+    links: [{ rel: "canonical", href: `${origin}${cesta}` }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: d.nazov,
+          url: `${origin}${cesta}`,
+          numberOfItems: p.length,
+          itemListElement: p.map((x, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: `${origin}${cestaPodujatia({ id: x.event_id, slug: x.slug })}`,
+            name: `${x.title} – ${x.city}`,
+          })),
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(strukturovaneOmrvinky(origin, omrvinky)),
+      },
+    ],
+  };
+}
 
 /** Skratka dňa v týždni — v zozname predstavení pomáha rýchlo nájsť víkend. */
 function denVTyzdni(datum: string): string {
@@ -42,6 +108,7 @@ function SeriaPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["seria", slug],
     queryFn: () => nacitaj({ data: { slug } }),
+    initialData: Route.useLoaderData()?.data,
     staleTime: 5 * 60_000,
   });
 
@@ -120,8 +187,13 @@ function SeriaPage() {
         <h2 className="font-display text-xl font-bold mb-1">Vstupenky</h2>
         <p className="text-sm text-muted-foreground mb-5">
           {p.length > 0
-            ? `${p.length === 1 ? "Jedno predstavenie" : `${p.length} predstavení`}${
-                mesta.length > 1 ? ` v ${pocetMiest(mesta.length)}` : ""
+            ? `${
+                p.length === 1
+                  ? "Jedno predstavenie"
+                  : `${p.length} ${p.length < 5 ? "predstavenia" : "predstavení"}`
+              }${
+                // „v 3 mestách“ — šiesty pád; pocetMiest() dáva prvý („3 mestá“).
+                mesta.length > 1 ? ` v ${mesta.length} mestách` : ""
               }. Vyber si to svoje.`
             : "Termíny zverejníme."}
         </p>

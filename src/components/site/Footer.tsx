@@ -18,6 +18,7 @@ const cols: Col[] = [
     l: [
       { labelKey: "nav.events", to: "/events" },
       { labelKey: "nav.artists", to: "/artists" },
+      { labelKey: "footer.byCity", to: "/vstupenky" },
       { labelKey: "footer.partners", to: "/partners" },
       { labelKey: "footer.forOrganizers", to: "/organizer" },
     ],

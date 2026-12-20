@@ -8,6 +8,7 @@
 //
 // Čisté funkcie bez prístupu k databáze — volá ich `head` oboch ciest
 // (`/podujatia/$slug` aj `/events/$id`) a pokrývajú ich testy.
+import { omrvinkyPodujatia, strukturovaneOmrvinky } from "./landing";
 import { sZonou } from "./datum-zona";
 import { viditelnyTermin } from "./stav-terminu";
 import { kategoriaKluc } from "./kategorie";
@@ -274,6 +275,12 @@ export function hlavickaPodujatia(e: PodujatieSeo, origin: string, dnes: string)
       {
         type: "application/ld+json",
         children: JSON.stringify(strukturovaneUdaje(e, origin, dnes)),
+      },
+      // Omrvinky Domov → Mesto → Kategória v meste → podujatie (GoOut ich má,
+      // Ticketportal nie). Odkazujú na vstupné stránky /vstupenky/….
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(strukturovaneOmrvinky(origin, omrvinkyPodujatia(e))),
       },
     ],
   };

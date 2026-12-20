@@ -37,6 +37,8 @@ import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as FeedPodujatiaDoticsRouteImport } from './routes/feed.podujatia[.]ics'
 import { Route as FeedPodujatiaDotjsonRouteImport } from './routes/feed.podujatia[.]json'
 import { Route as FeedPodujatiaDotxmlRouteImport } from './routes/feed.podujatia[.]xml'
+import { Route as KategoriaKategoriaRouteImport } from './routes/kategoria.$kategoria'
+import { Route as MiestoMiestoRouteImport } from './routes/miesto.$miesto'
 import { Route as NewsletterOdhlasitRouteImport } from './routes/newsletter.odhlasit'
 import { Route as NewsletterPotvrditRouteImport } from './routes/newsletter.potvrdit'
 import { Route as OSubdomenaRouteImport } from './routes/o.$subdomena'
@@ -52,6 +54,7 @@ import { Route as OrganizerWidgetRouteImport } from './routes/organizer.widget'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as PodujatiaSlugRouteImport } from './routes/podujatia.$slug'
 import { Route as SeriaSlugRouteImport } from './routes/seria.$slug'
+import { Route as VstupenkyIndexRouteImport } from './routes/vstupenky.index'
 import { Route as ZahranicieIndexRouteImport } from './routes/zahranicie.index'
 import { Route as ZahranicieIdRouteImport } from './routes/zahranicie.$id'
 import { Route as ZazitkyIndexRouteImport } from './routes/zazitky.index'
@@ -127,6 +130,8 @@ import { Route as OrganizerPosClosingRouteImport } from './routes/organizer.pos.
 import { Route as OrganizerPosDevicesRouteImport } from './routes/organizer.pos.devices'
 import { Route as OrganizerPosFiscalRouteImport } from './routes/organizer.pos.fiscal'
 import { Route as OrganizerPosSalesRouteImport } from './routes/organizer.pos.sales'
+import { Route as VstupenkyMestoIndexRouteImport } from './routes/vstupenky.$mesto.index'
+import { Route as VstupenkyMestoKategoriaRouteImport } from './routes/vstupenky.$mesto.$kategoria'
 import { Route as ApiPublicBrevoWebhookRouteImport } from './routes/api.public.brevo.webhook'
 import { Route as ApiPublicEventsByTokenRouteImport } from './routes/api.public.events.by-token'
 import { Route as ApiPublicMarketingKlikRouteImport } from './routes/api.public.marketing.klik'
@@ -286,6 +291,16 @@ const FeedPodujatiaDotxmlRoute = FeedPodujatiaDotxmlRouteImport.update({
   path: '/feed/podujatia.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KategoriaKategoriaRoute = KategoriaKategoriaRouteImport.update({
+  id: '/kategoria/$kategoria',
+  path: '/kategoria/$kategoria',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MiestoMiestoRoute = MiestoMiestoRouteImport.update({
+  id: '/miesto/$miesto',
+  path: '/miesto/$miesto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NewsletterOdhlasitRoute = NewsletterOdhlasitRouteImport.update({
   id: '/newsletter/odhlasit',
   path: '/newsletter/odhlasit',
@@ -359,6 +374,11 @@ const PodujatiaSlugRoute = PodujatiaSlugRouteImport.update({
 const SeriaSlugRoute = SeriaSlugRouteImport.update({
   id: '/seria/$slug',
   path: '/seria/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VstupenkyIndexRoute = VstupenkyIndexRouteImport.update({
+  id: '/vstupenky/',
+  path: '/vstupenky/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZahranicieIndexRoute = ZahranicieIndexRouteImport.update({
@@ -747,6 +767,16 @@ const OrganizerPosSalesRoute = OrganizerPosSalesRouteImport.update({
   path: '/pos/sales',
   getParentRoute: () => OrganizerRoute,
 } as any)
+const VstupenkyMestoIndexRoute = VstupenkyMestoIndexRouteImport.update({
+  id: '/vstupenky/$mesto/',
+  path: '/vstupenky/$mesto/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VstupenkyMestoKategoriaRoute = VstupenkyMestoKategoriaRouteImport.update({
+  id: '/vstupenky/$mesto/$kategoria',
+  path: '/vstupenky/$mesto/$kategoria',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicBrevoWebhookRoute = ApiPublicBrevoWebhookRouteImport.update({
   id: '/api/public/brevo/webhook',
   path: '/api/public/brevo/webhook',
@@ -872,6 +902,8 @@ export interface FileRoutesByFullPath {
   '/feed/podujatia.ics': typeof FeedPodujatiaDoticsRoute
   '/feed/podujatia.json': typeof FeedPodujatiaDotjsonRoute
   '/feed/podujatia.xml': typeof FeedPodujatiaDotxmlRoute
+  '/kategoria/$kategoria': typeof KategoriaKategoriaRoute
+  '/miesto/$miesto': typeof MiestoMiestoRoute
   '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
@@ -890,6 +922,7 @@ export interface FileRoutesByFullPath {
   '/zazitky/$mesto': typeof ZazitkyMestoRoute
   '/admin/': typeof AdminIndexRoute
   '/organizer/': typeof OrganizerIndexRoute
+  '/vstupenky/': typeof VstupenkyIndexRoute
   '/zahranicie/': typeof ZahranicieIndexRoute
   '/zazitky/': typeof ZazitkyIndexRoute
   '/admin/data/categories': typeof AdminDataCategoriesRouteWithChildren
@@ -959,10 +992,12 @@ export interface FileRoutesByFullPath {
   '/organizer/pos/devices': typeof OrganizerPosDevicesRoute
   '/organizer/pos/fiscal': typeof OrganizerPosFiscalRoute
   '/organizer/pos/sales': typeof OrganizerPosSalesRoute
+  '/vstupenky/$mesto/$kategoria': typeof VstupenkyMestoKategoriaRoute
   '/admin/manualy/': typeof AdminManualyIndexRoute
   '/organizer/events/': typeof OrganizerEventsIndexRoute
   '/organizer/marketing/': typeof OrganizerMarketingIndexRoute
   '/organizer/pos/': typeof OrganizerPosIndexRoute
+  '/vstupenky/$mesto/': typeof VstupenkyMestoIndexRoute
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
@@ -1007,6 +1042,8 @@ export interface FileRoutesByTo {
   '/feed/podujatia.ics': typeof FeedPodujatiaDoticsRoute
   '/feed/podujatia.json': typeof FeedPodujatiaDotjsonRoute
   '/feed/podujatia.xml': typeof FeedPodujatiaDotxmlRoute
+  '/kategoria/$kategoria': typeof KategoriaKategoriaRoute
+  '/miesto/$miesto': typeof MiestoMiestoRoute
   '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
@@ -1023,6 +1060,7 @@ export interface FileRoutesByTo {
   '/zazitky/$mesto': typeof ZazitkyMestoRoute
   '/admin': typeof AdminIndexRoute
   '/organizer': typeof OrganizerIndexRoute
+  '/vstupenky': typeof VstupenkyIndexRoute
   '/zahranicie': typeof ZahranicieIndexRoute
   '/zazitky': typeof ZazitkyIndexRoute
   '/admin/data/categories': typeof AdminDataCategoriesRouteWithChildren
@@ -1092,10 +1130,12 @@ export interface FileRoutesByTo {
   '/organizer/pos/devices': typeof OrganizerPosDevicesRoute
   '/organizer/pos/fiscal': typeof OrganizerPosFiscalRoute
   '/organizer/pos/sales': typeof OrganizerPosSalesRoute
+  '/vstupenky/$mesto/$kategoria': typeof VstupenkyMestoKategoriaRoute
   '/admin/manualy': typeof AdminManualyIndexRoute
   '/organizer/events': typeof OrganizerEventsIndexRoute
   '/organizer/marketing': typeof OrganizerMarketingIndexRoute
   '/organizer/pos': typeof OrganizerPosIndexRoute
+  '/vstupenky/$mesto': typeof VstupenkyMestoIndexRoute
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
@@ -1143,6 +1183,8 @@ export interface FileRoutesById {
   '/feed/podujatia.ics': typeof FeedPodujatiaDoticsRoute
   '/feed/podujatia.json': typeof FeedPodujatiaDotjsonRoute
   '/feed/podujatia.xml': typeof FeedPodujatiaDotxmlRoute
+  '/kategoria/$kategoria': typeof KategoriaKategoriaRoute
+  '/miesto/$miesto': typeof MiestoMiestoRoute
   '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
@@ -1161,6 +1203,7 @@ export interface FileRoutesById {
   '/zazitky/$mesto': typeof ZazitkyMestoRoute
   '/admin/': typeof AdminIndexRoute
   '/organizer/': typeof OrganizerIndexRoute
+  '/vstupenky/': typeof VstupenkyIndexRoute
   '/zahranicie/': typeof ZahranicieIndexRoute
   '/zazitky/': typeof ZazitkyIndexRoute
   '/admin/data/categories': typeof AdminDataCategoriesRouteWithChildren
@@ -1230,10 +1273,12 @@ export interface FileRoutesById {
   '/organizer/pos/devices': typeof OrganizerPosDevicesRoute
   '/organizer/pos/fiscal': typeof OrganizerPosFiscalRoute
   '/organizer/pos/sales': typeof OrganizerPosSalesRoute
+  '/vstupenky/$mesto/$kategoria': typeof VstupenkyMestoKategoriaRoute
   '/admin/manualy/': typeof AdminManualyIndexRoute
   '/organizer/events/': typeof OrganizerEventsIndexRoute
   '/organizer/marketing/': typeof OrganizerMarketingIndexRoute
   '/organizer/pos/': typeof OrganizerPosIndexRoute
+  '/vstupenky/$mesto/': typeof VstupenkyMestoIndexRoute
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
@@ -1282,6 +1327,8 @@ export interface FileRouteTypes {
     | '/feed/podujatia.ics'
     | '/feed/podujatia.json'
     | '/feed/podujatia.xml'
+    | '/kategoria/$kategoria'
+    | '/miesto/$miesto'
     | '/newsletter/odhlasit'
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
@@ -1300,6 +1347,7 @@ export interface FileRouteTypes {
     | '/zazitky/$mesto'
     | '/admin/'
     | '/organizer/'
+    | '/vstupenky/'
     | '/zahranicie/'
     | '/zazitky/'
     | '/admin/data/categories'
@@ -1369,10 +1417,12 @@ export interface FileRouteTypes {
     | '/organizer/pos/devices'
     | '/organizer/pos/fiscal'
     | '/organizer/pos/sales'
+    | '/vstupenky/$mesto/$kategoria'
     | '/admin/manualy/'
     | '/organizer/events/'
     | '/organizer/marketing/'
     | '/organizer/pos/'
+    | '/vstupenky/$mesto/'
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/marketing/klik'
@@ -1417,6 +1467,8 @@ export interface FileRouteTypes {
     | '/feed/podujatia.ics'
     | '/feed/podujatia.json'
     | '/feed/podujatia.xml'
+    | '/kategoria/$kategoria'
+    | '/miesto/$miesto'
     | '/newsletter/odhlasit'
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
@@ -1433,6 +1485,7 @@ export interface FileRouteTypes {
     | '/zazitky/$mesto'
     | '/admin'
     | '/organizer'
+    | '/vstupenky'
     | '/zahranicie'
     | '/zazitky'
     | '/admin/data/categories'
@@ -1502,10 +1555,12 @@ export interface FileRouteTypes {
     | '/organizer/pos/devices'
     | '/organizer/pos/fiscal'
     | '/organizer/pos/sales'
+    | '/vstupenky/$mesto/$kategoria'
     | '/admin/manualy'
     | '/organizer/events'
     | '/organizer/marketing'
     | '/organizer/pos'
+    | '/vstupenky/$mesto'
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/marketing/klik'
@@ -1552,6 +1607,8 @@ export interface FileRouteTypes {
     | '/feed/podujatia.ics'
     | '/feed/podujatia.json'
     | '/feed/podujatia.xml'
+    | '/kategoria/$kategoria'
+    | '/miesto/$miesto'
     | '/newsletter/odhlasit'
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
@@ -1570,6 +1627,7 @@ export interface FileRouteTypes {
     | '/zazitky/$mesto'
     | '/admin/'
     | '/organizer/'
+    | '/vstupenky/'
     | '/zahranicie/'
     | '/zazitky/'
     | '/admin/data/categories'
@@ -1639,10 +1697,12 @@ export interface FileRouteTypes {
     | '/organizer/pos/devices'
     | '/organizer/pos/fiscal'
     | '/organizer/pos/sales'
+    | '/vstupenky/$mesto/$kategoria'
     | '/admin/manualy/'
     | '/organizer/events/'
     | '/organizer/marketing/'
     | '/organizer/pos/'
+    | '/vstupenky/$mesto/'
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/marketing/klik'
@@ -1687,6 +1747,8 @@ export interface RootRouteChildren {
   FeedPodujatiaDoticsRoute: typeof FeedPodujatiaDoticsRoute
   FeedPodujatiaDotjsonRoute: typeof FeedPodujatiaDotjsonRoute
   FeedPodujatiaDotxmlRoute: typeof FeedPodujatiaDotxmlRoute
+  KategoriaKategoriaRoute: typeof KategoriaKategoriaRoute
+  MiestoMiestoRoute: typeof MiestoMiestoRoute
   NewsletterOdhlasitRoute: typeof NewsletterOdhlasitRoute
   NewsletterPotvrditRoute: typeof NewsletterPotvrditRoute
   OSubdomenaRoute: typeof OSubdomenaRoute
@@ -1695,6 +1757,7 @@ export interface RootRouteChildren {
   SeriaSlugRoute: typeof SeriaSlugRoute
   ZahranicieIdRoute: typeof ZahranicieIdRoute
   ZazitkyMestoRoute: typeof ZazitkyMestoRoute
+  VstupenkyIndexRoute: typeof VstupenkyIndexRoute
   ZahranicieIndexRoute: typeof ZahranicieIndexRoute
   ZazitkyIndexRoute: typeof ZazitkyIndexRoute
   ApiSkenerBalikRoute: typeof ApiSkenerBalikRoute
@@ -1706,6 +1769,8 @@ export interface RootRouteChildren {
   CheckoutSuccessOrderIdRoute: typeof CheckoutSuccessOrderIdRoute
   CheckoutTransferOrderIdRoute: typeof CheckoutTransferOrderIdRoute
   GoProviderIdRoute: typeof GoProviderIdRoute
+  VstupenkyMestoKategoriaRoute: typeof VstupenkyMestoKategoriaRoute
+  VstupenkyMestoIndexRoute: typeof VstupenkyMestoIndexRoute
   ApiPublicBrevoWebhookRoute: typeof ApiPublicBrevoWebhookRoute
   ApiPublicEventsByTokenRoute: typeof ApiPublicEventsByTokenRoute
   ApiPublicMarketingKlikRoute: typeof ApiPublicMarketingKlikRoute
@@ -1922,6 +1987,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeedPodujatiaDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kategoria/$kategoria': {
+      id: '/kategoria/$kategoria'
+      path: '/kategoria/$kategoria'
+      fullPath: '/kategoria/$kategoria'
+      preLoaderRoute: typeof KategoriaKategoriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/miesto/$miesto': {
+      id: '/miesto/$miesto'
+      path: '/miesto/$miesto'
+      fullPath: '/miesto/$miesto'
+      preLoaderRoute: typeof MiestoMiestoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/newsletter/odhlasit': {
       id: '/newsletter/odhlasit'
       path: '/newsletter/odhlasit'
@@ -2025,6 +2104,13 @@ declare module '@tanstack/react-router' {
       path: '/seria/$slug'
       fullPath: '/seria/$slug'
       preLoaderRoute: typeof SeriaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vstupenky/': {
+      id: '/vstupenky/'
+      path: '/vstupenky'
+      fullPath: '/vstupenky/'
+      preLoaderRoute: typeof VstupenkyIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zahranicie/': {
@@ -2552,6 +2638,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerPosSalesRouteImport
       parentRoute: typeof OrganizerRoute
     }
+    '/vstupenky/$mesto/': {
+      id: '/vstupenky/$mesto/'
+      path: '/vstupenky/$mesto'
+      fullPath: '/vstupenky/$mesto/'
+      preLoaderRoute: typeof VstupenkyMestoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vstupenky/$mesto/$kategoria': {
+      id: '/vstupenky/$mesto/$kategoria'
+      path: '/vstupenky/$mesto/$kategoria'
+      fullPath: '/vstupenky/$mesto/$kategoria'
+      preLoaderRoute: typeof VstupenkyMestoKategoriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/brevo/webhook': {
       id: '/api/public/brevo/webhook'
       path: '/api/public/brevo/webhook'
@@ -2907,6 +3007,8 @@ const rootRouteChildren: RootRouteChildren = {
   FeedPodujatiaDoticsRoute: FeedPodujatiaDoticsRoute,
   FeedPodujatiaDotjsonRoute: FeedPodujatiaDotjsonRoute,
   FeedPodujatiaDotxmlRoute: FeedPodujatiaDotxmlRoute,
+  KategoriaKategoriaRoute: KategoriaKategoriaRoute,
+  MiestoMiestoRoute: MiestoMiestoRoute,
   NewsletterOdhlasitRoute: NewsletterOdhlasitRoute,
   NewsletterPotvrditRoute: NewsletterPotvrditRoute,
   OSubdomenaRoute: OSubdomenaRoute,
@@ -2915,6 +3017,7 @@ const rootRouteChildren: RootRouteChildren = {
   SeriaSlugRoute: SeriaSlugRoute,
   ZahranicieIdRoute: ZahranicieIdRoute,
   ZazitkyMestoRoute: ZazitkyMestoRoute,
+  VstupenkyIndexRoute: VstupenkyIndexRoute,
   ZahranicieIndexRoute: ZahranicieIndexRoute,
   ZazitkyIndexRoute: ZazitkyIndexRoute,
   ApiSkenerBalikRoute: ApiSkenerBalikRoute,
@@ -2926,6 +3029,8 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutSuccessOrderIdRoute: CheckoutSuccessOrderIdRoute,
   CheckoutTransferOrderIdRoute: CheckoutTransferOrderIdRoute,
   GoProviderIdRoute: GoProviderIdRoute,
+  VstupenkyMestoKategoriaRoute: VstupenkyMestoKategoriaRoute,
+  VstupenkyMestoIndexRoute: VstupenkyMestoIndexRoute,
   ApiPublicBrevoWebhookRoute: ApiPublicBrevoWebhookRoute,
   ApiPublicEventsByTokenRoute: ApiPublicEventsByTokenRoute,
   ApiPublicMarketingKlikRoute: ApiPublicMarketingKlikRoute,

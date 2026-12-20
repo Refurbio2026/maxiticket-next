@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { verejnaAdresa } from "@/lib/site-url.server";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
@@ -20,7 +21,10 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/artists")({
-  head: () => ({
+  loader: async () => ({ origin: await verejnaAdresa().catch(() => "") }),
+  head: ({ loaderData }) => ({
+    // Filtre (?city=, ?category=) sú tá istá stránka — kanonická je bez nich.
+    links: [{ rel: "canonical", href: `${loaderData?.origin ?? ""}/artists` }],
     meta: [
       { title: "Umelci · eticketo.eu" },
       {

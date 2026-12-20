@@ -27,6 +27,8 @@ export type PublicOrganizer = {
 
 export type PublicOrganizerEvent = {
   id: string;
+  /** Textová adresa (`/podujatia/<slug>`) — bez nej odkazy viedli na presmerovanie z /events/<uuid>. */
+  slug: string | null;
   title: string;
   category: string;
   event_date: string;
@@ -64,7 +66,9 @@ async function nacitaj(subdomena: string): Promise<PublicOrganizerPage | null> {
       .order("sort_order", { ascending: true }),
     supabaseAdmin
       .from("events")
-      .select("id, title, category, event_date, event_time, venue, city, image_url, base_price")
+      .select(
+        "id, slug, title, category, event_date, event_time, venue, city, image_url, base_price",
+      )
       .eq("organizer_id", org.id)
       .eq("status", "published")
       .gte("event_date", dnes)

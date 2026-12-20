@@ -1,4 +1,5 @@
 import { Plagat } from "@/components/events/Plagat";
+import { verejnaAdresa } from "@/lib/site-url.server";
 import { createFileRoute, Link, Outlet, useRouterState, useSearch } from "@tanstack/react-router";
 import { den, popisTerminov, rozsah, vRozsahu } from "@/lib/terminy-popis";
 import { pocetMiest, popisMiest, zoskupPodujatia } from "@/lib/serie";
@@ -26,7 +27,9 @@ import { Calendar, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 
 export const Route = createFileRoute("/events")({
-  head: () => ({
+  head: ({ loaderData }) => ({
+    // Filtre (?city=, ?category=) sú tá istá stránka — kanonická je bez nich.
+    links: [{ rel: "canonical", href: `${loaderData?.origin ?? ""}/events` }],
     meta: [
       { title: "Podujatia · eticketo.eu" },
       {
@@ -36,7 +39,13 @@ export const Route = createFileRoute("/events")({
     ],
   }),
   // Prvé podujatia už v HTML zo servera; plný zoznam dotiahne prehliadač.
-  loader: async () => ({ pociatocne: await prvePodujatia() }),
+  loader: async () => {
+    const [pociatocne, origin] = await Promise.all([
+      prvePodujatia(),
+      verejnaAdresa().catch(() => ""),
+    ]);
+    return { pociatocne, origin };
+  },
   component: EventsPage,
 });
 

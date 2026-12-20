@@ -20,30 +20,79 @@ import { cn } from "@/lib/utils";
 import { getPublicOrganizer } from "@/lib/organizers-public.functions";
 import { LINK_PLATFORMS } from "@/lib/organizer-profile";
 import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
+import { verejnaAdresa } from "@/lib/site-url.server";
 
 export const Route = createFileRoute("/o/$subdomena")({
   // Profil ťahá loader, nie dopyt v prehliadači: neexistujúci alebo neschválený
   // organizátor tak vracia skutočnú **404** namiesto 200 so správou, a jeho
   // podujatia sú v HTML, takže ich vyhľadávač vidí.
   loader: async ({ params }) => {
-    const data = await getPublicOrganizer({ data: { subdomena: params.subdomena } });
+    const [data, origin] = await Promise.all([
+      getPublicOrganizer({ data: { subdomena: params.subdomena } }),
+      verejnaAdresa().catch(() => ""),
+    ]);
     // Neschválený ani skrytý organizátor tu neexistuje — rozhoduje pohľad
     // `public_organizers`, nie táto stránka.
     if (!data) throw notFound();
-    return data;
+    return { ...data, origin };
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: loaderData?.organizer
-          ? `${loaderData.organizer.display_name} · eticketo.eu`
-          : "Organizátor · eticketo.eu",
-      },
-      ...(loaderData?.organizer?.bio
-        ? [{ name: "description", content: loaderData.organizer.bio.slice(0, 300) }]
-        : []),
-    ],
-  }),
+  head: ({ loaderData }) => {
+    if (!loaderData?.organizer) return { meta: [{ title: "Organizátor · eticketo.eu" }] };
+    const o = loaderData.organizer;
+    const n = loaderData.upcoming.length;
+    const cesta = `/o/${o.subdomain}`;
+    const url = `${loaderData.origin}${cesta}`;
+    const titulok = `${o.display_name} – program a vstupenky | eticketo.eu`;
+    // Bio je voliteľné; bez neho mala stránka popis z koreňa webu, rovnaký
+    // ako všetky ostatné. Teraz vždy vlastný.
+    const zaklad = o.bio?.trim()
+      ? o.bio.trim()
+      : `${o.display_name}${o.city ? ` (${o.city})` : ""}: ${
+          n === 0
+            ? "momentálne bez podujatí v predaji"
+            : n === 1
+              ? "1 podujatie v predaji"
+              : n < 5
+                ? `${n} podujatia v predaji`
+                : `${n} podujatí v predaji`
+        }. Program a vstupenky online na eticketo.eu.`;
+    const popis = zaklad.length > 160 ? `${zaklad.slice(0, 157).trimEnd()}…` : zaklad;
+    return {
+      meta: [
+        { title: titulok },
+        { name: "description", content: popis },
+        { property: "og:title", content: titulok.replace(" | eticketo.eu", "") },
+        { property: "og:description", content: popis },
+        { property: "og:url", content: url },
+        ...(o.logo_url || o.cover_url
+          ? [{ property: "og:image", content: (o.cover_url || o.logo_url) as string }]
+          : []),
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: o.display_name,
+            url,
+            ...(o.logo_url ? { logo: o.logo_url } : {}),
+            ...(o.website ? { sameAs: [o.website] } : {}),
+            ...(o.city
+              ? {
+                  address: {
+                    "@type": "PostalAddress",
+                    addressLocality: o.city,
+                    addressCountry: "SK",
+                  },
+                }
+              : {}),
+          }),
+        },
+      ],
+    };
+  },
   component: Page,
 });
 
