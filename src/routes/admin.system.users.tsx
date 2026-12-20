@@ -33,6 +33,7 @@ import {
   type AppRole,
 } from "@/lib/users.functions";
 import { useAuth } from "@/hooks/use-auth";
+import { DetailUctu } from "@/components/admin/DetailUctu";
 import {
   HromadnaLista,
   useVyber,
@@ -76,6 +77,7 @@ function Page() {
   const [role, setRole] = useState<"all" | AppRole>("all");
   /** Filter 2FA nad načítanými účtami (server ho nepozná). */
   const [mfa, setMfa] = useState<"all" | "on" | "off" | "admin_off">("all");
+  const [detail, setDetail] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({
     email: "",
@@ -249,8 +251,19 @@ function Page() {
                     <VyberRiadok vyber={vyber} id={u.id} />
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-medium">{u.full_name || "—"}</div>
-                    <div className="text-xs text-muted-foreground">{u.email}</div>
+                    <button
+                      type="button"
+                      className="text-left hover:underline"
+                      onClick={() => setDetail(u.id)}
+                    >
+                      <div className="font-medium">{u.full_name || "—"}</div>
+                      <div className="text-xs text-muted-foreground">{u.email}</div>
+                    </button>
+                    {u.blokovany && (
+                      <Badge variant="destructive" className="mt-1 text-[10px]">
+                        zablokovaný
+                      </Badge>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1.5">
@@ -335,6 +348,8 @@ function Page() {
           </table>
         </div>
       </Card>
+
+      <DetailUctu userId={detail} jaSom={user?.id} onClose={() => setDetail(null)} />
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent>

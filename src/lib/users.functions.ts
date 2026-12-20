@@ -21,7 +21,13 @@ export type AdminUserRow = {
   events_count: number;
   /** Má zapnuté dvojfázové overenie (overený TOTP faktor). */
   mfa: boolean;
+  /** Účet je zablokovaný (Supabase `banned_until` v budúcnosti). */
+  blokovany: boolean;
 };
+
+function jeBlokovany(bannedUntil: string | null | undefined): boolean {
+  return !!bannedUntil && Date.parse(bannedUntil) > Date.now();
+}
 
 async function assertAdmin(userId: string) {
   const { data, error } = await supabaseAdmin
@@ -88,6 +94,7 @@ export const listUsers = createServerFn({ method: "POST" })
         last_sign_in_at: u.last_sign_in_at ?? null,
         events_count: eventCounts.get(u.id) || 0,
         mfa: (u.factors ?? []).some((f) => f.status === "verified"),
+        blokovany: jeBlokovany((u as { banned_until?: string | null }).banned_until),
       }))
       .filter((u) => (data.role === "all" ? true : u.roles.includes(data.role as AppRole)))
       .filter((u) =>
@@ -207,4 +214,173 @@ export const zrusDvojfazove = createServerFn({ method: "POST" })
       zrusenych++;
     }
     return { zrusenych };
+  });
+
+// --- Detail účtu, heslo a blokovanie ---------------------------------------
+
+export type DetailPouzivatela = {
+  id: string;
+  email: string;
+  telefon: string | null;
+  meno: string | null;
+  roly: AppRole[];
+  zalozeny: string | null;
+  poslednePrihlasenie: string | null;
+  emailPotvrdeny: string | null;
+  blokovanyDo: string | null;
+  mfa: boolean;
+  profil: {
+    firma: string | null;
+    ico: string | null;
+    dic: string | null;
+    mesto: string | null;
+    web: string | null;
+    subdomena: string | null;
+    stavOrganizatora: string | null;
+    provizia: number | null;
+    iban: string | null;
+  } | null;
+  podujatia: number;
+  objednavky: { pocet: number; zaplatene: number; suma: number };
+};
+
+/** Detail účtu pre admina — auth údaje, profil, roly a súhrn nákupov. */
+export const detailPouzivatela = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ user_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }): Promise<DetailPouzivatela> => {
+    await assertAdmin(context.userId);
+    const { data: a, error } = await supabaseAdmin.auth.admin.getUserById(data.user_id);
+    if (error || !a?.user) throw new Error(error?.message || "Účet neexistuje");
+    const u = a.user as typeof a.user & { banned_until?: string | null };
+
+    const [
+      { data: p },
+      { data: roly },
+      { count: podujatia },
+      { data: objUcet },
+      { data: objMail },
+    ] = await Promise.all([
+      supabaseAdmin
+        .from("profiles")
+        .select(
+          "full_name, phone, company_name, ico, dic, city, website, subdomain, organizer_status, commission_rate, payout_iban",
+        )
+        .eq("id", data.user_id)
+        .maybeSingle(),
+      supabaseAdmin.from("user_roles").select("role").eq("user_id", data.user_id),
+      supabaseAdmin
+        .from("events")
+        .select("id", { count: "exact", head: true })
+        .eq("organizer_id", data.user_id),
+      // Nákupy podľa účtu aj e-mailu — objednávky bez prihlásenia majú len e-mail.
+      // Dva dotazy (nie `.or()` s e-mailom v reťazci filtra) a zlúčenie podľa id.
+      supabaseAdmin
+        .from("orders")
+        .select("id, status, total_amount, refunded_amount")
+        .eq("user_id", data.user_id)
+        .limit(1000),
+      u.email
+        ? supabaseAdmin
+            .from("orders")
+            .select("id, status, total_amount, refunded_amount")
+            .eq("customer_email", u.email)
+            .limit(1000)
+        : Promise.resolve({
+            data: [] as Array<{
+              id: string;
+              status: string;
+              total_amount: number;
+              refunded_amount: number | null;
+            }>,
+          }),
+    ]);
+
+    const obj = [
+      ...new Map([...(objUcet ?? []), ...(objMail ?? [])].map((o) => [o.id, o])).values(),
+    ];
+    const zaplatene = obj.filter((o) => o.status === "paid");
+    const iban = p?.payout_iban
+      ? `••••${String(p.payout_iban).replace(/\s/g, "").slice(-4)}`
+      : null;
+    return {
+      id: u.id,
+      email: u.email || "",
+      telefon: p?.phone || u.phone || null,
+      meno: p?.full_name ?? null,
+      roly: APP_ROLES.filter((r) => (roly ?? []).some((x) => x.role === r)).reverse(),
+      zalozeny: u.created_at ?? null,
+      poslednePrihlasenie: u.last_sign_in_at ?? null,
+      emailPotvrdeny: u.email_confirmed_at ?? null,
+      blokovanyDo: jeBlokovany(u.banned_until) ? (u.banned_until ?? null) : null,
+      mfa: (u.factors ?? []).some((f) => f.status === "verified"),
+      profil: p
+        ? {
+            firma: p.company_name ?? null,
+            ico: p.ico ?? null,
+            dic: p.dic ?? null,
+            mesto: p.city ?? null,
+            web: p.website ?? null,
+            subdomena: p.subdomain ?? null,
+            stavOrganizatora: p.organizer_status ?? null,
+            provizia: p.commission_rate != null ? Number(p.commission_rate) : null,
+            iban,
+          }
+        : null,
+      podujatia: podujatia ?? 0,
+      objednavky: {
+        pocet: obj.length,
+        zaplatene: zaplatene.length,
+        suma:
+          Math.round(
+            zaplatene.reduce(
+              (s, o) => s + Number(o.total_amount || 0) - Number(o.refunded_amount || 0),
+              0,
+            ) * 100,
+          ) / 100,
+      },
+    };
+  });
+
+/**
+ * Nastaví účtu nové heslo. Admin ho zadá sám a odovzdá človeku — e-mail sa
+ * neposiela. Vlastné heslo sa mení v účte, nie tu.
+ */
+export const nastavHesloPouzivatela = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({ user_id: z.string().uuid(), heslo: z.string().min(8).max(200) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId);
+    if (data.user_id === context.userId) {
+      throw new Error("Vlastné heslo si zmeň v Môj účet, nie tu.");
+    }
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
+      password: data.heslo,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/**
+ * Zablokuje alebo odblokuje účet (Supabase ban). Zablokovaný sa neprihlási
+ * a neobnoví si prihlásenie; už vydané prihlásenie dobehne najneskôr do hodiny.
+ * Objednávky, vstupenky ani podujatia sa nemenia.
+ */
+export const blokujPouzivatela = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({ user_id: z.string().uuid(), blokovat: z.boolean() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId);
+    if (data.user_id === context.userId) {
+      throw new Error("Vlastný účet zablokovať nemôžeš.");
+    }
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
+      ban_duration: data.blokovat ? "876000h" : "none",
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
