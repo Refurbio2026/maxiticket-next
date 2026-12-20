@@ -27,7 +27,7 @@ bun run format       # prettier --write .
 npx tsc --noEmit     # typecheck (nie je npm skript)
 
 # BUILD VŽDY TAKTO — bez presetu aj bez haldy to zhodí beh na tomto serveri:
-NODE_OPTIONS=--max-old-space-size=3072 NITRO_PRESET=node-server bun run build
+NODE_OPTIONS=--max-old-space-size=4096 NITRO_PRESET=node-server bun run build
 npx pm2 restart maxiticket --update-env
 ```
 
@@ -39,7 +39,7 @@ Po builde skontroluj `grep preset .output/nitro.json`.
 **Halda:** stroj má **7,9 GB RAM** (overené 8. 10. 2026; staršia verzia tohto textu
 tvrdila 3,9 GB, čo už neplatí) a build s presetom zbehne za ~21 s. `--max-old-space-size`
 nechávaj v príkaze — na menšej mašine bez neho build padal na `JavaScript heap out of
-memory` a nie je dôvod to skúšať znova.
+memory` a nie je dôvod to skúšať znova. Od 20. 12. 2026 (three.js pre 3D pohľad na sálu) padal na haldu aj s 3072 MB, preto je v príkaze 4096.
 
 **Build v kópii (`git archive`) potrebuje aj `.env` aplikácie** — `cp /opt/maxiticket/app/.env <kópia>/`.
 Nie je v gite a nesie `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`, ktoré Vite vkladá

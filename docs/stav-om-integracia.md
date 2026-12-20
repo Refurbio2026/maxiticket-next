@@ -86,7 +86,7 @@ eticketa, nie podmienka viditeľnosti.
 - **`types.ts` sa dopĺňa ručne** — generátor Supabase CLI cez pooler na tomto
   serveri nebeží. `routeTree.gen.ts` generuje dev server (nie build, ten najprv
   zmaže `.output` a web by bol dole).
-- **Build vždy** `NODE_OPTIONS=--max-old-space-size=3072 NITRO_PRESET=node-server bun run build`
+- **Build vždy** `NODE_OPTIONS=--max-old-space-size=4096 NITRO_PRESET=node-server bun run build`
   a po ňom skontrolovať preset. Počas buildu sa oplatí pauznúť cron — sync
   a build si na 3,9 GB stroji konkurujú o pamäť.
 

@@ -110,6 +110,8 @@ import { Route as AdminSystemHealthRouteImport } from './routes/admin.system.hea
 import { Route as AdminSystemPaymentsRouteImport } from './routes/admin.system.payments'
 import { Route as AdminSystemUsersRouteImport } from './routes/admin.system.users'
 import { Route as AdminSystemWalletRouteImport } from './routes/admin.system.wallet'
+import { Route as ApiAppPodujatiaRouteImport } from './routes/api.app.podujatia'
+import { Route as ApiAppVstupenkyRouteImport } from './routes/api.app.vstupenky'
 import { Route as ApiSkenerBalikRouteImport } from './routes/api.skener.balik'
 import { Route as ApiSkenerPodujatiaRouteImport } from './routes/api.skener.podujatia'
 import { Route as ApiSkenerSkenRouteImport } from './routes/api.skener.sken'
@@ -666,6 +668,16 @@ const AdminSystemWalletRoute = AdminSystemWalletRouteImport.update({
   path: '/system/wallet',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiAppPodujatiaRoute = ApiAppPodujatiaRouteImport.update({
+  id: '/api/app/podujatia',
+  path: '/api/app/podujatia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAppVstupenkyRoute = ApiAppVstupenkyRouteImport.update({
+  id: '/api/app/vstupenky',
+  path: '/api/app/vstupenky',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSkenerBalikRoute = ApiSkenerBalikRouteImport.update({
   id: '/api/skener/balik',
   path: '/api/skener/balik',
@@ -975,6 +987,8 @@ export interface FileRoutesByFullPath {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
+  '/api/app/podujatia': typeof ApiAppPodujatiaRoute
+  '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
   '/api/skener/sken': typeof ApiSkenerSkenRoute
@@ -1113,6 +1127,8 @@ export interface FileRoutesByTo {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
+  '/api/app/podujatia': typeof ApiAppPodujatiaRoute
+  '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
   '/api/skener/sken': typeof ApiSkenerSkenRoute
@@ -1256,6 +1272,8 @@ export interface FileRoutesById {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
+  '/api/app/podujatia': typeof ApiAppPodujatiaRoute
+  '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
   '/api/skener/sken': typeof ApiSkenerSkenRoute
@@ -1400,6 +1418,8 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
+    | '/api/app/podujatia'
+    | '/api/app/vstupenky'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
     | '/api/skener/sken'
@@ -1538,6 +1558,8 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
+    | '/api/app/podujatia'
+    | '/api/app/vstupenky'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
     | '/api/skener/sken'
@@ -1680,6 +1702,8 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
+    | '/api/app/podujatia'
+    | '/api/app/vstupenky'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
     | '/api/skener/sken'
@@ -1760,6 +1784,8 @@ export interface RootRouteChildren {
   VstupenkyIndexRoute: typeof VstupenkyIndexRoute
   ZahranicieIndexRoute: typeof ZahranicieIndexRoute
   ZazitkyIndexRoute: typeof ZazitkyIndexRoute
+  ApiAppPodujatiaRoute: typeof ApiAppPodujatiaRoute
+  ApiAppVstupenkyRoute: typeof ApiAppVstupenkyRoute
   ApiSkenerBalikRoute: typeof ApiSkenerBalikRoute
   ApiSkenerPodujatiaRoute: typeof ApiSkenerPodujatiaRoute
   ApiSkenerSkenRoute: typeof ApiSkenerSkenRoute
@@ -2498,6 +2524,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSystemWalletRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/app/podujatia': {
+      id: '/api/app/podujatia'
+      path: '/api/app/podujatia'
+      fullPath: '/api/app/podujatia'
+      preLoaderRoute: typeof ApiAppPodujatiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/app/vstupenky': {
+      id: '/api/app/vstupenky'
+      path: '/api/app/vstupenky'
+      fullPath: '/api/app/vstupenky'
+      preLoaderRoute: typeof ApiAppVstupenkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/skener/balik': {
       id: '/api/skener/balik'
       path: '/api/skener/balik'
@@ -3020,6 +3060,8 @@ const rootRouteChildren: RootRouteChildren = {
   VstupenkyIndexRoute: VstupenkyIndexRoute,
   ZahranicieIndexRoute: ZahranicieIndexRoute,
   ZazitkyIndexRoute: ZazitkyIndexRoute,
+  ApiAppPodujatiaRoute: ApiAppPodujatiaRoute,
+  ApiAppVstupenkyRoute: ApiAppVstupenkyRoute,
   ApiSkenerBalikRoute: ApiSkenerBalikRoute,
   ApiSkenerPodujatiaRoute: ApiSkenerPodujatiaRoute,
   ApiSkenerSkenRoute: ApiSkenerSkenRoute,

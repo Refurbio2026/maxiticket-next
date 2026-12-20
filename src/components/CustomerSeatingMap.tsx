@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Stage, Layer, Rect, Text as KText, Group } from "react-konva";
 import type Konva from "konva";
 import {
@@ -12,6 +21,10 @@ import {
 } from "@/lib/layout-types";
 import type { SeatInventoryRow } from "@/lib/ticketing-db";
 import { jePredajnaPlocha, popisyRadov, volneMiestoPlochy } from "@/lib/miesta-saly";
+import { seatLabel, seatPrice } from "@/lib/cena-sedadla";
+
+// three.js sa načíta až po kliknutí na „3D pohľad“ — stránka bez neho nečaká.
+const Sala3D = lazy(() => import("@/components/Sala3D"));
 
 export type CustomerSeat = {
   seat_id: string;
@@ -38,21 +51,6 @@ type Props = {
   popisVybranych?: string;
 };
 
-/** Rovnaké poradie rozhodovania ako na serveri: zóna → VIP → základná cena. */
-function seatPrice(
-  zone: string | undefined,
-  isVip: boolean,
-  basePrice: number,
-  vipPrice: number,
-  zonePrices?: Record<string, number>,
-): number {
-  if (zone) {
-    const zonal = zonePrices?.[zone.toLowerCase()];
-    if (zonal !== undefined) return zonal;
-  }
-  return isVip ? vipPrice : basePrice;
-}
-
 const COLORS = {
   available: "#22c55e",
   selected: "#3b82f6",
@@ -69,13 +67,6 @@ const COLORS = {
   tech: "#3f3f46",
   label: "#94a3b8",
 };
-
-function seatLabel(s: Shape): string {
-  if (s.row && s.seatNumber != null)
-    return `${s.label || "Sektor"} · Rad ${s.row} · ${s.seatNumber}`;
-  if (s.label) return s.label;
-  return "Sedadlo";
-}
 
 export function CustomerSeatingMap({
   layout,
@@ -94,18 +85,21 @@ export function CustomerSeatingMap({
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [panMode, setPanMode] = useState(false);
   const [spaceDown, setSpaceDown] = useState(false);
+  const [pohlad3d, setPohlad3d] = useState(false);
   const canPan = panMode || spaceDown;
   const stageCanDrag = customerSeatMapMode ? canPan : true;
 
+  // Znovu po návrate z 3D pohľadu — 2D plátno sa vtedy vytvára nanovo.
   useEffect(() => {
-    if (!containerRef.current) return;
+    const el = containerRef.current;
+    if (!el) return;
     const ro = new ResizeObserver(() => {
-      const r = containerRef.current!.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
       setSize({ w: Math.max(320, r.width), h: Math.max(360, r.height) });
     });
-    ro.observe(containerRef.current);
+    ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [pohlad3d]);
 
   const invMap = useMemo(() => {
     const m = new Map<string, SeatInventoryRow>();
@@ -233,6 +227,32 @@ export function CustomerSeatingMap({
     setPos(getBoundedPosition({ x: ptr.x - mp.x * ns, y: ptr.y - mp.y * ns }, ns));
   };
 
+  if (pohlad3d) {
+    return (
+      <div className="relative w-full h-[560px] rounded-xl overflow-hidden border border-border/40 bg-[#0a0a0f]">
+        <Suspense
+          fallback={
+            <div className="grid h-full place-items-center text-sm text-white/70">
+              Načítavam 3D sálu…
+            </div>
+          }
+        >
+          <Sala3D
+            layout={layout}
+            basePrice={basePrice}
+            vipPrice={vipPrice}
+            zonePrices={zonePrices}
+            inventory={inventory}
+            selected={selected}
+            onToggle={onToggle}
+            onZavriet={() => setPohlad3d(false)}
+            popisVybranych={popisVybranych}
+          />
+        </Suspense>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
@@ -258,6 +278,13 @@ export function CustomerSeatingMap({
           }`}
         >
           Presun mapy
+        </button>
+        <button
+          type="button"
+          onClick={() => setPohlad3d(true)}
+          className="h-8 rounded-md border border-orange-500 bg-orange-500 px-3 text-xs font-semibold text-white hover:bg-orange-600"
+        >
+          3D pohľad
         </button>
       </div>
       <Stage
