@@ -39,6 +39,8 @@ export type Merania = {
   gtm?: string | null;
   googleAds?: string | null;
   konverznaNavestie?: string | null;
+  /** Návestie konverzie „registrácia" (sign_up) — `google-ads.ts`. */
+  navestieRegistracia?: string | null;
   metaPixel?: string | null;
   tiktokPixel?: string | null;
 };
@@ -50,6 +52,7 @@ export function overMerania(m: Merania): Merania {
     gtm: overId("gtm", m.gtm),
     googleAds: overId("googleAds", m.googleAds),
     konverznaNavestie: overId("konverznaNavestie", m.konverznaNavestie),
+    navestieRegistracia: overId("konverznaNavestie", m.navestieRegistracia),
     metaPixel: overId("metaPixel", m.metaPixel),
     tiktokPixel: overId("tiktokPixel", m.tiktokPixel),
   };
@@ -79,8 +82,17 @@ export function googleZaklad(stav: Record<string, "granted" | "denied">): string
 }
 
 /** Zmena súhlasu bez obnovenia stránky. */
-export function googleAktualizacia(stav: Record<string, "granted" | "denied">): string {
-  return `gtag('consent','update',${JSON.stringify(stav)});`;
+export function googleAktualizacia(
+  stav: Record<string, "granted" | "denied">,
+  volba?: { analytics: boolean; marketing: boolean },
+): string {
+  // Súhlas ide cez `gtag` (objekt `arguments`) — obyčajné pole v dataLayer
+  // by Google nespracoval ako zmenu súhlasu. Udalosť `consent_update` je
+  // len pre GTM, aby vedel spustiť značky čakajúce na súhlas.
+  const udalost = volba
+    ? `dataLayer.push({event:'consent_update',analytics:${!!volba.analytics},marketing:${!!volba.marketing}});`
+    : "";
+  return `gtag('consent','update',${JSON.stringify(stav)});` + udalost;
 }
 
 /** Adresa gtag.js pre dané ID. Volá sa len s už overeným identifikátorom. */

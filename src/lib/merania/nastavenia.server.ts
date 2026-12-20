@@ -26,6 +26,7 @@ export function meraniaSurove(): Merania {
     ga4: hodnota(PROVIDER, "MERANIA_GA4") || null,
     googleAds: hodnota(PROVIDER, "MERANIA_GOOGLE_ADS") || null,
     konverznaNavestie: hodnota(PROVIDER, "MERANIA_ADS_NAVESTIE") || null,
+    navestieRegistracia: hodnota(PROVIDER, "MERANIA_ADS_NAVESTIE_REGISTRACIA") || null,
     metaPixel: hodnota(PROVIDER, "MERANIA_META_PIXEL") || null,
     tiktokPixel: hodnota(PROVIDER, "MERANIA_TIKTOK_PIXEL") || null,
   };
@@ -59,6 +60,7 @@ export function meraniaStav(): { pripravene: boolean; detail: string } {
     ga4: "GA4 ID",
     googleAds: "Google Ads ID",
     konverznaNavestie: "konverzné návestie",
+    navestieRegistracia: "návestie registrácie",
     metaPixel: "Meta Pixel ID",
     tiktokPixel: "TikTok Pixel ID",
   };
@@ -114,6 +116,11 @@ export function meraniaKonfiguracia(): PolozkaKonfiguracie[] {
       "MERANIA_ADS_NAVESTIE",
       "Google Ads — konverzné návestie",
       "Druhá časť konverzie (za lomkou). Bez nej sa nákup do Ads nezapíše.",
+    ),
+    pol(
+      "MERANIA_ADS_NAVESTIE_REGISTRACIA",
+      "Google Ads — návestie konverzie „registrácia“",
+      "Návestie samostatnej konverzie pre založenie účtu (sign_up). Prázdne = registrácia sa do Ads nehlási.",
     ),
     pol("MERANIA_META_PIXEL", "Meta Pixel — ID", "Len číslice, napríklad 123456789012345."),
     polozka(PROVIDER, {

@@ -17,6 +17,7 @@ export const verejneMerania = createServerFn({ method: "GET" }).handler(async ()
     ga4: m.ga4 ?? null,
     googleAds: m.googleAds ?? null,
     konverznaNavestie: m.konverznaNavestie ?? null,
+    navestieRegistracia: m.navestieRegistracia ?? null,
     metaPixel: m.metaPixel ?? null,
     tiktokPixel: m.tiktokPixel ?? null,
   };

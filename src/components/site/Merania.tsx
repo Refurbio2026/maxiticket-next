@@ -27,7 +27,12 @@ import {
   type Merania as MeraniaIds,
 } from "@/lib/merania/kody";
 import { googleConsent, smieSa, type Suhlas } from "@/lib/merania/suhlas";
-import { nacitajSuhlas, UDALOST_ZMENY, vlozSkript } from "@/lib/merania/prehliadac";
+import {
+  nacitajSuhlas,
+  nastavMeraniaPreTrack,
+  UDALOST_ZMENY,
+  vlozSkript,
+} from "@/lib/merania/prehliadac";
 
 export function Merania() {
   const nacitaj = useServerFn(verejneMerania);
@@ -53,7 +58,10 @@ export function Merania() {
 
   useEffect(() => {
     if (!data) return;
+    // Značky len na webe (http/https) — nie vo vloženom zobrazení appky.
+    if (!/^https?:$/.test(window.location.protocol)) return;
     const ids: MeraniaIds = data;
+    nastavMeraniaPreTrack(ids);
     if (!maCoMerat(ids)) return;
 
     const analytika = smieSa(suhlas, "analytika");
@@ -93,7 +101,7 @@ export function Merania() {
     // už vložený Google tag sa o tom dozvie bez obnovenia stránky.
     if (trebaGoogle && typeof window !== "undefined") {
       const el = document.createElement("script");
-      el.textContent = googleAktualizacia(stav);
+      el.textContent = googleAktualizacia(stav, { analytics: analytika, marketing });
       document.head.appendChild(el);
       el.remove();
     }

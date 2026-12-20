@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { track } from "@/lib/merania/prehliadac";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,8 @@ function RegisterPage() {
       return;
     }
     toast.success("Účet vytvorený");
+    // Konverzia až po úspešnom založení účtu, nie po kliknutí na tlačidlo.
+    track("sign_up", { method: "email", account_type: accountType });
     // Organizátora vedieme rovno do sprievodcu — rolu dostane až po schválení,
     // takže do `/organizer` by ho stráž pustiť nemohla.
     navigate({ to: accountType === "organizer" ? "/onboarding" : "/account" });

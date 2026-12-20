@@ -29,6 +29,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as WidgetDotjsRouteImport } from './routes/widget[.]js'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminGoogleAdsRouteImport } from './routes/admin.google-ads'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMarketingAutomationRouteImport } from './routes/admin.marketing-automation'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
@@ -250,6 +251,11 @@ const WidgetDotjsRoute = WidgetDotjsRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGoogleAdsRoute = AdminGoogleAdsRouteImport.update({
+  id: '/google-ads',
+  path: '/google-ads',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMarketingRoute = AdminMarketingRouteImport.update({
@@ -906,6 +912,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
   '/widget.js': typeof WidgetDotjsRoute
+  '/admin/google-ads': typeof AdminGoogleAdsRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
@@ -1048,6 +1055,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
   '/widget.js': typeof WidgetDotjsRoute
+  '/admin/google-ads': typeof AdminGoogleAdsRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
@@ -1191,6 +1199,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
   '/widget.js': typeof WidgetDotjsRoute
+  '/admin/google-ads': typeof AdminGoogleAdsRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
@@ -1337,6 +1346,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/support'
     | '/widget.js'
+    | '/admin/google-ads'
     | '/admin/marketing'
     | '/admin/marketing-automation'
     | '/checkout/$orderId'
@@ -1479,6 +1489,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/support'
     | '/widget.js'
+    | '/admin/google-ads'
     | '/admin/marketing'
     | '/admin/marketing-automation'
     | '/checkout/$orderId'
@@ -1621,6 +1632,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/support'
     | '/widget.js'
+    | '/admin/google-ads'
     | '/admin/marketing'
     | '/admin/marketing-automation'
     | '/checkout/$orderId'
@@ -1955,6 +1967,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/google-ads': {
+      id: '/admin/google-ads'
+      path: '/google-ads'
+      fullPath: '/admin/google-ads'
+      preLoaderRoute: typeof AdminGoogleAdsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/marketing': {
@@ -2827,6 +2846,7 @@ const AdminDataCategoriesRouteWithChildren =
   AdminDataCategoriesRoute._addFileChildren(AdminDataCategoriesRouteChildren)
 
 interface AdminRouteChildren {
+  AdminGoogleAdsRoute: typeof AdminGoogleAdsRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminMarketingAutomationRoute: typeof AdminMarketingAutomationRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -2884,6 +2904,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminGoogleAdsRoute: AdminGoogleAdsRoute,
   AdminMarketingRoute: AdminMarketingRoute,
   AdminMarketingAutomationRoute: AdminMarketingAutomationRoute,
   AdminIndexRoute: AdminIndexRoute,

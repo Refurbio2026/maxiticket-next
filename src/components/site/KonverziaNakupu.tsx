@@ -13,16 +13,26 @@ import { useServerFn } from "@tanstack/react-start";
 import { verejneMerania } from "@/lib/merania/merania.functions";
 import { kodNakupu, maCoMerat } from "@/lib/merania/kody";
 import { smieSa, type Suhlas } from "@/lib/merania/suhlas";
-import { nacitajSuhlas, UDALOST_ZMENY } from "@/lib/merania/prehliadac";
+import { nacitajSuhlas, track, UDALOST_ZMENY } from "@/lib/merania/prehliadac";
+import {
+  KLUC_NAHLASENYCH,
+  precitajNahlasene,
+  pridajNahlasene,
+  smieNahlasitNakup,
+} from "@/lib/merania/google-ads";
 
 export function KonverziaNakupu({
   objednavka,
   suma,
   mena,
+  zaplatene,
 }: {
+  /** Id objednávky — len keď server potvrdil stav `paid`. */
   objednavka: string | undefined;
   suma: number | undefined;
   mena?: string;
+  /** `orders.paid_at` zo servera; nákup sa hlási len do 2 h po zaplatení. */
+  zaplatene: string | undefined;
 }) {
   const nacitaj = useServerFn(verejneMerania);
   const { data } = useQuery({
@@ -49,15 +59,38 @@ export function KonverziaNakupu({
     // Nákup je marketingová konverzia; bez súhlasu s marketingom sa nehlási.
     if (!smieSa(nacitajSuhlas(), "marketing")) return;
 
-    const kod = kodNakupu(data, { objednavka, suma, mena });
-    if (!kod) return;
+    // Najviac raz na objednávku a len krátko po zaplatení — návrat na
+    // potvrdenie o týždeň neskôr nie je nový nákup.
+    let nahlasene: string[] = [];
+    try {
+      nahlasene = precitajNahlasene(window.localStorage.getItem(KLUC_NAHLASENYCH));
+    } catch {
+      /* zakázané úložisko — stačí ochrana počas tohto načítania */
+    }
+    if (!smieNahlasitNakup({ id: objednavka, stav: "paid", zaplatene }, nahlasene)) return;
 
-    const el = document.createElement("script");
-    el.textContent = kod;
-    document.head.appendChild(el);
-    el.remove();
+    // GA4, Meta a TikTok cez kód nákupu; Google Ads cez `track` (jedna cesta
+    // pre všetky konverzie Ads, transaction_id = číslo objednávky — to isté
+    // posiela aj server do Meta/TikTok, takže sa nákup nezaráta dvakrát).
+    const kod = kodNakupu({ ...data, konverznaNavestie: null }, { objednavka, suma, mena });
+    if (kod) {
+      const el = document.createElement("script");
+      el.textContent = kod;
+      document.head.appendChild(el);
+      el.remove();
+    }
+    track("purchase", { value: suma, currency: mena || "EUR", transaction_id: objednavka });
+
     poslane.current = objednavka;
-  }, [data, objednavka, suma, mena]);
+    try {
+      window.localStorage.setItem(
+        KLUC_NAHLASENYCH,
+        JSON.stringify(pridajNahlasene(nahlasene, objednavka)),
+      );
+    } catch {
+      /* viď vyššie */
+    }
+  }, [data, objednavka, suma, mena, zaplatene]);
 
   return null;
 }

@@ -194,6 +194,7 @@ function SuccessPage() {
         objednavka={order?.status === "paid" ? order.id : undefined}
         suma={order?.status === "paid" ? Number(order.total_amount) : undefined}
         mena="EUR"
+        zaplatene={order?.status === "paid" ? order.paid_at : undefined}
       />
       {/* Nákup aj pre meracie kódy organizátora — len zaplatená objednávka
           a len po súhlase s marketingom. */}

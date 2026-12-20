@@ -588,6 +588,7 @@ Server kód navyše potrebuje (inak hodí runtime error):
 | `RECONCILE_SECRET`                                                        | odomkne cron routu `/api/public/payments/reconcile` (bez neho 404)                 |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_WEBHOOK_SECRET` | Telegram skupina (`/api/public/telegram/webhook`); bez tajomstva je routa 404 |
 | `JIRA_URL` / `JIRA_PROJECT` / `JIRA_EMAIL` / `JIRA_API_TOKEN` | `scripts/jira.mjs` — zápis práce do Jiry (len skript, appka ich nepotrebuje) |
+| `GOOGLE_ADS_DEVELOPER_TOKEN` / `_CLIENT_ID` / `_CLIENT_SECRET` / `_REFRESH_TOKEN` / `_CUSTOMER_ID` (+ `_LOGIN_CUSTOMER_ID` pri MCC, `_API_VERSION`) | čítanie výsledkov kampaní na `/admin/google-ads`; bez nich stránka ukáže „nenastavené“ |
 
 ## Platobné brány
 
@@ -736,6 +737,15 @@ v pätke ako ikony.
 API z `dokoncZaplatenu`, **len pri `orders.marketing_consent`**. `event_id` = id objednávky,
 rovnaké ako `eventID` pixelu, takže platforma nákup nezaráta dvakrát. Osobné údaje len ako SHA-256.
 Chyby idú do `conversion_logs` a na Prehľad prevádzky. Pri pridaní merača zvýš `VERZIA_SUHLASU`.
+
+**Google Ads** (`merania/google-ads.ts`, `/admin/google-ads`) — eticketo.eu **nenačíta nič od Googlu
+pred súhlasom** (prísny režim, rozhodnutie 20. 12. 2026 — nie „advanced“ Consent Mode s pingami bez
+súhlasu). Konverzie ide cez `track(udalost, props)` z `merania/prehliadac.ts`: vždy `dataLayer.push`,
+pri `sign_up` (po úspešnej registrácii) a `purchase` aj `gtag('event','conversion')`. ID a návestia sú
+v admine (`MERANIA_GOOGLE_ADS`, `MERANIA_ADS_NAVESTIE`, `MERANIA_ADS_NAVESTIE_REGISTRACIA`), nie v kóde.
+Nákup sa hlási len pri stave `paid` zo servera, do 2 h od `paid_at`, raz na objednávku (zoznam
+v localStorage), `transaction_id` = id objednávky. Výsledky kampaní číta `google-ads-api.server.ts`
+(len `googleAds:search`, žiadne zmeny kampaní). CSP web neposiela; keby pribudla, pridaj domény Googlu.
 
 **Meracie kódy organizátora** (`pixel_settings`, `MeraniaOrganizatora.tsx`) — len na stránke jeho
 podujatia a na potvrdení nákupu, po súhlase; **bez GTM** (ľubovoľný skript na stránke s platbou).

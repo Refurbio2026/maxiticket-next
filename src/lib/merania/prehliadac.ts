@@ -2,7 +2,9 @@
 //
 // Oddelené od `suhlas.ts`, aby čistá logika zostala testovateľná bez
 // prehliadača. Tu je všetko, čo sa dotýka `window`.
-import { KLUC_SUHLASU, precitajSuhlas, zapisSuhlas, type Suhlas } from "./suhlas";
+import { KLUC_SUHLASU, precitajSuhlas, smieSa, zapisSuhlas, type Suhlas } from "./suhlas";
+import type { Merania as MeraniaIds } from "./kody";
+import { track as trackCisto, type Vlastnosti } from "./google-ads";
 
 /** Udalosť, na ktorú čaká vkladanie meracích kódov. */
 export const UDALOST_ZMENY = "eticketo:suhlas-zmeneny";
@@ -61,4 +63,30 @@ export function vlozSkript(
   if (opts.kod) el.textContent = opts.kod;
   document.head.appendChild(el);
   return true;
+}
+
+// --- Konverzie Google Ads (track) ------------------------------------------
+
+let meraniaPreTrack: MeraniaIds = {};
+
+/** Overené ID z `verejneMerania` — nastavuje ich komponent `Merania`. */
+export function nastavMeraniaPreTrack(m: MeraniaIds): void {
+  meraniaPreTrack = m;
+}
+
+/**
+ * Udalosť do dataLayer; pri `sign_up` a `purchase` aj konverzia Google Ads
+ * (len po súhlase s marketingom a len keď je gtag načítaný). Mimo http/https
+ * (napr. vložené v appke) nerobí nič.
+ */
+export function track(udalost: string, props: Vlastnosti = {}): string | null {
+  if (typeof window === "undefined") return null;
+  if (!/^https?:$/.test(window.location.protocol)) return null;
+  return trackCisto(
+    window as unknown as Parameters<typeof trackCisto>[0],
+    meraniaPreTrack,
+    udalost,
+    props,
+    smieSa(nacitajSuhlas(), "marketing"),
+  );
 }
