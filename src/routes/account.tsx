@@ -8,7 +8,18 @@ import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { User, Ticket, LogOut, Calendar, MapPin, Download, Mail, Store } from "lucide-react";
+import {
+  User,
+  Ticket,
+  LogOut,
+  Calendar,
+  MapPin,
+  Download,
+  Mail,
+  Store,
+  LayoutDashboard,
+  Building2,
+} from "lucide-react";
 import { getMyTickets } from "@/lib/account.functions";
 import { renderOrderTicketsPdf } from "@/lib/ticket-pdf.functions";
 import { znovaPoslatVstupenky } from "@/lib/ticket-resend.functions";
@@ -38,7 +49,7 @@ type Row = {
 
 function AccountPage() {
   const { t } = useI18n();
-  const { user, roles, loading, signOut } = useAuth();
+  const { user, roles, loading, signOut, isAdmin, isOrganizer } = useAuth();
   const navigate = useNavigate();
   const fetchMine = useServerFn(getMyTickets);
   const [rows, setRows] = useState<Row[]>([]);
@@ -97,15 +108,32 @@ function AccountPage() {
               ))}
             </div>
           </div>
-          <Button
-            variant="outline"
-            onClick={async () => {
-              await signOut();
-              navigate({ to: "/login", replace: true });
-            }}
-          >
-            <LogOut className="size-4 mr-2" /> {t("account.signOut")}
-          </Button>
+          <div className="flex flex-wrap justify-end gap-2">
+            {/* Späť do administrácie / portálu organizátora. */}
+            {isAdmin && (
+              <Button asChild>
+                <Link to="/admin">
+                  <LayoutDashboard className="size-4 mr-2" /> {t("nav2.admin")}
+                </Link>
+              </Button>
+            )}
+            {(isOrganizer || isAdmin) && (
+              <Button asChild variant={isAdmin ? "outline" : "default"}>
+                <Link to="/organizer">
+                  <Building2 className="size-4 mr-2" /> {t("nav2.organizer")}
+                </Link>
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              onClick={async () => {
+                await signOut();
+                navigate({ to: "/login", replace: true });
+              }}
+            >
+              <LogOut className="size-4 mr-2" /> {t("account.signOut")}
+            </Button>
+          </div>
         </div>
 
         {/* Organizátorský účet */}

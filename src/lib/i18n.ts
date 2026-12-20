@@ -220,6 +220,8 @@ const sk: Dict = {
   "nav2.buyTickets": "Kúpiť vstupenky",
   "nav2.buyShort": "Vstupenky",
   "nav2.myTickets": "Moje vstupenky",
+  "nav2.admin": "Administrácia",
+  "nav2.organizer": "Organizátorský portál",
   "orgPosDevices.evidenceNote":
     "Evidencia terminálov, tlačiarní a skenerov. Pokladňa sa k nim zatiaľ nepripája — platbu kartou prevedieš na samostatnom termináli.",
   "orgPosDevices.serial": "Sériové číslo",
@@ -633,6 +635,8 @@ const en: Dict = {
   "nav2.buyTickets": "Buy tickets",
   "nav2.buyShort": "Tickets",
   "nav2.myTickets": "My tickets",
+  "nav2.admin": "Administration",
+  "nav2.organizer": "Organizer portal",
   "orgPosDevices.evidenceNote":
     "Register of terminals, printers and scanners. The POS does not connect to them yet — card payments run on a separate terminal.",
   "orgPosDevices.serial": "Serial number",
@@ -1051,6 +1055,8 @@ const de: Dict = {
   "nav2.buyTickets": "Tickets kaufen",
   "nav2.buyShort": "Tickets",
   "nav2.myTickets": "Meine Tickets",
+  "nav2.admin": "Administration",
+  "nav2.organizer": "Veranstalterportal",
   "orgPosDevices.evidenceNote":
     "Verzeichnis von Terminals, Druckern und Scannern. Die Kasse verbindet sich noch nicht mit ihnen — Kartenzahlungen laufen über ein separates Terminal.",
   "orgPosDevices.serial": "Seriennummer",
@@ -1469,6 +1475,8 @@ const hu: Dict = {
   "nav2.buyTickets": "Jegyvásárlás",
   "nav2.buyShort": "Jegyek",
   "nav2.myTickets": "Jegyeim",
+  "nav2.admin": "Adminisztráció",
+  "nav2.organizer": "Szervezői portál",
   "orgPosDevices.evidenceNote":
     "Terminálok, nyomtatók és szkennerek nyilvántartása. A pénztár még nem csatlakozik hozzájuk — a kártyás fizetés külön terminálon történik.",
   "orgPosDevices.serial": "Sorozatszám",

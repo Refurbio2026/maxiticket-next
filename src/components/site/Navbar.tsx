@@ -8,7 +8,17 @@
 import { useMemo, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, LogOut, Menu, ScanLine, Ticket, User, X } from "lucide-react";
+import {
+  Building2,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ScanLine,
+  Ticket,
+  User,
+  X,
+} from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/hooks/use-i18n";
 import { useEvents } from "@/hooks/use-events";
@@ -48,7 +58,7 @@ const KRUH =
   "grid size-9 place-items-center rounded-full border border-foreground/10 text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground";
 
 export function Navbar() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isAdmin, isOrganizer } = useAuth();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [mobilMesta, setMobilMesta] = useState(false);
@@ -149,6 +159,21 @@ export function Navbar() {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-48 rounded-2xl p-2">
+                {/* Späť do administrácie / portálu — inak sa admin z webu nevie vrátiť. */}
+                {isAdmin && (
+                  <DropdownMenuItem asChild className="rounded-xl">
+                    <Link to="/admin">
+                      <LayoutDashboard className="size-4" /> {t("nav2.admin")}
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                {(isOrganizer || isAdmin) && (
+                  <DropdownMenuItem asChild className="rounded-xl">
+                    <Link to="/organizer">
+                      <Building2 className="size-4" /> {t("nav2.organizer")}
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild className="rounded-xl">
                   <Link to="/account">
                     <Ticket className="size-4" /> {t("nav2.myTickets")}
@@ -249,6 +274,16 @@ export function Navbar() {
 
             {user ? (
               <>
+                {isAdmin && (
+                  <MobilOdkaz to="/admin" onClick={zavri}>
+                    <LayoutDashboard className="size-4" /> {t("nav2.admin")}
+                  </MobilOdkaz>
+                )}
+                {(isOrganizer || isAdmin) && (
+                  <MobilOdkaz to="/organizer" onClick={zavri}>
+                    <Building2 className="size-4" /> {t("nav2.organizer")}
+                  </MobilOdkaz>
+                )}
                 <MobilOdkaz to="/account" onClick={zavri}>
                   <Ticket className="size-4" /> {t("nav2.myTickets")}
                 </MobilOdkaz>
@@ -361,6 +396,8 @@ function MobilOdkaz({
     | "/partners"
     | "/contact"
     | "/account"
+    | "/admin"
+    | "/organizer"
     | "/login"
     | "/scanner";
   search?: Record<string, string>;
