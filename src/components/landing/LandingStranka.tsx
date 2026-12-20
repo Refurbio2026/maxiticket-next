@@ -14,6 +14,7 @@ import { odznakKategorie } from "@/lib/kategorie";
 import { popisTerminov } from "@/lib/terminy-popis";
 import { nadpisLandingu, omrvinkyLandingu, uvodLandingu } from "@/lib/landing";
 import type { LandingData } from "@/lib/landing.functions";
+import { fotkaMesta } from "@/lib/fotky-miest";
 import type { EventRecord } from "@/lib/events.functions";
 
 function cenaOd(e: EventRecord): number {
@@ -25,11 +26,29 @@ function cenaOd(e: EventRecord): number {
 
 export function LandingStranka({ d }: { d: LandingData }) {
   const nadpis = nadpisLandingu(d.druh, d.popisky);
+  const foto = d.popisky.mesto ? fotkaMesta(d.popisky.mesto) : null;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main className="mx-auto max-w-7xl px-4 pt-32 pb-20">
         <Omrvinky polozky={omrvinkyLandingu(d.druh, d.filter, d.popisky)} />
+        {foto && (
+          <div className="relative mt-4 h-40 overflow-hidden rounded-2xl border border-border md:h-56">
+            <img
+              src={foto.src}
+              alt={d.popisky.mesto ?? ""}
+              width={800}
+              height={500}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+            {foto.kredit && (
+              <div className="absolute bottom-1 right-2 max-w-[95%] truncate text-[10px] text-white/70">
+                {foto.kredit}
+              </div>
+            )}
+          </div>
+        )}
         <h1 className="mt-4 font-display text-4xl font-bold tracking-tight md:text-5xl">
           {nadpis}
         </h1>

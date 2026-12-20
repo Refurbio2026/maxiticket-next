@@ -3,33 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getPublicStats } from "@/lib/public-stats.functions";
 import { Link } from "@tanstack/react-router";
-import bratislavaImg from "@/assets/city-bratislava.jpg";
-import kosiceImg from "@/assets/city-kosice.jpg";
-import zilinaImg from "@/assets/city-zilina.jpg";
-import bbImg from "@/assets/city-banska-bystrica.jpg";
-import nitraImg from "@/assets/city-nitra.jpg";
-import trnavaImg from "@/assets/city-trnava.jpg";
-import trencinImg from "@/assets/city-trencin.jpg";
-import presovImg from "@/assets/city-presov.jpg";
+import { fotkaMesta } from "@/lib/fotky-miest";
 
-/**
- * Fotky miest. Počty podujatí sa **nepíšu sem** — berú sa z databázy.
- * Predtým tu boli vymyslené (Bratislava 842 podujatí pri 28 v celej databáze)
- * a mesto sa zobrazovalo aj keď v ňom nič nebolo.
- *
- * Zoznam nie je filter: mesto, ktoré tu nie je, sa zobrazí s farebnou plochou
- * namiesto fotky. Keď pribudne fotka, stačí ju dopísať sem.
- */
-const OBRAZKY: Record<string, string> = {
-  Bratislava: bratislavaImg,
-  Košice: kosiceImg,
-  Žilina: zilinaImg,
-  "Banská Bystrica": bbImg,
-  Nitra: nitraImg,
-  Trnava: trnavaImg,
-  Trenčín: trencinImg,
-  Prešov: presovImg,
-};
+const foto = fotkaMesta;
 
 export function Cities() {
   const fetchStats = useServerFn(getPublicStats);
@@ -73,9 +49,9 @@ export function Cities() {
                 search={{ city: c.nazov } as never}
                 className="relative aspect-[5/4] rounded-2xl overflow-hidden border border-border block group"
               >
-                {OBRAZKY[c.nazov] ? (
+                {foto(c.nazov) ? (
                   <img
-                    src={OBRAZKY[c.nazov]}
+                    src={foto(c.nazov)!.src}
                     alt={`${c.nazov} — podujatia a koncerty`}
                     loading="lazy"
                     width={800}
@@ -92,11 +68,17 @@ export function Cities() {
                   </div>
                   <div>
                     <div className="font-display text-2xl font-bold drop-shadow-lg">{c.nazov}</div>
-                    <div className="mt-1 text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                      Pozrieť →
-                    </div>
+                    <div className="mt-1 text-xs text-primary">Pozrieť →</div>
                   </div>
                 </div>
+                {foto(c.nazov)?.kredit && (
+                  <div
+                    className="absolute bottom-1 right-2 max-w-[90%] truncate text-[9px] leading-tight text-white/55"
+                    title={foto(c.nazov)!.kredit!}
+                  >
+                    {foto(c.nazov)!.kredit}
+                  </div>
+                )}
               </Link>
             </motion.div>
           ))}
