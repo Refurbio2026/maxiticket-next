@@ -3,7 +3,19 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Ban, Eye, EyeOff, KeyRound, Loader2, ShieldCheck, Unlock, Wand2 } from "lucide-react";
+import {
+  Ban,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  ShieldCheck,
+  Trash2,
+  Unlock,
+  Wand2,
+} from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { SEKCIE } from "@/lib/admin-sekcie";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +29,8 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
   blokujPouzivatela,
+  nastavAdminSekcie,
+  zmazPouzivatela,
   detailPouzivatela,
   nastavHesloPouzivatela,
   type AppRole,
@@ -63,6 +77,10 @@ export function DetailUctu({
   const nacitaj = useServerFn(detailPouzivatela);
   const heslo = useServerFn(nastavHesloPouzivatela);
   const blokuj = useServerFn(blokujPouzivatela);
+  const ulozSekcie = useServerFn(nastavAdminSekcie);
+  const zmaz = useServerFn(zmazPouzivatela);
+  const [vybraneSekcie, setVybraneSekcie] = useState<string[] | null | undefined>(undefined);
+  const [potvrdenie, setPotvrdenie] = useState("");
   const q = useQuery({
     queryKey: ["admin-user-detail", userId],
     queryFn: () => nacitaj({ data: { user_id: userId! } }),
@@ -89,8 +107,31 @@ export function DetailUctu({
     onError: (e) => toast.error(errorMessage(e)),
   });
 
+  const sekcieMut = useMutation({
+    mutationFn: (sekcie: string[] | null) => ulozSekcie({ data: { user_id: userId!, sekcie } }),
+    onSuccess: () => {
+      toast.success("Oprávnenia uložené. Prejavia sa najneskôr o minútu.");
+      setVybraneSekcie(undefined);
+      qc.invalidateQueries({ queryKey: ["admin-user-detail", userId] });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const zmazanie = useMutation({
+    mutationFn: () => zmaz({ data: { user_id: userId!, potvrdenie } }),
+    onSuccess: () => {
+      toast.success("Účet zmazaný");
+      setPotvrdenie("");
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+      onClose();
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+
   const d = q.data;
   const ja = !!d && d.id === jaSom;
+  const jeAdminUcet = !!d && d.roly.includes("admin");
+  // Rozpracovaný výber, inak uložený stav (`null` = plný prístup).
+  const sekcieTeraz = vybraneSekcie === undefined ? (d?.sekcie ?? null) : vybraneSekcie;
 
   return (
     <Dialog
@@ -99,6 +140,8 @@ export function DetailUctu({
         if (!o) {
           setNoveHeslo("");
           setUkazat(false);
+          setVybraneSekcie(undefined);
+          setPotvrdenie("");
           onClose();
         }
       }}
@@ -282,6 +325,105 @@ export function DetailUctu({
                         <Ban className="size-4 mr-1" /> Zablokovať
                       </Button>
                     </div>
+                  )}
+                </section>
+
+                {jeAdminUcet && (
+                  <section className="space-y-3 border-t border-border/50 pt-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <Label className="flex items-center gap-2">
+                        <ShieldCheck className="size-4" /> Oprávnenia admina
+                      </Label>
+                      <label className="flex items-center gap-2 text-sm">
+                        <Checkbox
+                          checked={sekcieTeraz === null}
+                          onCheckedChange={(v) =>
+                            setVybraneSekcie(v ? null : SEKCIE.map((x) => x.kluc))
+                          }
+                        />
+                        Plný prístup
+                      </label>
+                    </div>
+                    {sekcieTeraz !== null && (
+                      <div className="grid gap-1.5 sm:grid-cols-2">
+                        {SEKCIE.map((x) => (
+                          <label key={x.kluc} className="flex items-start gap-2 text-sm">
+                            <Checkbox
+                              className="mt-0.5"
+                              checked={sekcieTeraz.includes(x.kluc)}
+                              onCheckedChange={(v) =>
+                                setVybraneSekcie(
+                                  v
+                                    ? [...sekcieTeraz, x.kluc]
+                                    : sekcieTeraz.filter((k) => k !== x.kluc),
+                                )
+                              }
+                            />
+                            {x.nazov}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-xs text-muted-foreground">
+                        Server odmietne akcie mimo vybraných sekcií, menu ich skryje. Manuály vidí
+                        každý.
+                      </p>
+                      <Button
+                        size="sm"
+                        disabled={vybraneSekcie === undefined || sekcieMut.isPending}
+                        onClick={() => sekcieMut.mutate(sekcieTeraz)}
+                      >
+                        {sekcieMut.isPending && <Loader2 className="size-4 mr-1 animate-spin" />}
+                        Uložiť oprávnenia
+                      </Button>
+                    </div>
+                  </section>
+                )}
+
+                <section className="space-y-2 border-t border-destructive/30 pt-4">
+                  <Label className="flex items-center gap-2 text-destructive">
+                    <Trash2 className="size-4" /> Zmazať účet
+                  </Label>
+                  {jeAdminUcet ? (
+                    <p className="text-muted-foreground">
+                      Účet má rolu admin — najprv mu ju odober, potom sa dá zmazať.
+                    </p>
+                  ) : d.brániZmazaniu.length ? (
+                    <p className="text-muted-foreground">
+                      Zmazať sa nedá, účet má organizátorské dáta ({d.brániZmazaniu.join(", ")}).
+                      Zmazanie by ich zničilo — použi Zablokovať.
+                    </p>
+                  ) : (
+                    <>
+                      <p className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                        <strong>Nevratné.</strong> Účet, profil a roly sa natrvalo zmažú a človek sa
+                        už neprihlási. Objednávky a vstupenky ostanú (viažu sa na e-mail). Na
+                        potvrdenie prepíš e-mail <strong>{d.email}</strong>.
+                      </p>
+                      <div className="flex gap-2">
+                        <Input
+                          value={potvrdenie}
+                          onChange={(e) => setPotvrdenie(e.target.value)}
+                          placeholder={d.email}
+                          autoComplete="off"
+                        />
+                        <Button
+                          variant="destructive"
+                          disabled={
+                            potvrdenie.trim().toLowerCase() !== d.email.toLowerCase() ||
+                            zmazanie.isPending
+                          }
+                          onClick={() => {
+                            if (confirm(`Naozaj natrvalo zmazať účet ${d.email}?`))
+                              zmazanie.mutate();
+                          }}
+                        >
+                          {zmazanie.isPending && <Loader2 className="size-4 mr-1 animate-spin" />}
+                          Zmazať natrvalo
+                        </Button>
+                      </div>
+                    </>
                   )}
                 </section>
               </>

@@ -1,4 +1,6 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useAdminSekcie } from "@/hooks/use-admin-sekcie";
+import { SEKCIE, sekciaCesty, smieDoSekcie } from "@/lib/admin-sekcie";
 import { useEffect } from "react";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
@@ -49,7 +51,9 @@ function AdminLayout() {
             <SidebarInset className="flex min-w-0 flex-1 flex-col">
               <AdminTopbar />
               <main className="flex-1 p-4 md:p-6 lg:p-8">
-                <Outlet />
+                <StrazSekcie>
+                  <Outlet />
+                </StrazSekcie>
               </main>
             </SidebarInset>
           </div>
@@ -57,5 +61,28 @@ function AdminLayout() {
         </SidebarProvider>
       </div>
     </DvojfazoveOverenie>
+  );
+}
+
+/** Stránka mimo sekcií obmedzeného admina — namiesto chýb zo servera jasná správa. */
+function StrazSekcie({ children }: { children: React.ReactNode }) {
+  const cesta = useRouterState({ select: (r) => r.location.pathname });
+  const { sekcie, nacitane } = useAdminSekcie();
+  if (!nacitane) return null;
+  const sekcia = sekciaCesty(cesta);
+  if (smieDoSekcie(sekcie, sekcia)) return <>{children}</>;
+  const povolene = SEKCIE.filter((s) => sekcie?.includes(s.kluc));
+  return (
+    <div className="mx-auto max-w-lg py-16 text-center space-y-3">
+      <h1 className="font-display text-2xl font-bold">Sem nemáš prístup</h1>
+      <p className="text-muted-foreground">
+        Tvoj admin účet má oprávnenie len na vybrané sekcie
+        {povolene.length ? `: ${povolene.map((s) => s.nazov).join(", ")}` : ""}. O ďalšie požiadaj
+        admina so sekciou Systém.
+      </p>
+      <Link to="/admin/manualy" className="text-primary hover:underline">
+        Manuály
+      </Link>
+    </div>
   );
 }

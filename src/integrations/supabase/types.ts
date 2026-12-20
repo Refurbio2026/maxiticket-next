@@ -8,6 +8,27 @@ export type Database = {
   };
   public: {
     Tables: {
+      admin_sekcie: {
+        Row: {
+          sekcie: string[]
+          upravene_at: string
+          upravil: string | null
+          user_id: string
+        }
+        Insert: {
+          sekcie?: string[]
+          upravene_at?: string
+          upravil?: string | null
+          user_id: string
+        }
+        Update: {
+          sekcie?: string[]
+          upravene_at?: string
+          upravil?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       affiliate_clicks: {
         Row: {
           click_id: string | null;

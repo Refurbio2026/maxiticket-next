@@ -1,4 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useAdminSekcie } from "@/hooks/use-admin-sekcie";
+import { sekciaCesty, smieDoSekcie } from "@/lib/admin-sekcie";
 import {
   LayoutDashboard,
   Wand2,
@@ -237,9 +239,13 @@ export function AdminSidebar() {
   const collapsed = state === "collapsed";
   const currentPath = useRouterState({ select: (r) => r.location.pathname });
 
-  // Nič sa neskrýva — skrytá položka sa ľahko zabudne. Stav je vidieť na bodke
-  // za názvom: plná = beží na databáze, dutá = ukladá len do prehliadača.
-  const visibleGroups = groups;
+  // Skrývajú sa len sekcie, na ktoré obmedzený admin nemá oprávnenie
+  // (admin-sekcie.ts). Stav je vidieť na bodke za názvom: plná = beží na
+  // databáze, dutá = ukladá len do prehliadača.
+  const { sekcie } = useAdminSekcie();
+  const visibleGroups = groups
+    .map((g) => ({ ...g, items: g.items.filter((i) => smieDoSekcie(sekcie, sekciaCesty(i.url))) }))
+    .filter((g) => g.items.length > 0);
   // Svieti len položka s najdlhšou zhodou — inak by /admin/marketing svietilo
   // aj na /admin/marketing-automation a zoznam manuálov aj na jednom manuáli.
   const aktivnaUrl =

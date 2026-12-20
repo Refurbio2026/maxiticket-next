@@ -6,7 +6,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  adminCache,
+  requireSupabaseAuth,
+  sekcieCache,
+} from "@/integrations/supabase/auth-middleware";
+import { jeSekcia, KLUCE_SEKCII } from "./admin-sekcie";
 
 export type AppRole = "user" | "organizer" | "admin";
 export const APP_ROLES: AppRole[] = ["user", "organizer", "admin"];
@@ -242,7 +247,38 @@ export type DetailPouzivatela = {
   } | null;
   podujatia: number;
   objednavky: { pocet: number; zaplatene: number; suma: number };
+  /** Sekcie admina; `null` = plný prístup (alebo nie je admin). */
+  sekcie: string[] | null;
+  /** Prečo sa účet nedá zmazať (organizátorské dáta); prázdne = dá sa. */
+  brániZmazaniu: string[];
 };
+
+/** Organizátorské dáta, ktoré by zmazanie účtu zmazalo kaskádou alebo zablokovalo. */
+const DATA_ORGANIZATORA: Array<[string, string]> = [
+  ["events", "podujatia"],
+  ["settlements", "vyúčtovacie protokoly"],
+  ["organizer_costs", "náklady"],
+  ["pos_sessions", "smeny pokladne"],
+  ["pos_closings", "uzávierky"],
+  ["fiscal_receipts", "doklady eKasy"],
+  ["pos_documents", "doklady pokladne"],
+  ["coupons", "kupóny"],
+  ["ad_campaigns", "kampane"],
+];
+
+async function brániZmazaniu(userId: string): Promise<string[]> {
+  const pocty = await Promise.all(
+    DATA_ORGANIZATORA.map(async ([tabulka, nazov]) => {
+      const { count, error } = await supabaseAdmin
+        .from(tabulka as "events")
+        .select("organizer_id", { count: "exact", head: true })
+        .eq("organizer_id", userId);
+      if (error) throw new Error(error.message);
+      return count ? `${nazov}: ${count}` : null;
+    }),
+  );
+  return pocty.filter((x): x is string => !!x);
+}
 
 /** Detail účtu pre admina — auth údaje, profil, roly a súhrn nákupov. */
 export const detailPouzivatela = createServerFn({ method: "POST" })
@@ -296,6 +332,10 @@ export const detailPouzivatela = createServerFn({ method: "POST" })
           }),
     ]);
 
+    const [{ data: sek }, prekazky] = await Promise.all([
+      supabaseAdmin.from("admin_sekcie").select("sekcie").eq("user_id", data.user_id).maybeSingle(),
+      brániZmazaniu(data.user_id),
+    ]);
     const obj = [
       ...new Map([...(objUcet ?? []), ...(objMail ?? [])].map((o) => [o.id, o])).values(),
     ];
@@ -339,6 +379,8 @@ export const detailPouzivatela = createServerFn({ method: "POST" })
             ) * 100,
           ) / 100,
       },
+      sekcie: sek ? (sek.sekcie ?? []) : null,
+      brániZmazaniu: prekazky,
     };
   });
 
@@ -382,5 +424,122 @@ export const blokujPouzivatela = createServerFn({ method: "POST" })
       ban_duration: data.blokovat ? "876000h" : "none",
     });
     if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// --- Oprávnenia adminov podľa sekcií a zmazanie účtu -----------------------
+
+/** Moja rola a sekcie — pre menu a stráž stránok v administrácii. */
+export const mojeAdminSekcie = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ sekcie: string[] | null }> => {
+    const { data } = await supabaseAdmin
+      .from("admin_sekcie")
+      .select("sekcie")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    return { sekcie: data ? (data.sekcie ?? []) : null };
+  });
+
+/**
+ * Obmedzí admina na sekcie (`null` = plný prístup). Smie ten, kto má sekciu
+ * Systém (stráži middleware). Sám sebe nie a vždy musí ostať aspoň jeden
+ * admin s plným prístupom — inak by sa nedalo nič vrátiť späť.
+ */
+export const nastavAdminSekcie = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z
+      .object({
+        user_id: z.string().uuid(),
+        sekcie: z.array(z.string()).max(20).nullable(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId);
+    if (data.user_id === context.userId) {
+      throw new Error("Vlastné oprávnenia si meniť nemôžeš.");
+    }
+    const { data: rola } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.user_id)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!rola) throw new Error("Sekcie sa nastavujú len účtu s rolou admin.");
+
+    if (data.sekcie === null) {
+      const { error } = await supabaseAdmin
+        .from("admin_sekcie")
+        .delete()
+        .eq("user_id", data.user_id);
+      if (error) throw new Error(error.message);
+    } else {
+      const sekcie = [...new Set(data.sekcie)].filter(jeSekcia);
+      if (sekcie.length !== data.sekcie.length) throw new Error("Neznáma sekcia.");
+      // Aspoň jeden iný admin s plným prístupom musí ostať.
+      const [{ data: admini }, { data: obmedzeni }] = await Promise.all([
+        supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin"),
+        supabaseAdmin.from("admin_sekcie").select("user_id"),
+      ]);
+      const obm = new Set((obmedzeni ?? []).map((x) => x.user_id));
+      const plni = (admini ?? []).filter((a) => a.user_id !== data.user_id && !obm.has(a.user_id));
+      if (plni.length === 0) {
+        throw new Error("Musí ostať aspoň jeden admin s plným prístupom.");
+      }
+      const { error } = await supabaseAdmin.from("admin_sekcie").upsert(
+        {
+          user_id: data.user_id,
+          sekcie: KLUCE_SEKCII.filter((k) => sekcie.includes(k)),
+          upravil: context.userId,
+          upravene_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" },
+      );
+      if (error) throw new Error(error.message);
+    }
+    sekcieCache.delete(data.user_id);
+    return { ok: true };
+  });
+
+/**
+ * Natrvalo zmaže účet. Len bežný účet: nie vlastný, nie admina a nie účet
+ * s organizátorskými dátami (podujatia by sa zmazali kaskádou) — tie sa
+ * blokujú. Objednávky a vstupenky ostávajú, viažu sa na e-mail.
+ */
+export const zmazPouzivatela = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({ user_id: z.string().uuid(), potvrdenie: z.string().max(320) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId);
+    if (data.user_id === context.userId) throw new Error("Vlastný účet zmazať nemôžeš.");
+
+    const { data: a, error: e1 } = await supabaseAdmin.auth.admin.getUserById(data.user_id);
+    if (e1 || !a?.user) throw new Error(e1?.message || "Účet neexistuje");
+    if ((a.user.email || "").toLowerCase() !== data.potvrdenie.trim().toLowerCase()) {
+      throw new Error("Na potvrdenie treba presne prepísať e-mail účtu.");
+    }
+    const { data: rola } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.user_id)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (rola) throw new Error("Účet má rolu admin — najprv mu ju odober.");
+
+    const prekazky = await brániZmazaniu(data.user_id);
+    if (prekazky.length) {
+      throw new Error(
+        `Účet má organizátorské dáta (${prekazky.join(", ")}) a zmazanie by ich zničilo. Zablokuj ho namiesto zmazania.`,
+      );
+    }
+
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(data.user_id);
+    if (error) throw new Error(error.message);
+    adminCache.delete(data.user_id);
+    sekcieCache.delete(data.user_id);
     return { ok: true };
   });

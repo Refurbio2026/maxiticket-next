@@ -110,6 +110,15 @@ Nové perzistentné dáta píš do Supabase, nie do localStorage.
 `createUserWithRole` založí účet aj s rolou a potvrdeným e-mailom. Vlastnú `admin` rolu si
 odobrať nedá — inak by sa dalo zamknúť sa z konzoly. Zápis do `user_roles` nerob nikde inde.
 
+**Oprávnenia adminov podľa sekcií** (`admin_sekcie`, `lib/admin-sekcie.ts`, od 20. 12. 2026). Admin bez
+riadku má plný prístup. Obmedzený smie len funkcie zo svojich sekcií — vynucuje `requireSupabaseAuth`
+podľa `serverFnMeta` (súbor + názov funkcie), menu a stráž stránok sú len pohodlie. **Nový
+`*.functions.ts` s prihlásením zaraď do `SEKCIA_SUBORU`**, inak ho obmedzený admin nezavolá (test to
+stráži). RLS rozlišuje len rolu admin, nie sekcie — priame čítanie cez Supabase API obmedzenie nemá.
+Nastavuje admin so sekciou Systém v detaile účtu; sám sebe nie, vždy ostane aspoň jeden plný admin.
+Zmazanie účtu (`zmazPouzivatela`) len pre účet bez roly admin a bez organizátorských dát —
+`events.organizer_id` je `on delete cascade`, takže zmazanie organizátora by zmazalo podujatia.
+
 ### Miesta konania
 
 `venues.functions.ts` + `/admin/events/venues`. `events.venue_id` je väzba na číselník, ale
