@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader2, Pencil, Percent, Landmark } from "lucide-react";
+import { ExternalLink, Globe, Loader2, Pencil, Percent, Landmark } from "lucide-react";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
+import { checkSubdomain, setOrganizerSubdomain } from "@/lib/organizers.functions";
+import { chybaSubdomeny, navrhSubdomeny } from "@/lib/subdomena";
 import {
   listOrganizerAccounts,
   updateOrganizerAccount,
@@ -42,6 +46,7 @@ type EditForm = {
   phone: string;
   payout_iban: string;
   commission_rate: string;
+  subdomain: string;
 };
 
 function Page() {
@@ -50,6 +55,13 @@ function Page() {
   const saveOrganizer = useServerFn(updateOrganizerAccount);
   const fetchSettings = useServerFn(getPlatformSettings);
   const saveSettings = useServerFn(updatePlatformSettings);
+  const saveSubdomain = useServerFn(setOrganizerSubdomain);
+  const overSubdomenu = useServerFn(checkSubdomain);
+  const [hladaj, setHladaj] = useState("");
+  const [fIban, setFIban] = useState(VSETKO);
+  const [fSadzba, setFSadzba] = useState(VSETKO);
+  const [fAdresa, setFAdresa] = useState(VSETKO);
+  const [stavSubdomeny, setStavSubdomeny] = useState<string | null>(null);
 
   const [editing, setEditing] = useState<OrganizerAccount | null>(null);
   const [form, setForm] = useState<EditForm | null>(null);
@@ -66,9 +78,17 @@ function Page() {
   });
 
   const saveMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       if (!editing || !form) throw new Error("Nie je čo uložiť");
       const rate = form.commission_rate.trim();
+      // Subdoména ide vlastnou funkciou (kontrola obsadenosti + audit), a to
+      // PRED ostatnými údajmi: keď je obsadená, nič sa neuloží napoly.
+      const nova = form.subdomain.trim().toLowerCase();
+      if (nova !== (editing.subdomain ?? "")) {
+        const chyba = nova ? chybaSubdomeny(nova) : null;
+        if (chyba) throw new Error(chyba);
+        await saveSubdomain({ data: { id: editing.id, subdomain: nova || null } });
+      }
       return saveOrganizer({
         data: {
           id: editing.id,
@@ -114,10 +134,49 @@ function Page() {
       phone: o.phone ?? "",
       payout_iban: o.payout_iban ?? "",
       commission_rate: o.commission_rate === null ? "" : String(o.commission_rate),
+      subdomain: o.subdomain ?? "",
     });
+    setStavSubdomeny(null);
   };
 
-  const rows = organizers.data ?? [];
+  const overit = async () => {
+    if (!editing || !form) return;
+    const sub = form.subdomain.trim().toLowerCase();
+    if (!sub)
+      return setStavSubdomeny("Bez subdomény — obchod organizátora nebude mať vlastnú adresu.");
+    try {
+      const st = await overSubdomenu({ data: { subdomain: sub, okrem_id: editing.id } });
+      setStavSubdomeny(
+        st.chyba ?? (st.volna ? `Voľná: /o/${sub}` : `Subdoménu „${sub}" už má iný organizátor.`),
+      );
+    } catch (e) {
+      setStavSubdomeny(e instanceof Error ? e.message : "Kontrola zlyhala");
+    }
+  };
+
+  const vsetky = useMemo(() => organizers.data ?? [], [organizers.data]);
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (o) =>
+          sedi(hladaj, [
+            o.company_name,
+            o.full_name,
+            o.email,
+            o.ico,
+            o.dic,
+            o.phone,
+            o.payout_iban,
+            o.subdomain,
+            o.billing_address,
+          ]) &&
+          (fIban === VSETKO || (fIban === "ma" ? !!o.payout_iban : !o.payout_iban)) &&
+          (fSadzba === VSETKO ||
+            (fSadzba === "vlastna" ? o.commission_rate !== null : o.commission_rate === null)) &&
+          (fAdresa === VSETKO || (fAdresa === "ma" ? !!o.subdomain : !o.subdomain)),
+      ),
+    [vsetky, hladaj, fIban, fSadzba, fAdresa],
+  );
 
   return (
     <div className="space-y-6">
@@ -168,6 +227,46 @@ function Page() {
         </div>
       </Card>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Meno, firma, e-mail, IČO, IBAN, subdoména…"
+        filtre={[
+          {
+            kluc: "iban",
+            nazov: "IBAN",
+            hodnota: fIban,
+            zmen: setFIban,
+            moznosti: [
+              { value: "ma", label: "s IBAN-om" },
+              { value: "chyba", label: "bez IBAN-u" },
+            ],
+          },
+          {
+            kluc: "sadzba",
+            nazov: "Provízia",
+            hodnota: fSadzba,
+            zmen: setFSadzba,
+            moznosti: [
+              { value: "vlastna", label: "vlastná sadzba" },
+              { value: "predvolena", label: "predvolená" },
+            ],
+          },
+          {
+            kluc: "adresa",
+            nazov: "Subdoména",
+            hodnota: fAdresa,
+            zmen: setFAdresa,
+            moznosti: [
+              { value: "ma", label: "má subdoménu" },
+              { value: "chyba", label: "bez subdomény" },
+            ],
+          },
+        ]}
+        pocet={rows.length}
+        spolu={vsetky.length}
+      />
+
       <Card className="bg-card/60 border-border/50 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -195,7 +294,9 @@ function Page() {
               {!organizers.isLoading && rows.length === 0 && (
                 <tr>
                   <td colSpan={9} className="px-4 py-10 text-center text-muted-foreground">
-                    Zatiaľ žiadny organizátor. Rolu prideľuješ v sekcii Používatelia.
+                    {vsetky.length === 0
+                      ? "Zatiaľ žiadny organizátor. Rolu prideľuješ v sekcii Používatelia."
+                      : "Nič sa nenašlo."}
                   </td>
                 </tr>
               )}
@@ -204,6 +305,20 @@ function Page() {
                   <td className="px-4 py-3">
                     <div className="font-medium">{o.company_name || o.full_name || "—"}</div>
                     <div className="text-xs text-muted-foreground">{o.email}</div>
+                    {o.subdomain ? (
+                      <a
+                        href={`/o/${o.subdomain}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                      >
+                        <Globe className="size-3" /> {o.subdomain}
+                      </a>
+                    ) : (
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        bez subdomény
+                      </div>
+                    )}
                   </td>
                   {/* Telefón a adresa sa dali vyplniť, ale v zozname chýbali
                       (pripomienka Lenky, 17. 11.). */}
@@ -274,6 +389,47 @@ function Page() {
           </DialogHeader>
           {form && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-2 sm:col-span-2">
+                <Label className="flex items-center gap-1.5">
+                  <Globe className="size-3.5" /> Subdoména obchodu
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    className="font-mono"
+                    placeholder={
+                      navrhSubdomeny(editing?.company_name || editing?.full_name || "") ||
+                      "napr. bbd"
+                    }
+                    value={form.subdomain}
+                    onChange={(e) => {
+                      setForm({
+                        ...form,
+                        subdomain: e.target.value.toLowerCase().replace(/\s+/g, "-"),
+                      });
+                      setStavSubdomeny(null);
+                    }}
+                  />
+                  <Button type="button" variant="outline" onClick={overit}>
+                    Overiť
+                  </Button>
+                  {editing?.subdomain && (
+                    <Button type="button" variant="ghost" size="icon" asChild>
+                      <a
+                        href={`/o/${editing.subdomain}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Otvoriť obchod"
+                      >
+                        <ExternalLink className="size-4" />
+                      </a>
+                    </Button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {stavSubdomeny ??
+                    "3–32 znakov: malé písmená, číslice a pomlčka. Obchod je na /o/<subdoména>; zmena starú adresu zruší. Prázdne = bez subdomény."}
+                </p>
+              </div>
               <div className="space-y-2 sm:col-span-2">
                 <Label>Obchodné meno</Label>
                 <Input

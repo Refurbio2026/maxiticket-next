@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { settleGoPayOrder, reissueInvoice } from "@/lib/payments.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { ExternalLink, RefreshCw, FileText, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/error-message";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
 
 export const Route = createFileRoute("/admin/finance/payments")({
   head: () => ({ meta: [{ title: "Platby (GoPay) · eticketo.eu Admin" }] }),
@@ -43,6 +45,30 @@ function Page() {
   const [busy, setBusy] = useState<string | null>(null);
   const settle = useServerFn(settleGoPayOrder);
   const reissue = useServerFn(reissueInvoice);
+  const [hladaj, setHladaj] = useState("");
+  const [stav, setStav] = useState(VSETKO);
+  const [brana, setBrana] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
+
+  const vyfiltrovane = useMemo(
+    () =>
+      rows.filter(
+        (r) =>
+          sedi(hladaj, [
+            r.id.slice(0, 8),
+            r.customer_name,
+            r.customer_email,
+            r.payment_vs,
+            r.payment_ref,
+            r.superfaktura_invoice_number,
+          ]) &&
+          (stav === VSETKO || r.status === stav) &&
+          (brana === VSETKO || r.payment_provider === brana) &&
+          vRozsahuDatumov(r.paid_at ?? r.created_at, od, po),
+      ),
+    [rows, hladaj, stav, brana, od, po],
+  );
 
   const load = async () => {
     setLoading(true);
@@ -120,6 +146,39 @@ function Page() {
         </Button>
       </div>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Objednávka, e-mail, meno, VS…"
+        filtre={[
+          {
+            kluc: "stav",
+            nazov: "Stav",
+            hodnota: stav,
+            zmen: setStav,
+            moznosti: moznostiZ(
+              rows,
+              (r) => r.status,
+              (v) => STAVY[v]?.label ?? v,
+            ),
+          },
+          {
+            kluc: "brana",
+            nazov: "Brána",
+            hodnota: brana,
+            zmen: setBrana,
+            moznosti: moznostiZ(
+              rows,
+              (r) => r.payment_provider,
+              (v) => NAZVY_BRAN[v] ?? v,
+            ),
+          },
+        ]}
+        datumy={{ od, po, zmenOd: setOd, zmenPo: setPo }}
+        pocet={vyfiltrovane.length}
+        spolu={rows.length}
+      />
+
       <Card className="bg-card/60 border-border/50 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -148,8 +207,14 @@ function Page() {
                     Zatiaľ žiadne online platby.
                   </td>
                 </tr>
+              ) : vyfiltrovane.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="p-10 text-center text-muted-foreground">
+                    Nič sa nenašlo.
+                  </td>
+                </tr>
               ) : (
-                rows.map((r) => (
+                vyfiltrovane.map((r) => (
                   <tr key={r.id} className="border-b border-border/20 hover:bg-muted/30">
                     <td className="p-3 font-mono text-xs">{r.id.slice(0, 8).toUpperCase()}</td>
                     <td className="p-3">
@@ -224,16 +289,17 @@ function Page() {
   );
 }
 
+const STAVY: Record<string, { label: string; cls: string }> = {
+  pending: { label: "Pending", cls: "bg-muted text-muted-foreground" },
+  awaiting_payment: { label: "Čaká na platbu", cls: "bg-amber-500/15 text-amber-600" },
+  paid: { label: "Zaplatené", cls: "bg-emerald-500/15 text-emerald-600" },
+  failed: { label: "Zlyhala", cls: "bg-destructive/15 text-destructive" },
+  cancelled: { label: "Zrušené", cls: "bg-muted text-muted-foreground" },
+  refunded: { label: "Vrátené", cls: "bg-blue-500/15 text-blue-600" },
+  expired: { label: "Expirované", cls: "bg-muted text-muted-foreground" },
+};
+
 function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { label: string; cls: string }> = {
-    pending: { label: "Pending", cls: "bg-muted text-muted-foreground" },
-    awaiting_payment: { label: "Čaká na platbu", cls: "bg-amber-500/15 text-amber-600" },
-    paid: { label: "Zaplatené", cls: "bg-emerald-500/15 text-emerald-600" },
-    failed: { label: "Zlyhala", cls: "bg-destructive/15 text-destructive" },
-    cancelled: { label: "Zrušené", cls: "bg-muted text-muted-foreground" },
-    refunded: { label: "Vrátené", cls: "bg-blue-500/15 text-blue-600" },
-    expired: { label: "Expirované", cls: "bg-muted text-muted-foreground" },
-  };
-  const m = map[status] || { label: status, cls: "bg-muted text-muted-foreground" };
+  const m = STAVY[status] || { label: status, cls: "bg-muted text-muted-foreground" };
   return <Badge className={`${m.cls} border-0`}>{m.label}</Badge>;
 }

@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useEvents } from "@/hooks/use-events";
 import { useI18n } from "@/hooks/use-i18n";
+import { sedi } from "@/lib/hladanie";
 import { MarketingPodujatia } from "@/components/marketing/MarketingPodujatia";
 
 export const Route = createFileRoute("/admin/events/marketing")({
@@ -23,11 +24,8 @@ function Page() {
   // Najprv nadchádzajúce od najbližšieho, potom odohrané od najnovšieho.
   const zoznam = useMemo(() => {
     const dnes = new Date().toISOString().slice(0, 10);
-    const q = hladaj.trim().toLowerCase();
     return podujatia
-      .filter(
-        (e) => !q || e.title.toLowerCase().includes(q) || (e.city ?? "").toLowerCase().includes(q),
-      )
+      .filter((e) => sedi(hladaj, [e.title, e.city, e.venue]))
       .sort((a, b) => {
         const ab = (a.event_date ?? "") >= dnes;
         const bb = (b.event_date ?? "") >= dnes;
@@ -54,7 +52,9 @@ function Page() {
             placeholder={t("mktEv.vyberPodujatie")}
             className="mb-2"
           />
-          {isLoading ? null : (
+          {isLoading ? null : zoznam.length === 0 && podujatia.length > 0 ? (
+            <p className="px-2 py-4 text-center text-sm text-muted-foreground">Nič sa nenašlo.</p>
+          ) : (
             <div className="space-y-0.5">
               {zoznam.slice(0, 200).map((e) => (
                 <button

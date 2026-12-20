@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -74,6 +74,8 @@ function Page() {
   const [search, setSearch] = useState("");
   const [activeSearch, setActiveSearch] = useState("");
   const [role, setRole] = useState<"all" | AppRole>("all");
+  /** Filter 2FA nad načítanými účtami (server ho nepozná). */
+  const [mfa, setMfa] = useState<"all" | "on" | "off" | "admin_off">("all");
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({
     email: "",
@@ -120,7 +122,21 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Účet sa nepodarilo vytvoriť"),
   });
 
-  const users = q.data ?? [];
+  const nacitane = q.data;
+  const vsetkyUcty = useMemo(() => nacitane ?? [], [nacitane]);
+  const users = useMemo(
+    () =>
+      vsetkyUcty.filter((u) =>
+        mfa === "on"
+          ? u.mfa
+          : mfa === "off"
+            ? !u.mfa
+            : mfa === "admin_off"
+              ? !u.mfa && u.roles.includes("admin")
+              : true,
+      ),
+    [vsetkyUcty, mfa],
+  );
   // Hromadne len export. Role sa prideľujú po jednom — hromadná zmena by
   // mohla omylom odobrať prístup viacerým ľuďom naraz.
   const vyber = useVyber(users, idRiadku);
@@ -175,8 +191,23 @@ function Page() {
               <SelectItem value="user">Bez zvláštnej roly</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={mfa} onValueChange={(v) => setMfa(v as typeof mfa)}>
+            <SelectTrigger className="w-48" aria-label="Dvojfázové overenie">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">2FA: všetko</SelectItem>
+              <SelectItem value="on">2FA zapnuté</SelectItem>
+              <SelectItem value="off">Bez 2FA</SelectItem>
+              <SelectItem value="admin_off">Admini bez 2FA</SelectItem>
+            </SelectContent>
+          </Select>
           <span className="ml-auto text-sm text-muted-foreground">
-            {q.isLoading ? "Načítavam…" : `${users.length} účtov`}
+            {q.isLoading
+              ? "Načítavam…"
+              : users.length !== vsetkyUcty.length
+                ? `${users.length} z ${vsetkyUcty.length} účtov`
+                : `${users.length} účtov`}
           </span>
         </div>
       </Card>
@@ -208,7 +239,7 @@ function Page() {
               {!q.isLoading && users.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
-                    Žiadny účet nezodpovedá filtru.
+                    {vsetkyUcty.length > 0 ? "Nič sa nenašlo." : "Žiadny účet nezodpovedá filtru."}
                   </td>
                 </tr>
               )}

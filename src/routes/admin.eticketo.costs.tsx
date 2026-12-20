@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { PanelHladania } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import {
   listOrganizerCosts,
   upsertOrganizerCost,
@@ -157,7 +159,25 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = costs.data?.rows ?? [];
+  const vsetky = useMemo(() => costs.data?.rows ?? [], [costs.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (c) =>
+          sedi(hladaj, [
+            c.title,
+            c.note,
+            c.organizer_name,
+            c.event_title,
+            nazovKategorie(c.category),
+            c.amount.toFixed(2),
+          ]) && vRozsahuDatumov(c.cost_date, od, po),
+      ),
+    [vsetky, hladaj, od, po],
+  );
   const vyber = useVyber(rows, idRiadku);
 
   const toForm = (c: OrganizerCost): Form => ({
@@ -255,6 +275,16 @@ function Page() {
             </Select>
           </div>
         </div>
+        <div className="mt-3">
+          <PanelHladania
+            hladaj={hladaj}
+            zmenHladaj={setHladaj}
+            placeholder="Hľadať položku, poznámku, organizátora, podujatie…"
+            datumy={{ od, po, zmenOd: setOd, zmenPo: setPo }}
+            pocet={rows.length}
+            spolu={vsetky.length}
+          />
+        </div>
         {/* Súčet podľa kategórií za to, čo je práve vo filtri. */}
         {rows.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
@@ -281,7 +311,7 @@ function Page() {
           <div className="p-10 text-center">
             <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
           </div>
-        ) : rows.length === 0 ? (
+        ) : vsetky.length === 0 ? (
           <div className="p-12 text-center">
             <Wallet className="mx-auto size-6 text-muted-foreground mb-2" />
             <div className="font-semibold">Žiadne náklady</div>
@@ -289,6 +319,8 @@ function Page() {
               Pridaj položku, ktorá sa má organizátorovi stiahnuť z výplaty.
             </p>
           </div>
+        ) : rows.length === 0 ? (
+          <div className="p-10 text-center text-muted-foreground">Nič sa nenašlo.</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">

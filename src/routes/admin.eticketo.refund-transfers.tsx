@@ -7,7 +7,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import { toast } from "sonner";
 import {
   Check,
@@ -121,7 +123,34 @@ function Page() {
     queryKey: ["vratenia-prevodom", rozsah],
     queryFn: () => fetchList({ data: { rozsah } }),
   });
-  const riadky = q.data?.riadky ?? [];
+  const vsetky = useMemo(() => q.data?.riadky ?? [], [q.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [filterStav, setFilterStav] = useState(VSETKO);
+  const [filterDovod, setFilterDovod] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
+  const riadky = useMemo(
+    () =>
+      vsetky.filter(
+        (r) =>
+          sedi(hladaj, [
+            r.holder_name,
+            r.iban,
+            r.iban ? formatujIban(r.iban) : null,
+            r.note,
+            r.amount.toFixed(2),
+            r.objednavka?.kratke_id,
+            r.objednavka?.zakaznik,
+            r.objednavka?.email,
+            r.objednavka?.podujatie,
+            r.objednavka?.vs,
+          ]) &&
+          (filterStav === VSETKO || r.status === filterStav) &&
+          (filterDovod === VSETKO || r.reason === filterDovod) &&
+          vRozsahuDatumov(r.created_at, od, po),
+      ),
+    [vsetky, hladaj, filterStav, filterDovod, od, po],
+  );
   const vyber = useVyber(riadky, idRiadku);
   const obnov = () => qc.invalidateQueries({ queryKey: ["vratenia-prevodom"] });
 
@@ -133,7 +162,7 @@ function Page() {
   });
 
   const sucet = (stavy: StavVratenia[]) => {
-    const r = riadky.filter((x) => stavy.includes(x.status));
+    const r = vsetky.filter((x) => stavy.includes(x.status));
     return { n: r.length, suma: r.reduce((a, x) => a + x.amount, 0) };
   };
   const naSchvalenie = sucet(["requested"]);
@@ -219,6 +248,39 @@ function Page() {
         ))}
       </div>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať meno, IBAN, číslo objednávky, e-mail, VS…"
+        filtre={[
+          {
+            kluc: "stav",
+            nazov: "Stav",
+            hodnota: filterStav,
+            zmen: setFilterStav,
+            moznosti: moznostiZ(
+              vsetky,
+              (r) => r.status,
+              (v) => STAVY_VRATENIA[v as StavVratenia] ?? v,
+            ),
+          },
+          {
+            kluc: "dovod",
+            nazov: "Dôvod",
+            hodnota: filterDovod,
+            zmen: setFilterDovod,
+            moznosti: moznostiZ(
+              vsetky,
+              (r) => r.reason,
+              (v) => DOVODY_VRATENIA[v] ?? v,
+            ),
+          },
+        ]}
+        datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Vznik" }}
+        pocet={riadky.length}
+        spolu={vsetky.length}
+      />
+
       <Card className="bg-card/60 border-border/50 overflow-hidden">
         {q.isLoading ? (
           <div className="p-10 flex justify-center">
@@ -226,11 +288,13 @@ function Page() {
           </div>
         ) : q.error ? (
           <div className="p-6 text-sm text-destructive">{errorMessage(q.error)}</div>
-        ) : riadky.length === 0 ? (
+        ) : vsetky.length === 0 ? (
           <div className="p-10 text-center text-sm text-muted-foreground">
             <Banknote className="size-8 mx-auto mb-2 opacity-50" />
             {rozsah === "otvorene" ? "Žiadne otvorené vrátenia." : "Zatiaľ žiadne vrátenia."}
           </div>
+        ) : riadky.length === 0 ? (
+          <div className="p-10 text-center text-sm text-muted-foreground">Nič sa nenašlo.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

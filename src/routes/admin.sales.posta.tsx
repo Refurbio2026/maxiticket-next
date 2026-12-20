@@ -9,7 +9,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,8 @@ import {
 } from "@/lib/posta/zasielky.functions";
 import { downloadBase64 } from "@/lib/download";
 import { errorMessage } from "@/lib/error-message";
+import { sedi } from "@/lib/hladanie";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
 
 export const Route = createFileRoute("/admin/sales/posta")({
   head: () => ({ meta: [{ title: "Zásielky · eticketo.eu Admin" }] }),
@@ -51,8 +53,31 @@ function Page() {
     queryKey: ["zasielky", podane],
     queryFn: () => nacitaj({ data: { podane } }),
   });
-  const riadky: ZasielkaRiadok[] = data.data?.riadky ?? [];
+  const nacitane = data.data?.riadky;
+  const vsetkyRiadky = useMemo<ZasielkaRiadok[]>(() => nacitane ?? [], [nacitane]);
   const stavPosty = data.data?.posta;
+
+  const [hladaj, setHladaj] = useState("");
+  const [podujatie, setPodujatie] = useState(VSETKO);
+  const riadky = useMemo(
+    () =>
+      vsetkyRiadky.filter(
+        (r) =>
+          sedi(hladaj, [
+            r.order_id.slice(0, 8),
+            r.adresa.meno,
+            r.adresa.ulica,
+            r.adresa.psc,
+            r.adresa.mesto,
+            r.event_title,
+            r.eph_code,
+          ]) &&
+          (podujatie === VSETKO || r.event_title === podujatie),
+      ),
+    [vsetkyRiadky, hladaj, podujatie],
+  );
+  const viditelne = new Set(riadky.map((r) => r.order_id));
+  const vsetkyViditelneVybrane = riadky.length > 0 && riadky.every((r) => vybrane.has(r.order_id));
 
   const prepni = (id: string) =>
     setVybrane((s) => {
@@ -62,12 +87,18 @@ function Page() {
       return n;
     });
 
+  // Označiť / odznačiť všetky práve zobrazené (po hľadaní len nájdené).
   const vsetky = () =>
-    setVybrane((s) =>
-      s.size === riadky.length ? new Set() : new Set(riadky.map((r) => r.order_id)),
-    );
+    setVybrane((s) => {
+      const n = new Set(s);
+      if (vsetkyViditelneVybrane) riadky.forEach((r) => n.delete(r.order_id));
+      else riadky.forEach((r) => n.add(r.order_id));
+      return n;
+    });
 
-  const ids = [...vybrane];
+  // Štítky aj hárok len pre vybrané, ktoré sú práve vidieť — skrytá zásielka
+  // nesmie odísť na poštu bez toho, aby ju človek videl.
+  const ids = [...vybrane].filter((id) => viditelne.has(id));
 
   const tlacStitky = useMutation({
     mutationFn: () => tlac({ data: { order_ids: ids } }),
@@ -103,7 +134,7 @@ function Page() {
     onError: (e) => toast.error(errorMessage(e) || "Podacie čísla sa nepodarilo zistiť"),
   });
 
-  const harky = [...new Set(riadky.map((r) => r.eph_sheet_id).filter(Boolean))] as string[];
+  const harky = [...new Set(vsetkyRiadky.map((r) => r.eph_sheet_id).filter(Boolean))] as string[];
 
   return (
     <div className="space-y-6">
@@ -154,6 +185,25 @@ function Page() {
           <span className="hidden sm:inline">Obnoviť</span>
         </Button>
       </Card>
+
+      {vsetkyRiadky.length > 0 && (
+        <PanelHladania
+          hladaj={hladaj}
+          zmenHladaj={setHladaj}
+          placeholder="Meno, adresa, číslo objednávky…"
+          filtre={[
+            {
+              kluc: "podujatie",
+              nazov: "Podujatie",
+              hodnota: podujatie,
+              zmen: setPodujatie,
+              moznosti: moznostiZ(vsetkyRiadky, (r) => r.event_title),
+            },
+          ]}
+          pocet={riadky.length}
+          spolu={vsetkyRiadky.length}
+        />
+      )}
 
       {!podane && ids.length > 0 && (
         // Na telefóne lišta drží pri spodku obrazovky: zásielky sa vyberajú
@@ -230,9 +280,11 @@ function Page() {
         </Card>
       ) : riadky.length === 0 ? (
         <Card className="p-10 text-center text-muted-foreground bg-card/60 border-border/50">
-          {podane
-            ? "Zatiaľ nič podané."
-            : "Nič nečaká na podaj. Objednávky s doručením poštou sa tu zjavia po zaplatení."}
+          {vsetkyRiadky.length > 0
+            ? "Nič sa nenašlo."
+            : podane
+              ? "Zatiaľ nič podané."
+              : "Nič nečaká na podaj. Objednávky s doručením poštou sa tu zjavia po zaplatení."}
         </Card>
       ) : (
         <>
@@ -248,7 +300,7 @@ function Page() {
                 onClick={vsetky}
                 className="w-full text-xs text-muted-foreground hover:text-foreground text-right px-1"
               >
-                {vybrane.size === riadky.length ? "Odznačiť všetky" : "Označiť všetky"}
+                {vsetkyViditelneVybrane ? "Odznačiť všetky" : "Označiť všetky"}
               </button>
             )}
             {riadky.map((r) => {
@@ -338,10 +390,7 @@ function Page() {
                 <tr>
                   <th className="p-3 w-10">
                     {!podane && (
-                      <Checkbox
-                        checked={vybrane.size === riadky.length && riadky.length > 0}
-                        onCheckedChange={vsetky}
-                      />
+                      <Checkbox checked={vsetkyViditelneVybrane} onCheckedChange={vsetky} />
                     )}
                   </th>
                   <th className="text-left p-3">Zaplatené</th>

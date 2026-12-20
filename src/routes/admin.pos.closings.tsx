@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useEvents } from "@/hooks/use-events";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import { useServerFn } from "@tanstack/react-start";
 import { usePosClosings } from "@/hooks/use-pos";
 import { Card } from "@/components/ui/card";
@@ -25,7 +28,36 @@ function fmtDate(iso: string) {
 }
 
 function AdminPosClosingsPage() {
-  const { data: list = [], isLoading } = usePosClosings();
+  const { data: vsetky = [], isLoading } = usePosClosings();
+  // Mená organizátorov z katalógu — uzávierka nesie len organizer_id.
+  const { data: podujatia = [] } = useEvents({ scope: "all" });
+  const [hladaj, setHladaj] = useState("");
+  const [organizator, setOrganizator] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
+  const menaOrganizatorov = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const e of podujatia) if (e.organizer_name) m.set(e.organizer_id, e.organizer_name);
+    return m;
+  }, [podujatia]);
+  const menoOrganizatora = (id: string | null) =>
+    id ? (menaOrganizatorov.get(id) ?? id.slice(0, 8)) : "—";
+  const organizatori = useMemo(() => {
+    const ids = [...new Set(vsetky.map((c) => c.organizer_id).filter(Boolean))];
+    return ids
+      .map((id) => ({ value: id, label: menaOrganizatorov.get(id) ?? id.slice(0, 8) }))
+      .sort((a, b) => a.label.localeCompare(b.label, "sk"));
+  }, [vsetky, menaOrganizatorov]);
+  const list = useMemo(
+    () =>
+      vsetky.filter(
+        (c) =>
+          (organizator === VSETKO || c.organizer_id === organizator) &&
+          (vRozsahuDatumov(c.period_from, od, po) || vRozsahuDatumov(c.period_to, od, po)) &&
+          sedi(hladaj, [c.cashier_name, menaOrganizatorov.get(c.organizer_id)]),
+      ),
+    [vsetky, organizator, od, po, hladaj, menaOrganizatorov],
+  );
   const fetchDoc = useServerFn(getClosingDocument);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -51,16 +83,36 @@ function AdminPosClosingsPage() {
           Zmrazený doklad o tržbe za smenu alebo deň — neskorší predaj ním už nehýbe.
         </p>
       </div>
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať pokladníka, organizátora…"
+        filtre={[
+          {
+            kluc: "organizator",
+            nazov: "Organizátor",
+            hodnota: organizator,
+            zmen: setOrganizator,
+            moznosti: organizatori,
+          },
+        ]}
+        datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Obdobie" }}
+        pocet={list.length}
+        spolu={vsetky.length}
+      />
       <Card className="p-5 bg-card/60 border-border/50 overflow-x-auto">
         {isLoading ? (
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
-        ) : list.length === 0 ? (
+        ) : vsetky.length === 0 ? (
           <p className="text-sm text-muted-foreground">Žiadne uzávierky.</p>
+        ) : list.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nič sa nenašlo.</p>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs text-muted-foreground border-b border-border/50">
               <tr>
                 <th className="text-left py-2">Obdobie</th>
+                <th className="text-left">Organizátor</th>
                 <th className="text-left">Pokladník</th>
                 <th className="text-right">Hotovosť</th>
                 <th className="text-right">Karta</th>
@@ -79,6 +131,7 @@ function AdminPosClosingsPage() {
                     {fmtDate(c.period_from)}
                     <span className="text-muted-foreground"> → {fmtDate(c.period_to)}</span>
                   </td>
+                  <td className="text-xs">{menoOrganizatora(c.organizer_id)}</td>
                   <td className="text-xs">{c.cashier_name}</td>
                   <td className="text-right">€{c.cash_total.toFixed(2)}</td>
                   <td className="text-right">€{c.card_total.toFixed(2)}</td>

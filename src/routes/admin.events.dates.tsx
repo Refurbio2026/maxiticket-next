@@ -52,6 +52,8 @@ import {
   type EventDateWithEvent,
 } from "@/lib/event-dates.functions";
 import { useEvents } from "@/hooks/use-events";
+import { vRozsahuDatumov } from "@/lib/hladanie";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
 
 export const Route = createFileRoute("/admin/events/dates")({
   head: () => ({ meta: [{ title: "Termíny · eticketo.eu Admin" }] }),
@@ -139,6 +141,12 @@ function Page() {
 
   const [when, setWhen] = useState<"upcoming" | "past" | "all">("upcoming");
   const [search, setSearch] = useState("");
+  // Miesto, mesto, stav a dátum filtrujú načítané termíny; text hľadá server.
+  const [miesto, setMiesto] = useState(VSETKO);
+  const [mesto, setMesto] = useState(VSETKO);
+  const [stav, setStav] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
   const [editing, setEditing] = useState<Form | null>(null);
   const [blokovanie, setBlokovanie] = useState<{ id: string; nazov: string } | null>(null);
 
@@ -182,7 +190,18 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = useMemo(() => dates.data ?? [], [dates.data]);
+  const vsetkyTerminy = useMemo(() => dates.data ?? [], [dates.data]);
+  const rows = useMemo(
+    () =>
+      vsetkyTerminy.filter(
+        (d) =>
+          (miesto === VSETKO || d.venue === miesto) &&
+          (mesto === VSETKO || d.city === mesto) &&
+          (stav === VSETKO || d.status === stav) &&
+          vRozsahuDatumov(d.event_date, od, po),
+      ),
+    [vsetkyTerminy, miesto, mesto, stav, od, po],
+  );
   const vyber = useVyber(rows, idRiadku);
 
   // Termíny zoskupené po podujatiach — organizátor rozmýšľa v predstaveniach,
@@ -220,12 +239,6 @@ function Page() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Input
-          placeholder="Hľadať podujatie, miesto alebo mesto…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs"
-        />
         <Select value={when} onValueChange={(v) => setWhen(v as typeof when)}>
           <SelectTrigger className="w-44">
             <SelectValue />
@@ -237,9 +250,48 @@ function Page() {
           </SelectContent>
         </Select>
         <span className="text-sm text-muted-foreground">
-          {rows.length} {rows.length === 1 ? "termín" : rows.length < 5 ? "termíny" : "termínov"}
+          {rows.length !== vsetkyTerminy.length && `${rows.length} z `}
+          {vsetkyTerminy.length}{" "}
+          {vsetkyTerminy.length === 1
+            ? "termín"
+            : vsetkyTerminy.length < 5
+              ? "termíny"
+              : "termínov"}
         </span>
       </div>
+      <PanelHladania
+        hladaj={search}
+        zmenHladaj={setSearch}
+        placeholder="Hľadať podujatie, miesto alebo mesto…"
+        filtre={[
+          {
+            kluc: "miesto",
+            nazov: "Miesto",
+            hodnota: miesto,
+            zmen: setMiesto,
+            moznosti: moznostiZ(vsetkyTerminy, (d) => d.venue),
+          },
+          {
+            kluc: "mesto",
+            nazov: "Mesto",
+            hodnota: mesto,
+            zmen: setMesto,
+            moznosti: moznostiZ(vsetkyTerminy, (d) => d.city),
+          },
+          {
+            kluc: "stav",
+            nazov: "Stav",
+            hodnota: stav,
+            zmen: setStav,
+            moznosti: moznostiZ(
+              vsetkyTerminy,
+              (d) => d.status,
+              (v) => STAV_TERMINU_TEXT[v as StavTerminu] ?? v,
+            ),
+          },
+        ]}
+        datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Termín" }}
+      />
 
       {dates.isLoading && (
         <Card className="bg-card/60 border-border/50 p-10 text-center text-muted-foreground">
@@ -249,7 +301,7 @@ function Page() {
 
       {!dates.isLoading && grouped.length === 0 && (
         <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
-          Žiadne termíny v tomto výbere.
+          {vsetkyTerminy.length > 0 ? "Nič sa nenašlo." : "Žiadne termíny v tomto výbere."}
         </Card>
       )}
 

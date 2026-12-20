@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 import {
   listEventGroups,
   upsertEventGroup,
@@ -113,7 +115,18 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = groups.data ?? [];
+  const vsetky = useMemo(() => groups.data ?? [], [groups.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [stav, setStav] = useState(VSETKO);
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (c) =>
+          (stav === VSETKO || (stav === "aktivne") === c.active) &&
+          sedi(hladaj, [c.name, c.slug, c.description]),
+      ),
+    [vsetky, stav, hladaj],
+  );
   const vyber = useVyber(rows, idRiadku);
   // Skrytie / zobrazenie: bez `event_ids`, takže zloženie skupiny ostane.
   const nastavAktivnu = async (g: EventGroupRecord, active: boolean) => {
@@ -155,7 +168,7 @@ function Page() {
   // Podujatie patrí najviac do jednej skupiny — cudzie priradenie treba vidieť
   // skôr, než ho niekto nevedomky prevezme.
   const otherGroup = (eventId: string) =>
-    rows.find((g) => g.id !== editing?.id && g.events.some((e) => e.id === eventId));
+    vsetky.find((g) => g.id !== editing?.id && g.events.some((e) => e.id === eventId));
 
   return (
     <div className="space-y-6">
@@ -175,9 +188,33 @@ function Page() {
         </Button>
       </div>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať názov, slug, popis…"
+        filtre={[
+          {
+            kluc: "stav",
+            nazov: "Stav",
+            hodnota: stav,
+            zmen: setStav,
+            moznosti: [
+              { value: "aktivne", label: "Aktívne" },
+              { value: "skryte", label: "Skryté" },
+            ],
+          },
+        ]}
+        pocet={rows.length}
+        spolu={vsetky.length}
+      />
+
       {groups.isLoading ? (
         <Card className="p-10 text-center bg-card/60 border-border/50">
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
+        </Card>
+      ) : rows.length === 0 && vsetky.length > 0 ? (
+        <Card className="p-12 text-center bg-card/60 border-dashed text-muted-foreground">
+          Nič sa nenašlo.
         </Card>
       ) : rows.length === 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed">

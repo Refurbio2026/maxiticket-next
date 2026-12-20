@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { moznostiZ, PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 import {
   HromadnaLista,
   useVyber,
@@ -106,7 +108,17 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = venues.data ?? [];
+  const vsetky = useMemo(() => venues.data ?? [], [venues.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [mesto, setMesto] = useState(VSETKO);
+  const mesta = useMemo(() => moznostiZ(vsetky, (v) => v.city), [vsetky]);
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (v) => (mesto === VSETKO || v.city === mesto) && sedi(hladaj, [v.name, v.city, v.address]),
+      ),
+    [vsetky, mesto, hladaj],
+  );
   const vyber = useVyber(rows, idRiadku);
 
   return (
@@ -125,6 +137,17 @@ function Page() {
           <Plus className="size-4 mr-2" /> Nové miesto
         </Button>
       </div>
+
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať názov, mesto, adresu…"
+        filtre={[
+          { kluc: "mesto", nazov: "Mesto", hodnota: mesto, zmen: setMesto, moznosti: mesta },
+        ]}
+        pocet={rows.length}
+        spolu={vsetky.length}
+      />
 
       <Card className="bg-card/60 border-border/50 overflow-hidden">
         <div className="overflow-x-auto">
@@ -149,10 +172,17 @@ function Page() {
                   </td>
                 </tr>
               )}
-              {!venues.isLoading && rows.length === 0 && (
+              {!venues.isLoading && vsetky.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
                     Zatiaľ žiadne miesto. Pridaj prvé tlačidlom hore.
+                  </td>
+                </tr>
+              )}
+              {!venues.isLoading && vsetky.length > 0 && rows.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
+                    Nič sa nenašlo.
                   </td>
                 </tr>
               )}

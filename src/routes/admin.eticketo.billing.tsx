@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -99,6 +101,20 @@ function Page() {
   const rows = all.filter((r) =>
     filter === "all" ? true : filter === "invoiced" ? !!r.invoice_number : !r.invoice_number,
   );
+  const [hladaj, setHladaj] = useState("");
+  const [stav, setStav] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
+  const filtrovane = useMemo(
+    () =>
+      rows.filter(
+        (r) =>
+          sedi(hladaj, [r.organizer_name, r.event_title, r.invoice_number]) &&
+          (stav === VSETKO || r.status === stav) &&
+          vRozsahuDatumov(r.period_from, od, po),
+      ),
+    [rows, hladaj, stav, od, po],
+  );
   const toInvoice = all.filter((r) => !r.invoice_number && r.status !== "draft");
   const pendingAmount = toInvoice.reduce((s, r) => s + r.commission_amount, 0);
 
@@ -124,7 +140,7 @@ function Page() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-end gap-3">
         <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
           <SelectTrigger className="w-56">
             <SelectValue />
@@ -135,7 +151,29 @@ function Page() {
             <SelectItem value="all">Všetky protokoly</SelectItem>
           </SelectContent>
         </Select>
-        <span className="text-sm text-muted-foreground">{rows.length} záznamov</span>
+        <div className="flex-1">
+          <PanelHladania
+            hladaj={hladaj}
+            zmenHladaj={setHladaj}
+            placeholder="Hľadať organizátora, podujatie, číslo faktúry…"
+            filtre={[
+              {
+                kluc: "stav",
+                nazov: "Stav protokolu",
+                hodnota: stav,
+                zmen: setStav,
+                moznosti: [
+                  { value: "draft", label: "Koncept" },
+                  { value: "approved", label: "Schválený" },
+                  { value: "paid", label: "Vyplatený" },
+                ],
+              },
+            ]}
+            datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Obdobie od" }}
+            pocet={filtrovane.length}
+            spolu={rows.length}
+          />
+        </div>
       </div>
 
       <Card className="bg-card/60 border-border/50 overflow-x-auto">
@@ -149,6 +187,8 @@ function Page() {
               ? "Všetky schválené protokoly sú vyfakturované."
               : "Žiadne protokoly."}
           </div>
+        ) : filtrovane.length === 0 ? (
+          <div className="p-10 text-center text-muted-foreground">Nič sa nenašlo.</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
@@ -162,7 +202,7 @@ function Page() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r: SettlementRow) => (
+              {filtrovane.map((r: SettlementRow) => (
                 <tr key={r.id} className="border-b border-border/30 last:border-0">
                   <td className="px-4 py-3">
                     <div className="font-medium">{r.organizer_name}</div>

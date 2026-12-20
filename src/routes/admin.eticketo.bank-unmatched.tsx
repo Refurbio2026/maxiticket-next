@@ -10,7 +10,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -162,7 +164,31 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Akcia zlyhala"),
   });
 
-  const zoznam = rows.data ?? [];
+  const vsetky = useMemo(() => rows.data ?? [], [rows.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [filterDovod, setFilterDovod] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
+  const zoznam = useMemo(
+    () =>
+      vsetky.filter(
+        (t) =>
+          sedi(hladaj, [
+            t.vs_normalized,
+            t.variable_symbol,
+            t.counterparty_name,
+            t.counterparty_iban,
+            t.message,
+            t.note,
+            t.matched_order_short,
+            t.amount.toFixed(2),
+            t.amount.toFixed(2).replace(".", ","),
+          ]) &&
+          (filterDovod === VSETKO || t.review_reason === filterDovod) &&
+          vRozsahuDatumov(t.booked_at, od, po),
+      ),
+    [vsetky, hladaj, filterDovod, od, po],
+  );
   const mapaUctov = new Map((accounts.data ?? []).map((a) => [a.id, a]));
 
   // Pri zmene VS a náklade je dôvod povinný — mení sa tým rozhodnutie
@@ -193,29 +219,56 @@ function Page() {
         </Button>
       </div>
 
-      <Select value={accountFilter} onValueChange={setAccountFilter}>
-        <SelectTrigger className="w-72">
-          <SelectValue placeholder="Všetky účty" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Všetky účty</SelectItem>
-          {(accounts.data ?? []).map((a) => (
-            <SelectItem key={a.id} value={a.id}>
-              {a.bank_name} · {(a.iban ?? a.psp_key ?? "").slice(-6)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <div className="flex flex-wrap items-end gap-3">
+        <Select value={accountFilter} onValueChange={setAccountFilter}>
+          <SelectTrigger className="w-72">
+            <SelectValue placeholder="Všetky účty" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Všetky účty</SelectItem>
+            {(accounts.data ?? []).map((a) => (
+              <SelectItem key={a.id} value={a.id}>
+                {a.bank_name} · {(a.iban ?? a.psp_key ?? "").slice(-6)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <div className="flex-1">
+          <PanelHladania
+            hladaj={hladaj}
+            zmenHladaj={setHladaj}
+            placeholder="Hľadať VS, protistranu, IBAN, sumu, správu…"
+            filtre={[
+              {
+                kluc: "dovod",
+                nazov: "Dôvod",
+                hodnota: filterDovod,
+                zmen: setFilterDovod,
+                moznosti: moznostiZ(
+                  vsetky,
+                  (t) => t.review_reason,
+                  (v) => DOVODY[v]?.text ?? v,
+                ),
+              },
+            ]}
+            datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Zaúčtované" }}
+            pocet={zoznam.length}
+            spolu={vsetky.length}
+          />
+        </div>
+      </div>
 
       {rows.isLoading ? (
         <Card className="p-8 text-center text-sm text-muted-foreground">
           <Loader2 className="mx-auto mb-2 size-5 animate-spin" />
           Načítavam…
         </Card>
-      ) : zoznam.length === 0 ? (
+      ) : vsetky.length === 0 ? (
         <Card className="p-8 text-center text-sm text-muted-foreground">
           Žiadna platba nečaká na kontrolu.
         </Card>
+      ) : zoznam.length === 0 ? (
+        <Card className="p-8 text-center text-sm text-muted-foreground">Nič sa nenašlo.</Card>
       ) : (
         <div className="space-y-3">
           {zoznam.map((t) => {

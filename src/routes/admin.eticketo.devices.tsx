@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 import {
   HromadnaLista,
   useVyber,
@@ -128,6 +130,8 @@ function Page() {
   const { data: events = [] } = useEvents({ scope: "mine" });
 
   const [search, setSearch] = useState("");
+  const [filterTyp, setFilterTyp] = useState(VSETKO);
+  const [filterStav, setFilterStav] = useState(VSETKO);
   const [editing, setEditing] = useState<Form | null>(null);
 
   const devices = useQuery({
@@ -166,17 +170,24 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    const list = devices.data ?? [];
-    if (!needle) return list;
-    return list.filter(
-      (d) =>
-        d.name.toLowerCase().includes(needle) ||
-        (d.serial_number || "").toLowerCase().includes(needle) ||
-        (d.location || "").toLowerCase().includes(needle),
-    );
-  }, [devices.data, search]);
+  const vsetky = useMemo(() => devices.data ?? [], [devices.data]);
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (d) =>
+          sedi(search, [
+            d.name,
+            d.serial_number,
+            d.location,
+            d.organizer_name,
+            d.event_title,
+            d.note,
+          ]) &&
+          (filterTyp === VSETKO || d.device_type === filterTyp) &&
+          (filterStav === VSETKO || d.status === filterStav),
+      ),
+    [vsetky, search, filterTyp, filterStav],
+  );
   const vyber = useVyber(rows, idRiadku);
   const obnov = () => qc.invalidateQueries({ queryKey: ["devices"] });
   // Celý záznam ako je, mení sa len stav — upsert inak nastaví predvolené hodnoty.
@@ -213,18 +224,32 @@ function Page() {
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          placeholder="Hľadať názov, sériové číslo alebo umiestnenie…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs"
-        />
-        <span className="text-sm text-muted-foreground">
-          {rows.length}{" "}
-          {rows.length === 1 ? "zariadenie" : rows.length < 5 ? "zariadenia" : "zariadení"}
-        </span>
-      </div>
+      <PanelHladania
+        hladaj={search}
+        zmenHladaj={setSearch}
+        placeholder="Hľadať názov, sériové číslo, umiestnenie, podujatie…"
+        filtre={[
+          {
+            kluc: "typ",
+            nazov: "Typ",
+            hodnota: filterTyp,
+            zmen: setFilterTyp,
+            moznosti: DEVICE_TYPES.map((t) => ({ value: t, label: TYPE_LABEL[t] })),
+          },
+          {
+            kluc: "stav",
+            nazov: "Stav",
+            hodnota: filterStav,
+            zmen: setFilterStav,
+            moznosti: [
+              { value: "active", label: "V prevádzke" },
+              { value: "inactive", label: "Odstavené" },
+            ],
+          },
+        ]}
+        pocet={rows.length}
+        spolu={vsetky.length}
+      />
 
       {devices.isLoading && (
         <Card className="bg-card/60 border-border/50 p-10 text-center text-muted-foreground">
@@ -232,9 +257,15 @@ function Page() {
         </Card>
       )}
 
-      {!devices.isLoading && rows.length === 0 && (
+      {!devices.isLoading && vsetky.length === 0 && (
         <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
           Zatiaľ žiadne zariadenia. Založ prvú čítačku — napríklad „Hlavný vchod".
+        </Card>
+      )}
+
+      {!devices.isLoading && vsetky.length > 0 && rows.length === 0 && (
+        <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
+          Nič sa nenašlo.
         </Card>
       )}
 

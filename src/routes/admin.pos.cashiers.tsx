@@ -4,7 +4,9 @@
 // v organizátorskej sekcii, takže admin nemal ako. Teraz si vyberie
 // organizátora a zakladá pod ním; server si `organizer_id` overí sám.
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -82,7 +84,18 @@ function AdminPosCashiersPage() {
     queryKey: ["organizers", "options"],
     queryFn: () => fetchOrganizers({ data: undefined as never }),
   });
-  const { data: list = [], isLoading } = usePosCashiers(organizerId || undefined);
+  const { data: vsetci = [], isLoading } = usePosCashiers(organizerId || undefined);
+  const [hladaj, setHladaj] = useState("");
+  const [stav, setStav] = useState(VSETKO);
+  const list = useMemo(
+    () =>
+      vsetci.filter(
+        (c) =>
+          (stav === VSETKO || c.status === stav) &&
+          sedi(hladaj, [c.display_name, c.first_name, c.last_name, c.organizer_name]),
+      ),
+    [vsetci, hladaj, stav],
+  );
   const saveCashier = useUpsertCashier();
   const removeCashier = useDeleteCashier();
 
@@ -252,9 +265,31 @@ function AdminPosCashiersPage() {
         </select>
       </Card>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať meno pokladníka…"
+        filtre={[
+          {
+            kluc: "stav",
+            nazov: "Stav",
+            hodnota: stav,
+            zmen: setStav,
+            moznosti: [
+              { value: "active", label: "Aktívny" },
+              { value: "inactive", label: "Neaktívny" },
+            ],
+          },
+        ]}
+        pocet={list.length}
+        spolu={vsetci.length}
+      />
+
       <Card className="p-5 bg-card/60 border-border/50">
         {isLoading ? (
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
+        ) : vsetci.length > 0 && list.length === 0 ? (
+          <p className="text-sm text-muted-foreground text-center py-6">Nič sa nenašlo.</p>
         ) : list.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">
             {organizerId ? "Tento organizátor zatiaľ nemá pokladníkov." : "Žiadni pokladníci."}

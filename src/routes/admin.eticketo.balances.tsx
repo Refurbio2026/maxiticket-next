@@ -5,6 +5,9 @@ import { listOrganizerBalances } from "@/lib/organizer-finance.functions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Scale } from "lucide-react";
+import { useMemo, useState } from "react";
+import { PanelHladania } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 
 export const Route = createFileRoute("/admin/eticketo/balances")({
   head: () => ({ meta: [{ title: "Bilancie · eticketo.eu Admin" }] }),
@@ -21,7 +24,12 @@ function Page() {
     queryFn: () => fetchBalances({ data: undefined as never }),
   });
 
-  const rows = q.data ?? [];
+  const rows = useMemo(() => q.data ?? [], [q.data]);
+  const [hladaj, setHladaj] = useState("");
+  const filtrovane = useMemo(
+    () => rows.filter((r) => sedi(hladaj, [r.organizer_name, r.payout_iban])),
+    [rows, hladaj],
+  );
   const totals = rows.reduce(
     (acc, r) => ({
       gross: acc.gross + r.gross_all_time,
@@ -54,6 +62,14 @@ function Page() {
         <Tile label="Už vyplatené" value={fmtEur(totals.paid)} />
       </div>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať organizátora alebo IBAN…"
+        pocet={filtrovane.length}
+        spolu={rows.length}
+      />
+
       <Card className="bg-card/60 border-border/50 overflow-x-auto">
         {q.isLoading ? (
           <div className="p-10 text-center">
@@ -82,7 +98,14 @@ function Page() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {filtrovane.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="p-8 text-center text-muted-foreground">
+                    Nič sa nenašlo.
+                  </td>
+                </tr>
+              )}
+              {filtrovane.map((r) => (
                 <tr
                   key={r.organizer_id}
                   className="border-b border-border/20 hover:bg-muted/10 align-top"

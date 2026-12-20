@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   deleteOrderNote,
   listOrderNotes,
@@ -19,8 +19,9 @@ import { OrderNotesDialog, type OrderNotesTarget } from "@/components/admin/Orde
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Loader2, StickyNote, Search, Pin, PinOff, Trash2 } from "lucide-react";
+import { Loader2, StickyNote, Pin, PinOff, Trash2 } from "lucide-react";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { vRozsahuDatumov } from "@/lib/hladanie";
 
 export const Route = createFileRoute("/admin/sales/notes")({
   head: () => ({ meta: [{ title: "Poznámky · eticketo.eu Admin" }] }),
@@ -36,13 +37,28 @@ function Page() {
   const [search, setSearch] = useState("");
   const [applied, setApplied] = useState("");
   const [target, setTarget] = useState<OrderNotesTarget | null>(null);
+  // Autor a dátum filtrujú načítané poznámky; text hľadá server.
+  const [autor, setAutor] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
 
   const q = useQuery({
     queryKey: ["order-notes", "all", applied],
     queryFn: () => fetchNotes({ data: { search: applied || null } }),
   });
 
-  const notes = q.data ?? [];
+  const nacitane = q.data;
+  const vsetky = useMemo(() => nacitane ?? [], [nacitane]);
+  const notes = useMemo(
+    () =>
+      vsetky.filter(
+        (n) =>
+          (autor === VSETKO || (n.author_name || "—") === autor) &&
+          vRozsahuDatumov(n.created_at, od, po),
+      ),
+    [vsetky, autor, od, po],
+  );
+  const filtrovane = autor !== VSETKO || !!od || !!po;
   const pinned = notes.filter((n) => n.pinned).length;
   const vyber = useVyber(notes, idRiadku);
   const pripni = (n: OrderNote, pin: boolean) =>
@@ -63,24 +79,46 @@ function Page() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[240px] max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input
-            className="pl-9"
-            placeholder="Hľadať v texte, zákazníkovi, podujatí…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && setApplied(search)}
-            onBlur={() => setApplied(search)}
-          />
-        </div>
+        <form
+          className="flex flex-1 min-w-[240px] items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setApplied(search);
+          }}
+        >
+          <div className="flex-1">
+            <PanelHladania
+              hladaj={search}
+              zmenHladaj={(v) => {
+                setSearch(v);
+                if (!v) setApplied("");
+              }}
+              placeholder="Hľadať v texte, zákazníkovi, podujatí… (Enter)"
+              filtre={[
+                {
+                  kluc: "autor",
+                  nazov: "Autor",
+                  hodnota: autor,
+                  zmen: setAutor,
+                  moznosti: moznostiZ(vsetky, (n) => n.author_name || "—"),
+                },
+              ]}
+              datumy={{ od, po, zmenOd: setOd, zmenPo: setPo }}
+            />
+          </div>
+          <Button type="submit" variant="outline" size="sm">
+            Hľadať
+          </Button>
+        </form>
         {notes.length > 0 && (
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <VyberVsetky vyber={vyber} /> Označiť všetky
           </label>
         )}
         <div className="text-sm text-muted-foreground">
-          {notes.length} {plural(notes.length, "poznámka", "poznámky", "poznámok")}
+          {notes.length}
+          {notes.length !== vsetky.length && ` z ${vsetky.length}`}{" "}
+          {plural(notes.length, "poznámka", "poznámky", "poznámok")}
           {pinned > 0 && ` · ${pinned} ${plural(pinned, "pripnutá", "pripnuté", "pripnutých")}`}
         </div>
       </div>
@@ -93,11 +131,11 @@ function Page() {
         <Card className="p-12 text-center bg-card/60 border-dashed">
           <StickyNote className="mx-auto size-6 text-muted-foreground mb-2" />
           <div className="font-semibold">
-            {applied ? "Nič nezodpovedá hľadaniu" : "Zatiaľ žiadne poznámky"}
+            {applied || filtrovane ? "Nič sa nenašlo." : "Zatiaľ žiadne poznámky"}
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            {applied
-              ? "Skús iné slovo."
+            {applied || filtrovane
+              ? "Skús iné slovo alebo zruš filtre."
               : "Poznámku pridáš pri objednávke v Predaji — tlačidlom Poznámky."}
           </p>
         </Card>

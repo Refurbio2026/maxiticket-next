@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { runAccountingChecks } from "@/lib/accounting-checks.functions";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 
 export const Route = createFileRoute("/admin/eticketo/accounting-checks")({
   head: () => ({ meta: [{ title: "Účtovanie · kontroly · eticketo.eu Admin" }] }),
@@ -19,7 +22,20 @@ function Page() {
     queryFn: () => fetchChecks({ data: undefined as never }),
   });
 
-  const rows = checks.data ?? [];
+  const rows = useMemo(() => checks.data ?? [], [checks.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [vysledok, setVysledok] = useState(VSETKO);
+  const [zavaznost, setZavaznost] = useState(VSETKO);
+  const filtrovane = useMemo(
+    () =>
+      rows.filter(
+        (c) =>
+          sedi(hladaj, [c.title, c.explanation, ...c.samples]) &&
+          (vysledok === VSETKO || (vysledok === "nalez" ? c.count > 0 : c.count === 0)) &&
+          (zavaznost === VSETKO || c.severity === zavaznost),
+      ),
+    [rows, hladaj, vysledok, zavaznost],
+  );
   const failed = rows.filter((c) => c.count > 0);
   const errors = failed.filter((c) => c.severity === "error");
 
@@ -89,8 +105,43 @@ function Page() {
             </div>
           </Card>
 
+          <PanelHladania
+            hladaj={hladaj}
+            zmenHladaj={setHladaj}
+            placeholder="Hľadať v kontrolách a nálezoch…"
+            filtre={[
+              {
+                kluc: "vysledok",
+                nazov: "Výsledok",
+                hodnota: vysledok,
+                zmen: setVysledok,
+                moznosti: [
+                  { value: "nalez", label: "S nálezmi" },
+                  { value: "ok", label: "V poriadku" },
+                ],
+              },
+              {
+                kluc: "zavaznost",
+                nazov: "Závažnosť",
+                hodnota: zavaznost,
+                zmen: setZavaznost,
+                moznosti: [
+                  { value: "error", label: "Chyba" },
+                  { value: "warning", label: "Upozornenie" },
+                ],
+              },
+            ]}
+            pocet={filtrovane.length}
+            spolu={rows.length}
+          />
+
           <div className="grid gap-3">
-            {rows.map((c) => {
+            {filtrovane.length === 0 && rows.length > 0 && (
+              <Card className="p-8 text-center text-sm text-muted-foreground bg-card/60">
+                Nič sa nenašlo.
+              </Card>
+            )}
+            {filtrovane.map((c) => {
               const ok = c.count === 0;
               return (
                 <Card

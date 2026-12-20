@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { moznostiZ, PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 import {
   listPerformers,
   upsertPerformer,
@@ -24,17 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  Search,
-  Loader2,
-  Music,
-  ExternalLink,
-  Eye,
-  EyeOff,
-} from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Music, ExternalLink, Eye, EyeOff } from "lucide-react";
 import {
   HromadnaLista,
   useVyber,
@@ -80,6 +72,7 @@ function Page() {
   const removePerformer = useServerFn(deletePerformer);
 
   const [q, setQ] = useState("");
+  const [zaner, setZaner] = useState(VSETKO);
   const [editing, setEditing] = useState<Form | null>(null);
 
   const performers = useQuery({
@@ -129,14 +122,15 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = useMemo(() => {
-    const all = performers.data ?? [];
-    const needle = q.trim().toLowerCase();
-    if (!needle) return all;
-    return all.filter((p) =>
-      [p.name, p.genre, p.city].some((v) => (v ?? "").toLowerCase().includes(needle)),
-    );
-  }, [performers.data, q]);
+  const vsetci = useMemo(() => performers.data ?? [], [performers.data]);
+  const zanre = useMemo(() => moznostiZ(vsetci, (p) => p.genre), [vsetci]);
+  const rows = useMemo(
+    () =>
+      vsetci.filter(
+        (p) => (zaner === VSETKO || p.genre === zaner) && sedi(q, [p.name, p.genre, p.city]),
+      ),
+    [vsetci, q, zaner],
+  );
   const vyber = useVyber(rows, idRiadku);
   // Skrytie / zobrazenie: bez `event_ids`, takže zostava podujatí ostane.
   const nastavAktivneho = async (p: PerformerRecord, active: boolean) => {
@@ -196,15 +190,16 @@ function Page() {
         </Button>
       </div>
 
-      <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-        <Input
-          placeholder="Hľadať podľa mena, žánru alebo mesta…"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          className="pl-9"
-        />
-      </div>
+      <PanelHladania
+        hladaj={q}
+        zmenHladaj={setQ}
+        placeholder="Hľadať podľa mena, žánru alebo mesta…"
+        filtre={[
+          { kluc: "zaner", nazov: "Žáner", hodnota: zaner, zmen: setZaner, moznosti: zanre },
+        ]}
+        pocet={rows.length}
+        spolu={vsetci.length}
+      />
 
       {performers.isLoading ? (
         <Card className="p-10 text-center bg-card/60 border-border/50">
@@ -214,10 +209,10 @@ function Page() {
         <Card className="p-12 text-center bg-card/60 border-dashed">
           <Music className="mx-auto size-6 text-muted-foreground mb-2" />
           <div className="font-semibold">
-            {q ? "Nikto nezodpovedá hľadaniu" : "Zatiaľ žiadni účinkujúci"}
+            {vsetci.length > 0 ? "Nič sa nenašlo." : "Zatiaľ žiadni účinkujúci"}
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            {q
+            {vsetci.length > 0
               ? "Skús iné meno alebo žáner."
               : "Pridaj prvého umelca — objaví sa na verejnej stránke Umelci."}
           </p>

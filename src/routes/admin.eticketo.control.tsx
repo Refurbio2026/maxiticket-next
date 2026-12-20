@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import { checkSettlements, type SettlementCheck } from "@/lib/settlements.functions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,8 +29,25 @@ function Page() {
     queryFn: () => fetchChecks({ data: { only_mismatched: onlyBad } }),
   });
 
-  const rows = q.data ?? [];
+  const rows = useMemo(() => q.data ?? [], [q.data]);
   const bad = rows.filter((r) => !r.ok);
+
+  const [hladaj, setHladaj] = useState("");
+  const [organizator, setOrganizator] = useState(VSETKO);
+  const [stav, setStav] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
+  const filtrovane = useMemo(
+    () =>
+      rows.filter(
+        (r) =>
+          sedi(hladaj, [r.organizer_name, r.period_from, r.period_to]) &&
+          (organizator === VSETKO || r.organizer_name === organizator) &&
+          (stav === VSETKO || r.status === stav) &&
+          vRozsahuDatumov(r.period_from, od, po),
+      ),
+    [rows, hladaj, organizator, stav, od, po],
+  );
 
   return (
     <div className="space-y-6">
@@ -69,6 +88,35 @@ function Page() {
         </Card>
       )}
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať organizátora…"
+        filtre={[
+          {
+            kluc: "organizator",
+            nazov: "Organizátor",
+            hodnota: organizator,
+            zmen: setOrganizator,
+            moznosti: moznostiZ(rows, (r) => r.organizer_name),
+          },
+          {
+            kluc: "stav",
+            nazov: "Stav",
+            hodnota: stav,
+            zmen: setStav,
+            moznosti: [
+              { value: "draft", label: "Návrh" },
+              { value: "approved", label: "Schválené" },
+              { value: "paid", label: "Vyplatené" },
+            ],
+          },
+        ]}
+        datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Obdobie od" }}
+        pocet={filtrovane.length}
+        spolu={rows.length}
+      />
+
       <div className="flex items-center gap-2">
         <Switch id="only-bad" checked={onlyBad} onCheckedChange={setOnlyBad} />
         <Label htmlFor="only-bad" className="text-sm cursor-pointer">
@@ -92,9 +140,13 @@ function Page() {
               : "Kontrola porovnáva vystavené vyúčtovacie protokoly."}
           </p>
         </Card>
+      ) : filtrovane.length === 0 ? (
+        <Card className="p-8 text-center text-sm text-muted-foreground bg-card/60">
+          Nič sa nenašlo.
+        </Card>
       ) : (
         <div className="space-y-4">
-          {rows.map((r) => (
+          {filtrovane.map((r) => (
             <CheckCard key={r.settlement_id} check={r} />
           ))}
         </div>

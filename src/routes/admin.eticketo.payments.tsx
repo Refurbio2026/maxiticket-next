@@ -2,7 +2,9 @@ import { stiahniCsv, zostavCsvZRiadkov } from "@/lib/csv";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import { listOrganizerPayouts, type OrganizerPayout } from "@/lib/organizer-finance.functions";
 import { setSettlementStatus } from "@/lib/settlements.functions";
 import { Card } from "@/components/ui/card";
@@ -76,7 +78,28 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmena zlyhala"),
   });
 
-  const rows = q.data?.rows ?? [];
+  const rows = useMemo(() => q.data?.rows ?? [], [q.data]);
+
+  const [hladaj, setHladaj] = useState("");
+  const [organizator, setOrganizator] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
+  const filtrovane = useMemo(
+    () =>
+      rows.filter(
+        (r) =>
+          sedi(hladaj, [
+            r.organizer_name,
+            r.payout_reference,
+            r.payout_iban,
+            r.payout_iban?.replace(/\s+/g, ""),
+            r.note,
+          ]) &&
+          (organizator === VSETKO || r.organizer_name === organizator) &&
+          vRozsahuDatumov(r.period_from, od, po),
+      ),
+    [rows, hladaj, organizator, od, po],
+  );
 
   // Podklad pre banku — účtovníčka nemá dôvod prepisovať IBAN-y ručne.
   const exportCsv = () => {
@@ -143,20 +166,41 @@ function Page() {
         </Card>
       )}
 
-      <div className="max-w-xs">
-        <Label className="text-xs">Stav</Label>
-        <Select value={state} onValueChange={setState}>
-          <SelectTrigger className="mt-1.5">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {STATES.map((s) => (
-              <SelectItem key={s.value} value={s.value}>
-                {s.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-64">
+          <Label className="text-xs">Stav</Label>
+          <Select value={state} onValueChange={setState}>
+            <SelectTrigger className="mt-1.5">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STATES.map((s) => (
+                <SelectItem key={s.value} value={s.value}>
+                  {s.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex-1">
+          <PanelHladania
+            hladaj={hladaj}
+            zmenHladaj={setHladaj}
+            placeholder="Hľadať organizátora, referenciu, IBAN…"
+            filtre={[
+              {
+                kluc: "organizator",
+                nazov: "Organizátor",
+                hodnota: organizator,
+                zmen: setOrganizator,
+                moznosti: moznostiZ(rows, (r) => r.organizer_name),
+              },
+            ]}
+            datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Obdobie od" }}
+            pocet={filtrovane.length}
+            spolu={rows.length}
+          />
+        </div>
       </div>
 
       <Card className="bg-card/60 border-border/50 overflow-x-auto">
@@ -172,6 +216,8 @@ function Page() {
               Vyúčtovací protokol sa sem dostane po schválení.
             </p>
           </div>
+        ) : filtrovane.length === 0 ? (
+          <div className="p-10 text-center text-muted-foreground">Nič sa nenašlo.</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
@@ -186,7 +232,7 @@ function Page() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {filtrovane.map((r) => (
                 <tr
                   key={r.settlement_id}
                   className="border-b border-border/20 hover:bg-muted/10 align-top"

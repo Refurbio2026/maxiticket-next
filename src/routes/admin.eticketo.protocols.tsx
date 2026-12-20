@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import {
   HromadnaLista,
   useVyber,
@@ -161,7 +163,37 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = settlements.data ?? [];
+  const vsetky = useMemo(() => settlements.data ?? [], [settlements.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [organizator, setOrganizator] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (s) =>
+          sedi(hladaj, [
+            s.organizer_name,
+            s.event_title,
+            s.invoice_number,
+            s.payout_reference,
+            s.note,
+          ]) &&
+          (organizator === VSETKO || s.organizer_id === organizator) &&
+          // Protokol sa zobrazí, keď jeho obdobie zasahuje do zvoleného rozsahu.
+          (!od || s.period_to >= od) &&
+          (!po || vRozsahuDatumov(s.period_from, undefined, po)),
+      ),
+    [vsetky, hladaj, organizator, od, po],
+  );
+  const moznostiOrganizatorov = useMemo(() => {
+    const mena = new Map(vsetky.map((s) => [s.organizer_id, s.organizer_name]));
+    return moznostiZ(
+      vsetky,
+      (s) => s.organizer_id,
+      (id) => mena.get(id) ?? id,
+    ).sort((a, b) => a.label.localeCompare(b.label, "sk"));
+  }, [vsetky]);
   const vyber = useVyber(rows, idRiadku);
   const obnovProtokoly = () => {
     qc.invalidateQueries({ queryKey: ["settlements"] });
@@ -199,9 +231,25 @@ function Page() {
               <SelectItem value="paid">Vyplatené</SelectItem>
             </SelectContent>
           </Select>
-          <span className="ml-auto text-sm text-muted-foreground">
-            {settlements.isLoading ? "Načítavam…" : `${rows.length} protokolov`}
-          </span>
+          <div className="flex-1">
+            <PanelHladania
+              hladaj={hladaj}
+              zmenHladaj={setHladaj}
+              placeholder="Hľadať organizátora, podujatie, faktúru…"
+              filtre={[
+                {
+                  kluc: "organizator",
+                  nazov: "Organizátor",
+                  hodnota: organizator,
+                  zmen: setOrganizator,
+                  moznosti: moznostiOrganizatorov,
+                },
+              ]}
+              datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Obdobie" }}
+              pocet={rows.length}
+              spolu={vsetky.length}
+            />
+          </div>
         </div>
       </Card>
 
@@ -233,10 +281,17 @@ function Page() {
                   </td>
                 </tr>
               )}
-              {!settlements.isLoading && rows.length === 0 && (
+              {!settlements.isLoading && vsetky.length === 0 && (
                 <tr>
                   <td colSpan={11} className="px-4 py-10 text-center text-muted-foreground">
                     Zatiaľ žiadny protokol. Vytvor prvý tlačidlom hore.
+                  </td>
+                </tr>
+              )}
+              {!settlements.isLoading && vsetky.length > 0 && rows.length === 0 && (
+                <tr>
+                  <td colSpan={11} className="px-4 py-10 text-center text-muted-foreground">
+                    Nič sa nenašlo.
                   </td>
                 </tr>
               )}

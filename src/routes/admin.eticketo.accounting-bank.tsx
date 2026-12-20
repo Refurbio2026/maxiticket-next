@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import {
   HromadnaLista,
   useVyber,
@@ -109,6 +111,9 @@ function Page() {
   const [editing, setEditing] = useState<AccountForm | null>(null);
   const [accountFilter, setAccountFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "matched" | "unmatched">("all");
+  const [hladaj, setHladaj] = useState("");
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
 
   const accounts = useQuery({
     queryKey: ["bank-accounts"],
@@ -192,7 +197,25 @@ function Page() {
   });
 
   const accountRows = accounts.data ?? [];
-  const txRows = transactions.data ?? [];
+  const vsetkyPohyby = useMemo(() => transactions.data ?? [], [transactions.data]);
+  const txRows = useMemo(
+    () =>
+      vsetkyPohyby.filter(
+        (t) =>
+          sedi(hladaj, [
+            t.variable_symbol,
+            t.vs_normalized,
+            t.counterparty_name,
+            t.counterparty_iban,
+            t.message,
+            t.note,
+            t.matched_order_short,
+            t.amount.toFixed(2),
+            t.amount.toFixed(2).replace(".", ","),
+          ]) && vRozsahuDatumov(t.booked_at, od, po),
+      ),
+    [vsetkyPohyby, hladaj, od, po],
+  );
   const vyberUctov = useVyber(accountRows, idUctu);
   // Pohyby sa len exportujú — sú to záznamy z banky, nemažú sa ani hromadne.
   const vyberPohybov = useVyber(txRows, idPohybu);
@@ -413,7 +436,16 @@ function Page() {
             <SelectItem value="matched">Spárované</SelectItem>
           </SelectContent>
         </Select>
-        <span className="text-sm text-muted-foreground">{txRows.length} pohybov</span>
+        <div className="flex-1">
+          <PanelHladania
+            hladaj={hladaj}
+            zmenHladaj={setHladaj}
+            placeholder="Hľadať VS, protistranu, IBAN, sumu, správu…"
+            datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Zaúčtované" }}
+            pocet={txRows.length}
+            spolu={vsetkyPohyby.length}
+          />
+        </div>
       </div>
 
       <Card className="bg-card/60 border-border/50 overflow-x-auto">
@@ -421,10 +453,12 @@ function Page() {
           <div className="p-10 text-center">
             <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
           </div>
-        ) : txRows.length === 0 ? (
+        ) : vsetkyPohyby.length === 0 ? (
           <div className="p-10 text-center text-muted-foreground">
             Žiadne pohyby. Naimportuj výpis alebo pripoj účet k banke.
           </div>
+        ) : txRows.length === 0 ? (
+          <div className="p-10 text-center text-muted-foreground">Nič sa nenašlo.</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">

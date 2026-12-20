@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { viditelnyTermin } from "@/lib/stav-terminu";
 import { useMemo, useState } from "react";
-import { Input } from "@/components/ui/input";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import {
   useEvents,
   useUpsertEvent,
@@ -64,6 +65,9 @@ function Page() {
   const { data: vsetky = [] } = useEvents({ scope: "all" });
   const [filter, setFilter] = useState<FilterStavu>("aktivne");
   const [hladaj, setHladaj] = useState("");
+  const [organizator, setOrganizator] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
   const dnes = dnesBa();
   const pocty = useMemo(() => {
     const p: Record<FilterStavu, number> = {
@@ -76,17 +80,29 @@ function Page() {
     for (const e of vsetky) p[stavPodujatia(e, dnes)]++;
     return p;
   }, [vsetky, dnes]);
-  const events = useMemo(() => {
-    const q = hladaj.trim().toLocaleLowerCase("sk");
-    return vsetky.filter(
-      (e) =>
-        (filter === "vsetky" || stavPodujatia(e, dnes) === filter) &&
-        (!q ||
-          [e.title, e.venue, e.city, e.category]
-            .filter(Boolean)
-            .some((t) => String(t).toLocaleLowerCase("sk").includes(q))),
-    );
-  }, [vsetky, filter, hladaj, dnes]);
+  const organizatori = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const e of vsetky) {
+      if (e.organizer_id && !m.has(e.organizer_id))
+        m.set(e.organizer_id, e.organizer_name || e.organizer_id.slice(0, 8));
+    }
+    return [...m]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, "sk"));
+  }, [vsetky]);
+  const events = useMemo(
+    () =>
+      vsetky.filter(
+        (e) =>
+          (filter === "vsetky" || stavPodujatia(e, dnes) === filter) &&
+          (organizator === VSETKO || e.organizer_id === organizator) &&
+          // Dátum sedí, keď do rozsahu padne hlavný dátum alebo ktorýkoľvek termín.
+          (vRozsahuDatumov(e.event_date, od, po) ||
+            (e.dates ?? []).some((d) => vRozsahuDatumov(d.event_date, od, po))) &&
+          sedi(hladaj, [e.title, e.venue, e.city, e.category, e.organizer_name]),
+      ),
+    [vsetky, filter, hladaj, dnes, organizator, od, po],
+  );
   const upsert = useUpsertEvent();
   const del = useDeleteEvent();
   // `event: null` = zakladá sa nové podujatie.
@@ -167,11 +183,22 @@ function Page() {
             </button>
           ))}
         </div>
-        <Input
-          value={hladaj}
-          onChange={(e) => setHladaj(e.target.value)}
-          placeholder="Hľadať názov, miesto, mesto…"
-          className="h-9 w-full sm:w-64"
+        <PanelHladania
+          hladaj={hladaj}
+          zmenHladaj={setHladaj}
+          placeholder="Hľadať názov, miesto, mesto, organizátora…"
+          filtre={[
+            {
+              kluc: "organizator",
+              nazov: "Organizátor",
+              hodnota: organizator,
+              zmen: setOrganizator,
+              moznosti: organizatori,
+            },
+          ]}
+          datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Termín" }}
+          pocet={events.length}
+          spolu={vsetky.length}
         />
       </div>
 

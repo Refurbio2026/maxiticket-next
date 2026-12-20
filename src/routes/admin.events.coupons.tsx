@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 import {
   HromadnaLista,
   useVyber,
@@ -126,6 +128,10 @@ function usability(c: CouponRecord): { label: string; tone: "ok" | "warn" | "off
 
 const idRiadku = (c: CouponRecord) => c.id;
 
+/** Hodnota filtra „Platí na“ pre kupón bez konkrétneho podujatia. */
+const BEZ_PODUJATIA = "__bez_podujatia__";
+const STAVY_KUPONU = ["aktívny", "ešte neplatí", "po platnosti", "vyčerpaný", "pozastavený"];
+
 function Page() {
   const qc = useQueryClient();
   const fetchCoupons = useServerFn(listCoupons);
@@ -135,6 +141,8 @@ function Page() {
   const { data: events = [] } = useEvents({ scope: "mine" });
 
   const [search, setSearch] = useState("");
+  const [podujatie, setPodujatie] = useState(VSETKO);
+  const [stav, setStav] = useState(VSETKO);
   const [editing, setEditing] = useState<Form | null>(null);
   const [detail, setDetail] = useState<CouponRecord | null>(null);
 
@@ -191,17 +199,28 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    const list = coupons.data ?? [];
-    if (!needle) return list;
-    return list.filter(
-      (c) =>
-        c.code.toLowerCase().includes(needle) ||
-        (c.event_title || "").toLowerCase().includes(needle) ||
-        (c.note || "").toLowerCase().includes(needle),
-    );
-  }, [coupons.data, search]);
+  const vsetky = useMemo(() => coupons.data ?? [], [coupons.data]);
+  const podujatiaKuponov = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const c of vsetky) if (c.event_id) m.set(c.event_id, c.event_title || c.event_id);
+    const v = [...m]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, "sk"));
+    if (vsetky.some((c) => !c.event_id))
+      v.unshift({ value: BEZ_PODUJATIA, label: "Všetky podujatia / celý katalóg" });
+    return v;
+  }, [vsetky]);
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (c) =>
+          (podujatie === VSETKO ||
+            (podujatie === BEZ_PODUJATIA ? !c.event_id : c.event_id === podujatie)) &&
+          (stav === VSETKO || usability(c).label === stav) &&
+          sedi(search, [c.code, c.event_title, c.note]),
+      ),
+    [vsetky, search, podujatie, stav],
+  );
   const vyber = useVyber(rows, idRiadku);
 
   const totals = useMemo(
@@ -231,11 +250,26 @@ function Page() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Input
+        <PanelHladania
+          hladaj={search}
+          zmenHladaj={setSearch}
           placeholder="Hľadať kód, podujatie alebo poznámku…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs"
+          filtre={[
+            {
+              kluc: "podujatie",
+              nazov: "Platí na",
+              hodnota: podujatie,
+              zmen: setPodujatie,
+              moznosti: podujatiaKuponov,
+            },
+            {
+              kluc: "stav",
+              nazov: "Stav",
+              hodnota: stav,
+              zmen: setStav,
+              moznosti: STAVY_KUPONU.map((x) => ({ value: x, label: x })),
+            },
+          ]}
         />
         <span className="text-sm text-muted-foreground">
           {rows.length} {rows.length === 1 ? "kupón" : rows.length < 5 ? "kupóny" : "kupónov"} ·
@@ -249,9 +283,15 @@ function Page() {
         </Card>
       )}
 
-      {!coupons.isLoading && rows.length === 0 && (
+      {!coupons.isLoading && vsetky.length === 0 && (
         <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
           Zatiaľ žiadne kupóny. Založ prvý — napríklad 10 % na celý katalóg.
+        </Card>
+      )}
+
+      {!coupons.isLoading && vsetky.length > 0 && rows.length === 0 && (
+        <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
+          Nič sa nenašlo.
         </Card>
       )}
 

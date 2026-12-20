@@ -7,7 +7,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   BadgeCheck,
@@ -39,6 +39,8 @@ import {
   type OrganizerApplication,
 } from "@/lib/organizer-approvals.functions";
 import { ORGANIZER_STATUS_LABEL, type OrganizerStatus } from "@/lib/organizer-profile";
+import { PanelHladania } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 
 export const Route = createFileRoute("/admin/eticketo/organizer-approvals")({
   head: () => ({ meta: [{ title: "Žiadosti organizátorov · eticketo.eu Admin" }] }),
@@ -100,8 +102,26 @@ function Page() {
     setPoznamka(z.organizer_review_note ?? "");
   };
 
-  const riadky = ziadosti.data ?? [];
-  const cakajucich = riadky.filter((z) => z.organizer_status === "pending").length;
+  const vsetky = useMemo(() => ziadosti.data ?? [], [ziadosti.data]);
+  const [hladaj, setHladaj] = useState("");
+  const riadky = useMemo(
+    () =>
+      vsetky.filter((z) =>
+        sedi(hladaj, [
+          z.display_name,
+          z.full_name,
+          z.email,
+          z.company_name,
+          z.ico,
+          z.dic,
+          z.subdomain,
+          z.city,
+          z.phone,
+        ]),
+      ),
+    [vsetky, hladaj],
+  );
+  const cakajucich = vsetky.filter((z) => z.organizer_status === "pending").length;
 
   return (
     <div className="space-y-6">
@@ -131,6 +151,14 @@ function Page() {
         )}
       </div>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať meno, e-mail, firmu, IČO, adresu profilu…"
+        pocet={riadky.length}
+        spolu={vsetky.length}
+      />
+
       <Card className="overflow-hidden bg-card/60 border-border/50">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -152,10 +180,17 @@ function Page() {
                   </td>
                 </tr>
               )}
-              {!ziadosti.isLoading && riadky.length === 0 && (
+              {!ziadosti.isLoading && vsetky.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
                     Žiadne žiadosti v tomto výbere.
+                  </td>
+                </tr>
+              )}
+              {!ziadosti.isLoading && vsetky.length > 0 && riadky.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
+                    Nič sa nenašlo.
                   </td>
                 </tr>
               )}

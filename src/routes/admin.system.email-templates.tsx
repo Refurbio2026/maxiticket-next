@@ -19,6 +19,8 @@ import {
   type EmailTemplateRecord,
 } from "@/lib/email-templates.functions";
 import { renderTemplate } from "@/lib/email-templates";
+import { sedi } from "@/lib/hladanie";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
 
 export const Route = createFileRoute("/admin/system/email-templates")({
   head: () => ({ meta: [{ title: "Emailové šablóny · eticketo.eu Admin" }] }),
@@ -46,6 +48,22 @@ function Page() {
 
   const list = useMemo(() => templates.data ?? [], [templates.data]);
   const active: EmailTemplateRecord | undefined = list.find((t) => t.key === activeKey) ?? list[0];
+
+  // Hľadanie zužuje len ponuku šablón; otvorená šablóna v editore ostáva.
+  const [hladaj, setHladaj] = useState("");
+  const [stav, setStav] = useState(VSETKO);
+  const ponuka = useMemo(
+    () =>
+      list.filter(
+        (t) =>
+          sedi(hladaj, [t.key, t.name, t.subject, t.description]) &&
+          (stav === VSETKO ||
+            (stav === "upravena" && t.customized) ||
+            (stav === "povodna" && !t.customized) ||
+            (stav === "vypnuta" && !t.enabled)),
+      ),
+    [list, hladaj, stav],
+  );
 
   // Pri prepnutí šablóny (a po uložení) sa do editora načíta jej znenie.
   useEffect(() => {
@@ -124,8 +142,35 @@ function Page() {
       )}
 
       {list.length > 0 && (
+        <PanelHladania
+          hladaj={hladaj}
+          zmenHladaj={setHladaj}
+          placeholder="Kľúč, názov alebo predmet…"
+          filtre={[
+            {
+              kluc: "stav",
+              nazov: "Stav",
+              hodnota: stav,
+              zmen: setStav,
+              moznosti: [
+                { value: "upravena", label: "Upravené" },
+                { value: "povodna", label: "Pôvodné" },
+                { value: "vypnuta", label: "Vypnuté" },
+              ],
+            },
+          ]}
+          pocet={ponuka.length}
+          spolu={list.length}
+        />
+      )}
+
+      {list.length > 0 && ponuka.length === 0 && (
+        <p className="text-sm text-muted-foreground">Nič sa nenašlo.</p>
+      )}
+
+      {ponuka.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {list.map((t) => (
+          {ponuka.map((t) => (
             <button
               key={t.key}
               onClick={() => setActiveKey(t.key)}

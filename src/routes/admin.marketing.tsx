@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Fragment, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -45,6 +45,8 @@ import { SocialneSieteAdmin } from "@/components/marketing/SocialneSieteAdmin";
 import { KampanFormular } from "@/components/marketing/KampanFormular";
 import { PLATFORMY, roas, type Platforma } from "@/lib/zdroj/kampan";
 import { useEvents } from "@/hooks/use-events";
+import { sedi } from "@/lib/hladanie";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
 
 export const Route = createFileRoute("/admin/marketing")({
   head: () => ({ meta: [{ title: "Reklamné kampane · eticketo.eu Admin" }] }),
@@ -79,7 +81,23 @@ function Page() {
     queryFn: () => fetchAccounts({ data: {} }),
   });
 
-  const rows = campaigns.data ?? [];
+  const [hladaj, setHladaj] = useState("");
+  const [platforma, setPlatforma] = useState(VSETKO);
+  const [organizator, setOrganizator] = useState(VSETKO);
+  const nacitane = campaigns.data;
+  const vsetkyKampane = useMemo(() => nacitane ?? [], [nacitane]);
+  // Súčty v dlaždiciach idú z vyfiltrovaných kampaní — „koľko minula táto
+  // organizátorka“ je presne otázka, na ktorú sa filter hodí.
+  const rows = useMemo(
+    () =>
+      vsetkyKampane.filter(
+        (c) =>
+          sedi(hladaj, [c.name, c.event_title, c.organizer_name, c.utm_campaign]) &&
+          (platforma === VSETKO || c.platform === platforma) &&
+          (organizator === VSETKO || c.organizer_name === organizator),
+      ),
+    [vsetkyKampane, hladaj, platforma, organizator],
+  );
   const vyber = useVyber(rows, idRiadku);
   const nastavStav = (s: CampaignStatus) => async (c: CampaignRecord) => {
     if (c.status === s) return "Už bola v tomto stave";
@@ -187,6 +205,34 @@ function Page() {
         )}
       </Card>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Kampaň, podujatie, organizátor…"
+        filtre={[
+          {
+            kluc: "platforma",
+            nazov: "Platforma",
+            hodnota: platforma,
+            zmen: setPlatforma,
+            moznosti: moznostiZ(
+              vsetkyKampane,
+              (c) => c.platform,
+              (v) => PLATFORMY[v as Platforma] ?? v,
+            ),
+          },
+          {
+            kluc: "organizator",
+            nazov: "Organizátor",
+            hodnota: organizator,
+            zmen: setOrganizator,
+            moznosti: moznostiZ(vsetkyKampane, (c) => c.organizer_name),
+          },
+        ]}
+        pocet={rows.length}
+        spolu={vsetkyKampane.length}
+      />
+
       <Card className="bg-card/60 border-border/50 overflow-x-auto">
         {campaigns.isLoading ? (
           <div className="p-10 text-center">
@@ -194,7 +240,7 @@ function Page() {
           </div>
         ) : rows.length === 0 ? (
           <div className="p-10 text-center text-muted-foreground">
-            Žiadne kampane v tomto výbere.
+            {vsetkyKampane.length > 0 ? "Nič sa nenašlo." : "Žiadne kampane v tomto výbere."}
           </div>
         ) : (
           <table className="w-full text-sm">

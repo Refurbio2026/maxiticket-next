@@ -7,7 +7,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -30,7 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, RefreshCw, RotateCcw, Search } from "lucide-react";
+import { Loader2, RefreshCw, RotateCcw } from "lucide-react";
 import {
   listGatewayPayments,
   refreshPaymentState,
@@ -38,6 +38,8 @@ import {
 } from "@/lib/gateway-payments.functions";
 import { refundOrder } from "@/lib/refunds.functions";
 import { listRefundReasons } from "@/lib/refund-reasons.functions";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { vRozsahuDatumov } from "@/lib/hladanie";
 
 export const Route = createFileRoute("/admin/sales/payments")({
   head: () => ({ meta: [{ title: "Platby · eticketo.eu Admin" }] }),
@@ -65,6 +67,10 @@ function Page() {
 
   const [stav, setStav] = useState("all");
   const [hladaj, setHladaj] = useState("");
+  // Brána a dátum filtrujú už načítané riadky; stav a referenciu hľadá server.
+  const [brana, setBrana] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
   const [dopytuje, setDopytuje] = useState<string | null>(null);
   const [refundFor, setRefundFor] = useState<PlatbaRiadok | null>(null);
   const [suma, setSuma] = useState("");
@@ -108,7 +114,15 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Vrátenie zlyhalo"),
   });
 
-  const riadky = platby.data ?? [];
+  const nacitane = platby.data;
+  const vsetky = useMemo(() => nacitane ?? [], [nacitane]);
+  const riadky = useMemo(
+    () =>
+      vsetky.filter(
+        (p) => (brana === VSETKO || p.provider === brana) && vRozsahuDatumov(p.created_at, od, po),
+      ),
+    [vsetky, brana, od, po],
+  );
 
   return (
     <div className="space-y-6">
@@ -137,19 +151,24 @@ function Page() {
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-1.5 flex-1 min-w-[220px]">
-          <Label className="text-xs uppercase tracking-wider text-muted-foreground">
-            Referencia platby
-          </Label>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-            <Input
-              className="pl-9"
-              placeholder="napr. GZTX-ITBB-YBVW"
-              value={hladaj}
-              onChange={(e) => setHladaj(e.target.value)}
-            />
-          </div>
+        <div className="flex-1 min-w-[220px]">
+          <PanelHladania
+            hladaj={hladaj}
+            zmenHladaj={setHladaj}
+            placeholder="Referencia platby, napr. GZTX-ITBB-YBVW"
+            filtre={[
+              {
+                kluc: "brana",
+                nazov: "Brána",
+                hodnota: brana,
+                zmen: setBrana,
+                moznosti: moznostiZ(vsetky, (p) => p.provider),
+              },
+            ]}
+            datumy={{ od, po, zmenOd: setOd, zmenPo: setPo }}
+            pocet={riadky.length}
+            spolu={vsetky.length}
+          />
         </div>
         <Button
           variant="outline"
@@ -166,7 +185,7 @@ function Page() {
           </div>
         ) : riadky.length === 0 ? (
           <div className="p-10 text-center text-muted-foreground">
-            Žiadne platby pre zvolený filter.
+            {vsetky.length > 0 ? "Nič sa nenašlo." : "Žiadne platby pre zvolený filter."}
           </div>
         ) : (
           <table className="w-full text-sm">

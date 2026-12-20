@@ -69,6 +69,8 @@ export type OrganizerAccount = {
   payout_iban: string | null;
   /** Ako chce organizátor dostávať výplaty (zadáva pri registrácii). */
   payout_frequency: string | null;
+  /** Adresa obchodu organizátora (`/o/<subdomena>`, neskôr `<subdomena>.eticketo.eu`). */
+  subdomain: string | null;
   /** NULL = platí predvolená sadzba platformy. */
   commission_rate: number | null;
   effective_rate: number;
@@ -96,7 +98,7 @@ export const listOrganizerAccounts = createServerFn({ method: "POST" })
         supabaseAdmin
           .from("profiles")
           .select(
-            "id, full_name, company_name, ico, dic, ic_dph, billing_address, phone, payout_iban, payout_frequency, commission_rate",
+            "id, full_name, company_name, ico, dic, ic_dph, billing_address, phone, payout_iban, payout_frequency, commission_rate, subdomain",
           )
           .in("id", ids),
         vsetkyPreHodnoty(ids, (davka, od, doRiadku) =>
@@ -169,6 +171,7 @@ export const listOrganizerAccounts = createServerFn({ method: "POST" })
           phone: p.phone,
           payout_iban: p.payout_iban,
           payout_frequency: p.payout_frequency ?? null,
+          subdomain: p.subdomain ?? null,
           commission_rate: rate,
           effective_rate: rate ?? fallback,
           events_count: evIds.length,

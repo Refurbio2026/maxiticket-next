@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 import {
   listSitePages,
   upsertSitePage,
@@ -110,7 +112,18 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = pages.data ?? [];
+  const vsetky = useMemo(() => pages.data ?? [], [pages.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [stav, setStav] = useState(VSETKO);
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (c) =>
+          (stav === VSETKO || (stav === "aktivne") === c.published) &&
+          sedi(hladaj, [c.title, c.slug, c.meta_description]),
+      ),
+    [vsetky, stav, hladaj],
+  );
   const vyber = useVyber(rows, idRiadku);
   // Zverejnenie / skrytie: pošle sa celá stránka, mení sa len `published`.
   // Prázdnu stránku server zverejniť odmietne.
@@ -128,7 +141,7 @@ function Page() {
       },
     });
   };
-  const empty = rows.filter((p) => !p.body.trim()).length;
+  const empty = vsetky.filter((p) => !p.body.trim()).length;
 
   const toForm = (p: SitePage): Form => ({
     id: p.id,
@@ -173,9 +186,33 @@ function Page() {
         </Card>
       )}
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať názov, adresu…"
+        filtre={[
+          {
+            kluc: "stav",
+            nazov: "Stav",
+            hodnota: stav,
+            zmen: setStav,
+            moznosti: [
+              { value: "aktivne", label: "Zverejnené" },
+              { value: "skryte", label: "Nezverejnené" },
+            ],
+          },
+        ]}
+        pocet={rows.length}
+        spolu={vsetky.length}
+      />
+
       {pages.isLoading ? (
         <Card className="p-10 text-center bg-card/60 border-border/50">
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
+        </Card>
+      ) : rows.length === 0 && vsetky.length > 0 ? (
+        <Card className="p-12 text-center bg-card/60 border-dashed text-muted-foreground">
+          Nič sa nenašlo.
         </Card>
       ) : rows.length === 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed">

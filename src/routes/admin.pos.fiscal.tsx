@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania } from "@/components/admin/PanelHladania";
+import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Card } from "@/components/ui/card";
@@ -35,7 +37,20 @@ function AdminFiscalPage() {
     queryFn: () => fetchReceipts({ data: { limit: 200, organizer_id: organizerId || undefined } }),
   });
 
-  const rows = receipts.data ?? [];
+  const vsetky = useMemo(() => receipts.data ?? [], [receipts.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
+  // Súčty nižšie sa počítajú z vyfiltrovaných dokladov.
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (r) =>
+          vRozsahuDatumov(r.issued_at, od, po) &&
+          sedi(hladaj, [r.receipt_number, r.order_short, r.fiscal_code]),
+      ),
+    [vsetky, hladaj, od, po],
+  );
   const issued = rows.filter((r) => r.status === "issued");
   const total = issued.reduce((s, r) => s + r.total_amount, 0);
 
@@ -87,6 +102,15 @@ function AdminFiscalPage() {
 
       {organizerId && <FiscalSettingsCard organizerId={organizerId} />}
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať číslo dokladu, objednávku…"
+        datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Vystavený" }}
+        pocet={rows.length}
+        spolu={vsetky.length}
+      />
+
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <Stat label="Vystavených dokladov" value={String(issued.length)} />
         <Stat label="Stornovaných" value={String(rows.length - issued.length)} />
@@ -96,10 +120,12 @@ function AdminFiscalPage() {
       <Card className="p-5 bg-card/60 border-border/50 overflow-x-auto">
         {receipts.isLoading ? (
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
-        ) : rows.length === 0 ? (
+        ) : vsetky.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">
             Zatiaľ žiadne fiškálne doklady.
           </p>
+        ) : rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground text-center py-6">Nič sa nenašlo.</p>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs text-muted-foreground border-b border-border/50">

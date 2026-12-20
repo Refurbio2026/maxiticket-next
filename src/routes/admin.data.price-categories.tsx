@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 import {
   HromadnaLista,
   useVyber,
@@ -106,7 +108,18 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = categories.data ?? [];
+  const vsetky = useMemo(() => categories.data ?? [], [categories.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [stav, setStav] = useState(VSETKO);
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (c) =>
+          (stav === VSETKO || (stav === "aktivne") === c.active) &&
+          sedi(hladaj, [c.name, c.slug, c.description]),
+      ),
+    [vsetky, stav, hladaj],
+  );
   const vyber = useVyber(rows, idRiadku);
   // Skrytie / zobrazenie: ostatné polia sa pošlú tak, ako zóna má — mení sa len `active`.
   const nastavAktivnu = async (c: PriceCategoryRecord, active: boolean) => {
@@ -152,11 +165,33 @@ function Page() {
         </Button>
       </div>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať názov, slug, popis…"
+        filtre={[
+          {
+            kluc: "stav",
+            nazov: "Stav",
+            hodnota: stav,
+            zmen: setStav,
+            moznosti: [
+              { value: "aktivne", label: "Aktívne" },
+              { value: "skryte", label: "Skryté" },
+            ],
+          },
+        ]}
+        pocet={rows.length}
+        spolu={vsetky.length}
+      />
+
       <Card className="bg-card/60 border-border/50 overflow-x-auto">
         {categories.isLoading ? (
           <div className="p-10 text-center">
             <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
           </div>
+        ) : rows.length === 0 && vsetky.length > 0 ? (
+          <div className="p-10 text-center text-muted-foreground">Nič sa nenašlo.</div>
         ) : rows.length === 0 ? (
           <div className="p-10 text-center text-muted-foreground">Žiadne zóny.</div>
         ) : (

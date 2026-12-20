@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useMemo, useState } from "react";
+import { PanelHladania } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Usb } from "lucide-react";
@@ -27,8 +30,16 @@ function AdminPosTerminalsPage() {
     queryFn: () => fetchDevices({ data: undefined as never }),
   });
 
-  const rows = (devices.data ?? []).filter((d) =>
-    ["terminal", "printer", "kiosk"].includes(d.device_type),
+  const vsetky = useMemo(
+    () =>
+      (devices.data ?? []).filter((d) => ["terminal", "printer", "kiosk"].includes(d.device_type)),
+    [devices.data],
+  );
+  const [hladaj, setHladaj] = useState("");
+  const rows = useMemo(
+    () =>
+      vsetky.filter((d) => sedi(hladaj, [d.name, d.organizer_name, d.location, d.serial_number])),
+    [vsetky, hladaj],
   );
 
   return (
@@ -44,13 +55,23 @@ function AdminPosTerminalsPage() {
         </p>
       </div>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať názov, organizátora, umiestnenie…"
+        pocet={rows.length}
+        spolu={vsetky.length}
+      />
+
       <Card className="p-5 bg-card/60 border-border/50 overflow-x-auto">
         {devices.isLoading ? (
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
-        ) : rows.length === 0 ? (
+        ) : vsetky.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">
             Žiadny terminál ani tlačiareň.
           </p>
+        ) : rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground text-center py-6">Nič sa nenašlo.</p>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs text-muted-foreground border-b border-border/50">

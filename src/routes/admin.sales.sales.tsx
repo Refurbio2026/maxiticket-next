@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, RefreshCw, ExternalLink, Search, Undo2, StickyNote, Mail } from "lucide-react";
+import { Loader2, RefreshCw, ExternalLink, Undo2, StickyNote, Mail } from "lucide-react";
 import { listAdminOrders, type AdminOrderRow } from "@/lib/admin-stats.functions";
 import { refundOrder } from "@/lib/refunds.functions";
 import { listRefundReasons } from "@/lib/refund-reasons.functions";
@@ -39,6 +39,8 @@ import {
   VyberRiadok,
   VyberVsetky,
 } from "@/components/admin/HromadneAkcie";
+import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { vRozsahuDatumov } from "@/lib/hladanie";
 
 export const Route = createFileRoute("/admin/sales/sales")({
   head: () => ({ meta: [{ title: "Predaj · eticketo.eu Admin" }] }),
@@ -73,6 +75,12 @@ function Page() {
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [activeSearch, setActiveSearch] = useState("");
+  // Filtre nad načítanými riadkami (server vracia najviac 200 objednávok).
+  const [podujatie, setPodujatie] = useState(VSETKO);
+  const [kanal, setKanal] = useState(VSETKO);
+  const [platba, setPlatba] = useState(VSETKO);
+  const [od, setOd] = useState("");
+  const [po, setPo] = useState("");
   const [notesFor, setNotesFor] = useState<OrderNotesTarget | null>(null);
   const [refundFor, setRefundFor] = useState<AdminOrderRow | null>(null);
   const [refundAmount, setRefundAmount] = useState("");
@@ -90,7 +98,19 @@ function Page() {
     queryFn: () => fetchOrders({ data: { status, search: activeSearch, limit: 200 } }),
   });
 
-  const rows = q.data || [];
+  const nacitane = q.data;
+  const vsetky = useMemo(() => nacitane ?? [], [nacitane]);
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (r) =>
+          (podujatie === VSETKO || r.event_title === podujatie) &&
+          (kanal === VSETKO || (r.channel || "web") === kanal) &&
+          (platba === VSETKO || (r.payment_method || "") === platba) &&
+          vRozsahuDatumov(r.paid_at || r.created_at, od, po),
+      ),
+    [vsetky, podujatie, kanal, platba, od, po],
+  );
   // Objednávky sa nikdy nemažú — sú to účtovné záznamy. Hromadne len export
   // a opätovné odoslanie vstupeniek.
   const vyber = useVyber(rows, idRiadku);
@@ -188,20 +208,61 @@ function Page() {
             ))}
           </SelectContent>
         </Select>
+        {/* Text hľadá server (Enter / Hľadať), podujatie a dátum filtrujú načítané riadky. */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setActiveSearch(search.trim());
           }}
-          className="flex items-center gap-2 flex-1 min-w-[260px]"
+          className="flex items-end gap-2 flex-1 min-w-[260px]"
         >
-          <div className="relative flex-1">
-            <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Email, meno alebo ID objednávky…"
-              className="pl-8"
+          <div className="flex-1">
+            <PanelHladania
+              hladaj={search}
+              zmenHladaj={(v) => {
+                setSearch(v);
+                if (!v) setActiveSearch("");
+              }}
+              placeholder="Email, meno alebo ID objednávky… (Enter)"
+              filtre={[
+                {
+                  kluc: "podujatie",
+                  nazov: "Podujatie",
+                  hodnota: podujatie,
+                  zmen: setPodujatie,
+                  moznosti: moznostiZ(vsetky, (r) => r.event_title),
+                },
+                {
+                  kluc: "kanal",
+                  nazov: "Kanál",
+                  hodnota: kanal,
+                  zmen: setKanal,
+                  moznosti: [
+                    { value: "web", label: "Web" },
+                    { value: "pos", label: "Pokladňa" },
+                  ],
+                },
+                {
+                  kluc: "platba",
+                  nazov: "Platba",
+                  hodnota: platba,
+                  zmen: setPlatba,
+                  moznosti: moznostiZ(
+                    vsetky,
+                    (r) => r.payment_method,
+                    (v) =>
+                      ({
+                        card: "Karta",
+                        cash: "Hotovosť",
+                        transfer: "Prevod",
+                        free: "Zadarmo",
+                      })[v] ?? v,
+                  ),
+                },
+              ]}
+              datumy={{ od, po, zmenOd: setOd, zmenPo: setPo }}
+              pocet={rows.length}
+              spolu={vsetky.length}
             />
           </div>
           <Button type="submit" variant="outline" size="sm">
@@ -248,7 +309,7 @@ function Page() {
               ) : rows.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="p-10 text-center text-muted-foreground">
-                    Žiadne objednávky.
+                    {vsetky.length > 0 ? "Nič sa nenašlo." : "Žiadne objednávky."}
                   </td>
                 </tr>
               ) : (

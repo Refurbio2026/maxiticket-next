@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { sedi } from "@/lib/hladanie";
 import {
   listEventCategories,
   upsertEventCategory,
@@ -105,7 +107,18 @@ function Page() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
   });
 
-  const rows = categories.data ?? [];
+  const vsetky = useMemo(() => categories.data ?? [], [categories.data]);
+  const [hladaj, setHladaj] = useState("");
+  const [stav, setStav] = useState(VSETKO);
+  const rows = useMemo(
+    () =>
+      vsetky.filter(
+        (c) =>
+          (stav === VSETKO || (stav === "aktivne") === c.active) &&
+          sedi(hladaj, [c.name, c.slug, c.description]),
+      ),
+    [vsetky, stav, hladaj],
+  );
   const vyber = useVyber(rows, idRiadku);
   // Pri hromadnej úprave obsahu (napr. skrytie) sa ostatné polia prepíšu
   // tým istým, čo kategória má — mení sa len `active`.
@@ -151,8 +164,8 @@ function Page() {
           <Button
             className="bg-gradient-flame text-primary-foreground shadow-glow"
             onClick={() => {
-              if (rows.length === 0) return toast.error("Najprv vytvor kategóriu");
-              addEventTo(rows[0]);
+              if (vsetky.length === 0) return toast.error("Najprv vytvor kategóriu");
+              addEventTo(vsetky[0]);
             }}
           >
             <CalendarPlus className="size-4 mr-1.5" /> Pridať podujatie do kategórie
@@ -160,9 +173,33 @@ function Page() {
         </div>
       </div>
 
+      <PanelHladania
+        hladaj={hladaj}
+        zmenHladaj={setHladaj}
+        placeholder="Hľadať názov, slug, popis…"
+        filtre={[
+          {
+            kluc: "stav",
+            nazov: "Stav",
+            hodnota: stav,
+            zmen: setStav,
+            moznosti: [
+              { value: "aktivne", label: "Aktívne" },
+              { value: "skryte", label: "Skryté" },
+            ],
+          },
+        ]}
+        pocet={rows.length}
+        spolu={vsetky.length}
+      />
+
       {categories.isLoading ? (
         <Card className="p-10 text-center bg-card/60 border-border/50">
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
+        </Card>
+      ) : rows.length === 0 && vsetky.length > 0 ? (
+        <Card className="p-12 text-center bg-card/60 border-dashed text-muted-foreground">
+          Nič sa nenašlo.
         </Card>
       ) : rows.length === 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed">

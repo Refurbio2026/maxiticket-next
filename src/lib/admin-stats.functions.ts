@@ -243,6 +243,9 @@ export type AdminOrderRow = {
   qty: number;
   invoice_number: string | null;
   invoice_pdf_url: string | null;
+  /** `web` / `pos`; NULL pri starších objednávkach = web. */
+  channel: string | null;
+  payment_method: string | null;
 };
 
 export const listAdminOrders = createServerFn({ method: "POST" })
@@ -263,15 +266,23 @@ export const listAdminOrders = createServerFn({ method: "POST" })
     let q = supabaseAdmin
       .from("orders")
       .select(
-        "id, created_at, paid_at, status, total_amount, refunded_amount, currency, customer_name, customer_email, superfaktura_invoice_number, superfaktura_invoice_pdf_url, events ( title ), order_items ( quantity )",
+        "id, created_at, paid_at, status, total_amount, refunded_amount, currency, customer_name, customer_email, channel, payment_method, superfaktura_invoice_number, superfaktura_invoice_pdf_url, events ( title ), order_items ( quantity )",
       )
       .order("created_at", { ascending: false })
       .limit(data.limit);
     const status = data.status && data.status !== "all" ? asOrderStatus(data.status) : null;
     if (status) q = q.eq("status", status);
     if (data.search) {
-      const s = data.search.trim();
-      q = q.or(`customer_email.ilike.%${s}%,customer_name.ilike.%${s}%,id.eq.${s}`);
+      // Čiarka a zátvorky sú v PostgREST `or()` oddeľovače — „Novák, Ján“
+      // by rozbil celý filter. Presná zhoda id len pri platnom UUID.
+      const s = data.search
+        .trim()
+        .replace(/[,()*%\\]/g, " ")
+        .replace(/\s+/g, " ");
+      const jeId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+      q = q.or(
+        `customer_email.ilike.%${s}%,customer_name.ilike.%${s}%${jeId ? `,id.eq.${s}` : ""}`,
+      );
     }
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
@@ -289,6 +300,8 @@ export const listAdminOrders = createServerFn({ method: "POST" })
       qty: (r.order_items || []).reduce((s: number, it) => s + Number(it.quantity || 0), 0),
       invoice_number: r.superfaktura_invoice_number,
       invoice_pdf_url: r.superfaktura_invoice_pdf_url,
+      channel: r.channel ?? null,
+      payment_method: r.payment_method ?? null,
     }));
   });
 
