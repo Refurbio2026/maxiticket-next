@@ -3532,6 +3532,10 @@ export type Database = {
       };
       venues: {
         Row: {
+          geo_at: string | null
+          geo_zdroj: string | null
+          lat: number | null
+          lng: number | null
           address: string | null;
           city: string;
           created_at: string;
@@ -3542,6 +3546,10 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          geo_at?: string | null
+          geo_zdroj?: string | null
+          lat?: number | null
+          lng?: number | null
           address?: string | null;
           city: string;
           created_at?: string;
@@ -3552,6 +3560,10 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          geo_at?: string | null
+          geo_zdroj?: string | null
+          lat?: number | null
+          lng?: number | null
           address?: string | null;
           city?: string;
           created_at?: string;
