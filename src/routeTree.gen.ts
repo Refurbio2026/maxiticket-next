@@ -119,6 +119,7 @@ import { Route as ApiSkenerSkenRouteImport } from './routes/api.skener.sken'
 import { Route as ApiSkenerStavRouteImport } from './routes/api.skener.stav'
 import { Route as ApiSkenerSyncRouteImport } from './routes/api.skener.sync'
 import { Route as ApiWidgetEventsRouteImport } from './routes/api.widget.events'
+import { Route as CestovanieTypEventIdRouteImport } from './routes/cestovanie.$typ.$eventId'
 import { Route as CheckoutSuccessOrderIdRouteImport } from './routes/checkout.success.$orderId'
 import { Route as CheckoutTransferOrderIdRouteImport } from './routes/checkout.transfer.$orderId'
 import { Route as GoProviderIdRouteImport } from './routes/go.$provider.$id'
@@ -714,6 +715,11 @@ const ApiWidgetEventsRoute = ApiWidgetEventsRouteImport.update({
   path: '/api/widget/events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CestovanieTypEventIdRoute = CestovanieTypEventIdRouteImport.update({
+  id: '/cestovanie/$typ/$eventId',
+  path: '/cestovanie/$typ/$eventId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutSuccessOrderIdRoute = CheckoutSuccessOrderIdRouteImport.update({
   id: '/checkout/success/$orderId',
   path: '/checkout/success/$orderId',
@@ -1002,6 +1008,7 @@ export interface FileRoutesByFullPath {
   '/api/skener/stav': typeof ApiSkenerStavRoute
   '/api/skener/sync': typeof ApiSkenerSyncRoute
   '/api/widget/events': typeof ApiWidgetEventsRoute
+  '/cestovanie/$typ/$eventId': typeof CestovanieTypEventIdRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
   '/go/$provider/$id': typeof GoProviderIdRoute
@@ -1143,6 +1150,7 @@ export interface FileRoutesByTo {
   '/api/skener/stav': typeof ApiSkenerStavRoute
   '/api/skener/sync': typeof ApiSkenerSyncRoute
   '/api/widget/events': typeof ApiWidgetEventsRoute
+  '/cestovanie/$typ/$eventId': typeof CestovanieTypEventIdRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
   '/go/$provider/$id': typeof GoProviderIdRoute
@@ -1289,6 +1297,7 @@ export interface FileRoutesById {
   '/api/skener/stav': typeof ApiSkenerStavRoute
   '/api/skener/sync': typeof ApiSkenerSyncRoute
   '/api/widget/events': typeof ApiWidgetEventsRoute
+  '/cestovanie/$typ/$eventId': typeof CestovanieTypEventIdRoute
   '/checkout/success/$orderId': typeof CheckoutSuccessOrderIdRoute
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
   '/go/$provider/$id': typeof GoProviderIdRoute
@@ -1436,6 +1445,7 @@ export interface FileRouteTypes {
     | '/api/skener/stav'
     | '/api/skener/sync'
     | '/api/widget/events'
+    | '/cestovanie/$typ/$eventId'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
     | '/go/$provider/$id'
@@ -1577,6 +1587,7 @@ export interface FileRouteTypes {
     | '/api/skener/stav'
     | '/api/skener/sync'
     | '/api/widget/events'
+    | '/cestovanie/$typ/$eventId'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
     | '/go/$provider/$id'
@@ -1722,6 +1733,7 @@ export interface FileRouteTypes {
     | '/api/skener/stav'
     | '/api/skener/sync'
     | '/api/widget/events'
+    | '/cestovanie/$typ/$eventId'
     | '/checkout/success/$orderId'
     | '/checkout/transfer/$orderId'
     | '/go/$provider/$id'
@@ -1804,6 +1816,7 @@ export interface RootRouteChildren {
   ApiSkenerStavRoute: typeof ApiSkenerStavRoute
   ApiSkenerSyncRoute: typeof ApiSkenerSyncRoute
   ApiWidgetEventsRoute: typeof ApiWidgetEventsRoute
+  CestovanieTypEventIdRoute: typeof CestovanieTypEventIdRoute
   CheckoutSuccessOrderIdRoute: typeof CheckoutSuccessOrderIdRoute
   CheckoutTransferOrderIdRoute: typeof CheckoutTransferOrderIdRoute
   GoProviderIdRoute: typeof GoProviderIdRoute
@@ -2599,6 +2612,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWidgetEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cestovanie/$typ/$eventId': {
+      id: '/cestovanie/$typ/$eventId'
+      path: '/cestovanie/$typ/$eventId'
+      fullPath: '/cestovanie/$typ/$eventId'
+      preLoaderRoute: typeof CestovanieTypEventIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout/success/$orderId': {
       id: '/checkout/success/$orderId'
       path: '/checkout/success/$orderId'
@@ -3089,6 +3109,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSkenerStavRoute: ApiSkenerStavRoute,
   ApiSkenerSyncRoute: ApiSkenerSyncRoute,
   ApiWidgetEventsRoute: ApiWidgetEventsRoute,
+  CestovanieTypEventIdRoute: CestovanieTypEventIdRoute,
   CheckoutSuccessOrderIdRoute: CheckoutSuccessOrderIdRoute,
   CheckoutTransferOrderIdRoute: CheckoutTransferOrderIdRoute,
   GoProviderIdRoute: GoProviderIdRoute,

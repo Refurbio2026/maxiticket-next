@@ -27,6 +27,7 @@ import { asistentKonfiguracia, asistentStav } from "./asistent/klient.server";
 import { ephKonfiguracia, ephStav } from "./posta/eph.server";
 import { meraniaKonfiguracia, meraniaStav } from "./merania/nastavenia.server";
 import { brevoKonfiguracia, brevoStav } from "./brevo/nastavenia.server";
+import { travelpayoutsKonfiguracia, travelpayoutsStav } from "./travelpayouts/nastavenia.server";
 import { siteUrl } from "./site-url.server";
 import { errorMessage } from "./error-message";
 import { jePovolenaSadzba, predvolenaSadzba, zabudniSadzbu } from "./dph.server";
@@ -43,7 +44,7 @@ const ID_ASISTENTA = z.enum(["asistent"]);
 // Doručenie poštou — ePodací hárok Slovenskej pošty.
 const ID_DOPRAVY = z.enum(["posta"]);
 // Meracie kódy Google a Meta. Tajné nie sú, ale ukladajú sa rovnako.
-const ID_MERANI = z.enum(["merania", "brevo"]);
+const ID_MERANI = z.enum(["merania", "brevo", "travelpayouts"]);
 const ID_SYSTEMU = z.union([
   ID_BRANY,
   ID_FAKTURACIE,
@@ -80,6 +81,12 @@ function systemNaUlozenie(provider: string): { label: string; kluce: Set<string>
     return {
       label: "Meracie kódy (Google, Meta, TikTok)",
       kluce: new Set(meraniaKonfiguracia().map((k) => k.premenna)),
+    };
+  }
+  if (provider === "travelpayouts") {
+    return {
+      label: "Travelpayouts (cestovanie k podujatiu)",
+      kluce: new Set(travelpayoutsKonfiguracia().map((k) => k.premenna)),
     };
   }
   if (provider === "brevo") {
@@ -326,6 +333,8 @@ export const getPaymentGatewayOverview = createServerFn({ method: "POST" })
     const stavBreva = await brevoStav();
     const konfiguraciaBreva = brevoKonfiguracia();
     const konfiguraciaMerani = meraniaKonfiguracia();
+    const stavTp = travelpayoutsStav();
+    const konfiguraciaTp = travelpayoutsKonfiguracia();
     const merania: PrehladRegistra[] = [
       {
         id: "merania",
@@ -344,6 +353,15 @@ export const getPaymentGatewayOverview = createServerFn({ method: "POST" })
         stav: stavBreva.detail,
         konfiguracia: konfiguraciaBreva,
         chybaju: konfiguraciaBreva.filter((k) => k.povinna && !k.vyplnena).map((k) => k.premenna),
+      },
+      {
+        id: "travelpayouts",
+        label: "Travelpayouts — ubytovanie a výlety k podujatiu",
+        hint: "Na stránke podujatia tlačidlá Ubytovanie a Výlety v meste podujatia. Odkaz sa pri kliku zmení cez Travelpayouts na partnerský (sub_id = id kliku) a klik sa zapíše. Funguje len pre značky, ku ktorým je projekt v Travelpayouts pripojený.",
+        nakonfigurovana: stavTp.pripravene,
+        stav: stavTp.detail,
+        konfiguracia: konfiguraciaTp,
+        chybaju: konfiguraciaTp.filter((k) => k.povinna && !k.vyplnena).map((k) => k.premenna),
       },
     ];
 

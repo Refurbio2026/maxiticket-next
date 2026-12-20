@@ -10,29 +10,30 @@ export type Database = {
     Tables: {
       admin_sekcie: {
         Row: {
-          sekcie: string[]
-          upravene_at: string
-          upravil: string | null
-          user_id: string
-        }
+          sekcie: string[];
+          upravene_at: string;
+          upravil: string | null;
+          user_id: string;
+        };
         Insert: {
-          sekcie?: string[]
-          upravene_at?: string
-          upravil?: string | null
-          user_id: string
-        }
+          sekcie?: string[];
+          upravene_at?: string;
+          upravil?: string | null;
+          user_id: string;
+        };
         Update: {
-          sekcie?: string[]
-          upravene_at?: string
-          upravil?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
+          sekcie?: string[];
+          upravene_at?: string;
+          upravil?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       affiliate_clicks: {
         Row: {
           click_id: string | null;
           created_at: string;
+          event_id: string | null;
           external_event_id: string | null;
           external_experience_id: string | null;
           id: string;
@@ -43,6 +44,7 @@ export type Database = {
         Insert: {
           click_id?: string | null;
           created_at?: string;
+          event_id?: string | null;
           external_event_id?: string | null;
           external_experience_id?: string | null;
           id?: string;
@@ -53,6 +55,7 @@ export type Database = {
         Update: {
           click_id?: string | null;
           created_at?: string;
+          event_id?: string | null;
           external_event_id?: string | null;
           external_experience_id?: string | null;
           id?: string;
@@ -3553,10 +3556,10 @@ export type Database = {
       };
       venues: {
         Row: {
-          geo_at: string | null
-          geo_zdroj: string | null
-          lat: number | null
-          lng: number | null
+          geo_at: string | null;
+          geo_zdroj: string | null;
+          lat: number | null;
+          lng: number | null;
           address: string | null;
           city: string;
           created_at: string;
@@ -3567,10 +3570,10 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
-          geo_at?: string | null
-          geo_zdroj?: string | null
-          lat?: number | null
-          lng?: number | null
+          geo_at?: string | null;
+          geo_zdroj?: string | null;
+          lat?: number | null;
+          lng?: number | null;
           address?: string | null;
           city: string;
           created_at?: string;
@@ -3581,10 +3584,10 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
-          geo_at?: string | null
-          geo_zdroj?: string | null
-          lat?: number | null
-          lng?: number | null
+          geo_at?: string | null;
+          geo_zdroj?: string | null;
+          lat?: number | null;
+          lng?: number | null;
           address?: string | null;
           city?: string;
           created_at?: string;

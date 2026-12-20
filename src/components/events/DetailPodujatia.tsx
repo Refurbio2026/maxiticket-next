@@ -19,6 +19,7 @@ import {
 import { casVlny, jeVPredaji, stavVlny } from "@/lib/cenove-vlny";
 import { cenaTypu } from "@/lib/typ-vstupenky";
 import { GaleriaVerejna } from "@/components/events/GaleriaPodujatia";
+import { CestovanieKPodujatiu } from "@/components/events/CestovanieKPodujatiu";
 import { OdkazyPodujatiaVerejne } from "@/components/events/OdkazyPodujatia";
 import {
   getSeatAvailability,
@@ -970,6 +971,8 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                     {event.address ? `, ${event.address}` : ""}, {event.city}
                   </p>
                 </div>
+
+                <CestovanieKPodujatiu eventId={event.id} mesto={event.city ?? null} />
 
                 <GaleriaVerejna obrazky={event.gallery ?? []} nazov={event.title} />
 
