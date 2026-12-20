@@ -30,6 +30,8 @@ type Props = {
   onToggle: (seat: CustomerSeat) => void;
   onZavriet: () => void;
   popisVybranych?: string;
+  /** Náhľad v editore sál: bez cien a stavov predaja, klik len ukáže výhľad. */
+  nahlad?: boolean;
 };
 
 /** Farby čalúnenia podľa stavu — realistické látky, stav musí byť stále čitateľný. */
@@ -160,6 +162,7 @@ export default function Sala3D({
   onToggle,
   onZavriet,
   popisVybranych = "Vybrané",
+  nahlad = false,
 }: Props) {
   const obal = useRef<HTMLDivElement | null>(null);
   const [chyba, setChyba] = useState<string | null>(null);
@@ -606,7 +609,9 @@ export default function Sala3D({
         setTip({
           x: e.clientX - r.left,
           y: e.clientY - r.top,
-          text: `${m.label} · ${m.price.toLocaleString("sk-SK")} € · ${STAV_TEXT[stav]}`,
+          text: nahlad
+            ? `${m.label}${m.is_vip ? " · VIP" : ""}`
+            : `${m.label} · ${m.price.toLocaleString("sk-SK")} € · ${STAV_TEXT[stav]}`,
         });
       } else {
         renderer.domElement.style.cursor = "pointer";
@@ -660,7 +665,7 @@ export default function Sala3D({
     };
     // Prestavba len pri zmene sály; ceny a výber idú cez ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scena]);
+  }, [scena, nahlad]);
 
   // Prefarbenie podľa stavov bez prestavby.
   useEffect(() => {
@@ -723,7 +728,7 @@ export default function Sala3D({
           onClick={onZavriet}
           className="h-8 rounded-md border border-white/20 bg-white/10 px-3 text-xs font-medium text-white hover:bg-white/20"
         >
-          ← 2D mapa
+          {nahlad ? "← Späť do editora" : "← 2D mapa"}
         </button>
         <button
           type="button"
@@ -757,14 +762,18 @@ export default function Sala3D({
         </div>
       )}
       <div className="absolute bottom-2 left-2 right-2 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-[11px] text-white backdrop-blur">
-        {(
-          [
-            [LATKA.available, "Voľné"],
-            [LATKA.selected, popisVybranych],
-            [LATKA.reserved, "Rezervované"],
-            [LATKA.sold, "Predané"],
-            [LATKA.vip, "VIP"],
-          ] as const
+        {(nahlad
+          ? ([
+              [LATKA.available, "Sedadlo"],
+              [LATKA.vip, "VIP"],
+            ] as const)
+          : ([
+              [LATKA.available, "Voľné"],
+              [LATKA.selected, popisVybranych],
+              [LATKA.reserved, "Rezervované"],
+              [LATKA.sold, "Predané"],
+              [LATKA.vip, "VIP"],
+            ] as const)
         ).map(([f, t]) => (
           <span key={t} className="flex items-center gap-1.5">
             <span className="h-3 w-3 rounded-sm" style={{ background: f }} />
@@ -772,7 +781,9 @@ export default function Sala3D({
           </span>
         ))}
         <span className="ml-auto text-white/60">
-          Ťahaním otáčate · koliesko/prsty = priblíženie · klik = výber
+          {nahlad
+            ? "Ťahaním otáčate · koliesko/prsty = priblíženie · klik na sedadlo, potom Výhľad z miesta"
+            : "Ťahaním otáčate · koliesko/prsty = priblíženie · klik = výber"}
         </span>
       </div>
     </div>

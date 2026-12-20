@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Stage, Layer, Rect, Text as KText, Group, Circle, Transformer } from "react-konva";
 import type Konva from "konva";
 import {
@@ -55,8 +55,12 @@ import {
   ZoomOut,
   Save,
   Maximize,
+  Box,
 } from "lucide-react";
 import { toast } from "sonner";
+
+// three.js je samostatný balík — načíta sa až po kliknutí na 3D náhľad.
+const Sala3D = lazy(() => import("@/components/Sala3D"));
 
 type Tool = "select" | "sector" | "vip" | "standing" | "stage" | "entrance" | "label" | "seat";
 
@@ -273,6 +277,13 @@ export function SeatingEditor({
   );
   const priceCategories = usePriceCategoryNames(layoutZoneNames);
   const [tool, setTool] = useState<Tool>("select");
+  const [nahlad3d, setNahlad3d] = useState(false);
+  useEffect(() => {
+    if (!nahlad3d) return;
+    const zavri = (e: KeyboardEvent) => e.key === "Escape" && setNahlad3d(false);
+    window.addEventListener("keydown", zavri);
+    return () => window.removeEventListener("keydown", zavri);
+  }, [nahlad3d]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [stagePos, setStagePos] = useState({ x: 0, y: 0 });
   const [scale, setScale] = useState(1);
@@ -905,10 +916,51 @@ export function SeatingEditor({
             <Maximize className="h-3.5 w-3.5" />
           </Button>
         </div>
-        <div className="absolute right-3 top-3 z-10 rounded-md border border-border/40 bg-card/80 backdrop-blur px-3 py-1 text-xs shadow-sm">
-          <span className="text-muted-foreground">Kapacita: </span>
-          <span className="font-semibold tabular-nums">{capacity}</span>
+        <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
+          <Button
+            size="sm"
+            onClick={() => setNahlad3d(true)}
+            disabled={!layout.shapes.length}
+            title={
+              layout.shapes.length ? "Náhľad sály v 3D (aj neuložené zmeny)" : "Sála je prázdna"
+            }
+            className="h-7 gap-1.5 bg-orange-500 px-3 text-xs font-semibold text-white hover:bg-orange-600"
+          >
+            <Box className="h-3.5 w-3.5" /> 3D náhľad
+          </Button>
+          <div className="rounded-md border border-border/40 bg-card/80 backdrop-blur px-3 py-1 text-xs shadow-sm">
+            <span className="text-muted-foreground">Kapacita: </span>
+            <span className="font-semibold tabular-nums">{capacity}</span>
+          </div>
         </div>
+        {nahlad3d && (
+          <div
+            className="fixed inset-0 z-[100] bg-black/80 p-3 sm:p-6"
+            role="dialog"
+            aria-label="3D náhľad sály"
+          >
+            <div className="relative h-full w-full overflow-hidden rounded-xl border border-white/10">
+              <Suspense
+                fallback={
+                  <div className="grid h-full place-items-center text-sm text-white/70">
+                    Načítavam 3D…
+                  </div>
+                }
+              >
+                <Sala3D
+                  layout={layout}
+                  basePrice={0}
+                  vipPrice={0}
+                  inventory={[]}
+                  selected={[]}
+                  onToggle={() => {}}
+                  onZavriet={() => setNahlad3d(false)}
+                  nahlad
+                />
+              </Suspense>
+            </div>
+          </div>
+        )}
 
         <div ref={containerRef} className="absolute inset-0" style={{ background: CANVAS_BG }}>
           {size.w > 0 && size.h > 0 && (
