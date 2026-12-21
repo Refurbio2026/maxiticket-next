@@ -5,7 +5,7 @@
 // nikdy nič nepredával), druhá formulár, ktorý e-mail nikam neukladal a
 // sľuboval zľavové kódy a early access, ktoré neexistujú. Vrátiť ich možno
 // vtedy, keď bude čo zobraziť a kam adresu uložiť.
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { Navbar } from "@/components/site/Navbar";
 import { Hero } from "@/components/site/Hero";
@@ -16,8 +16,22 @@ import { Organizers } from "@/components/site/Organizers";
 import { Faq } from "@/components/site/Faq";
 import { Footer } from "@/components/site/Footer";
 import { prvePodujatia } from "@/lib/podujatia-ssr";
+import { getSubdomainContext } from "@/lib/subdomena.server";
 
 export const Route = createFileRoute("/")({
+  // Subdoména organizátora (napr. bbd.eticketo.eu) má otvoriť rovno jeho
+  // podujatia, nie hlavnú stránku eTicketa. Neznáma subdoména a hlavná adresa
+  // ostávajú na hlavnej stránke.
+  beforeLoad: async () => {
+    const kontext = await getSubdomainContext().catch(() => null);
+    if (kontext?.organizer_id && kontext.subdomena) {
+      throw redirect({
+        to: "/o/$subdomena",
+        params: { subdomena: kontext.subdomena },
+        replace: true,
+      });
+    }
+  },
   head: ({ loaderData }) => ({
     // Filtre (?city=, ?category=) sú tá istá stránka — kanonická je bez nich.
     links: [{ rel: "canonical", href: `${loaderData?.origin ?? ""}/` }],
