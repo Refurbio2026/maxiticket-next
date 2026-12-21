@@ -125,9 +125,21 @@ const prirodzene = new Intl.Collator("sk", { numeric: true, sensitivity: "base" 
 export function skupinyMiest(shapes: TvarMiest[]): SkupinaMiest[] {
   const skupiny: SkupinaMiest[] = [];
   const samostatne = new Map<string, Map<string, string[]>>();
+  // Bloky s jediným radom (sála kreslená po radoch, lebo rady majú rôzny počet
+  // sedadiel) — zlúčia sa do jednej skupiny s tlačidlami radov.
+  const jednoradove = new Map<string, RadMiest[]>();
 
   for (const s of shapes) {
-    if (s.kind === "seats" && pocetVMriezke(s) > 1) {
+    if (s.kind === "seats" && pocetVMriezke(s) > 1 && (s.rows ?? 1) === 1) {
+      const cols = s.cols ?? 1;
+      const nazov = s.label?.trim() || "";
+      const rady = jednoradove.get(nazov) ?? [];
+      rady.push({
+        nazov: `Rad ${formatRowLabel(0, s.rowLabelMode ?? "ABC", s.startRow ?? 1)}`,
+        miesta: Array.from({ length: cols }, (_, c) => `${s.id}::r0c${c}`),
+      });
+      jednoradove.set(nazov, rady);
+    } else if (s.kind === "seats" && pocetVMriezke(s) > 1) {
       const rows = s.rows ?? 1;
       const cols = s.cols ?? 1;
       const rady: RadMiest[] = [];
@@ -162,6 +174,24 @@ export function skupinyMiest(shapes: TvarMiest[]): SkupinaMiest[] {
         plocha: true,
       });
     }
+  }
+
+  // Rady bez popisu patria k jedinej pomenovanej skupine radov (v editore sa
+  // názov často dá len prvému radu, napr. „Sedenie“).
+  const pomenovane = [...jednoradove.keys()].filter((k) => k);
+  if (jednoradove.has("") && pomenovane.length === 1) {
+    jednoradove.get(pomenovane[0])!.push(...jednoradove.get("")!);
+    jednoradove.delete("");
+  }
+  for (const [nazov, rady] of jednoradove) {
+    rady.sort((a, b) => prirodzene.compare(a.nazov, b.nazov));
+    skupiny.push({
+      id: `rady:${nazov}`,
+      nazov: nazov || "Sedadlá",
+      miesta: rady.flatMap((r) => r.miesta),
+      rady,
+      plocha: false,
+    });
   }
 
   for (const [nazov, podlaRadu] of samostatne) {

@@ -103,6 +103,26 @@ describe("skupinyMiest", () => {
   });
 });
 
+describe("skupinyMiest — sála kreslená po radoch", () => {
+  const rad = (id: string, startRow: number, cols: number, label = ""): Shape =>
+    tvar({ id, kind: "seats", rows: 1, cols, startRow, rowLabelMode: "123", label });
+
+  it("jednoradové bloky zlúči do jednej skupiny s tlačidlami radov", () => {
+    const sk = skupinyMiest([rad("a", 1, 12, "Sedenie"), rad("c", 3, 12), rad("b", 2, 13)]);
+    expect(sk).toHaveLength(1);
+    expect(sk[0].nazov).toBe("Sedenie");
+    expect(sk[0].rady.map((r) => r.nazov)).toEqual(["Rad 1", "Rad 2", "Rad 3"]);
+    expect(sk[0].rady[1].miesta).toHaveLength(13);
+    expect(sk[0].rady[1].miesta[0]).toBe("b::r0c0");
+    expect(sk[0].miesta).toHaveLength(37);
+  });
+
+  it("rôzne pomenované skupiny radov nezlieva", () => {
+    const sk = skupinyMiest([rad("a", 1, 5, "Ľavá"), rad("b", 1, 5, "Pravá"), rad("c", 2, 5)]);
+    expect(sk.map((s) => s.nazov).sort()).toEqual(["Pravá", "Sedadlá", "Ľavá"].sort());
+  });
+});
+
 describe("popisyRadov", () => {
   const sedadlo = (id: string, label: string, row: string, x: number, y: number): Shape =>
     tvar({ id, kind: "seats", label, row, x, y, width: 13, height: 13 });
