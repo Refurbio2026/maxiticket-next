@@ -184,5 +184,6 @@
   "Kontakt": ["Contact", "Kontakt", "Kapcsolat"],
   "Spolupráca": ["Partnership", "Partnerschaft", "Együttműködés"],
   "Umelci": ["Artists", "Künstler", "Előadók"],
-  "Manuály": ["Manuals", "Handbücher", "Kézikönyvek"]
+  "Manuály": ["Manuals", "Handbücher", "Kézikönyvek"],
+  "Blokovať miesta": ["Block seats", "Plätze sperren", "Helyek zárolása"]
 }

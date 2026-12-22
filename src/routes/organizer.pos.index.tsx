@@ -59,9 +59,11 @@ import {
   ShoppingCart,
   LogOut,
   UserCircle2,
+  Lock,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CashierLoginGate } from "@/components/pos/CashierLoginGate";
+import { BlokovanieMiestDialog } from "@/components/admin/BlokovanieMiestDialog";
 import { PosSeatPicker, usePosLayout, type PosSeat } from "@/components/pos/PosSeatPicker";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -91,6 +93,7 @@ function PosPage() {
   const { data: events = [] } = useEvents({ scope: "mine" });
   const [eventId, setEventId] = useState<string>("");
   const [dateId, setDateId] = useState<string>("");
+  const [blokovanie, setBlokovanie] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   /** Sedadlá vybrané v mape sály — každé je samostatná položka s cenou podľa zóny. */
   const [seats, setSeats] = useState<PosSeat[]>([]);
@@ -631,6 +634,21 @@ function PosPage() {
               </div>
             )}
           </Card>
+
+          {selectedEvent && activeDate && hallLayout && (
+            <div className="flex justify-end -mb-2">
+              <Button variant="outline" size="sm" onClick={() => setBlokovanie(true)}>
+                <Lock className="size-4 mr-1.5" /> {t("Blokovať miesta")}
+              </Button>
+            </div>
+          )}
+          {selectedEvent && activeDate && hallLayout && (
+            <BlokovanieMiestDialog
+              eventDateId={blokovanie ? activeDate.id : null}
+              nazov={`${selectedEvent.title} · ${activeDate.event_date} ${activeDate.event_time ?? ""}`}
+              onClose={() => setBlokovanie(false)}
+            />
+          )}
 
           {selectedEvent && activeDate && hallLayout && (
             <PosSeatPicker
