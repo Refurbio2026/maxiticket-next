@@ -202,7 +202,7 @@ export function prehladPdfBase64(p: VysledokPrehladu): string {
   });
 
   // Súhrn podľa druhu predaja.
-  const sirky = [62, 18, 20, 20, 24, 18, 20];
+  const sirky = [50, 14, 20, 16, 30, 24, 28];
   doc.setFont(FONT, "bold");
   doc.setFontSize(11);
   doc.text("Podľa spôsobu predaja", M, y);
@@ -248,7 +248,7 @@ export function prehladPdfBase64(p: VysledokPrehladu): string {
       eur(p.spolu.netto),
     ],
     sirky,
-    { bold: true, size: 10 },
+    { bold: true, size: 9 },
   );
   y += 9;
 
