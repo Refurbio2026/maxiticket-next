@@ -335,7 +335,7 @@ function Page() {
                   </td>
                   <td className="px-4 py-3">
                     <Badge className={`border-0 ${STATUS[s.status].cls}`}>
-                      {STATUS[s.status].label}
+                      {t(STATUS[s.status].label)}
                     </Badge>
                     {s.paid_at && (
                       <div className="mt-1 text-[10px] text-muted-foreground">

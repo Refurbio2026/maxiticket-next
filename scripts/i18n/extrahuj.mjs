@@ -186,6 +186,10 @@ for (const subor of subory) {
     const k = komponent(n);
     if (!k) {
       mimo++;
+      if (process.env.MIMO)
+        console.error(
+          `MIMO ${sf.fileName}:${sf.getLineAndCharacterOfPosition(start).line + 1} ${JSON.stringify(src.slice(start, end)).slice(0, 80)}`,
+        );
       return;
     }
     nahrady.push({ start, end, tvar, komp: k });

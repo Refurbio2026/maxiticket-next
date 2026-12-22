@@ -134,7 +134,7 @@ function Page() {
               <SelectContent>
                 {GROUPS.map((g) => (
                   <SelectItem key={g.value} value={g.value}>
-                    {g.label}
+                    {tr(g.label)}
                   </SelectItem>
                 ))}
               </SelectContent>

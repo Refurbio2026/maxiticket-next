@@ -1,0 +1,487 @@
+{
+ "Nedoplatok — vstupenky sa nevydali": [
+  "Underpayment — tickets were not issued",
+  "Unterzahlung — Tickets wurden nicht ausgestellt",
+  "Alulfizetés — a jegyek nem lettek kiállítva"
+ ],
+ "Preplatok": [
+  "Overpayment",
+  "Überzahlung",
+  "Túlfizetés"
+ ],
+ "Objednávka už bola zaplatená": [
+  "The order has already been paid",
+  "Die Bestellung wurde bereits bezahlt",
+  "A rendelést már kifizették"
+ ],
+ "Sedadlá už patria inej objednávke": [
+  "The seats already belong to another order",
+  "Die Plätze gehören bereits zu einer anderen Bestellung",
+  "A helyek már egy másik rendeléshez tartoznak"
+ ],
+ "Objednávka je zrušená": [
+  "The order is cancelled",
+  "Die Bestellung ist storniert",
+  "A rendelés törölve van"
+ ],
+ "Nesedí mena": [
+  "Currency mismatch",
+  "Währung stimmt nicht",
+  "A pénznem nem egyezik"
+ ],
+ "Chýba variabilný symbol": [
+  "Variable symbol missing",
+  "Variables Symbol fehlt",
+  "Hiányzik a változó szimbólum"
+ ],
+ "Nenašla sa objednávka": [
+  "Order not found",
+  "Bestellung nicht gefunden",
+  "A rendelés nem található"
+ ],
+ "Chargeback": [
+  "Chargeback",
+  "Rückbuchung",
+  "Visszaterhelés"
+ ],
+ "Neoverený zdroj": [
+  "Unverified source",
+  "Nicht verifizierte Quelle",
+  "Nem ellenőrzött forrás"
+ ],
+ "potvrdené": [
+  "confirmed",
+  "bestätigt",
+  "megerősítve"
+ ],
+ "bez náprotivku": [
+  "no counterpart",
+  "ohne Gegenstück",
+  "párja nélkül"
+ ],
+ "Na úhradu aj uhradené": [
+  "To pay and paid",
+  "Zu zahlen und bezahlt",
+  "Fizetendő és kifizetett"
+ ],
+ "Len na úhradu": [
+  "To pay only",
+  "Nur zu zahlen",
+  "Csak fizetendő"
+ ],
+ "Len uhradené": [
+  "Paid only",
+  "Nur bezahlt",
+  "Csak kifizetett"
+ ],
+ "pozastavený": [
+  "suspended",
+  "pausiert",
+  "felfüggesztve"
+ ],
+ "po platnosti": [
+  "expired",
+  "abgelaufen",
+  "lejárt"
+ ],
+ "ešte neplatí": [
+  "not yet valid",
+  "noch nicht gültig",
+  "még nem érvényes"
+ ],
+ "vyčerpaný": [
+  "used up",
+  "aufgebraucht",
+  "kimerítve"
+ ],
+ "aktívny": [
+  "active",
+  "aktiv",
+  "aktív"
+ ],
+ "Pending": [
+  "Pending",
+  "Ausstehend",
+  "Függőben"
+ ],
+ "Zlyhala": [
+  "Failed",
+  "Fehlgeschlagen",
+  "Sikertelen"
+ ],
+ "Expirované": [
+  "Expired",
+  "Abgelaufen",
+  "Lejárt"
+ ],
+ "Manuál pre adminov": [
+  "Manual for admins",
+  "Handbuch für Admins",
+  "Kézikönyv adminoknak"
+ ],
+ "Manuál pre organizátorov": [
+  "Manual for organizers",
+  "Handbuch für Veranstalter",
+  "Kézikönyv szervezőknek"
+ ],
+ "Odosiela sa": [
+  "Sending",
+  "Wird gesendet",
+  "Küldés alatt"
+ ],
+ "Odoslaná": [
+  "Sent",
+  "Gesendet",
+  "Elküldve"
+ ],
+ "Zastavená": [
+  "Stopped",
+  "Gestoppt",
+  "Leállítva"
+ ],
+ "Predaj vstupeniek": [
+  "Ticket sales",
+  "Ticketverkauf",
+  "Jegyértékesítés"
+ ],
+ "Storno predaja": [
+  "Cancel sale",
+  "Verkauf stornieren",
+  "Eladás sztornózása"
+ ],
+ "Otvorenie pokladne": [
+  "Open register",
+  "Kasse öffnen",
+  "Pénztár nyitása"
+ ],
+ "Uzávierka pokladne": [
+  "Register closing",
+  "Kassenabschluss",
+  "Pénztárzárás"
+ ],
+ "Zobrazenie tržieb": [
+  "View revenue",
+  "Umsätze anzeigen",
+  "Bevételek megtekintése"
+ ],
+ "Po podujatiach": [
+  "By event",
+  "Nach Veranstaltungen",
+  "Események szerint"
+ ],
+ "Po organizátoroch": [
+  "By organizer",
+  "Nach Veranstaltern",
+  "Szervezők szerint"
+ ],
+ "Po kanáloch predaja": [
+  "By sales channel",
+  "Nach Verkaufskanälen",
+  "Értékesítési csatornák szerint"
+ ],
+ "Po kategóriách": [
+  "By category",
+  "Nach Kategorien",
+  "Kategóriák szerint"
+ ],
+ "Podľa zdroja návštevy": [
+  "By traffic source",
+  "Nach Besuchsquelle",
+  "Látogatási forrás szerint"
+ ],
+ "Po dňoch": [
+  "By day",
+  "Nach Tagen",
+  "Napok szerint"
+ ],
+ "Web aj pokladňa": [
+  "Web and box office",
+  "Web und Kasse",
+  "Web és pénztár"
+ ],
+ "Len web": [
+  "Web only",
+  "Nur Web",
+  "Csak web"
+ ],
+ "Len pokladňa": [
+  "Box office only",
+  "Nur Kasse",
+  "Csak pénztár"
+ ],
+ "Zaplatená": [
+  "Paid",
+  "Bezahlt",
+  "Kifizetve"
+ ],
+ "Autorizovaná": [
+  "Authorized",
+  "Autorisiert",
+  "Engedélyezve"
+ ],
+ "Čaká": [
+  "Waiting",
+  "Wartet",
+  "Várakozik"
+ ],
+ "Zrušená": [
+  "Cancelled",
+  "Storniert",
+  "Törölve"
+ ],
+ "Vrátená": [
+  "Refunded",
+  "Erstattet",
+  "Visszatérítve"
+ ],
+ "Používateľský účet": [
+  "User account",
+  "Benutzerkonto",
+  "Felhasználói fiók"
+ ],
+ "Moje vstupenky, objednávky a profil.": [
+  "My tickets, orders and profile.",
+  "Meine Tickets, Bestellungen und Profil.",
+  "Jegyeim, rendeléseim és profilom."
+ ],
+ "Spravuj svoje podujatia a predaj.": [
+  "Manage your events and sales.",
+  "Verwalte deine Veranstaltungen und den Verkauf.",
+  "Kezeld az eseményeidet és az értékesítést."
+ ],
+ "POS predaj vstupeniek na mieste.": [
+  "POS ticket sales on site.",
+  "POS-Ticketverkauf vor Ort.",
+  "POS jegyeladás a helyszínen."
+ ],
+ "Interná administrácia platformy.": [
+  "Internal platform administration.",
+  "Interne Verwaltung der Plattform.",
+  "A platform belső adminisztrációja."
+ ],
+ "Názov, logo a popis, ktoré vidia kupujúci": [
+  "Name, logo and description buyers see",
+  "Name, Logo und Beschreibung, die Käufer sehen",
+  "Név, logó és leírás, amelyet a vásárlók látnak"
+ ],
+ "Vlastná adresa profilu a zobrazenie v katalógu": [
+  "Your own profile address and catalog listing",
+  "Eigene Profiladresse und Anzeige im Katalog",
+  "Saját profilcím és megjelenés a katalógusban"
+ ],
+ "Odkazy na profil a do pätičky e-mailu": [
+  "Links to the profile and in the email footer",
+  "Links zum Profil und in die E-Mail-Fußzeile",
+  "Linkek a profilra és az e-mail láblécébe"
+ ],
+ "Údaje na faktúru": [
+  "Invoice details",
+  "Rechnungsdaten",
+  "Számlázási adatok"
+ ],
+ "Kam a ako často posielame tržbu": [
+  "Where and how often we send revenue",
+  "Wohin und wie oft wir den Umsatz senden",
+  "Hová és milyen gyakran küldjük a bevételt"
+ ],
+ "Storno, reklamácie a súhlas": [
+  "Cancellations, complaints and consent",
+  "Storno, Reklamationen und Einwilligung",
+  "Lemondás, reklamációk és hozzájárulás"
+ ],
+ "Koncerty": [
+  "Concerts",
+  "Konzerte",
+  "Koncertek"
+ ],
+ "Festivaly": [
+  "Festivals",
+  "Festivals",
+  "Fesztiválok"
+ ],
+ "Šport": [
+  "Sports",
+  "Sport",
+  "Sport"
+ ],
+ "Divadlo": [
+  "Theatre",
+  "Theater",
+  "Színház"
+ ],
+ "Stand-up": [
+  "Stand-up",
+  "Stand-up",
+  "Stand-up"
+ ],
+ "Konferencie": [
+  "Conferences",
+  "Konferenzen",
+  "Konferenciák"
+ ],
+ "Workshopy": [
+  "Workshops",
+  "Workshops",
+  "Workshopok"
+ ],
+ "Kultúra": [
+  "Culture",
+  "Kultur",
+  "Kultúra"
+ ],
+ "Dashboard": [
+  "Dashboard",
+  "Dashboard",
+  "Irányítópult"
+ ],
+ "Účtovanie / výpisy z banky": [
+  "Accounting / bank statements",
+  "Buchhaltung / Kontoauszüge",
+  "Könyvelés / bankkivonatok"
+ ],
+ "Účtovanie / report": [
+  "Accounting / report",
+  "Buchhaltung / Bericht",
+  "Könyvelés / kimutatás"
+ ],
+ "Účtovanie / kontroly": [
+  "Accounting / checks",
+  "Buchhaltung / Prüfungen",
+  "Könyvelés / ellenőrzések"
+ ],
+ "POS / Pokladňa": [
+  "POS / Box office",
+  "POS / Kasse",
+  "POS / Pénztár"
+ ],
+ "Predaje": [
+  "Sales",
+  "Verkäufe",
+  "Eladások"
+ ],
+ "Uzávierky": [
+  "Closings",
+  "Abschlüsse",
+  "Zárások"
+ ],
+ "Dáta": [
+  "Data",
+  "Daten",
+  "Adatok"
+ ],
+ "Financie": [
+  "Finance",
+  "Finanzen",
+  "Pénzügyek"
+ ],
+ "Štatistiky": [
+  "Statistics",
+  "Statistiken",
+  "Statisztikák"
+ ],
+ "Marketing": [
+  "Marketing",
+  "Marketing",
+  "Marketing"
+ ],
+ "Marketing podujatí": [
+  "Event marketing",
+  "Veranstaltungsmarketing",
+  "Eseménymarketing"
+ ],
+ "Automatizácia": [
+  "Automation",
+  "Automatisierung",
+  "Automatizálás"
+ ],
+ "Systém": [
+  "System",
+  "System",
+  "Rendszer"
+ ],
+ "Reporty": [
+  "Reports",
+  "Berichte",
+  "Kimutatások"
+ ],
+ "Všetky manuály": [
+  "All manuals",
+  "Alle Handbücher",
+  "Összes kézikönyv"
+ ],
+ "Vypršaná": [
+  "Expired",
+  "Abgelaufen",
+  "Lejárt"
+ ],
+ "Neúspešná": [
+  "Failed",
+  "Fehlgeschlagen",
+  "Sikertelen"
+ ],
+ "Hlavný sektor": [
+  "Main sector",
+  "Hauptsektor",
+  "Fő szektor"
+ ],
+ "Sektor A": [
+  "Sector A",
+  "Sektor A",
+  "A szektor"
+ ],
+ "Podujatia, predaj a refundácie, pokladňa a skener, vyúčtovanie organizátorov, marketing a nastavenia systému.": [
+  "Events, sales and refunds, box office and scanner, organizer settlements, marketing and system settings.",
+  "Veranstaltungen, Verkauf und Erstattungen, Kasse und Scanner, Abrechnung der Veranstalter, Marketing und Systemeinstellungen.",
+  "Események, értékesítés és visszatérítések, pénztár és olvasó, szervezői elszámolás, marketing és rendszerbeállítások."
+ ],
+ "Ten istý text, aký organizátor vidí vo svojom rozhraní: podujatia, pokladňa, skener, predaj a výplaty.": [
+  "The same text the organizer sees in their interface: events, box office, scanner, sales and payouts.",
+  "Derselbe Text, den der Veranstalter in seiner Oberfläche sieht: Veranstaltungen, Kasse, Scanner, Verkauf und Auszahlungen.",
+  "Ugyanaz a szöveg, amelyet a szervező a saját felületén lát: események, pénztár, olvasó, értékesítés és kifizetések."
+ ],
+ "9 kapitol": [
+  "9 chapters",
+  "9 Kapitel",
+  "9 fejezet"
+ ],
+ "pre organizátorov": [
+  "for organizers",
+  "für Veranstalter",
+  "szervezőknek"
+ ],
+ "Kto si": [
+  "Who you are",
+  "Wer du bist",
+  "Ki vagy"
+ ],
+ "Adresa": [
+  "Address",
+  "Adresse",
+  "Cím"
+ ],
+ "Firma": [
+  "Company",
+  "Firma",
+  "Cég"
+ ],
+ "Podmienky": [
+  "Terms",
+  "Bedingungen",
+  "Feltételek"
+ ],
+ "Sociálne siete": [
+  "Social networks",
+  "Soziale Netzwerke",
+  "Közösségi oldalak"
+ ],
+ "Výplaty": [
+  "Payouts",
+  "Auszahlungen",
+  "Kifizetések"
+ ],
+ "Podpora": [
+  "Support",
+  "Support",
+  "Ügyfélszolgálat"
+ ]
+}

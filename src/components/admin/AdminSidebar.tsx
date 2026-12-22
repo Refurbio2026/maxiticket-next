@@ -298,7 +298,7 @@ export function AdminSidebar() {
           <SidebarGroup key={group.label}>
             {!collapsed && (
               <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-                {group.label}
+                {t(group.label)}
               </SidebarGroupLabel>
             )}
             <SidebarGroupContent>
@@ -316,7 +316,7 @@ export function AdminSidebar() {
                           <item.icon className="h-4 w-4 shrink-0" />
                           {!collapsed && (
                             <>
-                              <span className="truncate text-sm">{item.title}</span>
+                              <span className="truncate text-sm">{t(item.title)}</span>
                               <StatusDot item={item} />
                             </>
                           )}

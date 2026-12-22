@@ -159,7 +159,7 @@ function Page() {
               <SelectContent>
                 {CHANNELS.map((c) => (
                   <SelectItem key={c.value} value={c.value}>
-                    {c.label}
+                    {t(c.label)}
                   </SelectItem>
                 ))}
               </SelectContent>

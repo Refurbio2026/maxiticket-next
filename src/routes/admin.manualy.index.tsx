@@ -50,11 +50,11 @@ function Page() {
                 <m.icon className="size-6" />
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-2.5 py-1 text-xs text-muted-foreground">
-                <BookOpen className="size-3.5" /> {m.meta}
+                <BookOpen className="size-3.5" /> {t(m.meta)}
               </span>
             </div>
-            <h2 className="mt-5 font-display text-xl font-bold tracking-tight">{m.title}</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">{m.text}</p>
+            <h2 className="mt-5 font-display text-xl font-bold tracking-tight">{t(m.title)}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(m.text)}</p>
             <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
               {t("ui.otvorit_manual")}
               <ArrowRight className="size-4 transition group-hover:translate-x-1" />

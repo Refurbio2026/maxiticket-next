@@ -94,7 +94,7 @@ function SupportPage() {
   );
   return (
     <PageShell
-      eyebrow="Podpora"
+      eyebrow={t("Podpora")}
       title={
         <>
           {t("ui.sme_tu_ked_nas")}{" "}

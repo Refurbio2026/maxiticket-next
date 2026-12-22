@@ -240,7 +240,7 @@ export default function Page() {
                   <td className="p-3 text-right tabular-nums">{eur(Number(r.trzba_s_dph))}</td>
                   <td className="p-3 text-right tabular-nums">{r.naskenovanych}</td>
                   <td className="p-3">
-                    <Badge variant={stav.variant}>{stav.text}</Badge>
+                    <Badge variant={stav.variant}>{t(stav.text)}</Badge>
                     {r.nase_podujatie && (
                       <div className="text-muted-foreground mt-1 text-xs">
                         {r.nase_podujatie}

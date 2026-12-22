@@ -119,8 +119,8 @@ function Page() {
       {SEKCIE.map((s, i) => (
         <Card key={s.nazov} className="p-6 bg-card/60 border-border/50">
           <div className="mb-5">
-            <h2 className="font-display text-lg font-semibold">{s.nazov}</h2>
-            <p className="text-sm text-muted-foreground">{s.popis}</p>
+            <h2 className="font-display text-lg font-semibold">{t(s.nazov)}</h2>
+            <p className="text-sm text-muted-foreground">{t(s.popis)}</p>
           </div>
           {i === 0 && <StepIdentita form={form} setForm={setForm} />}
           {i === 1 && <StepAdresa form={form} setForm={setForm} />}

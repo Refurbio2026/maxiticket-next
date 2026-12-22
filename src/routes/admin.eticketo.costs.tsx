@@ -254,7 +254,7 @@ function Page() {
               <SelectContent>
                 {STATES.map((s) => (
                   <SelectItem key={s.value} value={s.value}>
-                    {s.label}
+                    {t(s.label)}
                   </SelectItem>
                 ))}
               </SelectContent>

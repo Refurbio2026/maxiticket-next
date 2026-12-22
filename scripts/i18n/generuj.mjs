@@ -20,9 +20,17 @@ for (const l of L.slice(1)) {
     }
   }
 }
+// Texty definované mimo komponentov (menu, stavové štítky): preklad podľa slovenského znenia.
+const texty = JSON.parse(fs.readFileSync("scripts/i18n/ui-texty.json", "utf8"));
+const uiTexty = { en: {}, de: {}, hu: {} };
+for (const [skText, [en, de, hu]] of Object.entries(texty))
+  (Object.assign(uiTexty.en, { [skText]: en }),
+    Object.assign(uiTexty.de, { [skText]: de }),
+    Object.assign(uiTexty.hu, { [skText]: hu }));
 const out = `// AUTO-GENERATED zo scripts/i18n/ui.*.json (node scripts/i18n/generuj.mjs). Needituj ručne.
 type Dict = Record<string, string>;
 export const uiPreklady: { sk: Dict; en: Dict; de: Dict; hu: Dict } = ${JSON.stringify(d)};
+export const uiTexty: { en: Dict; de: Dict; hu: Dict } = ${JSON.stringify(uiTexty)};
 `;
 fs.writeFileSync("src/lib/i18n.ui.generated.ts", out);
 console.log(L.map((l) => `${l}: ${Object.keys(d[l]).length}`).join(", "));

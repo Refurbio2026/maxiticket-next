@@ -514,7 +514,7 @@ function AdminPosCashiersPage() {
                       checked={form.permissions.includes(key)}
                       onCheckedChange={() => togglePerm(key)}
                     />
-                    <span className="text-sm">{label}</span>
+                    <span className="text-sm">{t(label)}</span>
                   </label>
                 ))}
               </div>

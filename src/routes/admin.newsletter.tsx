@@ -250,7 +250,7 @@ function Kampane({
                     <div className="text-xs text-muted-foreground">{k.predmet}</div>
                   </td>
                   <td className="px-4 py-2">
-                    <Badge variant={STAVY[k.stav].v}>{STAVY[k.stav].text}</Badge>
+                    <Badge variant={STAVY[k.stav].v}>{t(STAVY[k.stav].text)}</Badge>
                     <div className="mt-1 text-xs text-muted-foreground">
                       {k.stav === "koncept"
                         ? t("ui.upravena_x", { updated_at: kedy(k.updated_at) })

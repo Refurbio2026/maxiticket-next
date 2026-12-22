@@ -1704,7 +1704,7 @@ const hu: Dict = {
 // Page-level translations produced by the batch i18n conversion live in a
 // separate generated file and are merged on top of the base dictionary above.
 import { generated } from "./i18n.generated";
-import { uiPreklady } from "./i18n.ui.generated";
+import { uiPreklady, uiTexty } from "./i18n.ui.generated";
 
 export const translations: Record<Lang, Dict> = {
   sk: { ...sk, ...generated.sk, ...uiPreklady.sk },
@@ -1719,8 +1719,28 @@ export const translations: Record<Lang, Dict> = {
 // placeholder viditeľný, aby sa chýbajúca premenná dala odhaliť.
 export type TranslateVars = Record<string, string | number | null | undefined>;
 
+// Spätné vyhľadanie podľa slovenského znenia — pre texty definované mimo komponentov
+// (menu, stavové štítky), ktoré sa prekladajú až pri vykreslení: t(polozka.title).
+let podlaZnenia: Map<string, string> | null = null;
+function textPodlaZnenia(lang: Lang, text: string): string | undefined {
+  if (lang === "sk") return undefined;
+  const priamo = (uiTexty as Record<string, Record<string, string>>)[lang]?.[text];
+  if (priamo) return priamo;
+  if (!podlaZnenia) {
+    podlaZnenia = new Map();
+    for (const [k, v] of Object.entries(uiPreklady.sk))
+      if (!podlaZnenia.has(v)) podlaZnenia.set(v, k);
+  }
+  const k = podlaZnenia.get(text);
+  return k ? translations[lang]?.[k] : undefined;
+}
+
 export function translate(lang: Lang, key: string, vars?: TranslateVars): string {
-  const raw = translations[lang]?.[key] ?? translations.sk[key] ?? key;
+  const raw =
+    translations[lang]?.[key] ??
+    (translations.sk[key] === undefined ? textPodlaZnenia(lang, key) : undefined) ??
+    translations.sk[key] ??
+    key;
   if (!vars) return raw;
   return raw.replace(/\{\{(\w+)\}\}/g, (_, k: string) => {
     if (!(k in vars)) return `{{${k}}}`;

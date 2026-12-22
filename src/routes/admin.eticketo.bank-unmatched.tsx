@@ -287,7 +287,7 @@ function Page() {
                       <span className="text-sm text-muted-foreground">{den(t.booked_at)}</span>
                       {dovodZaznamu && (
                         <Badge variant={dovodZaznamu.tón === "vážne" ? "destructive" : "secondary"}>
-                          {dovodZaznamu.text}
+                          {tr(dovodZaznamu.text)}
                         </Badge>
                       )}
                       {t.status === "parse_error" && (

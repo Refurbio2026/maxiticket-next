@@ -5,6 +5,7 @@ import { getPublicStats } from "@/lib/public-stats.functions";
 import { Link } from "@tanstack/react-router";
 import { Music, Mic2, Trophy, Theater, Drama, Users, Lightbulb, Disc3 } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
+import { pocetPodujati } from "@/lib/plural";
 
 /**
  * Ako sa kategória z databázy zobrazí. Počty **nie sú** tu — berú sa
@@ -30,7 +31,7 @@ const NAHRADNY = { icon: Drama, hue: "from-slate-500/20 to-slate-500/5" };
 const MotionLink = motion(Link);
 
 export function Categories() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const fetchStats = useServerFn(getPublicStats);
   const { data } = useQuery({
     queryKey: ["public-stats"],
@@ -85,8 +86,10 @@ export function Categories() {
                     strokeWidth={2}
                   />
                 </div>
-                <div className="font-display text-lg font-semibold">{c.label}</div>
-                <div className="text-xs text-muted-foreground mt-1">{popisPoctu(c.pocet)}</div>
+                <div className="font-display text-lg font-semibold">{t(c.label)}</div>
+                <div className="text-xs text-muted-foreground mt-1">
+                  {pocetPodujati(c.pocet, lang)}
+                </div>
               </div>
             </MotionLink>
           ))}
@@ -94,11 +97,4 @@ export function Categories() {
       </div>
     </section>
   );
-}
-
-/** 1 podujatie, 2–4 podujatia, 5+ podujatí. */
-function popisPoctu(n: number): string {
-  if (n === 1) return "1 podujatie";
-  if (n >= 2 && n <= 4) return `${n} podujatia`;
-  return `${n} podujatí`;
 }

@@ -306,6 +306,7 @@ const STAVY: Record<string, { label: string; cls: string }> = {
 };
 
 function StatusBadge({ status }: { status: string }) {
+  const { t } = useI18n();
   const m = STAVY[status] || { label: status, cls: "bg-muted text-muted-foreground" };
-  return <Badge className={`${m.cls} border-0`}>{m.label}</Badge>;
+  return <Badge className={`${m.cls} border-0`}>{t(m.label)}</Badge>;
 }

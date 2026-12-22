@@ -5,11 +5,12 @@ import { getPublicStats } from "@/lib/public-stats.functions";
 import { Link } from "@tanstack/react-router";
 import { fotkaMesta } from "@/lib/fotky-miest";
 import { useI18n } from "@/hooks/use-i18n";
+import { pocetPodujati } from "@/lib/plural";
 
 const foto = fotkaMesta;
 
 export function Cities() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const fetchStats = useServerFn(getPublicStats);
   const { data } = useQuery({
     queryKey: ["public-stats"],
@@ -67,7 +68,7 @@ export function Cities() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/40 group-hover:from-black/75 transition-colors duration-500" />
                 <div className="absolute inset-0 p-5 flex flex-col justify-between text-white">
                   <div className="text-xs font-medium text-white/80 backdrop-blur-sm bg-black/20 self-start rounded-full px-2.5 py-1 border border-white/10">
-                    {popisPoctu(c.pocet)}
+                    {pocetPodujati(c.pocet, lang)}
                   </div>
                   <div>
                     <div className="font-display text-2xl font-bold drop-shadow-lg">{c.nazov}</div>
@@ -89,11 +90,4 @@ export function Cities() {
       </div>
     </section>
   );
-}
-
-/** 1 podujatie, 2–4 podujatia, 5+ podujatí. */
-function popisPoctu(n: number): string {
-  if (n === 1) return "1 podujatie";
-  if (n >= 2 && n <= 4) return `${n} podujatia`;
-  return `${n} podujatí`;
 }

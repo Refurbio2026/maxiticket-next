@@ -75,10 +75,11 @@ function cas(iso: string): string {
 }
 
 function Stav({ stav }: { stav: string }) {
+  const { t } = useI18n();
   const s = STAV[stav] ?? { text: stav, cls: "bg-muted text-muted-foreground" };
   return (
     <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${s.cls}`}>
-      {s.text}
+      {t(s.text)}
     </span>
   );
 }

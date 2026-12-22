@@ -135,8 +135,10 @@ function LoginPage() {
               <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">
                 {t("ui.prihlasenie_x", { title: SECTIONS[section].title })}
               </div>
-              <h1 className="font-display text-2xl font-bold">{SECTIONS[section].title}</h1>
-              <p className="text-sm text-muted-foreground mt-1">{SECTIONS[section].description}</p>
+              <h1 className="font-display text-2xl font-bold">{t(SECTIONS[section].title)}</h1>
+              <p className="text-sm text-muted-foreground mt-1">
+                {t(SECTIONS[section].description)}
+              </p>
             </div>
             <form onSubmit={submit} className="space-y-4">
               <div className="space-y-2">
@@ -209,9 +211,9 @@ function SectionPicker() {
                 </div>
                 <div className="min-w-0">
                   <div className="font-display text-lg font-bold group-hover:text-primary transition-colors">
-                    {s.title}
+                    {t(s.title)}
                   </div>
-                  <p className="text-sm text-muted-foreground mt-1">{s.description}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{t(s.description)}</p>
                 </div>
               </div>
             </Link>

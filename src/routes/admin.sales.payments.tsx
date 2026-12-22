@@ -148,7 +148,7 @@ function Page() {
               <SelectItem value="all">{t("ui.vsetky")}</SelectItem>
               {Object.entries(STAVY).map(([k, v]) => (
                 <SelectItem key={k} value={k}>
-                  {v.label}
+                  {t(v.label)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -236,7 +236,7 @@ function Page() {
                       )}
                     </td>
                     <td className="p-3">
-                      <Badge className={`${s.cls} border-0`}>{s.label}</Badge>
+                      <Badge className={`${s.cls} border-0`}>{t(s.label)}</Badge>
                     </td>
                     <td className="p-3">
                       <div className="flex justify-end gap-1">

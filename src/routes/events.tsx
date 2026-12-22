@@ -57,7 +57,7 @@ function priceOf(e: EventRecord) {
 }
 
 function EventsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const search = useSearch({ strict: false }) as {
     q?: string;
@@ -256,7 +256,7 @@ function EventsPage() {
         <div className="mb-8">
           <h1 className="font-display text-5xl font-bold tracking-tight">{t("ui.podujatia")}</h1>
           <p className="text-muted-foreground mt-2">
-            {t("ui.x_vsetko_na_jednom_mieste", { length: pocetPodujati(filtered.length) })}
+            {t("ui.x_vsetko_na_jednom_mieste", { length: pocetPodujati(filtered.length, lang) })}
           </p>
         </div>
 
@@ -399,7 +399,7 @@ function KartaSerie({
 }: {
   s: Extract<ReturnType<typeof zoskupPodujatia<EventRecord>>[number], { druh: "seria" }>;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const odDo = s.od === s.po ? den(s.od) : rozsah(s.od, s.po);
   return (
     <Card className="overflow-hidden bg-card/60 border-border/50 hover:border-primary/40 hover:shadow-glow transition group">

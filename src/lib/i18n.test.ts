@@ -80,3 +80,14 @@ describe("translate", () => {
     expect(translate("sk", vzor[0], { [nazov]: 7 })).toContain("7");
   });
 });
+
+describe("preklad podľa slovenského znenia (texty mimo komponentov)", () => {
+  it("menu a štítky sa preložia, slovenčina ostane", () => {
+    expect(translate("en", "Predaje")).toBe("Sales");
+    expect(translate("de", "Koncerty")).toBe("Konzerte");
+    expect(translate("sk", "Predaje")).toBe("Predaje");
+  });
+  it("neznámy text (napr. názov podujatia) sa vráti bez zmeny", () => {
+    expect(translate("hu", "Tučniak s červenou čiapočkou")).toBe("Tučniak s červenou čiapočkou");
+  });
+});

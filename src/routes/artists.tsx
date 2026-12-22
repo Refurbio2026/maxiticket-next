@@ -62,7 +62,7 @@ function gradientFor(slug: string): string {
 }
 
 function ArtistsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const fetchPerformers = useServerFn(listPerformers);
   const performers = useQuery({
     queryKey: ["performers", "public"],
@@ -203,7 +203,7 @@ function ArtistsPage() {
 }
 
 function ArtistCard({ artist }: { artist: PerformerRecord }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   // Najbližšie vystúpenie, na ktoré sa dá kúpiť vstupenka.
   const next = artist.events.find((e) => e.upcoming);
 
@@ -221,7 +221,7 @@ function ArtistCard({ artist }: { artist: PerformerRecord }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
         {artist.upcoming_count > 0 && (
           <Badge className="absolute top-3 right-3 bg-background/80 text-foreground text-[10px]">
-            {pocetPodujati(artist.upcoming_count)}
+            {pocetPodujati(artist.upcoming_count, lang)}
           </Badge>
         )}
         <div className="absolute bottom-3 left-4 right-4">

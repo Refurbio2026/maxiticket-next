@@ -375,7 +375,7 @@ function Page() {
                                 : "text-[10px]"
                           }
                         >
-                          {state.label}
+                          {t(state.label)}
                         </Badge>
                       </td>
                       <td className="px-4 py-3">
