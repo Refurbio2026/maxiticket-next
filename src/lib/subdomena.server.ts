@@ -94,12 +94,12 @@ export const getSubdomainContext = createServerFn({ method: "GET" }).handler(
   async (): Promise<KontextSubdomeny> => kontextZHosta(hostZPoziadavky()),
 );
 
-/** Adresa, ktorú má stránka organizátora uviesť ako kanonickú (bez lomky na konci). */
+/** Adresa, ktorú má stránka organizátora uviesť ako kanonickú (koreň subdomény s lomkou). */
 export async function kanonickaOrganizatora(subdomena: string): Promise<string> {
   const { adresaSubdomeny } = await import("./subdomena");
   const origin = siteUrl();
   return (await subdomenySCertifikatom()).has(subdomena.toLowerCase())
-    ? adresaSubdomeny(subdomena, origin)
+    ? `${adresaSubdomeny(subdomena, origin)}/`
     : `${origin.replace(/\/$/, "")}/o/${subdomena}`;
 }
 
