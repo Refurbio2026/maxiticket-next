@@ -517,6 +517,9 @@ const PosSaleSchema = z.object({
 });
 export type PosSaleInput = z.input<typeof PosSaleSchema>;
 
+/** Stavy podujatia, ktoré pokladňa predáva — aj koncept, na rozdiel od webu. */
+const STAVY_PODUJATIA_POKLADNA = ["published", "draft"] as const;
+
 /**
  * Predaj z pokladne. Peniaze sú prijaté na mieste, takže objednávka vzniká
  * rovno ako `paid` a vstupenky sa vydajú okamžite — kupujúci odchádza s QR
@@ -543,9 +546,14 @@ export const createPosSale = createServerFn({ method: "POST" })
     if (event.organizer_id !== organizerId && !(await isAdmin(organizerId))) {
       throw new Error("Forbidden: podujatie patrí inému organizátorovi");
     }
-    // Rovnako ako web: koncept ani zrušené podujatie sa nepredáva.
-    if (event.status !== "published")
-      throw new Error("Podujatie nie je zverejnené — nepredáva sa.");
+    // Pokladňa smie predať aj koncept (nezverejnené podujatie): organizátor
+    // si tak vyskúša pokladňu alebo predáva na mieste ešte pred zverejnením.
+    // Web (`submitOrder`) predáva naďalej len zverejnené. Iný stav (napr.
+    // zrušené) sa nepredáva nikde; zrušený termín zastaví kontrola nižšie.
+    if (
+      !STAVY_PODUJATIA_POKLADNA.includes(event.status as (typeof STAVY_PODUJATIA_POKLADNA)[number])
+    )
+      throw new Error("Podujatie sa nepredáva.");
 
     // Termín: rovnaké pravidlá ako na webe.
     const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });

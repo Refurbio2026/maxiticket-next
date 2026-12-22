@@ -319,8 +319,9 @@ Nikdy nezakladaj samostatnú „POS objednávku" mimo `orders`.
 - **eKasa sa na finančnú správu stále neodosiela.** `createPosSale` pri zapnutej eKase zapíše
   `fiscal_receipts` s prázdnym `fiscal_code` a poznámkou „nebol odoslaný"; UI to píše ako
   simuláciu. Na ostrú prevádzku treba certifikát a poskytovateľa (zákon 384/2025).
-- Pokladňu smie použiť len organizátor/admin (`assertPosRole`), predaj len na zverejnené
-  podujatie s budúcim termínom. Storno zapíše záporný riadok do `payments` (provider `pos`).
+- Pokladňu smie použiť len organizátor/admin (`assertPosRole`), predaj na zverejnené podujatie
+  **aj koncept** (od 22. 12. 2026, kvôli skúšaniu pokladne a predaju pred zverejnením) s budúcim
+  termínom. Web predáva naďalej len zverejnené. Storno zapíše záporný riadok do `payments` (provider `pos`).
 - Deň uzávierky aj štatistík je deň v Europe/Bratislava.
 
 ### Zľavové kupóny
