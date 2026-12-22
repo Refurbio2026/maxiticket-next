@@ -51,7 +51,7 @@ describe("sekcie administrácie", () => {
     expect(sekciaCesty("/admin/eticketo/bank-unmatched")).toBe("eticketo");
   });
 
-  it("každá admin stránka patrí do sekcie alebo je zámerne voľná (manuály)", () => {
+  it("každá admin stránka patrí do sekcie alebo je zámerne voľná (manuály, dochádzka)", () => {
     const routes = join(LIB, "..", "routes");
     const cesty = readdirSync(routes)
       .filter((n) => /^admin(\.|$)/.test(n) && n.endsWith(".tsx"))
@@ -64,7 +64,11 @@ describe("sekcie administrácie", () => {
             .split(".")
             .join("/"),
       );
-    const bez = cesty.filter((c) => sekciaCesty(c) === null && !c.startsWith("/admin/manualy"));
+    // Voľné zámerne: manuály a vlastná dochádzka (zapisuje si ju každý zamestnanec).
+    const volne = ["/admin/manualy", "/admin/dochadzka"];
+    const bez = cesty.filter(
+      (c) => sekciaCesty(c) === null && !volne.some((v) => c === v || c.startsWith(v + "/")),
+    );
     expect(bez).toEqual([]);
   });
 

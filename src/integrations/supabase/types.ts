@@ -8,6 +8,132 @@ export type Database = {
   };
   public: {
     Tables: {
+      dochadzka: {
+        Row: {
+          created_at: string
+          den: string
+          id: string
+          odchod_at: string | null
+          poznamka: string | null
+          prichod_at: string | null
+          suhrn: string | null
+          updated_at: string
+          upravil: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          den: string
+          id?: string
+          odchod_at?: string | null
+          poznamka?: string | null
+          prichod_at?: string | null
+          suhrn?: string | null
+          updated_at?: string
+          upravil?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          den?: string
+          id?: string
+          odchod_at?: string | null
+          poznamka?: string | null
+          prichod_at?: string | null
+          suhrn?: string | null
+          updated_at?: string
+          upravil?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      zamestnanci: {
+        Row: {
+          aktivny: boolean
+          created_at: string
+          pozicia: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          aktivny?: boolean
+          created_at?: string
+          pozicia?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          aktivny?: boolean
+          created_at?: string
+          pozicia?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      zmluvy: {
+        Row: {
+          cislo: string | null
+          created_at: string
+          id: string
+          nazov: string
+          organizer_id: string | null
+          platna_do: string | null
+          platna_od: string | null
+          podpisana_dna: string | null
+          poznamka: string | null
+          protistrana: string | null
+          stav: string
+          subor_cesta: string | null
+          subor_nazov: string | null
+          subor_typ: string | null
+          subor_velkost: number | null
+          typ: string
+          updated_at: string
+          vytvoril: string | null
+        }
+        Insert: {
+          cislo?: string | null
+          created_at?: string
+          id?: string
+          nazov: string
+          organizer_id?: string | null
+          platna_do?: string | null
+          platna_od?: string | null
+          podpisana_dna?: string | null
+          poznamka?: string | null
+          protistrana?: string | null
+          stav?: string
+          subor_cesta?: string | null
+          subor_nazov?: string | null
+          subor_typ?: string | null
+          subor_velkost?: number | null
+          typ?: string
+          updated_at?: string
+          vytvoril?: string | null
+        }
+        Update: {
+          cislo?: string | null
+          created_at?: string
+          id?: string
+          nazov?: string
+          organizer_id?: string | null
+          platna_do?: string | null
+          platna_od?: string | null
+          podpisana_dna?: string | null
+          poznamka?: string | null
+          protistrana?: string | null
+          stav?: string
+          subor_cesta?: string | null
+          subor_nazov?: string | null
+          subor_typ?: string | null
+          subor_velkost?: number | null
+          typ?: string
+          updated_at?: string
+          vytvoril?: string | null
+        }
+        Relationships: []
+      }
       admin_sekcie: {
         Row: {
           sekcie: string[];

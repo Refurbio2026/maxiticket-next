@@ -8,6 +8,7 @@ import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { Toaster } from "@/components/ui/sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { DvojfazoveOverenie } from "@/components/admin/DvojfazoveOverenie";
+import { OknoPrichodu } from "@/components/admin/DochadzkaOkna";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -58,6 +59,7 @@ function AdminLayout() {
             </SidebarInset>
           </div>
           <Toaster />
+          <OknoPrichodu />
         </SidebarProvider>
       </div>
     </DvojfazoveOverenie>

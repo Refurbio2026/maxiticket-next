@@ -120,6 +120,13 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   "health.functions.ts": ["system", "prehlad"],
   "payment-settings.functions.ts": "system",
   "users.functions.ts": { "*": "system", mojeAdminSekcie: VOLNE },
+  // Vlastnú dochádzku si zapisuje každý zamestnanec; prehľad a opravy len Systém.
+  "dochadzka.functions.ts": {
+    "*": VOLNE,
+    prehladDochadzky: "system",
+    upravZaznamDochadzky: "system",
+  },
+  "zmluvy.functions.ts": "eticketo",
   "wallet-settings.functions.ts": "system",
   // Profily na sieťach sa upravujú v Marketingu.
   "socialne-siete.functions.ts": "marketing",
@@ -143,6 +150,8 @@ export function sekciaFunkcie(subor: string, funkcia: string): Ciel | undefined 
 /** Cesty administrácie → sekcia (najdlhšia zhoda). Manuály sú pre všetkých. */
 const CESTY: Array<[string, Sekcia | null]> = [
   ["/admin/manualy", null],
+  ["/admin/dochadzka", null],
+  ["/admin/zmluvy", "eticketo"],
   ["/admin/eticketo", "eticketo"],
   ["/admin/events/marketing", "marketing"],
   ["/admin/events", "podujatia"],

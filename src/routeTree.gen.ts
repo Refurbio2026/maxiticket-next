@@ -29,9 +29,11 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as WidgetDotjsRouteImport } from './routes/widget[.]js'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminDochadzkaRouteImport } from './routes/admin.dochadzka'
 import { Route as AdminGoogleAdsRouteImport } from './routes/admin.google-ads'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMarketingAutomationRouteImport } from './routes/admin.marketing-automation'
+import { Route as AdminZmluvyRouteImport } from './routes/admin.zmluvy'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
@@ -254,6 +256,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminDochadzkaRoute = AdminDochadzkaRouteImport.update({
+  id: '/dochadzka',
+  path: '/dochadzka',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminGoogleAdsRoute = AdminGoogleAdsRouteImport.update({
   id: '/google-ads',
   path: '/google-ads',
@@ -270,6 +277,11 @@ const AdminMarketingAutomationRoute =
     path: '/marketing-automation',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminZmluvyRoute = AdminZmluvyRouteImport.update({
+  id: '/zmluvy',
+  path: '/zmluvy',
+  getParentRoute: () => AdminRoute,
+} as any)
 const CheckoutOrderIdRoute = CheckoutOrderIdRouteImport.update({
   id: '/checkout/$orderId',
   path: '/checkout/$orderId',
@@ -918,9 +930,11 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
   '/widget.js': typeof WidgetDotjsRoute
+  '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
+  '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/events/$id': typeof EventsIdRoute
@@ -1062,9 +1076,11 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
   '/widget.js': typeof WidgetDotjsRoute
+  '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
+  '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/events/$id': typeof EventsIdRoute
@@ -1207,9 +1223,11 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
   '/widget.js': typeof WidgetDotjsRoute
+  '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
+  '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/events/$id': typeof EventsIdRoute
@@ -1355,9 +1373,11 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/support'
     | '/widget.js'
+    | '/admin/dochadzka'
     | '/admin/google-ads'
     | '/admin/marketing'
     | '/admin/marketing-automation'
+    | '/admin/zmluvy'
     | '/checkout/$orderId'
     | '/checkout/return'
     | '/events/$id'
@@ -1499,9 +1519,11 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/support'
     | '/widget.js'
+    | '/admin/dochadzka'
     | '/admin/google-ads'
     | '/admin/marketing'
     | '/admin/marketing-automation'
+    | '/admin/zmluvy'
     | '/checkout/$orderId'
     | '/checkout/return'
     | '/events/$id'
@@ -1643,9 +1665,11 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/support'
     | '/widget.js'
+    | '/admin/dochadzka'
     | '/admin/google-ads'
     | '/admin/marketing'
     | '/admin/marketing-automation'
+    | '/admin/zmluvy'
     | '/checkout/$orderId'
     | '/checkout/return'
     | '/events/$id'
@@ -1982,6 +2006,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/dochadzka': {
+      id: '/admin/dochadzka'
+      path: '/dochadzka'
+      fullPath: '/admin/dochadzka'
+      preLoaderRoute: typeof AdminDochadzkaRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/google-ads': {
       id: '/admin/google-ads'
       path: '/google-ads'
@@ -2001,6 +2032,13 @@ declare module '@tanstack/react-router' {
       path: '/marketing-automation'
       fullPath: '/admin/marketing-automation'
       preLoaderRoute: typeof AdminMarketingAutomationRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/zmluvy': {
+      id: '/admin/zmluvy'
+      path: '/zmluvy'
+      fullPath: '/admin/zmluvy'
+      preLoaderRoute: typeof AdminZmluvyRouteImport
       parentRoute: typeof AdminRoute
     }
     '/checkout/$orderId': {
@@ -2866,9 +2904,11 @@ const AdminDataCategoriesRouteWithChildren =
   AdminDataCategoriesRoute._addFileChildren(AdminDataCategoriesRouteChildren)
 
 interface AdminRouteChildren {
+  AdminDochadzkaRoute: typeof AdminDochadzkaRoute
   AdminGoogleAdsRoute: typeof AdminGoogleAdsRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminMarketingAutomationRoute: typeof AdminMarketingAutomationRoute
+  AdminZmluvyRoute: typeof AdminZmluvyRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminDataCategoriesRoute: typeof AdminDataCategoriesRouteWithChildren
   AdminDataContentRoute: typeof AdminDataContentRoute
@@ -2924,9 +2964,11 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminDochadzkaRoute: AdminDochadzkaRoute,
   AdminGoogleAdsRoute: AdminGoogleAdsRoute,
   AdminMarketingRoute: AdminMarketingRoute,
   AdminMarketingAutomationRoute: AdminMarketingAutomationRoute,
+  AdminZmluvyRoute: AdminZmluvyRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminDataCategoriesRoute: AdminDataCategoriesRouteWithChildren,
   AdminDataContentRoute: AdminDataContentRoute,

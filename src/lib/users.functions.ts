@@ -249,6 +249,8 @@ export type DetailPouzivatela = {
   objednavky: { pocet: number; zaplatene: number; suma: number };
   /** Sekcie admina; `null` = plný prístup (alebo nie je admin). */
   sekcie: string[] | null;
+  /** Zamestnanec (eviduje dochádzku); `null` = nie je. */
+  zamestnanec: { pozicia: string | null; aktivny: boolean } | null;
   /** Prečo sa účet nedá zmazať (organizátorské dáta); prázdne = dá sa. */
   brániZmazaniu: string[];
 };
@@ -332,9 +334,14 @@ export const detailPouzivatela = createServerFn({ method: "POST" })
           }),
     ]);
 
-    const [{ data: sek }, prekazky] = await Promise.all([
+    const [{ data: sek }, prekazky, { data: zam }] = await Promise.all([
       supabaseAdmin.from("admin_sekcie").select("sekcie").eq("user_id", data.user_id).maybeSingle(),
       brániZmazaniu(data.user_id),
+      supabaseAdmin
+        .from("zamestnanci")
+        .select("pozicia, aktivny")
+        .eq("user_id", data.user_id)
+        .maybeSingle(),
     ]);
     const obj = [
       ...new Map([...(objUcet ?? []), ...(objMail ?? [])].map((o) => [o.id, o])).values(),
@@ -380,6 +387,7 @@ export const detailPouzivatela = createServerFn({ method: "POST" })
           ) / 100,
       },
       sekcie: sek ? (sek.sekcie ?? []) : null,
+      zamestnanec: zam ? { pozicia: zam.pozicia ?? null, aktivny: zam.aktivny } : null,
       brániZmazaniu: prekazky,
     };
   });
@@ -541,5 +549,48 @@ export const zmazPouzivatela = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     adminCache.delete(data.user_id);
     sekcieCache.delete(data.user_id);
+    return { ok: true };
+  });
+
+/**
+ * Označí admina ako zamestnanca (eviduje dochádzku) alebo značku zruší.
+ * Rola sa nemení — značka len určuje, komu sa ponúkne záznam príchodu
+ * a súhrn práce pri odhlásení. Zrušenie značky dochádzku nemaže.
+ */
+export const nastavZamestnanca = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z
+      .object({
+        user_id: z.string().uuid(),
+        zamestnanec: z.boolean(),
+        pozicia: z.string().trim().max(80).optional().nullable(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }): Promise<{ ok: true }> => {
+    await assertAdmin(context.userId);
+    if (!data.zamestnanec) {
+      const { error } = await supabaseAdmin
+        .from("zamestnanci")
+        .update({ aktivny: false })
+        .eq("user_id", data.user_id);
+      if (error) throw new Error(error.message);
+      return { ok: true };
+    }
+    const { data: rola } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.user_id)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!rola) throw new Error("Zamestnanec musí mať rolu admin.");
+    const { error } = await supabaseAdmin
+      .from("zamestnanci")
+      .upsert(
+        { user_id: data.user_id, pozicia: data.pozicia || null, aktivny: true },
+        { onConflict: "user_id" },
+      );
+    if (error) throw new Error(error.message);
     return { ok: true };
   });

@@ -52,6 +52,8 @@ import {
   UserCheck,
   BookOpen,
   Library,
+  Clock,
+  FileSignature,
 } from "lucide-react";
 import {
   Sidebar,
@@ -101,6 +103,14 @@ const groups: Group[] = [
   {
     label: "Prehľad",
     items: [{ title: "Dashboard", url: "/admin", icon: LayoutDashboard }],
+  },
+  {
+    label: "Dochádzka",
+    items: [{ title: "Dochádzka", url: "/admin/dochadzka", icon: Clock }],
+  },
+  {
+    label: "Zmluvy",
+    items: [{ title: "Zmluvy", url: "/admin/zmluvy", icon: FileSignature }],
   },
   {
     label: "eticketo.eu",

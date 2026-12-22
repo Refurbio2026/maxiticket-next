@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   blokujPouzivatela,
   nastavAdminSekcie,
+  nastavZamestnanca,
   zmazPouzivatela,
   detailPouzivatela,
   nastavHesloPouzivatela,
@@ -78,6 +79,8 @@ export function DetailUctu({
   const heslo = useServerFn(nastavHesloPouzivatela);
   const blokuj = useServerFn(blokujPouzivatela);
   const ulozSekcie = useServerFn(nastavAdminSekcie);
+  const ulozZamestnanca = useServerFn(nastavZamestnanca);
+  const [pozicia, setPozicia] = useState<string | undefined>(undefined);
   const zmaz = useServerFn(zmazPouzivatela);
   const [vybraneSekcie, setVybraneSekcie] = useState<string[] | null | undefined>(undefined);
   const [potvrdenie, setPotvrdenie] = useState("");
@@ -107,6 +110,16 @@ export function DetailUctu({
     onError: (e) => toast.error(errorMessage(e)),
   });
 
+  const zamestnanecMut = useMutation({
+    mutationFn: (v: { zamestnanec: boolean; pozicia: string | null }) =>
+      ulozZamestnanca({ data: { user_id: userId!, ...v } }),
+    onSuccess: (_r, v) => {
+      toast.success(v.zamestnanec ? "Účet je zamestnanec" : "Značka zamestnanca zrušená");
+      setPozicia(undefined);
+      qc.invalidateQueries({ queryKey: ["admin-user-detail", userId] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa uložiť"),
+  });
   const sekcieMut = useMutation({
     mutationFn: (sekcie: string[] | null) => ulozSekcie({ data: { user_id: userId!, sekcie } }),
     onSuccess: () => {
@@ -327,6 +340,49 @@ export function DetailUctu({
                     </div>
                   )}
                 </section>
+
+                {jeAdminUcet && (
+                  <section className="space-y-2 border-t border-border/50 pt-4">
+                    <label className="flex items-center gap-2 text-sm font-medium">
+                      <Checkbox
+                        checked={!!d.zamestnanec?.aktivny}
+                        disabled={zamestnanecMut.isPending}
+                        onCheckedChange={(v) =>
+                          zamestnanecMut.mutate({
+                            zamestnanec: !!v,
+                            pozicia: pozicia ?? d.zamestnanec?.pozicia ?? null,
+                          })
+                        }
+                      />
+                      Zamestnanec — eviduje dochádzku
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                      Rola admin ostáva. Zamestnancovi sa raz denne pri vstupe do adminu ponúkne
+                      záznam príchodu a pri odhlásení okno s denným súhrnom práce.
+                    </p>
+                    {d.zamestnanec?.aktivny && (
+                      <div className="flex gap-2">
+                        <Input
+                          className="h-8"
+                          maxLength={80}
+                          placeholder="Pozícia (napr. podpora, obchod)"
+                          value={pozicia ?? d.zamestnanec.pozicia ?? ""}
+                          onChange={(e) => setPozicia(e.target.value)}
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={pozicia === undefined || zamestnanecMut.isPending}
+                          onClick={() =>
+                            zamestnanecMut.mutate({ zamestnanec: true, pozicia: pozicia ?? null })
+                          }
+                        >
+                          Uložiť
+                        </Button>
+                      </div>
+                    )}
+                  </section>
+                )}
 
                 {jeAdminUcet && (
                   <section className="space-y-3 border-t border-border/50 pt-4">
