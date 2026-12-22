@@ -25,6 +25,7 @@ import {
 import { emailPosSaleTickets, type PosSaleRecord } from "@/lib/pos.functions";
 import { previewCoupon } from "@/lib/coupons.functions";
 import { printTickets } from "@/lib/print-tickets";
+import { useFormatTlace, VolbaFormatuTlace } from "@/components/pos/VolbaFormatuTlace";
 import { getReceiptDocument } from "@/lib/pos-documents.functions";
 import { downloadBase64 } from "@/lib/download";
 import { Card } from "@/components/ui/card";
@@ -100,6 +101,7 @@ function PosPage() {
   const [checkingPromo, setCheckingPromo] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [lastSale, setLastSale] = useState<PosSaleRecord | null>(null);
+  const [formatTlace, setFormatTlace] = useFormatTlace();
   const [receiptBusy, setReceiptBusy] = useState(false);
 
   // Pokladničný doklad sa generuje na serveri a odkladá k objednávke, takže sa
@@ -962,10 +964,11 @@ function PosPage() {
                     ))}
                   </div>
                   <DialogFooter className="gap-2 sm:gap-2 flex-wrap">
+                    <VolbaFormatuTlace format={formatTlace} onZmena={setFormatTlace} />
                     <Button
                       size="sm"
                       className="bg-gradient-flame text-primary-foreground shadow-glow"
-                      onClick={() => printTickets(saleTickets, lastSale, ev)}
+                      onClick={() => printTickets(saleTickets, lastSale, ev, formatTlace)}
                     >
                       <Printer className="size-4 mr-1.5" />{" "}
                       {t("orgPos.printAllTickets", { count: saleTickets.length })}

@@ -358,11 +358,14 @@ const STYL = `
 // Skript v okne tlače: prepína formát, nastaví veľkosť strany a pamätá voľbu.
 // Pri termotlačiarni sa výška strany dopočíta z obsahu (CSS `80mm auto`
 // Chrome nepozná).
-const SKRIPT = `
+function skript(zvoleny: FormatTlace | null): string {
+  return `
 (function () {
   var KLUC = ${JSON.stringify(KLUC_FORMATU)};
-  var f = "termo80";
-  try { var u = localStorage.getItem(KLUC); if (u === "termo80" || u === "zebra" || u === "a4") f = u; } catch (e) {}
+  var f = ${JSON.stringify(zvoleny)} || "termo80";
+  if (!${JSON.stringify(zvoleny)}) {
+    try { var u = localStorage.getItem(KLUC); if (u === "termo80" || u === "zebra" || u === "a4") f = u; } catch (e) {}
+  }
   function strana() {
     var s = document.getElementById("strana");
     if (f === "zebra") s.textContent = "@page { size: 79mm 152mm; margin: 0; }";
@@ -392,15 +395,20 @@ const SKRIPT = `
   });
   window.__zobraz = zobraz;
   zobraz(f);
+  // Formát vybraný v pokladni: tlačí sa hneď a okno sa po tlači samo zavrie.
+  // Ovládanie ostane, keby treba vytlačiť ešte raz v inom formáte.
+  window.addEventListener("afterprint", function () { if (${JSON.stringify(zvoleny)}) setTimeout(function () { window.close(); }, 200); });
   window.addEventListener("load", function () { setTimeout(function () { strana(); window.print(); }, 300); });
 })();
 `;
+}
 
 /** Celý HTML dokument okna tlače — samostatne, aby sa dal otestovať. */
 export function dokumentTlace(
   tickets: PrintableTicket[],
   sale: PrintableSale,
   ev?: PrintableEvent,
+  format: FormatTlace | null = null,
 ): string {
   const s = spolocne(sale, ev);
   const tlacidla = FORMATY_TLACE.map(
@@ -419,14 +427,37 @@ export function dokumentTlace(
   <template id="f-termo80">${termo80(sale, tickets, s)}</template>
   <template id="f-zebra">${zebra(sale, tickets, s)}</template>
   <template id="f-a4">${a4(sale, tickets, s)}</template>
-  <script>${SKRIPT}</script>
+  <script>${skript(format)}</script>
 </body></html>`;
 }
 
-export function printTickets(tickets: PrintableTicket[], sale: PrintableSale, ev?: PrintableEvent) {
+/**
+ * Otvorí okno tlače. S `format` (výber v pokladni) sa vytlačí hneď v ňom
+ * a voľba sa zapamätá; bez neho sa vezme posledná uložená.
+ *
+ * Systémový dialóg tlače prehliadač vynechať nedovolí. Na pokladničnom
+ * počítači ho vypne Chrome spustený s `--kiosk-printing` — potom ide tlač
+ * rovno na predvolenú tlačiareň.
+ */
+export function printTickets(
+  tickets: PrintableTicket[],
+  sale: PrintableSale,
+  ev?: PrintableEvent,
+  format?: FormatTlace,
+) {
   if (tickets.length === 0) return;
+  if (format) ulozFormat(format);
   const w = window.open("", "_blank", "width=900,height=960");
   if (!w) return;
-  w.document.write(dokumentTlace(tickets, sale, ev));
+  w.document.write(dokumentTlace(tickets, sale, ev, format ?? null));
   w.document.close();
+}
+
+/** Zapamätá formát v prehliadači (posledná voľba je predvolená). */
+export function ulozFormat(format: FormatTlace) {
+  try {
+    localStorage.setItem(KLUC_FORMATU, format);
+  } catch {
+    // Súkromné okno bez úložiska — voľba sa len nezapamätá.
+  }
 }

@@ -11,6 +11,7 @@ import { usePosSales, useVoidPosSale, useActivePosSession } from "@/hooks/use-po
 import type { PosSaleRecord } from "@/lib/pos.functions";
 import { useEvents } from "@/hooks/use-events";
 import { printTickets } from "@/lib/print-tickets";
+import { useFormatTlace, VolbaFormatuTlace } from "@/components/pos/VolbaFormatuTlace";
 import { ReceiptDownloadButton } from "@/components/pos/ReceiptDownloadButton";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,7 @@ function SalesPage() {
   const { session } = useActivePosSession();
   const voidSaleMutation = useVoidPosSale();
   const [detail, setDetail] = useState<PosSaleRecord | null>(null);
+  const [formatTlace, setFormatTlace] = useFormatTlace();
   const [q, setQ] = useState("");
 
   // Evidencia dokladov eKasa je v databáze (zapisuje ju server pri predaji);
@@ -286,10 +288,11 @@ function SalesPage() {
                     ))}
                   </div>
                   <DialogFooter>
+                    <VolbaFormatuTlace format={formatTlace} onZmena={setFormatTlace} />
                     <Button
                       size="sm"
                       className="bg-gradient-flame text-primary-foreground shadow-glow"
-                      onClick={() => printTickets(saleTickets, detail, ev)}
+                      onClick={() => printTickets(saleTickets, detail, ev, formatTlace)}
                       disabled={saleTickets.length === 0}
                     >
                       <Printer className="size-4 mr-1.5" />{" "}
