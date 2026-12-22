@@ -10,6 +10,7 @@ export type ProfileForm = {
   subdomain: string;
   bio: string;
   logo_url: string;
+  accent_color: string;
   cover_url: string;
   website: string;
   city: string;
@@ -34,6 +35,7 @@ export const prazdnyForm: ProfileForm = {
   subdomain: "",
   bio: "",
   logo_url: "",
+  accent_color: "",
   cover_url: "",
   website: "",
   city: "",
@@ -62,6 +64,7 @@ export function formZoStavu(stav: OnboardingState): ProfileForm {
     subdomain: p.subdomain ?? "",
     bio: p.bio ?? "",
     logo_url: p.logo_url ?? "",
+    accent_color: p.accent_color ?? "",
     cover_url: p.cover_url ?? "",
     website: p.website ?? "",
     city: p.city ?? "",
@@ -94,6 +97,7 @@ export function vstupZFormu(form: ProfileForm, uzOdklikane: boolean, step?: numb
     subdomain: form.subdomain.trim().toLowerCase() || null,
     bio: form.bio,
     logo_url: form.logo_url,
+    accent_color: form.accent_color || null,
     cover_url: form.cover_url,
     website: form.website,
     city: form.city,

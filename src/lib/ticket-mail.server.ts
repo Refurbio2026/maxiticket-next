@@ -11,6 +11,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { jeMiestoPlochy } from "./miesta-saly";
 import { sendMail, isMailConfigured } from "./mailer.server";
 import { generateTicketsPdfBase64 } from "./ticket-pdf.server";
+import { znackaPodujatia } from "./ticket-branding.server";
 import { signOrderAccess } from "./order-access.server";
 import { loadEventInfo } from "./event-info.server";
 import { renderEmail } from "./email-templates.server";
@@ -44,7 +45,7 @@ export async function sendTicketsEmail(
   if (order.tickets_emailed_at && !opts?.force) return { sent: false, reason: "already_sent" };
   if (!order.customer_email) return { sent: false, reason: "no_email" };
 
-  const [{ data: tickets }, event] = await Promise.all([
+  const [{ data: tickets }, event, branding] = await Promise.all([
     supabaseAdmin
       .from("tickets")
       .select("seat_label, seat_id, qr_code")
@@ -53,6 +54,7 @@ export async function sendTicketsEmail(
     // Dátum patrí termínu objednávky, nie podujatiu — repríza nesmie prepísať
     // deň konania na už odoslanej vstupenke.
     loadEventInfo(order.event_id, order.event_date_id),
+    znackaPodujatia(order.event_id),
   ]);
 
   if (!tickets || tickets.length === 0) return { sent: false, reason: "no_tickets" };
@@ -65,7 +67,9 @@ export async function sendTicketsEmail(
     const pdf = await generateTicketsPdfBase64({
       orderId: order.id,
       customerEmail: order.customer_email,
+      customerName: order.customer_name,
       event: event as MailEvent | null,
+      branding,
       tickets: tickets.map((t) => ({
         seat_label: t.seat_label ?? "Vstupenka",
         has_seat: Boolean(t.seat_id) && !jeMiestoPlochy(t.seat_id),

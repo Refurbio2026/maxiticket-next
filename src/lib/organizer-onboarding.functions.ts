@@ -29,7 +29,7 @@ import { chybaSubdomeny } from "./subdomena";
 // Jediný reťazec zámerne: zo spojenia `+` TypeScript stratí literálový typ
 // a supabase-js potom neodvodí tvar riadku.
 const PROFIL_STLPCE =
-  "display_name, subdomain, bio, logo_url, cover_url, website, city, company_name, ico, dic, ic_dph, vat_payer, billing_address, phone, payout_iban, payout_frequency, listed_in_catalog, cancellation_policy, complaint_contact, terms_accepted_at, terms_version, onboarding_step, onboarding_completed_at, organizer_status, organizer_requested_at, organizer_review_note";
+  "display_name, subdomain, bio, logo_url, accent_color, cover_url, website, city, company_name, ico, dic, ic_dph, vat_payer, billing_address, phone, payout_iban, payout_frequency, listed_in_catalog, cancellation_policy, complaint_contact, terms_accepted_at, terms_version, onboarding_step, onboarding_completed_at, organizer_status, organizer_requested_at, organizer_review_note";
 
 type ProfilUpdate = Database["public"]["Tables"]["profiles"]["Update"] & { id: string };
 
@@ -40,6 +40,8 @@ export type OnboardingProfile = {
   subdomain: string | null;
   bio: string | null;
   logo_url: string | null;
+  /** Akcentová farba na vstupenke (#RRGGBB); NULL = farba eTicketa. */
+  accent_color: string | null;
   cover_url: string | null;
   website: string | null;
   city: string | null;
@@ -84,6 +86,7 @@ const PRAZDNY: OnboardingProfile = {
   subdomain: null,
   bio: null,
   logo_url: null,
+  accent_color: null,
   cover_url: null,
   website: null,
   city: null,
@@ -199,6 +202,13 @@ const OnboardingInput = z.object({
   subdomain: nepovinnyText(80),
   bio: nepovinnyText(2000),
   logo_url: nepovinnyText(2000),
+  /** Prázdne = farba eTicketa; inak len #RRGGBB, nič, čo by sa dostalo do PDF inak. */
+  accent_color: z
+    .string()
+    .trim()
+    .regex(/^(#[0-9a-fA-F]{6})?$/, "Farba musí mať tvar #RRGGBB.")
+    .nullable()
+    .optional(),
   cover_url: nepovinnyText(2000),
   website: nepovinnyText(500),
   city: nepovinnyText(200),
@@ -251,6 +261,7 @@ export const saveOnboarding = createServerFn({ method: "POST" })
     if (data.display_name !== undefined) row.display_name = ocisti(data.display_name);
     if (data.bio !== undefined) row.bio = ocisti(data.bio);
     if (data.logo_url !== undefined) row.logo_url = ocisti(data.logo_url);
+    if (data.accent_color !== undefined) row.accent_color = data.accent_color || null;
     if (data.cover_url !== undefined) row.cover_url = ocisti(data.cover_url);
     if (data.city !== undefined) row.city = ocisti(data.city);
     if (data.company_name !== undefined) row.company_name = ocisti(data.company_name);

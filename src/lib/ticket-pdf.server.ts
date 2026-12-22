@@ -3,6 +3,11 @@
 // všade rovnaký (e-mail aj stiahnutie zo stránky) a jspdf sa nemusí posielať
 // do prehliadača.
 //
+// Formát je A6 na výšku (105 × 148 mm), jedna vstupenka na stranu. Hlavička
+// nesie logo a akcentovú farbu organizátora, ak ich má nastavené; inak značku
+// eTicketa. Rozloženie ide kurzorom zhora a QR sa zmenší len vtedy, keby sa
+// obsah inak nezmestil nad pätku.
+//
 // Spoločný základ (font s diakritikou, farby značky, QR) je v `pdf-base.server.ts`.
 import type { jsPDF } from "jspdf";
 import {
@@ -22,6 +27,7 @@ import {
   DANGER,
 } from "./pdf-base.server";
 import { PREVADZKOVATEL } from "@/lib/kontakt";
+import { cisloObjednavky, kratkyKod, rozdelMiesto } from "@/lib/miesto-vstupenky";
 
 export type PdfTicket = {
   seat_label: string;
@@ -48,28 +54,31 @@ export type PdfSoldTicket = {
   used_at: string | null;
 };
 
-const PAGE_W = 210;
-const M = 16; // okraj strany
+type Rgb = { r: number; g: number; b: number };
+
+/** Značka organizátora na vstupenke. Všetko voliteľné — bez nej ide eTicketo. */
+export type PdfBranding = {
+  /** Meno organizátora do hlavičky. */
+  nazov?: string | null;
+  /** Akcentová farba `#RRGGBB`. */
+  farba?: string | null;
+  /** Logo ako data URL (PNG alebo JPEG), už stiahnuté serverom. */
+  logo?: { dataUrl: string; format: "PNG" | "JPEG" } | null;
+};
+
+const PAGE_W = 105;
+const PAGE_H = 148;
+const M = 6; // okraj strany
 const CONTENT_W = PAGE_W - 2 * M;
+const HEAD_H = 18;
+const FOOTER_TOP = PAGE_H - 9; // pätka je ukotvená dole, obsah nad ňu nesmie
+const QR_MAX = 40;
+const QR_MIN = 30;
 
 /** Výška jedného riadku textu v mm pri danej veľkosti písma (pt). */
 const PT = 0.3528;
 const LINE_FACTOR = 1.15;
 const riadok = (sizePt: number) => sizePt * PT * LINE_FACTOR;
-
-/** Hlavička je hore, ústrižok a pätka sú ukotvené dole — obsah musí byť medzi. */
-const HEADER_BOTTOM = 36;
-const TEAR_Y = 224;
-const CONTENT_LIMIT = TEAR_Y - 6; // nad nápisom „odstrihnúť"
-const FOOTER_Y = 272;
-
-/** Ľavá karta s údajmi a pravá s QR. */
-const CARD_L_W = 104;
-const CARD_GAP = 8;
-const CARD_R_X = M + CARD_L_W + CARD_GAP;
-const CARD_R_W = PAGE_W - M - CARD_R_X;
-const CARD_PAD = 7;
-const QR_SIZE = 48;
 
 /** `2026-09-16` → `16. 9. 2026`. Iný tvar necháme tak, ako prišiel. */
 function skDate(value: string): string {
@@ -80,6 +89,23 @@ function skDate(value: string): string {
 function font(doc: jsPDF, sizePt: number, weight: "normal" | "bold" = "normal") {
   doc.setFont(FONT, weight);
   doc.setFontSize(sizePt);
+}
+
+/** `#RRGGBB` → RGB; čokoľvek iné → null. */
+export function hexNaRgb(hex: string | null | undefined): Rgb | null {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex ?? "");
+  if (!m) return null;
+  return { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) };
+}
+
+/** Na svetlom podklade tmavé písmo, na tmavom biele (relatívny jas WCAG). */
+export function textNaPodklad(c: Rgb): Rgb {
+  const lin = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  const jas = 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+  return jas > 0.45 ? INK : { r: 255, g: 255, b: 255 };
 }
 
 /**
@@ -102,7 +128,7 @@ export function zalomNazov(
   title: string,
   width: number,
   maxLines = 3,
-  sizes: number[] = [23, 20, 17],
+  sizes: number[] = [15, 13, 11.5],
 ): { lines: string[]; size: number } {
   for (const size of sizes) {
     font(doc, size, "bold");
@@ -133,289 +159,248 @@ function blok(
   return lines.length * riadok(sizePt);
 }
 
-/** Tmavý pás s názvom značky a poradím vstupenky. */
-function drawHeader(doc: jsPDF, index: number, total: number) {
-  setFill(doc, DARK);
-  doc.rect(0, 0, PAGE_W, 34, "F");
-  setFill(doc, FLAME);
-  doc.rect(0, 34, PAGE_W / 2, 2, "F");
-  setFill(doc, AMBER);
-  doc.rect(PAGE_W / 2, 34, PAGE_W / 2, 2, "F");
+/** Pás hlavičky: farba organizátora (alebo eTicketo), logo, meno a poradie. */
+function hlavicka(doc: jsPDF, index: number, total: number, znacka: PdfBranding | undefined) {
+  const akcent = hexNaRgb(znacka?.farba);
+  if (akcent) {
+    setFill(doc, akcent);
+    doc.rect(0, 0, PAGE_W, HEAD_H, "F");
+  } else {
+    setFill(doc, DARK);
+    doc.rect(0, 0, PAGE_W, HEAD_H, "F");
+    setFill(doc, FLAME);
+    doc.rect(0, HEAD_H - 1.2, PAGE_W / 2, 1.2, "F");
+    setFill(doc, AMBER);
+    doc.rect(PAGE_W / 2, HEAD_H - 1.2, PAGE_W / 2, 1.2, "F");
+  }
+  const pismo = akcent ? textNaPodklad(akcent) : { r: 255, g: 255, b: 255 };
 
-  doc.setTextColor(255, 255, 255);
-  font(doc, 24, "bold");
-  doc.text("eticketo.eu", M, 19);
-  font(doc, 9);
-  doc.setTextColor(190, 190, 200);
-  doc.text("ELEKTRONICKÁ VSTUPENKA", M, 27);
-  font(doc, 10);
-  doc.setTextColor(255, 255, 255);
-  doc.text(`${index + 1} / ${total}`, PAGE_W - M, 19, { align: "right" });
+  let x = M;
+  if (znacka?.logo) {
+    try {
+      const v = doc.getImageProperties(znacka.logo.dataUrl);
+      const maxH = 11;
+      const maxW = 28;
+      const k = Math.min(maxH / v.height, maxW / v.width);
+      const w = v.width * k;
+      const h = v.height * k;
+      // Logo na bielej podložke — na farebnom páse by sa inak mohlo stratiť.
+      setFill(doc, { r: 255, g: 255, b: 255 });
+      doc.roundedRect(M - 1, (HEAD_H - h) / 2 - 1, w + 2, h + 2, 1.2, 1.2, "F");
+      doc.addImage(znacka.logo.dataUrl, znacka.logo.format, M, (HEAD_H - h) / 2, w, h);
+      x = M + w + 4;
+    } catch {
+      // Poškodený obrázok vstupenku nezhodí — ostane meno.
+    }
+  }
+
+  doc.setTextColor(pismo.r, pismo.g, pismo.b);
+  const vpravo = `${index + 1} / ${total}`;
+  font(doc, 7.5);
+  const wVpravo = doc.getTextWidth(vpravo);
+  const sirka = PAGE_W - M - wVpravo - 3 - x;
+  font(doc, 11, "bold");
+  const meno = znacka?.nazov?.trim() || "eticketo.eu";
+  doc.text(zalom(doc, meno, sirka, 1), x, 8.2);
+  font(doc, 6.5);
+  doc.text("VSTUPENKA", x, 12.6);
+  font(doc, 7.5);
+  doc.text(vpravo, PAGE_W - M, 8.2, { align: "right" });
   setText(doc, INK);
 }
 
-type Rozlozenie = {
-  /** Medzera medzi blokmi v mm. */
-  gap: number;
-  /** Koľko riadkov smie mať hodnota v karte (dlhý e-mail, názov sedadla). */
-  valueLines: number;
+/** Popis malými písmenami a hodnota pod ním; vráti výšku. */
+function udaj(
+  doc: jsPDF,
+  label: string,
+  value: string,
+  x: number,
+  y: number,
+  w: number,
+  lines: number,
+  draw: boolean,
+): number {
+  font(doc, 6);
+  setText(doc, MUTED);
+  let h = blok(doc, [label.toUpperCase()], x, y, 6, { draw });
+  h += 0.6;
+  font(doc, 9.5, "bold");
+  setText(doc, INK);
+  h += blok(doc, zalom(doc, value, w, lines), x, y + h, 9.5, { draw });
+  return h;
+}
+
+export type Vstupenka = {
+  index: number;
+  total: number;
+  event: PdfEventInfo | null;
+  seatLabel: string;
+  hasSeat: boolean;
+  qrCode: string;
+  orderId: string;
+  holder: string | null;
+  extra?: [string, string][];
+  stamp?: string | null;
 };
 
-/**
- * Ľavá karta: riadky „POPIS / hodnota", čiara len medzi nimi. Vráti výšku obsahu
- * (bez vnútorného okraja karty).
- */
-function kartaUdajov(
-  doc: jsPDF,
-  rows: [string, string][],
-  x: number,
-  yTop: number,
-  r: Rozlozenie,
-  draw: boolean,
-): number {
-  const w = CARD_L_W - 2 * CARD_PAD;
-  let y = yTop;
-  rows.forEach(([label, value], i) => {
-    font(doc, 7.5);
-    setText(doc, MUTED);
-    y += blok(doc, [label.toUpperCase()], x, y, 7.5, { draw });
-    y += 1.2;
-    font(doc, 11, "bold");
-    setText(doc, INK);
-    y += blok(doc, zalom(doc, value, w, r.valueLines), x, y, 11, { draw });
-    if (i < rows.length - 1) {
-      y += 2.5;
-      if (draw) {
-        setDraw(doc, LINE);
-        doc.line(x, y, x + w, y);
-      }
-      y += 3.5;
-    }
-  });
-  return y - yTop;
-}
-
-async function drawTicketBody(
-  doc: jsPDF,
-  opts: {
-    index: number;
-    total: number;
-    title: string;
-    event: PdfEventInfo | null;
-    seatLabel: string;
-    hasSeat: boolean;
-    qrCode: string;
-    rows: [string, string][];
-    stamp?: string | null;
-  },
-): Promise<void> {
-  const dataUrl = await qrPngDataUrl(opts.qrCode, 500);
-  const datum = opts.event ? skDate(opts.event.event_date) : "";
-
-  // Rozloženie sa najprv len zmeria. Keď by obsah zasiahol do ústrižku
-  // (dlhý názov + veľa riadkov v karte), postupne sa zúžia medzery a hodnoty.
-  const pokusy: Rozlozenie[] = [
-    { gap: 8, valueLines: 2 },
-    { gap: 6, valueLines: 2 },
-    { gap: 5, valueLines: 1 },
-  ];
-  let r = pokusy[pokusy.length - 1];
-  for (const p of pokusy) {
-    if (telo(doc, opts, datum, dataUrl, p, false) <= CONTENT_LIMIT) {
-      r = p;
-      break;
-    }
-  }
-
-  drawHeader(doc, opts.index, opts.total);
-  telo(doc, opts, datum, dataUrl, r, true);
-  ustrizok(doc, opts, datum, dataUrl);
-  patka(doc);
-  doc.setFont(FONT, "normal");
-  setText(doc, INK);
-}
-
-/** Všetko medzi hlavičkou a ústrižkom. Vráti spodnú hranu obsahu v mm. */
-function telo(
-  doc: jsPDF,
-  opts: Parameters<typeof drawTicketBody>[1],
-  datum: string,
-  dataUrl: string | null,
-  r: Rozlozenie,
-  draw: boolean,
-): number {
-  let y = HEADER_BOTTOM + r.gap;
-
-  // Názov podujatia.
-  const nazov = zalomNazov(doc, opts.title, CONTENT_W);
+/** Obsah pod hlavičkou; vráti spodok obsahu. `qr` je veľkosť QR v mm. */
+function telo(doc: jsPDF, v: Vstupenka, qr: number, draw: boolean, dataUrl: string | null): number {
+  let y = HEAD_H + 4.5;
+  const title = v.event?.title ?? "Podujatie";
+  const nazov = zalomNazov(doc, title, CONTENT_W);
+  font(doc, nazov.size, "bold");
   setText(doc, INK);
   y += blok(doc, nazov.lines, M, y, nazov.size, { draw });
+  y += 1.8;
 
-  // Dátum, čas a miesto — zalomené na šírku strany.
-  if (opts.event) {
-    y += 2.5;
-    font(doc, 11);
-    setText(doc, MUTED);
-    const meta = `${datum} · ${opts.event.event_time} · ${opts.event.venue}, ${opts.event.city}`;
-    y += blok(doc, zalom(doc, meta, CONTENT_W, 3), M, y, 11, { draw });
+  if (v.event) {
+    const datum = [skDate(v.event.event_date), v.event.event_time].filter(Boolean).join(" · ");
+    font(doc, 9.5, "bold");
+    setText(doc, INK);
+    y += blok(doc, zalom(doc, datum, CONTENT_W, 1), M, y, 9.5, { draw });
+    y += 0.6;
+    const miesto = [v.event.venue, v.event.city].filter(Boolean).join(", ");
+    if (miesto) {
+      font(doc, 8);
+      setText(doc, MUTED);
+      y += blok(doc, zalom(doc, miesto, CONTENT_W, 2), M, y, 8, { draw });
+    }
   }
-  y += r.gap;
-
-  // Karty: výška podľa obsahu, obe rovnako vysoké.
-  const cardTop = y;
-  const leftH = kartaUdajov(doc, opts.rows, M + CARD_PAD, cardTop + CARD_PAD, r, false);
-  const caption = 3 + riadok(8);
-  const rightH = QR_SIZE + caption;
-  const cardH = Math.max(leftH, rightH) + 2 * CARD_PAD;
+  y += 2.2;
   if (draw) {
     setDraw(doc, LINE);
-    doc.roundedRect(M, cardTop, CARD_L_W, cardH, 3, 3, "S");
-    doc.roundedRect(CARD_R_X, cardTop, CARD_R_W, cardH, 3, 3, "S");
-    // Údaje zarovnané navrch, QR s popisom zvislo na stred karty.
-    kartaUdajov(doc, opts.rows, M + CARD_PAD, cardTop + CARD_PAD, r, true);
-    const qrTop = cardTop + (cardH - rightH) / 2;
-    const qrCx = CARD_R_X + CARD_R_W / 2;
+    doc.line(M, y, PAGE_W - M, y);
+  }
+  y += 2.2;
+
+  // Sektor / rad / miesto vedľa seba, inak typ vstupenky na celú šírku.
+  const m = v.hasSeat ? rozdelMiesto(v.seatLabel) : null;
+  if (m) {
+    const gap = 3;
+    const wRad = 14;
+    const wMiesto = 16;
+    const wSektor = CONTENT_W - wRad - wMiesto - 2 * gap;
+    const h = Math.max(
+      m.sektor ? udaj(doc, "Sektor", m.sektor, M, y, wSektor, 2, draw) : 0,
+      udaj(doc, "Rad", m.rad, M + wSektor + gap, y, wRad, 1, draw),
+      udaj(doc, "Miesto", m.miesto, M + wSektor + gap + wRad + gap, y, wMiesto, 1, draw),
+    );
+    y += h + 2;
+  } else {
+    y += udaj(doc, v.hasSeat ? "Miesto" : "Typ vstupenky", v.seatLabel, M, y, CONTENT_W, 2, draw);
+    y += 2;
+  }
+  if (v.holder) {
+    y += udaj(doc, "Držiteľ", v.holder, M, y, CONTENT_W, 1, draw);
+    y += 2;
+  }
+  for (const [label, value] of v.extra ?? []) {
+    y += udaj(doc, label, value, M, y, CONTENT_W, 1, draw);
+    y += 2;
+  }
+
+  // QR na stred, pod ním krátky kód a objednávka.
+  y += 0.5;
+  const qrX = (PAGE_W - qr) / 2;
+  if (draw) {
     if (dataUrl) {
-      doc.addImage(dataUrl, "PNG", qrCx - QR_SIZE / 2, qrTop, QR_SIZE, QR_SIZE);
+      doc.addImage(dataUrl, "PNG", qrX, y, qr, qr);
     } else {
       setDraw(doc, LINE);
-      doc.rect(qrCx - QR_SIZE / 2, qrTop, QR_SIZE, QR_SIZE, "S");
+      doc.rect(qrX, y, qr, qr, "S");
       font(doc, 8);
-      doc.text("QR kód", qrCx, qrTop + QR_SIZE / 2, { align: "center" });
+      doc.text("QR kód", PAGE_W / 2, y + qr / 2, { align: "center" });
     }
-    font(doc, 8);
-    setText(doc, MUTED);
-    blok(doc, ["Naskenuj pri vstupe"], qrCx, qrTop + QR_SIZE + 3, 8, { draw, align: "center" });
   }
-  y += cardH;
-
-  // Kód hneď pod kartami, cez celú šírku — v úzkom stĺpci by sa zle prepisoval.
-  y += 3;
-  font(doc, 7.5);
-  setText(doc, MUTED);
-  y += blok(doc, [`Kód vstupenky: ${opts.qrCode}`], M, y, 7.5, { draw });
-
-  if (opts.stamp) {
-    y += 3;
-    font(doc, 14, "bold");
-    setText(doc, DANGER);
-    y += blok(doc, [opts.stamp], M, y, 14, { draw });
-  }
-  y += r.gap;
-
-  // Pravidlá.
-  const pravidla = [
-    "Kód ukáž pri vstupe z mobilu alebo vytlačený — netreba nič tlačiť farebne.",
-    opts.hasSeat
-      ? "Vstupenka platí na jeden vstup na uvedený termín a sedadlo."
-      : "Vstupenka platí na jeden vstup na uvedený termín.",
-    "Kód nezdieľaj. Vojde ten, kto ho naskenuje prvý.",
-  ];
-  const boxTop = y;
-  const pad = 6;
-  const textW = CONTENT_W - 2 * pad - 4;
-  let by = boxTop + pad;
+  y += qr + 1.8;
   font(doc, 9, "bold");
   setText(doc, INK);
-  by += blok(doc, ["Ako to funguje"], M + pad, by, 9, { draw });
-  by += 2;
-  font(doc, 9);
-  setText(doc, MUTED);
-  for (const pr of pravidla) {
-    const lines = zalom(doc, pr, textW, 2);
-    if (draw) doc.text("•", M + pad, by, { baseline: "top" });
-    by += blok(doc, lines, M + pad + 4, by, 9, { draw });
-    by += 0.8;
-  }
-  const boxH = by - boxTop + pad - 0.8;
-  if (draw) {
-    setDraw(doc, LINE);
-    doc.roundedRect(M, boxTop, CONTENT_W, boxH, 3, 3, "S");
-  }
-  return boxTop + boxH;
-}
-
-/** Odtrhávacia časť — to, čo si pri vstupe necháva usporiadateľ. Ukotvená dole. */
-function ustrizok(
-  doc: jsPDF,
-  opts: Parameters<typeof drawTicketBody>[1],
-  datum: string,
-  dataUrl: string | null,
-) {
-  setDraw(doc, LINE);
-  doc.setLineDashPattern([2, 2], 0);
-  doc.line(M, TEAR_Y, PAGE_W - M, TEAR_Y);
-  doc.setLineDashPattern([], 0);
+  const kod = kratkyKod(v.qrCode);
+  y += blok(doc, [kod ? `Kód vstupenky ${kod}` : "Kód vstupenky"], PAGE_W / 2, y, 9, {
+    draw,
+    align: "center",
+  });
   font(doc, 7);
   setText(doc, MUTED);
-  doc.text("odstrihnúť", PAGE_W / 2, TEAR_Y - 2, { align: "center" });
+  y += blok(doc, [`Objednávka ${cisloObjednavky(v.orderId)}`], PAGE_W / 2, y, 7, {
+    draw,
+    align: "center",
+  });
 
-  const qr = 26;
-  const qrX = PAGE_W - M - qr;
-  const w = qrX - M - 6;
-  let y = TEAR_Y + 5;
-  font(doc, 9, "bold");
-  setText(doc, INK);
-  y += blok(doc, ["KONTROLNÝ ÚSTRIŽOK"], M, y, 9, { draw: true });
-  y += 2;
-  font(doc, 13, "bold");
-  y += blok(doc, zalom(doc, opts.title, w, 2), M, y, 13, { draw: true });
-  y += 1.5;
-  if (opts.event) {
-    font(doc, 10);
-    setText(doc, MUTED);
-    y += blok(doc, [`${datum} · ${opts.event.event_time}`], M, y, 10, { draw: true });
-    y += 1;
+  if (v.stamp) {
+    y += 1.2;
+    font(doc, 9, "bold");
+    setText(doc, DANGER);
+    y += blok(doc, zalom(doc, v.stamp, CONTENT_W, 1), PAGE_W / 2, y, 9, {
+      draw,
+      align: "center",
+    });
   }
-  font(doc, 10);
-  setText(doc, INK);
-  blok(doc, zalom(doc, opts.seatLabel, w, 1), M, y, 10, { draw: true });
-  if (dataUrl) doc.addImage(dataUrl, "PNG", qrX, TEAR_Y + 4, qr, qr);
+  return y;
 }
 
 function patka(doc: jsPDF) {
   setDraw(doc, LINE);
-  doc.line(M, FOOTER_Y, PAGE_W - M, FOOTER_Y);
-  font(doc, 8);
+  doc.line(M, FOOTER_TOP, PAGE_W - M, FOOTER_TOP);
+  font(doc, 5.8);
   setText(doc, MUTED);
-  doc.text(
-    "Vstup je platný iba s QR kódom. Pri vstupe ukáž kód z mobilu alebo vytlačenú vstupenku.",
-    M,
-    278,
-  );
-  doc.text("Vstupenka platí na jeden vstup. Kopírovaním nevzniká nárok na ďalší vstup.", M, 282);
-  doc.text(`Reklamácie: ${PREVADZKOVATEL.email} · www.${PREVADZKOVATEL.web}`, M, 286);
+  doc.text("Vstup je platný iba s QR kódom. Vstupenka platí na jeden vstup.", M, FOOTER_TOP + 3);
+  doc.text(`Reklamácie: ${PREVADZKOVATEL.email} · www.${PREVADZKOVATEL.web}`, M, FOOTER_TOP + 6);
 }
 
-/** Vstupenky jednej objednávky. Base64 — v takom tvare ich chce aj Resend. */
+/**
+ * Veľkosť QR: 40 mm, kým sa obsah zmestí nad pätku; dlhý názov s dlhým
+ * miestom a viacerými údajmi ho zmenšia, najviac na 30 mm. Exportované kvôli
+ * testu, že sa nič neprekrýva s pätkou.
+ */
+export function rozlozStranu(
+  doc: jsPDF,
+  v: Vstupenka,
+): { qr: number; spodok: number; limit: number } {
+  const limit = FOOTER_TOP - 2;
+  const naplno = telo(doc, v, QR_MAX, false, null);
+  const qr = Math.max(QR_MIN, Math.min(QR_MAX, QR_MAX - (naplno - limit)));
+  return { qr, spodok: telo(doc, v, qr, false, null), limit };
+}
+
+async function strana(doc: jsPDF, v: Vstupenka, znacka: PdfBranding | undefined): Promise<void> {
+  const dataUrl = await qrPngDataUrl(v.qrCode, 480);
+  const { qr } = rozlozStranu(doc, v);
+  hlavicka(doc, v.index, v.total, znacka);
+  telo(doc, v, qr, true, dataUrl);
+  patka(doc);
+}
+
+/** Vstupenky jednej objednávky (e-mail aj stiahnutie). Base64 — v takom tvare ich chce aj Resend. */
 export async function generateTicketsPdfBase64(opts: {
   orderId: string;
   customerEmail?: string | null;
+  customerName?: string | null;
   event: PdfEventInfo | null;
   tickets: PdfTicket[];
+  branding?: PdfBranding;
 }): Promise<string> {
-  const { orderId, customerEmail, event, tickets } = opts;
-  const doc = newDoc("a4");
+  const { orderId, event, tickets } = opts;
+  const doc = newDoc([PAGE_W, PAGE_H]);
+  const holder = opts.customerName?.trim() || null;
 
   for (let i = 0; i < tickets.length; i++) {
-    if (i > 0) doc.addPage();
+    if (i > 0) doc.addPage([PAGE_W, PAGE_H], "portrait");
     const t = tickets[i];
-    const rows: [string, string][] = [
-      [t.has_seat ? "Sektor / sedadlo" : "Typ vstupenky", t.seat_label],
-      ["Objednávka", orderId.slice(0, 8).toUpperCase()],
-    ];
-    if (customerEmail) rows.push(["Kupujúci", customerEmail]);
-
-    await drawTicketBody(doc, {
-      index: i,
-      total: tickets.length,
-      title: event?.title ?? "Podujatie",
-      event,
-      seatLabel: t.seat_label,
-      hasSeat: t.has_seat,
-      qrCode: t.qr_code,
-      rows,
-    });
+    await strana(
+      doc,
+      {
+        index: i,
+        total: tickets.length,
+        event,
+        seatLabel: t.seat_label,
+        hasSeat: t.has_seat,
+        qrCode: t.qr_code,
+        orderId,
+        holder,
+      },
+      opts.branding,
+    );
   }
 
   return toBase64(doc);
@@ -425,31 +410,30 @@ export async function generateTicketsPdfBase64(opts: {
 export async function generateEventTicketsPdfBase64(opts: {
   event: PdfEventInfo;
   tickets: PdfSoldTicket[];
+  branding?: PdfBranding;
 }): Promise<string> {
   const { event, tickets } = opts;
-  const doc = newDoc("a4");
+  const doc = newDoc([PAGE_W, PAGE_H]);
 
   for (let i = 0; i < tickets.length; i++) {
-    if (i > 0) doc.addPage();
+    if (i > 0) doc.addPage([PAGE_W, PAGE_H], "portrait");
     const t = tickets[i];
-    const rows: [string, string][] = [
-      [t.has_seat ? "Sektor / sedadlo" : "Typ vstupenky", t.seat_label],
-      ["Objednávka", t.order_id.slice(0, 8).toUpperCase()],
-    ];
-    if (t.customer_name) rows.push(["Meno", t.customer_name]);
-    if (t.customer_email) rows.push(["Email", t.customer_email]);
-
-    await drawTicketBody(doc, {
-      index: i,
-      total: tickets.length,
-      title: event.title,
-      event,
-      seatLabel: t.seat_label,
-      hasSeat: t.has_seat,
-      qrCode: t.qr_code,
-      rows,
-      stamp: t.used_at ? `POUŽITÁ ${new Date(t.used_at).toLocaleString("sk-SK")}` : null,
-    });
+    await strana(
+      doc,
+      {
+        index: i,
+        total: tickets.length,
+        event,
+        seatLabel: t.seat_label,
+        hasSeat: t.has_seat,
+        qrCode: t.qr_code,
+        orderId: t.order_id,
+        holder: t.customer_name?.trim() || null,
+        extra: t.customer_email ? [["E-mail", t.customer_email]] : [],
+        stamp: t.used_at ? `POUŽITÁ ${new Date(t.used_at).toLocaleString("sk-SK")}` : null,
+      },
+      opts.branding,
+    );
   }
 
   return toBase64(doc);

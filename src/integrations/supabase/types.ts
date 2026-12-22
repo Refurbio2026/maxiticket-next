@@ -829,6 +829,7 @@ export type Database = {
           subdomain: string | null;
           display_name: string | null;
           bio: string | null;
+          accent_color: string | null;
           logo_url: string | null;
           cover_url: string | null;
           website: string | null;
@@ -870,6 +871,7 @@ export type Database = {
           subdomain?: string | null;
           display_name?: string | null;
           bio?: string | null;
+          accent_color?: string | null;
           logo_url?: string | null;
           cover_url?: string | null;
           website?: string | null;
@@ -911,6 +913,7 @@ export type Database = {
           subdomain?: string | null;
           display_name?: string | null;
           bio?: string | null;
+          accent_color?: string | null;
           logo_url?: string | null;
           cover_url?: string | null;
           website?: string | null;

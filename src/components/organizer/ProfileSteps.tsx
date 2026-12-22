@@ -176,6 +176,34 @@ export function StepIdentita({ form, setForm }: Props) {
         />
       </Pole>
 
+      <Pole
+        label="Farba na vstupenkách"
+        hint="Pás v hlavičke PDF vstupenky. Bez nej sa použije farba eTicketa."
+      >
+        <div className="flex items-center gap-2">
+          <input
+            type="color"
+            aria-label="Farba na vstupenkách"
+            className="h-9 w-12 cursor-pointer rounded border border-border bg-transparent p-0.5"
+            value={form.accent_color || "#F26419"}
+            onChange={(e) => setForm((f) => ({ ...f, accent_color: e.target.value.toUpperCase() }))}
+          />
+          <span className="font-mono text-sm text-muted-foreground">
+            {form.accent_color || "farba eTicketa"}
+          </span>
+          {form.accent_color ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setForm((f) => ({ ...f, accent_color: "" }))}
+            >
+              Zrušiť
+            </Button>
+          ) : null}
+        </div>
+      </Pole>
+
       <Pole label="Titulný obrázok" hint="Široký pás v hlavičke profilu. Nepovinný.">
         <NahratObrazok
           hodnota={form.cover_url}

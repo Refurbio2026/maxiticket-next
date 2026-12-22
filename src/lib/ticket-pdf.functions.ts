@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { verifyOrderAccess } from "./order-access.server";
 import { loadEventInfo } from "./event-info.server";
+import { znackaPodujatia } from "./ticket-branding.server";
 import {
   generateTicketsPdfBase64,
   generateEventTicketsPdfBase64,
@@ -33,12 +34,12 @@ export const renderOrderTicketsPdf = createServerFn({ method: "POST" })
 
     const { data: order } = await supabaseAdmin
       .from("orders")
-      .select("id, event_id, event_date_id, customer_email, status")
+      .select("id, event_id, event_date_id, customer_email, customer_name, status")
       .eq("id", data.order_id)
       .maybeSingle();
     if (!order) throw new Error("Objednávka sa nenašla");
 
-    const [{ data: tickets }, event] = await Promise.all([
+    const [{ data: tickets }, event, branding] = await Promise.all([
       supabaseAdmin
         .from("tickets")
         .select("seat_label, seat_id, qr_code")
@@ -46,6 +47,7 @@ export const renderOrderTicketsPdf = createServerFn({ method: "POST" })
         .order("issued_at", { ascending: true }),
       // Dátum berieme z termínu objednávky, nie z podujatia.
       loadEventInfo(order.event_id, order.event_date_id),
+      znackaPodujatia(order.event_id),
     ]);
 
     if (!tickets || tickets.length === 0) {
@@ -55,7 +57,9 @@ export const renderOrderTicketsPdf = createServerFn({ method: "POST" })
     const base64 = await generateTicketsPdfBase64({
       orderId: order.id,
       customerEmail: order.customer_email,
+      customerName: order.customer_name,
       event,
+      branding,
       tickets: tickets.map((t) => ({
         seat_label: t.seat_label ?? "Vstupenka",
         has_seat: Boolean(t.seat_id) && !jeMiestoPlochy(t.seat_id),
@@ -113,9 +117,13 @@ export const renderEventTicketsPdf = createServerFn({ method: "POST" })
       throw new Error("Pre toto podujatie zatiaľ neexistujú žiadne predané lístky.");
     }
 
-    const info = (await loadEventInfo(event.id, data.event_date_id)) as PdfEventInfo;
+    const [info, branding] = await Promise.all([
+      loadEventInfo(event.id, data.event_date_id) as Promise<PdfEventInfo>,
+      znackaPodujatia(event.id),
+    ]);
     const base64 = await generateEventTicketsPdfBase64({
       event: info,
+      branding,
       tickets: tickets.map((t) => ({
         seat_label: t.seat_label ?? "Vstupenka",
         has_seat: Boolean(t.seat_id) && !jeMiestoPlochy(t.seat_id),
