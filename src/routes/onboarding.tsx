@@ -46,6 +46,7 @@ import {
   submitOrganizerApplication,
 } from "@/lib/organizer-onboarding.functions";
 import { KROKY, KROK_HOTOVO } from "@/lib/organizer-profile";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({ meta: [{ title: "Registrácia organizátora · eticketo.eu" }] }),
@@ -53,6 +54,7 @@ export const Route = createFileRoute("/onboarding")({
 });
 
 function Hlavicka({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   return (
     <div className="min-h-screen bg-background text-foreground px-4 py-10">
       <Toaster />
@@ -62,7 +64,8 @@ function Hlavicka({ children }: { children: React.ReactNode }) {
             <Flame className="size-5 text-primary-foreground" />
           </div>
           <span className="font-display text-xl font-bold">
-            eticketo<span className="text-gradient-flame">.eu</span>
+            {t("ui.eticketo")}
+            <span className="text-gradient-flame">{t("ui.eu")}</span>
           </span>
         </Link>
         {children}
@@ -72,6 +75,7 @@ function Hlavicka({ children }: { children: React.ReactNode }) {
 }
 
 function OnboardingPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { user, loading } = useAuth();
@@ -115,7 +119,7 @@ function OnboardingPage() {
       qc.setQueryData(["onboarding"], novy);
       setKrok(dalsi > KROKY.length ? KROKY.length : dalsi);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const ziadost = useMutation({
@@ -130,9 +134,9 @@ function OnboardingPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["onboarding"] });
-      toast.success("Žiadosť je odoslaná.");
+      toast.success(t("ui.ziadost_je_odoslana"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Odoslanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.odoslanie_zlyhalo")),
   });
 
   if (loading || !user || stav.isLoading || krok === null) {
@@ -150,7 +154,7 @@ function OnboardingPage() {
       <Hlavicka>
         <Card className="p-8 bg-card/60 border-border/50">
           <p className="text-sm text-destructive">
-            {stav.error instanceof Error ? stav.error.message : "Stav sa nepodarilo načítať."}
+            {stav.error instanceof Error ? stav.error.message : t("ui.stav_sa_nepodarilo_nacitat")}
           </p>
         </Card>
       </Hlavicka>
@@ -169,9 +173,11 @@ function OnboardingPage() {
               <Clock className="size-5" />
             </div>
             <div>
-              <h1 className="font-display text-2xl font-bold">Žiadosť čaká na schválenie</h1>
+              <h1 className="font-display text-2xl font-bold">
+                {t("ui.ziadost_caka_na_schvalenie")}
+              </h1>
               <p className="text-sm text-muted-foreground">
-                Pozrieme si údaje a ozveme sa e-mailom na {stav.data!.email}.
+                {t("ui.pozrieme_si_udaje_a_ozveme_sa_e_mailom_na_x", { email: stav.data!.email })}
               </p>
             </div>
           </div>
@@ -179,22 +185,21 @@ function OnboardingPage() {
             <div className="font-medium">{profil.display_name}</div>
             <div className="text-muted-foreground">
               {profil.company_name}
-              {profil.ico ? ` · IČO ${profil.ico}` : ""}
+              {profil.ico ? t("ui.ico_x_6a45", { ico: profil.ico }) : ""}
             </div>
             <div className="mt-2 font-mono text-xs text-muted-foreground">
-              eticketo.eu/o/{profil.subdomain}
+              {t("ui.eticketo_eu_o_x", { subdomain: profil.subdomain })}
             </div>
           </div>
           <p className="text-sm text-muted-foreground">
-            Kým žiadosť beží, podujatia si môžeš pripraviť ako koncepty — zverejniť sa dajú až po
-            schválení.
+            {t("ui.kym_ziadost_bezi_podujatia_si_mozes_pripravi")}
           </p>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setKrok(1)}>
-              Upraviť údaje
+              {t("ui.upravit_udaje")}
             </Button>
             <Button asChild variant="ghost">
-              <Link to="/account">Môj účet</Link>
+              <Link to="/account">{t("ui.moj_ucet")}</Link>
             </Button>
           </div>
         </Card>
@@ -211,15 +216,15 @@ function OnboardingPage() {
               <BadgeCheck className="size-5" />
             </div>
             <div>
-              <h1 className="font-display text-2xl font-bold">Účet je schválený</h1>
+              <h1 className="font-display text-2xl font-bold">{t("ui.ucet_je_schvaleny")}</h1>
               <p className="text-sm text-muted-foreground">
-                Môžeš zakladať a zverejňovať podujatia.
+                {t("ui.mozes_zakladat_a_zverejnovat_podujatia")}
               </p>
             </div>
           </div>
           {stav.data!.public_url && (
             <p className="text-sm">
-              Tvoj verejný profil:{" "}
+              {t("ui.tvoj_verejny_profil")}{" "}
               <a
                 className="font-mono text-primary hover:underline"
                 href={stav.data!.public_url}
@@ -233,7 +238,7 @@ function OnboardingPage() {
           {stav.data!.missing_sale.length > 0 && (
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
               <div className="flex items-center gap-2 text-sm font-medium text-amber-600 dark:text-amber-400">
-                <TriangleAlert className="size-4" /> Pred prvým predajom doplň
+                <TriangleAlert className="size-4" /> {t("ui.pred_prvym_predajom_dopln")}
               </div>
               <ul className="mt-2 list-disc pl-5 text-sm text-muted-foreground">
                 {stav.data!.missing_sale.map((m) => (
@@ -251,10 +256,10 @@ function OnboardingPage() {
                 window.location.href = "/organizer";
               }}
             >
-              Prejsť do administrácie
+              {t("ui.prejst_do_administracie")}
             </Button>
             <Button variant="outline" onClick={() => setKrok(1)}>
-              Upraviť profil
+              {t("ui.upravit_profil")}
             </Button>
           </div>
         </Card>
@@ -273,19 +278,23 @@ function OnboardingPage() {
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight">
             {profil.organizer_status === "rejected"
-              ? "Oprav údaje a pošli znova"
-              : "Nastav si účet organizátora"}
+              ? t("ui.oprav_udaje_a_posli_znova")
+              : t("ui.nastav_si_ucet_organizatora")}
           </h1>
           <p className="mt-1 text-muted-foreground">
-            Krok {krok} zo {KROKY.length} · {aktualny.nazov} — {aktualny.popis}. Rozpracované sa
-            ukladá, môžeš sa vrátiť kedykoľvek.
+            {t("ui.krok_x_zo_x_x_x_rozpracovane_sa_uklada_mozes", {
+              krok: krok,
+              length: KROKY.length,
+              nazov: aktualny.nazov,
+              popis: aktualny.popis,
+            })}
           </p>
         </div>
 
         {profil.organizer_status === "rejected" && profil.organizer_review_note && (
           <Card className="border-destructive/40 bg-destructive/5 p-4">
             <div className="flex items-center gap-2 text-sm font-medium text-destructive">
-              <TriangleAlert className="size-4" /> Dôvod zamietnutia
+              <TriangleAlert className="size-4" /> {t("ui.dovod_zamietnutia")}
             </div>
             <p className="mt-1 text-sm text-muted-foreground">{profil.organizer_review_note}</p>
           </Card>
@@ -324,7 +333,7 @@ function OnboardingPage() {
         {posledny && chyba.length > 0 && (
           <Card className="border-amber-500/30 bg-amber-500/5 p-4">
             <div className="flex items-center gap-2 text-sm font-medium text-amber-600 dark:text-amber-400">
-              <TriangleAlert className="size-4" /> Na odoslanie žiadosti ešte chýba
+              <TriangleAlert className="size-4" /> {t("ui.na_odoslanie_ziadosti_este_chyba")}
             </div>
             <ul className="mt-2 list-disc pl-5 text-sm text-muted-foreground">
               {chyba.map((m) => (
@@ -340,7 +349,7 @@ function OnboardingPage() {
             disabled={krok === 1}
             onClick={() => setKrok((k) => Math.max(1, (k ?? 1) - 1))}
           >
-            <ArrowLeft className="size-4 mr-1.5" /> Späť
+            <ArrowLeft className="size-4 mr-1.5" /> {t("ui.spat")}
           </Button>
 
           <div className="flex items-center gap-2">
@@ -350,7 +359,7 @@ function OnboardingPage() {
               onClick={() => ulozenie.mutate(krok)}
             >
               {ulozenie.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť a pokračovať neskôr
+              {t("ui.ulozit_a_pokracovat_neskor")}
             </Button>
 
             {posledny ? (
@@ -364,7 +373,7 @@ function OnboardingPage() {
                 ) : (
                   <Send className="size-4 mr-2" />
                 )}
-                Odoslať žiadosť
+                {t("ui.odoslat_ziadost")}
               </Button>
             ) : (
               <Button
@@ -377,7 +386,7 @@ function OnboardingPage() {
                 ) : (
                   <ArrowRight className="size-4 mr-2" />
                 )}
-                Pokračovať
+                {t("ui.pokracovat")}
               </Button>
             )}
           </div>
@@ -385,7 +394,7 @@ function OnboardingPage() {
 
         <p className="text-center text-xs text-muted-foreground">
           <CheckCircle2 className="mr-1 inline size-3" />
-          Žiadosť posudzujeme ručne — je to to, čo drží z platformy preč falošných predajcov.
+          {t("ui.ziadost_posudzujeme_rucne_je_to_to_co_drzi_z")}
         </p>
       </div>
     </Hlavicka>

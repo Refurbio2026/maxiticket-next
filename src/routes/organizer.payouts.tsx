@@ -26,6 +26,7 @@ import {
   obnovStavVyplat,
   zacniNastavenieVyplat,
 } from "@/lib/stripe-connect.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/organizer/payouts")({
   head: () => ({ meta: [{ title: "Výplaty · eticketo.eu" }] }),
@@ -39,6 +40,7 @@ export const Route = createFileRoute("/organizer/payouts")({
 });
 
 function PayoutsPage() {
+  const { t } = useI18n();
   const { hotovo, obnovit } = Route.useSearch();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -59,7 +61,7 @@ function PayoutsPage() {
       // naspäť sem a vo novej karte by sa návrat stratil.
       window.location.href = url;
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa začať"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa_zacat")),
   });
 
   const obnovMut = useMutation({
@@ -68,11 +70,11 @@ function PayoutsPage() {
       qc.setQueryData(["stripe-vyplaty"], s);
       toast.success(
         s.charges_enabled
-          ? "Hotovo, Stripe povolil prijímať platby."
-          : "Stav obnovený. Stripe ešte niečo potrebuje.",
+          ? t("ui.hotovo_stripe_povolil_prijimat_platby")
+          : t("ui.stav_obnoveny_stripe_este_nieco_potrebuje"),
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Obnovenie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.obnovenie_zlyhalo")),
   });
 
   // Po návrate od Stripe sa stav dopýta hneď — nečakáme na webhook, nech
@@ -92,17 +94,16 @@ function PayoutsPage() {
       <Toaster />
       <div>
         <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
-          <Wallet className="size-6 text-primary" /> Výplaty
+          <Wallet className="size-6 text-primary" /> {t("ui.vyplaty")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Peniaze za vstupenky vám chodia priamo z každej platby, zmenšené o províziu platformy.
-          Identitu aj bankový účet overuje Stripe — my vaše doklady ani číslo účtu nevidíme.
+          {t("ui.peniaze_za_vstupenky_vam_chodia_priamo_z_kaz")}
         </p>
       </div>
 
       {stav.isLoading && (
         <Card className="flex items-center gap-2 p-5 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Načítavam stav…
+          <Loader2 className="size-4 animate-spin" /> {t("ui.nacitavam_stav")}
         </Card>
       )}
 
@@ -110,10 +111,7 @@ function PayoutsPage() {
         <Card className="border-amber-500/40 bg-amber-500/5 p-5 text-sm">
           <div className="flex gap-2">
             <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-500" />
-            <div>
-              Platby cez Stripe zatiaľ nie sú na platforme zapnuté. Ozvite sa nám — kým chýbajú
-              prístupy, výplaty nastaviť nejde.
-            </div>
+            <div>{t("ui.platby_cez_stripe_zatial_nie_su_na_platforme")}</div>
           </div>
         </Card>
       )}
@@ -122,7 +120,7 @@ function PayoutsPage() {
         <Card className="border-amber-500/40 bg-amber-500/5 p-5 text-sm">
           <div className="flex gap-2">
             <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-500" />
-            <div>Výplaty sa dajú nastaviť až po schválení organizátorského účtu.</div>
+            <div>{t("ui.vyplaty_sa_daju_nastavit_az_po_schvaleni_org")}</div>
           </div>
         </Card>
       )}
@@ -130,20 +128,20 @@ function PayoutsPage() {
       {s && s.branaNastavena && s.smieNastavovat && (
         <Card className="space-y-5 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="font-display font-semibold">Stav účtu</div>
+            <div className="font-display font-semibold">{t("ui.stav_uctu")}</div>
             <div className="flex items-center gap-2">
               {s.rezim === "test" && (
                 <Badge variant="outline" className="border-amber-500/60 text-amber-600">
-                  testovacia prevádzka
+                  {t("ui.testovacia_prevadzka_e479")}
                 </Badge>
               )}
               {s.charges_enabled ? (
                 <Badge className="bg-emerald-600 hover:bg-emerald-600">
-                  <BadgeCheck className="mr-1 size-3.5" /> Platby povolené
+                  <BadgeCheck className="mr-1 size-3.5" /> {t("ui.platby_povolene")}
                 </Badge>
               ) : (
                 <Badge variant="secondary">
-                  <CircleAlert className="mr-1 size-3.5" /> Zatiaľ nedokončené
+                  <CircleAlert className="mr-1 size-3.5" /> {t("ui.zatial_nedokoncene")}
                 </Badge>
               )}
             </div>
@@ -154,14 +152,14 @@ function PayoutsPage() {
             <Riadok nazov="Môže dostávať výplaty" hodnota={s.payouts_enabled} />
             <Riadok nazov="Údaje odoslané" hodnota={s.details_submitted} />
             <div className="flex items-center justify-between gap-2 sm:col-span-2">
-              <dt className="text-muted-foreground">Účet u Stripe</dt>
-              <dd className="font-mono text-xs">{s.ucet ?? "zatiaľ žiadny"}</dd>
+              <dt className="text-muted-foreground">{t("ui.ucet_u_stripe")}</dt>
+              <dd className="font-mono text-xs">{s.ucet ?? t("ui.zatial_ziadny")}</dd>
             </div>
           </dl>
 
           {s.chyba.length > 0 && (
             <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
-              <div className="mb-1 font-medium">Stripe od vás ešte potrebuje:</div>
+              <div className="mb-1 font-medium">{t("ui.stripe_od_vas_este_potrebuje")}</div>
               <ul className="list-inside list-disc text-muted-foreground">
                 {s.chyba.map((c) => (
                   <li key={c}>{popisPoziadavky(c)}</li>
@@ -181,7 +179,7 @@ function PayoutsPage() {
               ) : (
                 <ExternalLink className="mr-1.5 size-4" />
               )}
-              {s.ucet ? "Pokračovať u Stripe" : "Nastaviť výplaty"}
+              {s.ucet ? t("ui.pokracovat_u_stripe") : t("ui.nastavit_vyplaty")}
             </Button>
             {s.ucet && (
               <Button
@@ -192,15 +190,20 @@ function PayoutsPage() {
                 <RefreshCw
                   className={`mr-1.5 size-4 ${obnovMut.isPending ? "animate-spin" : ""}`}
                 />
-                Obnoviť stav
+                {t("ui.obnovit_stav")}
               </Button>
             )}
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Otvorí sa formulár Stripe. Keď ho dokončíte, vrátime vás sem a stav sa obnoví sám.
+            {t("ui.otvori_sa_formular_stripe_ked_ho_dokoncite_v")}
             {s.aktualizovane && (
-              <> Naposledy overené {new Date(s.aktualizovane).toLocaleString("sk-SK")}.</>
+              <>
+                {" "}
+                {t("ui.naposledy_overene_x", {
+                  SK: new Date(s.aktualizovane).toLocaleString("sk-SK"),
+                })}
+              </>
             )}
           </p>
         </Card>
@@ -210,11 +213,12 @@ function PayoutsPage() {
 }
 
 function Riadok({ nazov, hodnota }: { nazov: string; hodnota: boolean }) {
+  const { t } = useI18n();
   return (
     <div className="flex items-center justify-between gap-2">
       <dt className="text-muted-foreground">{nazov}</dt>
       <dd className={hodnota ? "text-emerald-600" : "text-muted-foreground"}>
-        {hodnota ? "áno" : "nie"}
+        {hodnota ? t("ui.ano") : t("ui.nie")}
       </dd>
     </div>
   );

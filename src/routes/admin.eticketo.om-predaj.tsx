@@ -22,6 +22,7 @@ import {
   navrhniOmMapovanie,
   type OmPredajRiadok,
 } from "@/lib/om-mapovanie.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/om-predaj")({
   head: () => ({ meta: [{ title: "Starý systém · eticketo.eu Admin" }] }),
@@ -44,6 +45,7 @@ function cas(t: string | null) {
 }
 
 export default function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const nacitaj = useServerFn(listOmPredaj);
   const rozhodni = useServerFn(rozhodniOmVazbu);
@@ -73,11 +75,11 @@ export default function Page() {
       qc.invalidateQueries({ queryKey: ["om-predaj"] });
       toast.success(
         v.rozhodnutie === "confirmed"
-          ? "Väzba potvrdená — skener túto vstupenku už prijme"
-          : "Označené ako bez náprotivku",
+          ? t("ui.vazba_potvrdena_skener_tuto_vstupenku_uz_pri")
+          : t("ui.oznacene_ako_bez_naprotivku"),
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa uložiť"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa_ulozit")),
   });
 
   const doplnNavrhy = useMutation({
@@ -85,10 +87,12 @@ export default function Page() {
     onSuccess: (r) => {
       qc.invalidateQueries({ queryKey: ["om-predaj"] });
       toast.success(
-        r.pridanych ? `Pribudlo ${r.pridanych} návrhov` : "Žiadne nové návrhy — všetko je posúdené",
+        r.pridanych
+          ? t("ui.pribudlo_x_navrhov", { pridanych: r.pridanych })
+          : t("ui.ziadne_nove_navrhy_vsetko_je_posudene"),
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa")),
   });
 
   const suhrn = predaj.data?.suhrn;
@@ -98,10 +102,10 @@ export default function Page() {
     <div className="space-y-6 p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Starý systém</h1>
+          <h1 className="text-2xl font-semibold">{t("ui.stary_system")}</h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Predaj z MaxiTicket OM. Organizátori tam účty nemali — sú to záznamy, nie používatelia.
-            Tržba je <strong>vrátane DPH</strong>.
+            {t("ui.predaj_z_maxiticket_om_organizatori_tam_ucty")}{" "}
+            <strong>{t("ui.vratane_dph")}</strong>.
           </p>
         </div>
         <Button
@@ -114,30 +118,30 @@ export default function Page() {
           ) : (
             <RefreshCw className="mr-2 h-4 w-4" />
           )}
-          Doplniť návrhy
+          {t("ui.doplnit_navrhy")}
         </Button>
       </div>
 
       {suhrn && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Card className="p-4">
-            <div className="text-muted-foreground text-xs">Podujatí</div>
+            <div className="text-muted-foreground text-xs">{t("ui.podujati")}</div>
             <div className="text-2xl font-semibold">{suhrn.podujati}</div>
           </Card>
           <Card className="p-4">
-            <div className="text-muted-foreground text-xs">Predaných vstupeniek</div>
+            <div className="text-muted-foreground text-xs">{t("ui.predanych_vstupeniek")}</div>
             <div className="text-2xl font-semibold">{suhrn.predanych.toLocaleString("sk-SK")}</div>
           </Card>
           <Card className="p-4">
-            <div className="text-muted-foreground text-xs">Tržba s DPH</div>
+            <div className="text-muted-foreground text-xs">{t("ui.trzba_s_dph")}</div>
             <div className="text-2xl font-semibold">{eur(suhrn.trzba_s_dph)}</div>
           </Card>
           <Card className="p-4">
-            <div className="text-muted-foreground text-xs">Čaká na potvrdenie</div>
+            <div className="text-muted-foreground text-xs">{t("ui.caka_na_potvrdenie_b6d2")}</div>
             <div className="text-2xl font-semibold">{suhrn.navrhov}</div>
           </Card>
           <Card className="p-4">
-            <div className="text-muted-foreground text-xs">Potvrdených väzieb</div>
+            <div className="text-muted-foreground text-xs">{t("ui.potvrdenych_vazieb")}</div>
             <div className="text-2xl font-semibold">{suhrn.potvrdenych}</div>
           </Card>
         </div>
@@ -145,15 +149,14 @@ export default function Page() {
 
       {suhrn?.potvrdenych === 0 && suhrn.navrhov > 0 && (
         <Card className="border-amber-500/40 bg-amber-500/5 p-4 text-sm">
-          Skener zatiaľ starú vstupenku neprijme — vpustí ju až potvrdená väzba. Návrh je odhad
-          podľa názvu, dátumu a času; potvrdením zaň preberáš zodpovednosť.
+          {t("ui.skener_zatial_staru_vstupenku_neprijme_vpust")}
         </Card>
       )}
 
       <Card className="p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-56 flex-1">
-            <Label htmlFor="hladaj">Podujatie alebo organizátor</Label>
+            <Label htmlFor="hladaj">{t("ui.podujatie_alebo_organizator")}</Label>
             <div className="relative">
               <Search className="text-muted-foreground absolute top-2.5 left-2 h-4 w-4" />
               <Input
@@ -161,22 +164,22 @@ export default function Page() {
                 className="pl-8"
                 value={hladaj}
                 onChange={(e) => setHladaj(e.target.value)}
-                placeholder="napr. Bábkové divadlo"
+                placeholder={t("ui.napr_babkove_divadlo")}
               />
             </div>
           </div>
           <div className="w-48">
-            <Label>Stav väzby</Label>
+            <Label>{t("ui.stav_vazby")}</Label>
             <Select value={mapovanie} onValueChange={setMapovanie}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="vsetko">Všetko</SelectItem>
-                <SelectItem value="suggested">Čaká na potvrdenie</SelectItem>
-                <SelectItem value="confirmed">Potvrdené</SelectItem>
-                <SelectItem value="unmapped">Bez náprotivku</SelectItem>
-                <SelectItem value="rejected">Odmietnuté</SelectItem>
+                <SelectItem value="vsetko">{t("ui.vsetko")}</SelectItem>
+                <SelectItem value="suggested">{t("ui.caka_na_potvrdenie_b6d2")}</SelectItem>
+                <SelectItem value="confirmed">{t("ui.potvrdene_54ec")}</SelectItem>
+                <SelectItem value="unmapped">{t("ui.bez_naprotivku_70b1")}</SelectItem>
+                <SelectItem value="rejected">{t("ui.odmietnute")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -184,7 +187,7 @@ export default function Page() {
             variant={lenSPredajom ? "default" : "outline"}
             onClick={() => setLenSPredajom((v) => !v)}
           >
-            Len s predajom
+            {t("ui.len_s_predajom")}
           </Button>
         </div>
       </Card>
@@ -193,12 +196,12 @@ export default function Page() {
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left">
             <tr>
-              <th className="p-3 font-medium">Podujatie</th>
-              <th className="p-3 font-medium">Organizátor</th>
-              <th className="p-3 text-right font-medium">Predaných</th>
-              <th className="p-3 text-right font-medium">Tržba s DPH</th>
-              <th className="p-3 text-right font-medium">Naskenovaných</th>
-              <th className="p-3 font-medium">Väzba na eticketo</th>
+              <th className="p-3 font-medium">{t("ui.podujatie")}</th>
+              <th className="p-3 font-medium">{t("ui.organizator_c9f9")}</th>
+              <th className="p-3 text-right font-medium">{t("ui.predanych")}</th>
+              <th className="p-3 text-right font-medium">{t("ui.trzba_s_dph")}</th>
+              <th className="p-3 text-right font-medium">{t("ui.naskenovanych")}</th>
+              <th className="p-3 font-medium">{t("ui.vazba_na_eticketo")}</th>
               <th className="p-3"></th>
             </tr>
           </thead>
@@ -207,14 +210,14 @@ export default function Page() {
               <tr>
                 <td colSpan={7} className="text-muted-foreground p-6 text-center">
                   <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />
-                  Načítavam…
+                  {t("ui.nacitavam")}
                 </td>
               </tr>
             )}
             {!predaj.isLoading && riadky.length === 0 && (
               <tr>
                 <td colSpan={7} className="text-muted-foreground p-6 text-center">
-                  Nič nesedí na filter.
+                  {t("ui.nic_nesedi_na_filter")}
                 </td>
               </tr>
             )}
@@ -223,7 +226,9 @@ export default function Page() {
               return (
                 <tr key={r.id_plan} className="border-t">
                   <td className="p-3">
-                    <div className="font-medium">{r.drama_name ?? `plán ${r.id_plan}`}</div>
+                    <div className="font-medium">
+                      {r.drama_name ?? t("ui.plan_x", { id_plan: r.id_plan })}
+                    </div>
                     <div className="text-muted-foreground text-xs">
                       {r.datum} {cas(r.start_time)} · {r.hall_name ?? "—"}
                     </div>
@@ -240,7 +245,7 @@ export default function Page() {
                       <div className="text-muted-foreground mt-1 text-xs">
                         {r.nase_podujatie}
                         {r.nas_datum ? ` · ${r.nas_datum} ${cas(r.nas_cas)}` : ""}
-                        {r.confidence != null ? ` · istota ${r.confidence}` : ""}
+                        {r.confidence != null ? t("ui.istota_x", { confidence: r.confidence }) : ""}
                       </div>
                     )}
                   </td>
@@ -255,7 +260,7 @@ export default function Page() {
                           }
                         >
                           <Check className="mr-1 h-4 w-4" />
-                          Potvrdiť
+                          {t("ui.potvrdit")}
                         </Button>
                         <Button
                           size="sm"

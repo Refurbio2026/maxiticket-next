@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { najdiFirmu } from "@/lib/firmy.functions";
 import { adresaJedenRiadok, naFormular, type Firma } from "@/lib/firmy/firmy";
+import { useI18n } from "@/hooks/use-i18n";
 
 type Props = {
   /** Doplní nájdené údaje do formulára objednávky. */
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export function VyhladajFirmu({ onVybrana }: Props) {
+  const { t: tr } = useI18n();
   const hladaj = useServerFn(najdiFirmu);
   const [dotaz, setDotaz] = useState("");
   const [hlada, setHlada] = useState(false);
@@ -81,8 +83,8 @@ export function VyhladajFirmu({ onVybrana }: Props) {
               void spusti();
             }
           }}
-          placeholder="IČO, IČ DPH alebo názov firmy"
-          aria-label="Vyhľadať firmu v registri"
+          placeholder={tr("ui.ico_ic_dph_alebo_nazov_firmy")}
+          aria-label={tr("ui.vyhladat_firmu_v_registri")}
         />
         <Button
           type="button"
@@ -91,13 +93,13 @@ export function VyhladajFirmu({ onVybrana }: Props) {
           disabled={hlada || dotaz.trim().length < 2}
         >
           {hlada ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
-          <span className="ml-1.5 hidden sm:inline">Nájsť</span>
+          <span className="ml-1.5 hidden sm:inline">{tr("ui.najst")}</span>
         </Button>
       </div>
 
       {vybrane && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-600">
-          <Check className="size-3.5" /> Údaje doplnené z registra. Skontroluj ich prosím nižšie.
+          <Check className="size-3.5" /> {tr("ui.udaje_doplnene_z_registra_skontroluj_ich_pro")}
         </p>
       )}
 
@@ -128,7 +130,7 @@ export function VyhladajFirmu({ onVybrana }: Props) {
       )}
 
       <p className="mt-2 text-xs text-muted-foreground">
-        Údaje sa dopĺňajú z registra firiem. Vždy ich prosím skontroluj.
+        {tr("ui.udaje_sa_doplnaju_z_registra_firiem_vzdy_ich")}
       </p>
     </div>
   );

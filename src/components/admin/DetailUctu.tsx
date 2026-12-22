@@ -37,6 +37,7 @@ import {
   type AppRole,
 } from "@/lib/users.functions";
 import { errorMessage } from "@/lib/error-message";
+import { useI18n } from "@/hooks/use-i18n";
 
 const ROLA: Record<AppRole, string> = {
   user: "Používateľ",
@@ -74,6 +75,7 @@ export function DetailUctu({
   jaSom: string | undefined;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const nacitaj = useServerFn(detailPouzivatela);
   const heslo = useServerFn(nastavHesloPouzivatela);
@@ -95,7 +97,7 @@ export function DetailUctu({
   const zmenaHesla = useMutation({
     mutationFn: () => heslo({ data: { user_id: userId!, heslo: noveHeslo } }),
     onSuccess: () => {
-      toast.success("Heslo zmenené. Odovzdaj ho človeku bezpečnou cestou.");
+      toast.success(t("ui.heslo_zmenene_odovzdaj_ho_cloveku_bezpecnou_"));
       setNoveHeslo("");
     },
     onError: (e) => toast.error(errorMessage(e)),
@@ -103,7 +105,7 @@ export function DetailUctu({
   const blokovanie = useMutation({
     mutationFn: (blokovat: boolean) => blokuj({ data: { user_id: userId!, blokovat } }),
     onSuccess: (_r, blokovat) => {
-      toast.success(blokovat ? "Účet zablokovaný" : "Účet odblokovaný");
+      toast.success(blokovat ? t("ui.ucet_zablokovany") : t("ui.ucet_odblokovany"));
       qc.invalidateQueries({ queryKey: ["admin-user-detail", userId] });
       qc.invalidateQueries({ queryKey: ["admin-users"] });
     },
@@ -114,16 +116,18 @@ export function DetailUctu({
     mutationFn: (v: { zamestnanec: boolean; pozicia: string | null }) =>
       ulozZamestnanca({ data: { user_id: userId!, ...v } }),
     onSuccess: (_r, v) => {
-      toast.success(v.zamestnanec ? "Účet je zamestnanec" : "Značka zamestnanca zrušená");
+      toast.success(
+        v.zamestnanec ? t("ui.ucet_je_zamestnanec") : t("ui.znacka_zamestnanca_zrusena"),
+      );
       setPozicia(undefined);
       qc.invalidateQueries({ queryKey: ["admin-user-detail", userId] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa uložiť"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa_ulozit")),
   });
   const sekcieMut = useMutation({
     mutationFn: (sekcie: string[] | null) => ulozSekcie({ data: { user_id: userId!, sekcie } }),
     onSuccess: () => {
-      toast.success("Oprávnenia uložené. Prejavia sa najneskôr o minútu.");
+      toast.success(t("ui.opravnenia_ulozene_prejavia_sa_najneskor_o_m"));
       setVybraneSekcie(undefined);
       qc.invalidateQueries({ queryKey: ["admin-user-detail", userId] });
     },
@@ -132,7 +136,7 @@ export function DetailUctu({
   const zmazanie = useMutation({
     mutationFn: () => zmaz({ data: { user_id: userId!, potvrdenie } }),
     onSuccess: () => {
-      toast.success("Účet zmazaný");
+      toast.success(t("ui.ucet_zmazany"));
       setPotvrdenie("");
       qc.invalidateQueries({ queryKey: ["admin-users"] });
       onClose();
@@ -161,8 +165,8 @@ export function DetailUctu({
     >
       <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{d?.meno || d?.email || "Účet"}</DialogTitle>
-          <DialogDescription>{d?.meno ? d.email : "Detail účtu"}</DialogDescription>
+          <DialogTitle>{d?.meno || d?.email || t("ui.ucet")}</DialogTitle>
+          <DialogDescription>{d?.meno ? d.email : t("ui.detail_uctu")}</DialogDescription>
         </DialogHeader>
 
         {q.isLoading ? (
@@ -179,74 +183,77 @@ export function DetailUctu({
               ))}
               {d.mfa && (
                 <Badge variant="outline" className="gap-1">
-                  <ShieldCheck className="size-3" /> 2FA
+                  <ShieldCheck className="size-3" /> {t("ui.2fa")}
                 </Badge>
               )}
-              {d.blokovanyDo && <Badge variant="destructive">Zablokovaný</Badge>}
-              {!d.emailPotvrdeny && <Badge variant="outline">E-mail nepotvrdený</Badge>}
+              {d.blokovanyDo && <Badge variant="destructive">{t("ui.zablokovany_3075")}</Badge>}
+              {!d.emailPotvrdeny && <Badge variant="outline">{t("ui.e_mail_nepotvrdeny")}</Badge>}
             </div>
 
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-              <dt className="text-muted-foreground">Telefón</dt>
+              <dt className="text-muted-foreground">{t("ui.telefon")}</dt>
               <dd>{d.telefon || "—"}</dd>
-              <dt className="text-muted-foreground">Založený</dt>
+              <dt className="text-muted-foreground">{t("ui.zalozeny")}</dt>
               <dd>{datum(d.zalozeny)}</dd>
-              <dt className="text-muted-foreground">Posledné prihlásenie</dt>
+              <dt className="text-muted-foreground">{t("ui.posledne_prihlasenie")}</dt>
               <dd>{datum(d.poslednePrihlasenie)}</dd>
-              <dt className="text-muted-foreground">Nákupy</dt>
+              <dt className="text-muted-foreground">{t("ui.nakupy")}</dt>
               <dd>
-                {d.objednavky.zaplatene} zaplatených z {d.objednavky.pocet} ·{" "}
-                {eur(d.objednavky.suma)}
+                {t("ui.x_zaplatenych_z_x_x", {
+                  zaplatene: d.objednavky.zaplatene,
+                  pocet: d.objednavky.pocet,
+                  suma: eur(d.objednavky.suma),
+                })}
               </dd>
               {d.podujatia > 0 && (
                 <>
-                  <dt className="text-muted-foreground">Podujatia</dt>
+                  <dt className="text-muted-foreground">{t("ui.podujatia")}</dt>
                   <dd>{d.podujatia}</dd>
                 </>
               )}
               {d.profil?.firma && (
                 <>
-                  <dt className="text-muted-foreground">Firma</dt>
+                  <dt className="text-muted-foreground">{t("ui.firma")}</dt>
                   <dd>
                     {d.profil.firma}
-                    {d.profil.ico ? ` · IČO ${d.profil.ico}` : ""}
-                    {d.profil.dic ? ` · DIČ ${d.profil.dic}` : ""}
+                    {d.profil.ico ? t("ui.ico_x_6a45", { ico: d.profil.ico }) : ""}
+                    {d.profil.dic ? t("ui.dic_x", { dic: d.profil.dic }) : ""}
                   </dd>
                 </>
               )}
               {d.profil?.mesto && (
                 <>
-                  <dt className="text-muted-foreground">Mesto</dt>
+                  <dt className="text-muted-foreground">{t("ui.mesto_3eab")}</dt>
                   <dd>{d.profil.mesto}</dd>
                 </>
               )}
               {d.profil?.web && (
                 <>
-                  <dt className="text-muted-foreground">Web</dt>
+                  <dt className="text-muted-foreground">{t("ui.web")}</dt>
                   <dd className="break-all">{d.profil.web}</dd>
                 </>
               )}
               {d.profil?.subdomena && (
                 <>
-                  <dt className="text-muted-foreground">Subdoména</dt>
-                  <dd>{d.profil.subdomena}.eticketo.eu</dd>
+                  <dt className="text-muted-foreground">{t("ui.subdomena")}</dt>
+                  <dd>{t("ui.x_eticketo_eu_1164", { subdomena: d.profil.subdomena })}</dd>
                 </>
               )}
               {d.profil?.stavOrganizatora && (
                 <>
-                  <dt className="text-muted-foreground">Stav organizátora</dt>
+                  <dt className="text-muted-foreground">{t("ui.stav_organizatora")}</dt>
                   <dd>{d.profil.stavOrganizatora}</dd>
                 </>
               )}
               {d.profil?.provizia != null && (
                 <>
-                  <dt className="text-muted-foreground">Provízia</dt>
+                  <dt className="text-muted-foreground">{t("ui.provizia")}</dt>
                   <dd>{d.profil.provizia} %</dd>
                 </>
               )}
               {d.profil?.iban && (
                 <>
-                  <dt className="text-muted-foreground">IBAN výplat</dt>
+                  <dt className="text-muted-foreground">{t("ui.iban_vyplat")}</dt>
                   <dd>{d.profil.iban}</dd>
                 </>
               )}
@@ -254,13 +261,13 @@ export function DetailUctu({
 
             {ja ? (
               <p className="rounded-lg bg-muted/50 p-3 text-muted-foreground">
-                Toto je tvoj účet. Heslo si zmeníš v Môj účet a sám seba zablokovať nemôžeš.
+                {t("ui.toto_je_tvoj_ucet_heslo_si_zmenis_v_moj_ucet")}
               </p>
             ) : (
               <>
                 <section className="space-y-2 border-t border-border/50 pt-4">
                   <Label className="flex items-center gap-2">
-                    <KeyRound className="size-4" /> Nové heslo
+                    <KeyRound className="size-4" /> {t("ui.nove_heslo")}
                   </Label>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
@@ -268,14 +275,14 @@ export function DetailUctu({
                         type={ukazat ? "text" : "password"}
                         value={noveHeslo}
                         onChange={(e) => setNoveHeslo(e.target.value)}
-                        placeholder="aspoň 8 znakov"
+                        placeholder={t("ui.aspon_8_znakov")}
                         autoComplete="new-password"
                       />
                       <button
                         type="button"
                         className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
                         onClick={() => setUkazat((x) => !x)}
-                        aria-label={ukazat ? "Skryť heslo" : "Ukázať heslo"}
+                        aria-label={ukazat ? t("ui.skryt_heslo") : t("ui.ukazat_heslo")}
                       >
                         {ukazat ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                       </button>
@@ -288,22 +295,23 @@ export function DetailUctu({
                         setUkazat(true);
                       }}
                     >
-                      <Wand2 className="size-4 mr-1" /> Vygenerovať
+                      <Wand2 className="size-4 mr-1" /> {t("ui.vygenerovat")}
                     </Button>
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs text-muted-foreground">
-                      E-mail sa neposiela — heslo odovzdaj človeku sám.
+                      {t("ui.e_mail_sa_neposiela_heslo_odovzdaj_cloveku_s")}
                     </p>
                     <Button
                       size="sm"
                       disabled={noveHeslo.length < 8 || zmenaHesla.isPending}
                       onClick={() => {
-                        if (confirm(`Nastaviť nové heslo pre ${d.email}?`)) zmenaHesla.mutate();
+                        if (confirm(t("ui.nastavit_nove_heslo_pre_x", { email: d.email })))
+                          zmenaHesla.mutate();
                       }}
                     >
                       {zmenaHesla.isPending && <Loader2 className="size-4 mr-1 animate-spin" />}
-                      Nastaviť heslo
+                      {t("ui.nastavit_heslo")}
                     </Button>
                   </div>
                 </section>
@@ -312,30 +320,30 @@ export function DetailUctu({
                   {d.blokovanyDo ? (
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-muted-foreground">
-                        Účet je zablokovaný — neprihlási sa. Objednávky a vstupenky platia ďalej.
+                        {t("ui.ucet_je_zablokovany_neprihlasi_sa_objednavky")}
                       </p>
                       <Button
                         variant="outline"
                         disabled={blokovanie.isPending}
                         onClick={() => blokovanie.mutate(false)}
                       >
-                        <Unlock className="size-4 mr-1" /> Odblokovať
+                        <Unlock className="size-4 mr-1" /> {t("ui.odblokovat")}
                       </Button>
                     </div>
                   ) : (
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-muted-foreground">
-                        Zablokovaný sa neprihlási; už otvorené prihlásenie dobehne najneskôr do
-                        hodiny. Objednávky, vstupenky ani podujatia sa nemenia.
+                        {t("ui.zablokovany_sa_neprihlasi_uz_otvorene_prihla")}
                       </p>
                       <Button
                         variant="destructive"
                         disabled={blokovanie.isPending}
                         onClick={() => {
-                          if (confirm(`Zablokovať účet ${d.email}?`)) blokovanie.mutate(true);
+                          if (confirm(t("ui.zablokovat_ucet_x", { email: d.email })))
+                            blokovanie.mutate(true);
                         }}
                       >
-                        <Ban className="size-4 mr-1" /> Zablokovať
+                        <Ban className="size-4 mr-1" /> {t("ui.zablokovat")}
                       </Button>
                     </div>
                   )}
@@ -354,18 +362,17 @@ export function DetailUctu({
                           })
                         }
                       />
-                      Zamestnanec — eviduje dochádzku
+                      {t("ui.zamestnanec_eviduje_dochadzku")}
                     </label>
                     <p className="text-xs text-muted-foreground">
-                      Rola admin ostáva. Zamestnancovi sa raz denne pri vstupe do adminu ponúkne
-                      záznam príchodu a pri odhlásení okno s denným súhrnom práce.
+                      {t("ui.rola_admin_ostava_zamestnancovi_sa_raz_denne")}
                     </p>
                     {d.zamestnanec?.aktivny && (
                       <div className="flex gap-2">
                         <Input
                           className="h-8"
                           maxLength={80}
-                          placeholder="Pozícia (napr. podpora, obchod)"
+                          placeholder={t("ui.pozicia_napr_podpora_obchod")}
                           value={pozicia ?? d.zamestnanec.pozicia ?? ""}
                           onChange={(e) => setPozicia(e.target.value)}
                         />
@@ -377,7 +384,7 @@ export function DetailUctu({
                             zamestnanecMut.mutate({ zamestnanec: true, pozicia: pozicia ?? null })
                           }
                         >
-                          Uložiť
+                          {t("ui.ulozit")}
                         </Button>
                       </div>
                     )}
@@ -388,7 +395,7 @@ export function DetailUctu({
                   <section className="space-y-3 border-t border-border/50 pt-4">
                     <div className="flex items-center justify-between gap-3">
                       <Label className="flex items-center gap-2">
-                        <ShieldCheck className="size-4" /> Oprávnenia admina
+                        <ShieldCheck className="size-4" /> {t("ui.opravnenia_admina")}
                       </Label>
                       <label className="flex items-center gap-2 text-sm">
                         <Checkbox
@@ -397,7 +404,7 @@ export function DetailUctu({
                             setVybraneSekcie(v ? null : SEKCIE.map((x) => x.kluc))
                           }
                         />
-                        Plný prístup
+                        {t("ui.plny_pristup")}
                       </label>
                     </div>
                     {sekcieTeraz !== null && (
@@ -422,8 +429,7 @@ export function DetailUctu({
                     )}
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-xs text-muted-foreground">
-                        Server odmietne akcie mimo vybraných sekcií, menu ich skryje. Manuály vidí
-                        každý.
+                        {t("ui.server_odmietne_akcie_mimo_vybranych_sekcii_")}
                       </p>
                       <Button
                         size="sm"
@@ -431,7 +437,7 @@ export function DetailUctu({
                         onClick={() => sekcieMut.mutate(sekcieTeraz)}
                       >
                         {sekcieMut.isPending && <Loader2 className="size-4 mr-1 animate-spin" />}
-                        Uložiť oprávnenia
+                        {t("ui.ulozit_opravnenia")}
                       </Button>
                     </div>
                   </section>
@@ -439,23 +445,24 @@ export function DetailUctu({
 
                 <section className="space-y-2 border-t border-destructive/30 pt-4">
                   <Label className="flex items-center gap-2 text-destructive">
-                    <Trash2 className="size-4" /> Zmazať účet
+                    <Trash2 className="size-4" /> {t("ui.zmazat_ucet")}
                   </Label>
                   {jeAdminUcet ? (
                     <p className="text-muted-foreground">
-                      Účet má rolu admin — najprv mu ju odober, potom sa dá zmazať.
+                      {t("ui.ucet_ma_rolu_admin_najprv_mu_ju_odober_potom")}
                     </p>
                   ) : d.brániZmazaniu.length ? (
                     <p className="text-muted-foreground">
-                      Zmazať sa nedá, účet má organizátorské dáta ({d.brániZmazaniu.join(", ")}).
-                      Zmazanie by ich zničilo — použi Zablokovať.
+                      {t("ui.zmazat_sa_neda_ucet_ma_organizatorske_data_x", {
+                        join: d.brániZmazaniu.join(", "),
+                      })}
                     </p>
                   ) : (
                     <>
                       <p className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
-                        <strong>Nevratné.</strong> Účet, profil a roly sa natrvalo zmažú a človek sa
-                        už neprihlási. Objednávky a vstupenky ostanú (viažu sa na e-mail). Na
-                        potvrdenie prepíš e-mail <strong>{d.email}</strong>.
+                        <strong>{t("ui.nevratne")}</strong>{" "}
+                        {t("ui.ucet_profil_a_roly_sa_natrvalo_zmazu_a_clove")}{" "}
+                        <strong>{d.email}</strong>.
                       </p>
                       <div className="flex gap-2">
                         <Input
@@ -471,12 +478,12 @@ export function DetailUctu({
                             zmazanie.isPending
                           }
                           onClick={() => {
-                            if (confirm(`Naozaj natrvalo zmazať účet ${d.email}?`))
+                            if (confirm(t("ui.naozaj_natrvalo_zmazat_ucet_x", { email: d.email })))
                               zmazanie.mutate();
                           }}
                         >
                           {zmazanie.isPending && <Loader2 className="size-4 mr-1 animate-spin" />}
-                          Zmazať natrvalo
+                          {t("ui.zmazat_natrvalo")}
                         </Button>
                       </div>
                     </>

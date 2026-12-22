@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { ChevronLeft } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/data/categories/$categoryId/events/new")({
   head: () => ({ meta: [{ title: "Nové podujatie · eticketo.eu Admin" }] }),
@@ -41,6 +42,7 @@ type FormState = {
 };
 
 function NewEventForCategory() {
+  const { t } = useI18n();
   const { categoryId } = Route.useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -89,10 +91,10 @@ function NewEventForCategory() {
   if (!category) {
     return (
       <Card className="p-12 text-center bg-card/60 border-dashed border-border/50 max-w-2xl">
-        <h2 className="font-display text-xl font-semibold mb-2">Kategória neexistuje</h2>
-        <p className="text-muted-foreground mb-4">Vráť sa do zoznamu kategórií.</p>
+        <h2 className="font-display text-xl font-semibold mb-2">{t("ui.kategoria_neexistuje")}</h2>
+        <p className="text-muted-foreground mb-4">{t("ui.vrat_sa_do_zoznamu_kategorii")}</p>
         <Button asChild variant="outline">
-          <Link to="/admin/data/categories">Späť na kategórie</Link>
+          <Link to="/admin/data/categories">{t("ui.spat_na_kategorie")}</Link>
         </Button>
       </Card>
     );
@@ -100,17 +102,17 @@ function NewEventForCategory() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.title.trim()) return toast.error("Názov je povinný");
-    if (!form.event_date) return toast.error("Dátum je povinný");
-    if (!form.city.trim()) return toast.error("Mesto je povinné");
+    if (!form.title.trim()) return toast.error(t("ui.nazov_je_povinny"));
+    if (!form.event_date) return toast.error(t("ui.datum_je_povinny"));
+    if (!form.city.trim()) return toast.error(t("ui.mesto_je_povinne"));
     const price = Number(form.price);
     const quantity = Number(form.quantity);
-    if (Number.isNaN(price) || price < 0) return toast.error("Cena musí byť číslo");
+    if (Number.isNaN(price) || price < 0) return toast.error(t("ui.cena_musi_byt_cislo"));
     if (Number.isNaN(quantity) || quantity < 0 || !Number.isInteger(quantity))
-      return toast.error("Počet vstupeniek musí byť celé číslo");
+      return toast.error(t("ui.pocet_vstupeniek_musi_byt_cele_cislo"));
 
     const org = organizers.find((o) => o.id === form.organizer_id) ?? user;
-    if (!org) return toast.error("Vyber organizátora");
+    if (!org) return toast.error(t("ui.vyber_organizatora"));
 
     setBusy(true);
     try {
@@ -128,10 +130,10 @@ function NewEventForCategory() {
         status: form.status,
         tickets: [{ name: "Štandard", price, quantity }],
       });
-      toast.success("Podujatie vytvorené");
+      toast.success(t("ui.podujatie_vytvorene"));
       navigate({ to: "/admin/events/events" });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Podujatie sa nepodarilo vytvoriť");
+      toast.error(err instanceof Error ? err.message : t("ui.podujatie_sa_nepodarilo_vytvorit"));
     } finally {
       setBusy(false);
     }
@@ -142,20 +144,22 @@ function NewEventForCategory() {
       <div>
         <Button asChild type="button" variant="ghost" size="sm" className="mb-3">
           <Link to="/admin/data/categories">
-            <ChevronLeft className="size-4 mr-1" /> Späť na kategórie
+            <ChevronLeft className="size-4 mr-1" /> {t("ui.spat_na_kategorie")}
           </Link>
         </Button>
         <div className="text-[11px] uppercase tracking-widest text-muted-foreground font-semibold">
-          Kategória · {category.name}
+          {t("ui.kategoria_x", { name: category.name })}
         </div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Nové podujatie</h1>
-        <p className="text-muted-foreground mt-1">Kategória je predvyplnená podľa výberu.</p>
+        <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.nove_podujatie")}</h1>
+        <p className="text-muted-foreground mt-1">
+          {t("ui.kategoria_je_predvyplnena_podla_vyberu")}
+        </p>
       </div>
 
       <Card className="p-6 bg-card/60 border-border/50 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2 space-y-2">
-            <Label>Názov podujatia *</Label>
+            <Label>{t("ui.nazov_podujatia")}</Label>
             <Input
               required
               maxLength={120}
@@ -164,11 +168,11 @@ function NewEventForCategory() {
             />
           </div>
           <div className="space-y-2">
-            <Label>Kategória *</Label>
+            <Label>{t("ui.kategoria")}</Label>
             <Input value={category.name} disabled />
           </div>
           <div className="space-y-2">
-            <Label>Stav *</Label>
+            <Label>{t("ui.stav_2d12")}</Label>
             <Select
               value={form.status}
               onValueChange={(v: "draft" | "published") => upd("status", v)}
@@ -177,13 +181,13 @@ function NewEventForCategory() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="draft">Koncept</SelectItem>
-                <SelectItem value="published">Publikované</SelectItem>
+                <SelectItem value="draft">{t("ui.koncept")}</SelectItem>
+                <SelectItem value="published">{t("ui.publikovane")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Dátum *</Label>
+            <Label>{t("ui.datum")}</Label>
             <Input
               type="date"
               required
@@ -192,7 +196,7 @@ function NewEventForCategory() {
             />
           </div>
           <div className="space-y-2">
-            <Label>Čas *</Label>
+            <Label>{t("ui.cas")}</Label>
             <Input
               type="time"
               required
@@ -201,7 +205,7 @@ function NewEventForCategory() {
             />
           </div>
           <div className="space-y-2">
-            <Label>Miesto konania *</Label>
+            <Label>{t("ui.miesto_konania")}</Label>
             <Input
               required
               maxLength={120}
@@ -210,7 +214,7 @@ function NewEventForCategory() {
             />
           </div>
           <div className="space-y-2">
-            <Label>Mesto *</Label>
+            <Label>{t("ui.mesto")}</Label>
             <Input
               required
               maxLength={80}
@@ -219,10 +223,10 @@ function NewEventForCategory() {
             />
           </div>
           <div className="sm:col-span-2 space-y-2">
-            <Label>Organizátor *</Label>
+            <Label>{t("ui.organizator")}</Label>
             <Select value={form.organizer_id} onValueChange={(v) => upd("organizer_id", v)}>
               <SelectTrigger>
-                <SelectValue placeholder="Vyber organizátora" />
+                <SelectValue placeholder={t("ui.vyber_organizatora")} />
               </SelectTrigger>
               <SelectContent>
                 {organizers.map((o) => (
@@ -234,7 +238,7 @@ function NewEventForCategory() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Cena vstupenky (€) *</Label>
+            <Label>{t("ui.cena_vstupenky")}</Label>
             <Input
               type="number"
               min="0"
@@ -245,7 +249,7 @@ function NewEventForCategory() {
             />
           </div>
           <div className="space-y-2">
-            <Label>Počet vstupeniek *</Label>
+            <Label>{t("ui.pocet_vstupeniek")}</Label>
             <Input
               type="number"
               min="0"
@@ -256,7 +260,7 @@ function NewEventForCategory() {
             />
           </div>
           <div className="sm:col-span-2 space-y-2">
-            <Label>URL obrázka</Label>
+            <Label>{t("ui.url_obrazka")}</Label>
             <Input
               placeholder="https://…"
               maxLength={500}
@@ -265,7 +269,7 @@ function NewEventForCategory() {
             />
           </div>
           <div className="sm:col-span-2 space-y-2">
-            <Label>Popis</Label>
+            <Label>{t("ui.popis")}</Label>
             <Textarea
               rows={5}
               maxLength={2000}
@@ -282,14 +286,14 @@ function NewEventForCategory() {
           variant="outline"
           onClick={() => navigate({ to: "/admin/data/categories" })}
         >
-          Zrušiť
+          {t("ui.zrusit")}
         </Button>
         <Button
           type="submit"
           disabled={busy}
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
-          {busy ? "Ukladám…" : "Uložiť podujatie"}
+          {busy ? t("ui.ukladam") : t("ui.ulozit_podujatie")}
         </Button>
       </div>
     </form>

@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, StickyNote, Pin, PinOff, Trash2 } from "lucide-react";
 import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
 import { vRozsahuDatumov } from "@/lib/hladanie";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/sales/notes")({
   head: () => ({ meta: [{ title: "Poznámky · eticketo.eu Admin" }] }),
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/admin/sales/notes")({
 const idRiadku = (n: OrderNote) => n.id;
 
 function Page() {
+  const { t } = useI18n();
   const fetchNotes = useServerFn(listOrderNotes);
   const zmaz = useServerFn(deleteOrderNote);
   const uloz = useServerFn(upsertOrderNote);
@@ -67,12 +69,11 @@ function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Poznámky</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.poznamky")}</h1>
         <p className="text-muted-foreground mt-1">
-          Interné poznámky k objednávkam — telefonáty, dohody, sľúbené refundy. Zákazník ich nikdy
-          nevidí. Nová poznámka sa pridáva pri objednávke v{" "}
+          {t("ui.interne_poznamky_k_objednavkam_telefonaty_do")}{" "}
           <Link to="/admin/sales/sales" className="text-primary hover:underline">
-            Predaji
+            {t("ui.predaji")}
           </Link>
           .
         </p>
@@ -93,7 +94,7 @@ function Page() {
                 setSearch(v);
                 if (!v) setApplied("");
               }}
-              placeholder="Hľadať v texte, zákazníkovi, podujatí… (Enter)"
+              placeholder={t("ui.hladat_v_texte_zakaznikovi_podujati_enter")}
               filtre={[
                 {
                   kluc: "autor",
@@ -107,12 +108,12 @@ function Page() {
             />
           </div>
           <Button type="submit" variant="outline" size="sm">
-            Hľadať
+            {t("ui.hladat")}
           </Button>
         </form>
         {notes.length > 0 && (
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <VyberVsetky vyber={vyber} /> Označiť všetky
+            <VyberVsetky vyber={vyber} /> {t("ui.oznacit_vsetky")}
           </label>
         )}
         <div className="text-sm text-muted-foreground">
@@ -131,12 +132,12 @@ function Page() {
         <Card className="p-12 text-center bg-card/60 border-dashed">
           <StickyNote className="mx-auto size-6 text-muted-foreground mb-2" />
           <div className="font-semibold">
-            {applied || filtrovane ? "Nič sa nenašlo." : "Zatiaľ žiadne poznámky"}
+            {applied || filtrovane ? t("ui.nic_sa_nenaslo") : t("ui.zatial_ziadne_poznamky")}
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             {applied || filtrovane
-              ? "Skús iné slovo alebo zruš filtre."
-              : "Poznámku pridáš pri objednávke v Predaji — tlačidlom Poznámky."}
+              ? t("ui.skus_ine_slovo_alebo_zrus_filtre")
+              : t("ui.poznamku_pridas_pri_objednavke_v_predaji_tla")}
           </p>
         </Card>
       ) : (
@@ -163,7 +164,7 @@ function Page() {
                 <p className="text-sm whitespace-pre-line flex-1 min-w-0">{n.body}</p>
                 {n.pinned && (
                   <Badge variant="outline" className="text-[10px] gap-1 shrink-0">
-                    <Pin className="size-2.5" /> pripnuté
+                    <Pin className="size-2.5" /> {t("ui.pripnute")}
                   </Badge>
                 )}
               </div>
@@ -185,7 +186,7 @@ function Page() {
 
       <div className="text-right">
         <Button asChild variant="outline">
-          <Link to="/admin/sales/sales">Prejsť do Predaja</Link>
+          <Link to="/admin/sales/sales">{t("ui.prejst_do_predaja")}</Link>
         </Button>
       </div>
 

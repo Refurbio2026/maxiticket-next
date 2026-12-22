@@ -39,6 +39,7 @@ import {
   VyberVsetky,
 } from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/pos/cashiers")({
   head: () => ({ meta: [{ title: "Pokladne · Admin" }] }),
@@ -76,6 +77,7 @@ const idRiadku = (c: PosCashierRecord) => c.id;
 const NAZVY_OPRAVNENI = (p: string[]) => p.join(", ");
 
 function AdminPosCashiersPage() {
+  const { t } = useI18n();
   const fetchOrganizers = useServerFn(listOrganizers);
   // Prázdny výber = prehľad naprieč všetkými; zakladať sa dá až po výbere.
   const [organizerId, setOrganizerId] = useState<string>("");
@@ -139,12 +141,12 @@ function AdminPosCashiersPage() {
   };
 
   const save = async () => {
-    if (!form.first_name || !form.last_name) return toast.error("Vyplň meno aj priezvisko.");
-    if (!form.display_name) return toast.error("Vyplň zobrazované meno.");
-    if (!editing && form.pin.length < 4) return toast.error("PIN musí mať aspoň 4 číslice.");
+    if (!form.first_name || !form.last_name) return toast.error(t("ui.vypln_meno_aj_priezvisko"));
+    if (!form.display_name) return toast.error(t("ui.vypln_zobrazovane_meno"));
+    if (!editing && form.pin.length < 4) return toast.error(t("ui.pin_musi_mat_aspon_4_cislice"));
     if (editing && form.pin && form.pin.length < 4)
-      return toast.error("Nový PIN musí mať aspoň 4 číslice.");
-    if (form.permissions.length === 0) return toast.error("Vyber aspoň jedno oprávnenie.");
+      return toast.error(t("ui.novy_pin_musi_mat_aspon_4_cislice"));
+    if (form.permissions.length === 0) return toast.error(t("ui.vyber_aspon_jedno_opravnenie"));
 
     try {
       await saveCashier.mutateAsync({
@@ -158,18 +160,18 @@ function AdminPosCashiersPage() {
         status: form.status,
         permissions: form.permissions,
       });
-      toast.success(editing ? "Pokladník upravený." : "Pokladník založený.");
+      toast.success(editing ? t("ui.pokladnik_upraveny") : t("ui.pokladnik_zalozeny"));
       setOpen(false);
       setEditing(null);
       setForm(EMPTY_FORM);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo");
+      toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo"));
     }
   };
 
   const submitReset = async () => {
     if (!resetFor) return;
-    if (newPin.length < 4) return toast.error("PIN musí mať aspoň 4 číslice.");
+    if (newPin.length < 4) return toast.error(t("ui.pin_musi_mat_aspon_4_cislice"));
     try {
       await saveCashier.mutateAsync({
         id: resetFor.id,
@@ -181,11 +183,11 @@ function AdminPosCashiersPage() {
         status: resetFor.status,
         permissions: resetFor.permissions,
       });
-      toast.success("PIN zmenený.");
+      toast.success(t("ui.pin_zmeneny"));
       setResetFor(null);
       setNewPin("");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Zmena PIN-u zlyhala");
+      toast.error(e instanceof Error ? e.message : t("ui.zmena_pin_u_zlyhala"));
     }
   };
 
@@ -201,20 +203,22 @@ function AdminPosCashiersPage() {
         status: next,
         permissions: c.permissions,
       });
-      toast.success(next === "active" ? "Pokladník aktivovaný." : "Pokladník deaktivovaný.");
+      toast.success(
+        next === "active" ? t("ui.pokladnik_aktivovany") : t("ui.pokladnik_deaktivovany"),
+      );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Zmena stavu zlyhala");
+      toast.error(e instanceof Error ? e.message : t("ui.zmena_stavu_zlyhala"));
     }
   };
 
   const remove = async (c: PosCashierRecord) => {
-    if (!confirm(`Naozaj zmazať pokladníka ${c.display_name}?`)) return;
+    if (!confirm(t("ui.naozaj_zmazat_pokladnika_x", { display_name: c.display_name }))) return;
     try {
       const res = await removeCashier.mutateAsync(c.id);
       // Pokladníka s históriou nemažeme — doklad musí vedieť, kto ho vystavil.
-      toast.success(res.deactivated ? "Pokladník deaktivovaný." : "Pokladník zmazaný.");
+      toast.success(res.deactivated ? t("ui.pokladnik_deaktivovany") : t("ui.pokladnik_zmazany"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo");
+      toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo"));
     }
   };
 
@@ -230,32 +234,31 @@ function AdminPosCashiersPage() {
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold">Pokladne</h1>
+          <h1 className="font-display text-3xl font-bold">{t("ui.pokladne")}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Pokladníci naprieč organizátormi. Zakladať sa dá až po výbere organizátora — pokladník
-            vždy patrí jednému.
+            {t("ui.pokladnici_napriec_organizatormi_zakladat_sa")}
           </p>
         </div>
         <Button
           onClick={startCreate}
           disabled={!organizerId}
-          title={organizerId ? undefined : "Najprv vyber organizátora"}
+          title={organizerId ? undefined : t("ui.najprv_vyber_organizatora")}
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
-          <Plus className="size-4 mr-2" /> Nový pokladník
+          <Plus className="size-4 mr-2" /> {t("ui.novy_pokladnik")}
         </Button>
       </div>
 
       <Card className="p-5 bg-card/60 border-border/50">
         <Label className="text-xs uppercase tracking-wider text-muted-foreground mb-1.5 block">
-          Organizátor
+          {t("ui.organizator_c9f9")}
         </Label>
         <select
           value={organizerId}
           onChange={(e) => setOrganizerId(e.target.value)}
           className="w-full md:w-96 h-10 rounded-md bg-background border border-border/50 px-3 text-sm"
         >
-          <option value="">— všetci organizátori —</option>
+          <option value="">{t("ui.vsetci_organizatori_5912")}</option>
           {(organizers.data ?? []).map((o) => (
             <option key={o.id} value={o.id}>
               {o.full_name}
@@ -268,7 +271,7 @@ function AdminPosCashiersPage() {
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať meno pokladníka…"
+        placeholder={t("ui.hladat_meno_pokladnika")}
         filtre={[
           {
             kluc: "stav",
@@ -276,8 +279,8 @@ function AdminPosCashiersPage() {
             hodnota: stav,
             zmen: setStav,
             moznosti: [
-              { value: "active", label: "Aktívny" },
-              { value: "inactive", label: "Neaktívny" },
+              { value: "active", label: t("ui.aktivny_df70") },
+              { value: "inactive", label: t("ui.neaktivny_a8d2") },
             ],
           },
         ]}
@@ -289,10 +292,12 @@ function AdminPosCashiersPage() {
         {isLoading ? (
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
         ) : vsetci.length > 0 && list.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">Nič sa nenašlo.</p>
+          <p className="text-sm text-muted-foreground text-center py-6">{t("ui.nic_sa_nenaslo")}</p>
         ) : list.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">
-            {organizerId ? "Tento organizátor zatiaľ nemá pokladníkov." : "Žiadni pokladníci."}
+            {organizerId
+              ? t("ui.tento_organizator_zatial_nema_pokladnikov")
+              : t("ui.ziadni_pokladnici")}
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -302,11 +307,11 @@ function AdminPosCashiersPage() {
                   <th className="w-8 py-2 pr-2">
                     <VyberVsetky vyber={vyber} />
                   </th>
-                  <th className="text-left py-2">Meno</th>
-                  <th className="text-left">Organizátor</th>
-                  <th className="text-left">Stav</th>
-                  <th className="text-left">Smena</th>
-                  <th className="text-left">Oprávnenia</th>
+                  <th className="text-left py-2">{t("ui.meno")}</th>
+                  <th className="text-left">{t("ui.organizator_c9f9")}</th>
+                  <th className="text-left">{t("ui.stav")}</th>
+                  <th className="text-left">{t("ui.smena")}</th>
+                  <th className="text-left">{t("ui.opravnenia")}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -327,20 +332,22 @@ function AdminPosCashiersPage() {
                     </td>
                     <td>
                       {c.status === "active" ? (
-                        <Badge>Aktívny</Badge>
+                        <Badge>{t("ui.aktivny_df70")}</Badge>
                       ) : (
-                        <Badge variant="outline">Neaktívny</Badge>
+                        <Badge variant="outline">{t("ui.neaktivny_a8d2")}</Badge>
                       )}
                     </td>
                     <td className="text-xs">
                       {c.open_session_id ? (
-                        <span className="text-emerald-600 dark:text-emerald-400">otvorená</span>
+                        <span className="text-emerald-600 dark:text-emerald-400">
+                          {t("ui.otvorena")}
+                        </span>
                       ) : (
-                        <span className="text-muted-foreground">zavretá</span>
+                        <span className="text-muted-foreground">{t("ui.zavreta")}</span>
                       )}
                     </td>
                     <td className="text-xs text-muted-foreground">
-                      {c.permissions.length} oprávnení
+                      {t("ui.x_opravneni", { length: c.permissions.length })}
                     </td>
                     <td>
                       <div className="flex gap-1 justify-end">
@@ -348,7 +355,7 @@ function AdminPosCashiersPage() {
                           size="icon"
                           variant="ghost"
                           className="size-7"
-                          title="Zmeniť PIN"
+                          title={t("ui.zmenit_pin")}
                           onClick={() => {
                             setResetFor(c);
                             setNewPin("");
@@ -360,7 +367,7 @@ function AdminPosCashiersPage() {
                           size="icon"
                           variant="ghost"
                           className="size-7"
-                          title={c.status === "active" ? "Deaktivovať" : "Aktivovať"}
+                          title={c.status === "active" ? t("ui.deaktivovat") : t("ui.aktivovat")}
                           onClick={() => toggleStatus(c)}
                         >
                           <Power
@@ -371,7 +378,7 @@ function AdminPosCashiersPage() {
                           size="icon"
                           variant="ghost"
                           className="size-7"
-                          title="Upraviť"
+                          title={t("ui.upravit")}
                           onClick={() => startEdit(c)}
                         >
                           <Pencil className="size-3.5" />
@@ -380,7 +387,7 @@ function AdminPosCashiersPage() {
                           size="icon"
                           variant="ghost"
                           className="size-7 text-destructive"
-                          title="Zmazať"
+                          title={t("ui.zmazat")}
                           onClick={() => remove(c)}
                         >
                           <Trash2 className="size-3.5" />
@@ -441,19 +448,21 @@ function AdminPosCashiersPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editing ? "Úprava pokladníka" : "Nový pokladník"}</DialogTitle>
+            <DialogTitle>
+              {editing ? t("ui.uprava_pokladnika") : t("ui.novy_pokladnik")}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Meno</Label>
+                <Label>{t("ui.meno")}</Label>
                 <Input
                   value={form.first_name}
                   onChange={(e) => setForm({ ...form, first_name: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Priezvisko</Label>
+                <Label>{t("ui.priezvisko")}</Label>
                 <Input
                   value={form.last_name}
                   onChange={(e) => setForm({ ...form, last_name: e.target.value })}
@@ -461,15 +470,15 @@ function AdminPosCashiersPage() {
               </div>
             </div>
             <div>
-              <Label>Zobrazované meno</Label>
+              <Label>{t("ui.zobrazovane_meno")}</Label>
               <Input
                 value={form.display_name}
                 onChange={(e) => setForm({ ...form, display_name: e.target.value })}
-                placeholder="Zuzka P."
+                placeholder={t("ui.zuzka_p")}
               />
             </div>
             <div>
-              <Label>{editing ? "Nový PIN (nepovinné)" : "PIN kód"}</Label>
+              <Label>{editing ? t("ui.novy_pin_nepovinne") : t("ui.pin_kod")}</Label>
               <Input
                 type="password"
                 inputMode="numeric"
@@ -478,14 +487,14 @@ function AdminPosCashiersPage() {
                 onChange={(e) => setForm({ ...form, pin: e.target.value.replace(/\D/g, "") })}
               />
               <p className="text-[11px] text-muted-foreground mt-1">
-                4 až 8 číslic. PIN hashuje server — do prehliadača sa nikdy nevráti.
+                {t("ui.4_az_8_cislic_pin_hashuje_server_do_prehliad")}
               </p>
             </div>
             <div className="flex items-center justify-between rounded-lg border border-border/50 p-3">
               <div>
-                <Label className="cursor-pointer">Aktívny</Label>
+                <Label className="cursor-pointer">{t("ui.aktivny_df70")}</Label>
                 <p className="text-[11px] text-muted-foreground">
-                  Neaktívny pokladník sa na pokladni neprihlási.
+                  {t("ui.neaktivny_pokladnik_sa_na_pokladni_neprihlas")}
                 </p>
               </div>
               <Switch
@@ -494,7 +503,7 @@ function AdminPosCashiersPage() {
               />
             </div>
             <div>
-              <Label>Oprávnenia</Label>
+              <Label>{t("ui.opravnenia")}</Label>
               <div className="grid grid-cols-2 gap-2 mt-2">
                 {ALL_PERMISSIONS.map(({ key, label }) => (
                   <label
@@ -513,14 +522,14 @@ function AdminPosCashiersPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={save}
               disabled={saveCashier.isPending}
               className="bg-gradient-flame text-primary-foreground shadow-glow"
             >
-              {editing ? "Uložiť zmeny" : "Založiť pokladníka"}
+              {editing ? t("ui.ulozit_zmeny") : t("ui.zalozit_pokladnika")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -529,10 +538,12 @@ function AdminPosCashiersPage() {
       <Dialog open={!!resetFor} onOpenChange={(o) => !o && setResetFor(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Nový PIN pre {resetFor?.display_name}</DialogTitle>
+            <DialogTitle>
+              {t("ui.novy_pin_pre_x", { display_name: resetFor?.display_name })}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-2 py-2">
-            <Label>PIN kód</Label>
+            <Label>{t("ui.pin_kod")}</Label>
             <Input
               type="password"
               inputMode="numeric"
@@ -544,14 +555,14 @@ function AdminPosCashiersPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setResetFor(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={submitReset}
               disabled={saveCashier.isPending}
               className="bg-gradient-flame text-primary-foreground shadow-glow"
             >
-              Uložiť PIN
+              {t("ui.ulozit_pin")}
             </Button>
           </DialogFooter>
         </DialogContent>

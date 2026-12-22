@@ -16,6 +16,7 @@ import { nadpisLandingu, omrvinkyLandingu, uvodLandingu } from "@/lib/landing";
 import type { LandingData } from "@/lib/landing.functions";
 import { fotkaMesta } from "@/lib/fotky-miest";
 import type { EventRecord } from "@/lib/events.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 function cenaOd(e: EventRecord): number {
   const ceny = [e.base_price, ...(e.tickets ?? []).map((t) => t.price)]
@@ -25,6 +26,7 @@ function cenaOd(e: EventRecord): number {
 }
 
 export function LandingStranka({ d }: { d: LandingData }) {
+  const { t } = useI18n();
   const nadpis = nadpisLandingu(d.druh, d.popisky);
   const foto = d.popisky.mesto ? fotkaMesta(d.popisky.mesto) : null;
   return (
@@ -70,7 +72,7 @@ export function LandingStranka({ d }: { d: LandingData }) {
           </div>
         )}
 
-        <h2 className="sr-only">Podujatia</h2>
+        <h2 className="sr-only">{t("ui.podujatia")}</h2>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {d.podujatia.map((e) => {
             const kedy = popisTerminov(
@@ -117,7 +119,7 @@ export function LandingStranka({ d }: { d: LandingData }) {
                       <div className="text-sm">
                         {cena > 0 && (
                           <>
-                            <span className="text-muted-foreground">od </span>
+                            <span className="text-muted-foreground">{t("ui.od_afc7")} </span>
                             <span className="font-display font-bold text-base">
                               €{cena.toFixed(2)}
                             </span>
@@ -130,7 +132,7 @@ export function LandingStranka({ d }: { d: LandingData }) {
                           "bg-gradient-flame text-primary-foreground shadow-glow",
                         )}
                       >
-                        Vstupenky
+                        {t("ui.vstupenky")}
                       </span>
                     </div>
                   </div>
@@ -142,7 +144,7 @@ export function LandingStranka({ d }: { d: LandingData }) {
 
         <div className="mt-12">
           <Link to="/events" className={cn(buttonVariants({ variant: "outline" }))}>
-            Všetky podujatia na eticketo.eu
+            {t("ui.vsetky_podujatia_na_eticketo_eu")}
           </Link>
         </div>
       </main>

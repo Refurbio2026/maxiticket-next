@@ -36,6 +36,7 @@ import {
   type Rezim,
   type Vzhlad,
 } from "@/lib/widget";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/organizer/widget")({
   head: () => ({ meta: [{ title: "Widget na web · eticketo.eu" }] }),
@@ -55,6 +56,7 @@ const POPIS_VZHLADU: Record<Vzhlad, string> = {
 };
 
 function WidgetPage() {
+  const { t } = useI18n();
   const fetchStav = useServerFn(getMyOnboarding);
   const stav = useQuery({
     queryKey: ["onboarding", "widget"],
@@ -101,10 +103,10 @@ ${kod}</body></html>`;
     try {
       await navigator.clipboard.writeText(kod);
       setSkopirovane(true);
-      toast.success("Kód skopírovaný. Vložte ho na svoj web.");
+      toast.success(t("ui.kod_skopirovany_vlozte_ho_na_svoj_web"));
       setTimeout(() => setSkopirovane(false), 2500);
     } catch {
-      toast.error("Kopírovanie nevyšlo — označte kód a skopírujte ho ručne.");
+      toast.error(t("ui.kopirovanie_nevyslo_oznacte_kod_a_skopirujte"));
     }
   };
 
@@ -112,12 +114,9 @@ ${kod}</body></html>`;
     <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
       <Toaster />
       <div>
-        <h1 className="font-display text-2xl font-bold">Widget na váš web</h1>
+        <h1 className="font-display text-2xl font-bold">{t("ui.widget_na_vas_web")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Vložte dva riadky na svoju stránku a zobrazia sa na nej vaše podujatia s tlačidlom na
-          kúpu. Funguje na akomkoľvek webe — WordPress, Wix aj vlastné HTML. Nákup sa otvorí na
-          eticketo.eu v novej karte, takže platba beží na našej doméne a nemusíte riešiť nič okolo
-          kariet.
+          {t("ui.vlozte_dva_riadky_na_svoju_stranku_a_zobrazi")}
         </p>
       </div>
 
@@ -126,11 +125,11 @@ ${kod}</body></html>`;
           <div className="flex gap-2">
             <Info className="mt-0.5 size-4 shrink-0 text-amber-500" />
             <div>
-              Najprv si nastavte verejnú adresu profilu (subdoménu) na stránke{" "}
+              {t("ui.najprv_si_nastavte_verejnu_adresu_profilu_su")}{" "}
               <a className="underline" href="/organizer/profile">
-                Verejný profil
+                {t("ui.verejny_profil")}
               </a>
-              . Widget sa na ňu odvoláva.
+              {t("ui.widget_sa_na_nu_odvolava")}
             </div>
           </div>
         </Card>
@@ -138,10 +137,10 @@ ${kod}</body></html>`;
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="space-y-5 p-5">
-          <div className="font-display font-semibold">Nastavenie</div>
+          <div className="font-display font-semibold">{t("ui.nastavenie")}</div>
 
           <div className="space-y-2">
-            <Label>Čo sa má zobraziť</Label>
+            <Label>{t("ui.co_sa_ma_zobrazit")}</Label>
             <Select value={rezim} onValueChange={(v) => setRezim(v as Rezim)}>
               <SelectTrigger>
                 <SelectValue />
@@ -158,7 +157,7 @@ ${kod}</body></html>`;
 
           {rezim === "zoznam" ? (
             <div className="space-y-2">
-              <Label htmlFor="pocet">Koľko podujatí najviac</Label>
+              <Label htmlFor="pocet">{t("ui.kolko_podujati_najviac")}</Label>
               <Input
                 id="pocet"
                 type="number"
@@ -170,10 +169,10 @@ ${kod}</body></html>`;
             </div>
           ) : (
             <div className="space-y-2">
-              <Label>Podujatie</Label>
+              <Label>{t("ui.podujatie")}</Label>
               <Select value={podujatie ?? ""} onValueChange={(v) => setPodujatie(v)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Vyberte podujatie…" />
+                  <SelectValue placeholder={t("ui.vyberte_podujatie")} />
                 </SelectTrigger>
                 <SelectContent>
                   {zverejnene.map((e) => (
@@ -185,14 +184,14 @@ ${kod}</body></html>`;
               </Select>
               {zverejnene.length === 0 && (
                 <p className="text-xs text-muted-foreground">
-                  Nemáte zverejnené žiadne budúce podujatie, z ktorého by sa dalo vyberať.
+                  {t("ui.nemate_zverejnene_ziadne_buduce_podujatie_z_")}
                 </p>
               )}
             </div>
           )}
 
           <div className="space-y-2">
-            <Label>Vzhľad</Label>
+            <Label>{t("ui.vzhlad")}</Label>
             <Select value={vzhlad} onValueChange={(v) => setVzhlad(v as Vzhlad)}>
               <SelectTrigger>
                 <SelectValue />
@@ -208,7 +207,7 @@ ${kod}</body></html>`;
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="farba">Farba tlačidla</Label>
+            <Label htmlFor="farba">{t("ui.farba_tlacidla")}</Label>
             <div className="flex items-center gap-3">
               <Input
                 id="farba"
@@ -220,7 +219,7 @@ ${kod}</body></html>`;
               <span className="font-mono text-xs text-muted-foreground">{farba}</span>
               {farba !== FARBA_PREDVOLENA && (
                 <Button variant="ghost" size="sm" onClick={() => setFarba(FARBA_PREDVOLENA)}>
-                  Pôvodná
+                  {t("ui.povodna_e450")}
                 </Button>
               )}
             </div>
@@ -229,10 +228,12 @@ ${kod}</body></html>`;
 
         <Card className="space-y-4 p-5">
           <div className="flex items-center justify-between">
-            <div className="font-display font-semibold">Kód na vloženie</div>
+            <div className="font-display font-semibold">{t("ui.kod_na_vlozenie")}</div>
             <Button size="sm" onClick={kopiruj} disabled={chyby.length > 0}>
               {skopirovane ? <Check className="size-4" /> : <Copy className="size-4" />}
-              <span className="ml-1.5">{skopirovane ? "Skopírované" : "Kopírovať"}</span>
+              <span className="ml-1.5">
+                {skopirovane ? t("ui.skopirovane") : t("ui.kopirovat")}
+              </span>
             </Button>
           </div>
 
@@ -250,20 +251,17 @@ ${kod}</body></html>`;
 
           <div className="space-y-2 text-xs text-muted-foreground">
             <p>
-              <strong>WordPress:</strong> vložte to do bloku „Vlastné HTML“, nie do odstavca —
-              editor by kód inak zobrazil ako text.
+              <strong>{t("ui.wordpress")}</strong>{" "}
+              {t("ui.vlozte_to_do_bloku_vlastne_html_nie_do_odsta")}
             </p>
-            <p>
-              Zoznam sa aktualizuje sám. Keď pridáte alebo zrušíte podujatie, na vašom webe sa to
-              prejaví do minúty bez toho, aby ste čohokoľvek chytali.
-            </p>
+            <p>{t("ui.zoznam_sa_aktualizuje_sam_ked_pridate_alebo_")}</p>
           </div>
         </Card>
       </div>
 
       <Card className="space-y-3 p-5">
         <div className="flex items-center justify-between">
-          <div className="font-display font-semibold">Živá ukážka</div>
+          <div className="font-display font-semibold">{t("ui.ziva_ukazka")}</div>
           {stav.data?.public_url && (
             <a
               className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
@@ -271,13 +269,13 @@ ${kod}</body></html>`;
               target="_blank"
               rel="noopener noreferrer"
             >
-              Môj verejný profil <ExternalLink className="size-3.5" />
+              {t("ui.moj_verejny_profil")} <ExternalLink className="size-3.5" />
             </a>
           )}
         </div>
         {ukazka ? (
           <iframe
-            title="Ukážka widgetu"
+            title={t("ui.ukazka_widgetu")}
             // Bez `allow-same-origin`: ukážka má pôvod `null`, teda sa chová ako
             // cudzí web a nedostane sa k našej session.
             sandbox="allow-scripts allow-popups"
@@ -286,7 +284,7 @@ ${kod}</body></html>`;
           />
         ) : (
           <p className="text-sm text-muted-foreground">
-            Ukážka sa zobrazí, keď bude nastavenie úplné.
+            {t("ui.ukazka_sa_zobrazi_ked_bude_nastavenie_uplne")}
           </p>
         )}
       </Card>

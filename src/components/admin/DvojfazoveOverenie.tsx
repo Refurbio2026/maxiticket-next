@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useI18n } from "@/hooks/use-i18n";
 
 type Stav =
   | { krok: "nacitava" }
@@ -23,6 +24,7 @@ type Stav =
   | { krok: "chyba"; sprava: string };
 
 export function DvojfazoveOverenie({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const { isAdmin, signOut } = useAuth();
   const [stav, setStav] = useState<Stav>({ krok: "nacitava" });
   const [kod, setKod] = useState("");
@@ -84,7 +86,7 @@ export function DvojfazoveOverenie({ children }: { children: ReactNode }) {
       <Card className="w-full max-w-md p-6 space-y-5">
         <div className="flex items-center gap-3">
           <ShieldCheck className="size-6 text-primary" />
-          <h1 className="font-display text-xl font-bold">Dvojfázové overenie</h1>
+          <h1 className="font-display text-xl font-bold">{t("ui.dvojfazove_overenie")}</h1>
         </div>
 
         {stav.krok === "nacitava" && (
@@ -96,15 +98,19 @@ export function DvojfazoveOverenie({ children }: { children: ReactNode }) {
         {stav.krok === "nastavit" && (
           <>
             <p className="text-sm text-muted-foreground">
-              Admin účet chráni okrem hesla aj kód z overovacej aplikácie (Google Authenticator,
-              Microsoft Authenticator, 1Password…). Naskenuj QR kód a zadaj 6-miestny kód, ktorý
-              aplikácia ukáže.
+              {t("ui.admin_ucet_chrani_okrem_hesla_aj_kod_z_overo")}
             </p>
             <div className="flex justify-center rounded-lg bg-white p-3">
-              <img src={stav.qr} alt="QR kód pre overovaciu aplikáciu" className="size-48" />
+              <img
+                src={stav.qr}
+                alt={t("ui.qr_kod_pre_overovaciu_aplikaciu")}
+                className="size-48"
+              />
             </div>
             <details className="text-xs text-muted-foreground">
-              <summary className="cursor-pointer">Nedá sa skenovať? Zadaj kľúč ručne</summary>
+              <summary className="cursor-pointer">
+                {t("ui.neda_sa_skenovat_zadaj_kluc_rucne")}
+              </summary>
               <code className="mt-2 block break-all rounded bg-muted p-2 font-mono">
                 {stav.secret}
               </code>
@@ -114,7 +120,7 @@ export function DvojfazoveOverenie({ children }: { children: ReactNode }) {
 
         {stav.krok === "overit" && (
           <p className="text-sm text-muted-foreground">
-            Zadaj 6-miestny kód z overovacej aplikácie.
+            {t("ui.zadaj_6_miestny_kod_z_overovacej_aplikacie")}
           </p>
         )}
 
@@ -140,18 +146,15 @@ export function DvojfazoveOverenie({ children }: { children: ReactNode }) {
             {chyba && <p className="text-sm text-destructive">{chyba}</p>}
             <Button type="submit" className="w-full" disabled={pracuje || kod.length !== 6}>
               {pracuje && <Loader2 className="mr-2 size-4 animate-spin" />}
-              {stav.krok === "nastavit" ? "Zapnúť overenie" : "Overiť"}
+              {stav.krok === "nastavit" ? t("ui.zapnut_overenie") : t("ui.overit")}
             </Button>
           </form>
         )}
 
         <div className="border-t pt-4 text-xs text-muted-foreground space-y-2">
-          <p>
-            Stratený telefón? Iný admin ti overenie zruší v Systém → Používatelia a nastavíš si ho
-            znova.
-          </p>
+          <p>{t("ui.strateny_telefon_iny_admin_ti_overenie_zrusi")}</p>
           <Button variant="ghost" size="sm" className="-ml-2" onClick={() => void signOut()}>
-            <LogOut className="mr-1.5 size-3.5" /> Odhlásiť sa
+            <LogOut className="mr-1.5 size-3.5" /> {t("ui.odhlasit_sa")}
           </Button>
         </div>
       </Card>

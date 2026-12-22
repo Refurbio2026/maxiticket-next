@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Smartphone, Wallet, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/system/wallet")({
   head: () => ({ meta: [{ title: "Wallet nastavenia · Admin · eticketo.eu" }] }),
@@ -33,6 +34,7 @@ type Form = {
 };
 
 function WalletSettingsPage() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchSettings = useServerFn(getWalletSettings);
   const save = useServerFn(updateWalletSettings);
@@ -71,9 +73,9 @@ function WalletSettingsPage() {
     mutationFn: (f: Form) => save({ data: f }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["wallet-settings"] });
-      toast.success("Nastavenia uložené");
+      toast.success(t("ui.nastavenia_ulozene"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const credsMutation = useMutation({
@@ -86,11 +88,15 @@ function WalletSettingsPage() {
         google_service_account: "",
       });
       qc.invalidateQueries({ queryKey: ["wallet-settings"] });
-      toast.success(r.ulozene.length ? `Uložené: ${r.ulozene.join(", ")}` : "Nebolo čo uložiť");
+      toast.success(
+        r.ulozene.length
+          ? t("ui.ulozene_x", { join: r.ulozene.join(", ") })
+          : t("ui.nebolo_co_ulozit"),
+      );
     },
     // Chyba zo servera je konkrétna („Toto vyzerá na súbor .p12…"), preto ju
     // ukazujeme celú a necháme pole vyplnené, nech sa nemusí vkladať znova.
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   if (settings.isLoading || !form) {
@@ -109,9 +115,11 @@ function WalletSettingsPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Wallet nastavenia</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">
+          {t("ui.wallet_nastavenia")}
+        </h1>
         <p className="text-muted-foreground mt-1">
-          Vstupenka v Apple alebo Google Wallet. Nastavenie je spoločné pre celú platformu.
+          {t("ui.vstupenka_v_apple_alebo_google_wallet_nastav")}
         </p>
       </div>
 
@@ -119,7 +127,7 @@ function WalletSettingsPage() {
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Smartphone className="size-5 text-primary" />
-            <h2 className="font-display text-xl font-semibold">Apple Wallet</h2>
+            <h2 className="font-display text-xl font-semibold">{t("ui.apple_wallet")}</h2>
           </div>
           <Switch
             checked={form.apple_enabled}
@@ -128,20 +136,20 @@ function WalletSettingsPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Pass Type Identifier">
+          <Field label={t("ui.pass_type_identifier")}>
             <Input
-              placeholder="pass.eu.eticketo.ticket"
+              placeholder={t("ui.pass_eu_eticketo_ticket")}
               value={form.apple_pass_type_identifier}
               onChange={(e) => setForm({ ...form, apple_pass_type_identifier: e.target.value })}
             />
           </Field>
-          <Field label="Team Identifier">
+          <Field label={t("ui.team_identifier")}>
             <Input
               value={form.apple_team_identifier}
               onChange={(e) => setForm({ ...form, apple_team_identifier: e.target.value })}
             />
           </Field>
-          <Field label="Názov organizácie" className="sm:col-span-2">
+          <Field label={t("ui.nazov_organizacie")} className="sm:col-span-2">
             <Input
               value={form.apple_organization_name}
               onChange={(e) => setForm({ ...form, apple_organization_name: e.target.value })}
@@ -150,45 +158,45 @@ function WalletSettingsPage() {
         </div>
 
         <div className="grid gap-4">
-          <Field label="Podpisový certifikát (PEM: certifikát + privátny kľúč)">
+          <Field label={t("ui.podpisovy_certifikat_pem_certifikat_privatny")}>
             <Textarea
               rows={3}
               spellCheck={false}
               placeholder={
                 appleCert
-                  ? "Uložené. Vlož nový len vtedy, keď ho chceš vymeniť."
-                  : "-----BEGIN CERTIFICATE----- …"
+                  ? t("ui.ulozene_vloz_novy_len_vtedy_ked_ho_chces_vym")
+                  : t("ui.begin_certificate")
               }
               value={tajne.apple_cert}
               onChange={(e) => setTajne({ ...tajne, apple_cert: e.target.value })}
               className="font-mono text-xs"
             />
             <p className="text-[11px] text-muted-foreground">
-              Zo súboru .p12 z Apple Developer:{" "}
+              {t("ui.zo_suboru_p12_z_apple_developer")}{" "}
               <code>openssl pkcs12 -in cert.p12 -out cert.pem -nodes -legacy</code>
             </p>
           </Field>
 
-          <Field label="Apple WWDR (medzičlánok)">
+          <Field label={t("ui.apple_wwdr_medziclanok")}>
             <Textarea
               rows={2}
               spellCheck={false}
-              placeholder={appleWwdr ? "Uložené." : "-----BEGIN CERTIFICATE----- …"}
+              placeholder={appleWwdr ? t("ui.ulozene_3956") : t("ui.begin_certificate")}
               value={tajne.apple_wwdr}
               onChange={(e) => setTajne({ ...tajne, apple_wwdr: e.target.value })}
               className="font-mono text-xs"
             />
             <p className="text-[11px] text-muted-foreground">
-              Z Apple stiahni WWDR certifikát a preveď:{" "}
+              {t("ui.z_apple_stiahni_wwdr_certifikat_a_preved")}{" "}
               <code>openssl x509 -inform der -in AppleWWDRCAG4.cer -out wwdr.pem</code>
             </p>
           </Field>
 
-          <Field label="Heslo k certifikátu (nepovinné)">
+          <Field label={t("ui.heslo_k_certifikatu_nepovinne")}>
             <Input
               type="password"
               autoComplete="new-password"
-              placeholder="Zadaj len ak je kľúč zašifrovaný heslom"
+              placeholder={t("ui.zadaj_len_ak_je_kluc_zasifrovany_heslom")}
               value={tajne.apple_passphrase}
               onChange={(e) => setTajne({ ...tajne, apple_passphrase: e.target.value })}
             />
@@ -206,7 +214,7 @@ function WalletSettingsPage() {
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Wallet className="size-5 text-primary" />
-            <h2 className="font-display text-xl font-semibold">Google Wallet</h2>
+            <h2 className="font-display text-xl font-semibold">{t("ui.google_wallet")}</h2>
           </div>
           <Switch
             checked={form.google_enabled}
@@ -215,13 +223,13 @@ function WalletSettingsPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Issuer ID">
+          <Field label={t("ui.issuer_id")}>
             <Input
               value={form.google_issuer_id}
               onChange={(e) => setForm({ ...form, google_issuer_id: e.target.value })}
             />
           </Field>
-          <Field label="Názov vydavateľa">
+          <Field label={t("ui.nazov_vydavatela")}>
             <Input
               value={form.google_issuer_name}
               onChange={(e) => setForm({ ...form, google_issuer_name: e.target.value })}
@@ -229,21 +237,21 @@ function WalletSettingsPage() {
           </Field>
         </div>
 
-        <Field label="Servisný účet (JSON)">
+        <Field label={t("ui.servisny_ucet_json")}>
           <Textarea
             rows={3}
             spellCheck={false}
             placeholder={
               googleSa
-                ? "Uložené. Vlož nový len vtedy, keď ho chceš vymeniť."
-                : '{"type":"service_account", …}'
+                ? t("ui.ulozene_vloz_novy_len_vtedy_ked_ho_chces_vym")
+                : t("ui.type_service_account")
             }
             value={tajne.google_service_account}
             onChange={(e) => setTajne({ ...tajne, google_service_account: e.target.value })}
             className="font-mono text-xs"
           />
           <p className="text-[11px] text-muted-foreground">
-            Celý obsah súboru JSON, ktorý stiahneš pri vytvorení servisného účtu v Google Cloud.
+            {t("ui.cely_obsah_suboru_json_ktory_stiahnes_pri_vy")}
           </p>
         </Field>
 
@@ -265,7 +273,7 @@ function WalletSettingsPage() {
           disabled={credsMutation.isPending || !Object.values(tajne).some((v) => v.trim())}
         >
           {credsMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-          Uložiť certifikáty
+          {t("ui.ulozit_certifikaty")}
         </Button>
         <Button
           onClick={() => saveMutation.mutate(form)}
@@ -273,7 +281,7 @@ function WalletSettingsPage() {
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
           {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-          Uložiť nastavenia
+          {t("ui.ulozit_nastavenia")}
         </Button>
       </div>
     </div>

@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, Ban, Search, RotateCcw, Download } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/sales/cancellations")({
   head: () => ({ meta: [{ title: "Storno · eticketo.eu Admin" }] }),
@@ -45,6 +46,7 @@ function fmtDateTime(iso: string | null) {
 }
 
 function Page() {
+  const { t } = useI18n();
   const fetchCancellations = useServerFn(listCancellations);
 
   const [from, setFrom] = useState("");
@@ -128,29 +130,28 @@ function Page() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Storno</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.storno")}</h1>
           <p className="text-muted-foreground mt-1">
-            Stornované objednávky a refundácie z webu aj z pokladne. Refund sa spúšťa v Predajoch,
-            storno pokladničného dokladu v pokladni.
+            {t("ui.stornovane_objednavky_a_refundacie_z_webu_aj")}
           </p>
         </div>
         <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}>
-          <Download className="size-4 mr-1.5" /> Export CSV
+          <Download className="size-4 mr-1.5" /> {t("ui.export_csv")}
         </Button>
       </div>
 
       <Card className="p-4 bg-card/60 border-border/50">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(4,minmax(0,1fr))_auto] md:items-end">
           <div className="space-y-1.5">
-            <Label className="text-xs">Od</Label>
+            <Label className="text-xs">{t("ui.od")}</Label>
             <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Do</Label>
+            <Label className="text-xs">{t("ui.do")}</Label>
             <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Kanál</Label>
+            <Label className="text-xs">{t("ui.kanal")}</Label>
             <Select value={channel} onValueChange={setChannel}>
               <SelectTrigger>
                 <SelectValue />
@@ -165,12 +166,12 @@ function Page() {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Hľadať</Label>
+            <Label className="text-xs">{t("ui.hladat")}</Label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
                 className="pl-9"
-                placeholder="zákazník, podujatie, dôvod…"
+                placeholder={t("ui.zakaznik_podujatie_dovod")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && setAppliedSearch(search)}
@@ -179,25 +180,25 @@ function Page() {
             </div>
           </div>
           <Button variant="ghost" onClick={resetFilters}>
-            <RotateCcw className="size-4 mr-1.5" /> Zrušiť filtre
+            <RotateCcw className="size-4 mr-1.5" /> {t("ui.zrusit_filtre")}
           </Button>
         </div>
       </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Storien a refundov" value={String(summary?.count ?? 0)} />
+        <Tile label={t("ui.storien_a_refundov")} value={String(summary?.count ?? 0)} />
         <Tile
-          label="Vrátené spolu"
+          label={t("ui.vratene_spolu")}
           value={fmtEur(summary?.refunded_amount ?? 0)}
-          hint={share !== null ? `${share.toFixed(1)} % z tržby za obdobie` : undefined}
+          hint={share !== null ? t("ui.x_z_trzby_za_obdobie", { p0: share.toFixed(1) }) : undefined}
         />
-        <Tile label="Plné storná" value={String(summary?.full_count ?? 0)} />
-        <Tile label="Čiastočné refundy" value={String(summary?.partial_count ?? 0)} />
+        <Tile label={t("ui.plne_storna")} value={String(summary?.full_count ?? 0)} />
+        <Tile label={t("ui.ciastocne_refundy")} value={String(summary?.partial_count ?? 0)} />
       </div>
 
       {(summary?.by_reason.length ?? 0) > 0 && (
         <Card className="p-5 bg-card/60 border-border/50">
-          <h2 className="font-display font-semibold mb-3">Podľa dôvodu</h2>
+          <h2 className="font-display font-semibold mb-3">{t("ui.podla_dovodu")}</h2>
           <div className="space-y-2">
             {summary!.by_reason.map((r) => (
               <div key={r.reason} className="flex items-center justify-between gap-3 text-sm">
@@ -219,22 +220,22 @@ function Page() {
         ) : rows.length === 0 ? (
           <div className="p-12 text-center">
             <Ban className="mx-auto size-6 text-muted-foreground mb-2" />
-            <div className="font-semibold">Žiadne storná</div>
+            <div className="font-semibold">{t("ui.ziadne_storna")}</div>
             <p className="text-sm text-muted-foreground mt-1">
-              Za zvolené obdobie sa nič nevracalo.
+              {t("ui.za_zvolene_obdobie_sa_nic_nevracalo")}
             </p>
           </div>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
-                <th className="text-left p-3">Dátum storna</th>
-                <th className="text-left p-3">Objednávka</th>
-                <th className="text-left p-3">Podujatie</th>
-                <th className="text-left p-3">Zákazník</th>
-                <th className="text-left p-3">Dôvod</th>
-                <th className="text-left p-3">Spracoval</th>
-                <th className="text-right p-3">Vrátené</th>
+                <th className="text-left p-3">{t("ui.datum_storna")}</th>
+                <th className="text-left p-3">{t("ui.objednavka")}</th>
+                <th className="text-left p-3">{t("ui.podujatie")}</th>
+                <th className="text-left p-3">{t("ui.zakaznik")}</th>
+                <th className="text-left p-3">{t("ui.dovod")}</th>
+                <th className="text-left p-3">{t("ui.spracoval")}</th>
+                <th className="text-right p-3">{t("ui.vratene")}</th>
               </tr>
             </thead>
             <tbody>
@@ -250,6 +251,7 @@ function Page() {
 }
 
 function Row({ row: r }: { row: CancellationRow }) {
+  const { t } = useI18n();
   return (
     <tr className="border-b border-border/20 hover:bg-muted/10 align-top">
       <td className="p-3 whitespace-nowrap text-xs">{fmtDateTime(r.refunded_at)}</td>
@@ -257,7 +259,7 @@ function Row({ row: r }: { row: CancellationRow }) {
         <div className="font-mono text-xs">#{r.order_id.slice(0, 8).toUpperCase()}</div>
         <div className="flex gap-1 mt-1">
           <Badge variant="outline" className="text-[10px]">
-            {r.channel === "pos" ? "pokladňa" : "web"}
+            {r.channel === "pos" ? t("ui.pokladna") : t("ui.web_2567")}
           </Badge>
           <Badge
             className={`text-[10px] ${
@@ -266,7 +268,7 @@ function Row({ row: r }: { row: CancellationRow }) {
                 : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
             }`}
           >
-            {r.full ? "plné storno" : "čiastočný"}
+            {r.full ? t("ui.plne_storno") : t("ui.ciastocny")}
           </Badge>
         </div>
         {r.receipt_number && (
@@ -276,7 +278,7 @@ function Row({ row: r }: { row: CancellationRow }) {
       <td className="p-3 max-w-[220px]">
         <div className="truncate">{r.event_title ?? "—"}</div>
         <div className="text-xs text-muted-foreground">
-          {r.event_date ?? "—"} · {r.tickets_count} ks
+          {t("ui.x_x_ks", { event_date: r.event_date ?? "—", tickets_count: r.tickets_count })}
         </div>
       </td>
       <td className="p-3 max-w-[200px]">

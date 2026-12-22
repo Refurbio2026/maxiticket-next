@@ -9,6 +9,7 @@ import { runAccountingChecks } from "@/lib/accounting-checks.functions";
 import { useMemo, useState } from "react";
 import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
 import { sedi } from "@/lib/hladanie";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/accounting-checks")({
   head: () => ({ meta: [{ title: "Účtovanie · kontroly · eticketo.eu Admin" }] }),
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/admin/eticketo/accounting-checks")({
 });
 
 function Page() {
+  const { t } = useI18n();
   const fetchChecks = useServerFn(runAccountingChecks);
   const checks = useQuery({
     queryKey: ["accounting-checks"],
@@ -43,11 +45,13 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Účtovanie · kontroly</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.uctovanie_kontroly")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Nezhody vnútri predajných dát. Porovnanie protokolov s prepočtom nájdeš v{" "}
+            {t("ui.nezhody_vnutri_predajnych_dat_porovnanie_pro")}{" "}
             <Link to="/admin/eticketo/control" className="text-primary hover:underline">
-              Kontrole zostavy
+              {t("ui.kontrole_zostavy")}
             </Link>
             .
           </p>
@@ -58,7 +62,7 @@ function Page() {
           ) : (
             <RefreshCw className="size-4 mr-2" />
           )}
-          Spustiť znovu
+          {t("ui.spustit_znovu")}
         </Button>
       </div>
 
@@ -88,7 +92,7 @@ function Page() {
               <div>
                 <div className="font-display font-semibold">
                   {failed.length === 0
-                    ? "Všetko sedí"
+                    ? t("ui.vsetko_sedi")
                     : [
                         errors.length > 0 ? `${errors.length}× chyba` : null,
                         failed.length - errors.length > 0
@@ -99,7 +103,7 @@ function Page() {
                         .join(" · ")}
                 </div>
                 <div className="text-sm text-muted-foreground">
-                  Prebehlo {rows.length} kontrol. Žiadna z nich dáta nemení — je to len diagnostika.
+                  {t("ui.prebehlo_x_kontrol_ziadna_z_nich_data_nemeni", { length: rows.length })}
                 </div>
               </div>
             </div>
@@ -108,7 +112,7 @@ function Page() {
           <PanelHladania
             hladaj={hladaj}
             zmenHladaj={setHladaj}
-            placeholder="Hľadať v kontrolách a nálezoch…"
+            placeholder={t("ui.hladat_v_kontrolach_a_nalezoch")}
             filtre={[
               {
                 kluc: "vysledok",
@@ -116,8 +120,8 @@ function Page() {
                 hodnota: vysledok,
                 zmen: setVysledok,
                 moznosti: [
-                  { value: "nalez", label: "S nálezmi" },
-                  { value: "ok", label: "V poriadku" },
+                  { value: "nalez", label: t("ui.s_nalezmi") },
+                  { value: "ok", label: t("ui.v_poriadku") },
                 ],
               },
               {
@@ -126,8 +130,8 @@ function Page() {
                 hodnota: zavaznost,
                 zmen: setZavaznost,
                 moznosti: [
-                  { value: "error", label: "Chyba" },
-                  { value: "warning", label: "Upozornenie" },
+                  { value: "error", label: t("ui.chyba") },
+                  { value: "warning", label: t("ui.upozornenie") },
                 ],
               },
             ]}
@@ -138,7 +142,7 @@ function Page() {
           <div className="grid gap-3">
             {filtrovane.length === 0 && rows.length > 0 && (
               <Card className="p-8 text-center text-sm text-muted-foreground bg-card/60">
-                Nič sa nenašlo.
+                {t("ui.nic_sa_nenaslo")}
               </Card>
             )}
             {filtrovane.map((c) => {
@@ -167,7 +171,7 @@ function Page() {
                         <span className="font-medium">{c.title}</span>
                         {ok ? (
                           <Badge variant="outline" className="text-[10px]">
-                            v poriadku
+                            {t("ui.v_poriadku_c8ba")}
                           </Badge>
                         ) : (
                           <Badge
@@ -175,7 +179,7 @@ function Page() {
                             className="text-[10px]"
                           >
                             {c.count}
-                            {c.count >= 10 ? "+" : ""} nálezov
+                            {c.count >= 10 ? "+" : ""} {t("ui.nalezov")}
                           </Badge>
                         )}
                       </div>

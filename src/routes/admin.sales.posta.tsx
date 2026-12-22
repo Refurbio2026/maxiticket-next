@@ -27,6 +27,7 @@ import { downloadBase64 } from "@/lib/download";
 import { errorMessage } from "@/lib/error-message";
 import { sedi } from "@/lib/hladanie";
 import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/sales/posta")({
   head: () => ({ meta: [{ title: "Zásielky · eticketo.eu Admin" }] }),
@@ -40,6 +41,7 @@ const datum = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("sk-SK", { day: "numeric", month: "numeric" }) : "—";
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const nacitaj = useServerFn(listZasielky);
   const tlac = useServerFn(stitkyZasielok);
@@ -104,34 +106,38 @@ function Page() {
     mutationFn: () => tlac({ data: { order_ids: ids } }),
     onSuccess: (r) => {
       downloadBase64(`stitky-${new Date().toISOString().slice(0, 10)}.pdf`, r.pdf);
-      toast.success(`Štítky pre ${r.pocet} zásielok`);
+      toast.success(t("ui.stitky_pre_x_zasielok", { pocet: r.pocet }));
     },
-    onError: (e) => toast.error(errorMessage(e) || "Štítky sa nepodarilo vytvoriť"),
+    onError: (e) => toast.error(errorMessage(e) || t("ui.stitky_sa_nepodarilo_vytvorit")),
   });
 
   const vytvor = useMutation({
     mutationFn: (nasucho: boolean) => podaj({ data: { order_ids: ids, nasucho } }),
     onSuccess: (r) => {
       if (r.nasucho) {
-        toast.success(`Nasucho v poriadku: ${r.pocet} zásielok by odišlo. Nič sa neposlalo.`);
+        toast.success(t("ui.nasucho_v_poriadku_x_zasielok_by_odislo_nic_", { pocet: r.pocet }));
         return;
       }
-      toast.success(`Hárok ${r.sheetId} prijatý — ${r.pocet} zásielok.`);
+      toast.success(t("ui.harok_x_prijaty_x_zasielok", { sheetId: r.sheetId, pocet: r.pocet }));
       setVybrane(new Set());
       qc.invalidateQueries({ queryKey: ["zasielky"] });
     },
-    onError: (e) => toast.error(errorMessage(e) || "Hárok sa nepodarilo vytvoriť"),
+    onError: (e) => toast.error(errorMessage(e) || t("ui.harok_sa_nepodarilo_vytvorit")),
   });
 
   const cisla = useMutation({
     mutationFn: (sheetId: string) => dopytaj({ data: { sheet_id: sheetId } }),
     onSuccess: (r) => {
       toast.success(
-        `Hárok je v stave ${r.stav}. Z ${r.najdenych} zásielok doplnených ${r.doplnene} podacích čísel.`,
+        t("ui.harok_je_v_stave_x_z_x_zasielok_doplnenych_x", {
+          stav: r.stav,
+          najdenych: r.najdenych,
+          doplnene: r.doplnene,
+        }),
       );
       qc.invalidateQueries({ queryKey: ["zasielky"] });
     },
-    onError: (e) => toast.error(errorMessage(e) || "Podacie čísla sa nepodarilo zistiť"),
+    onError: (e) => toast.error(errorMessage(e) || t("ui.podacie_cisla_sa_nepodarilo_zistit")),
   });
 
   const harky = [...new Set(vsetkyRiadky.map((r) => r.eph_sheet_id).filter(Boolean))] as string[];
@@ -139,18 +145,17 @@ function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Zásielky</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.zasielky")}</h1>
         <p className="text-muted-foreground mt-1">
-          Objednávky s doručením poštou. Najprv štítky a obálky, potom ePodací hárok — od jeho
-          vytvorenia má podaj lehotu desať dní.
+          {t("ui.objednavky_s_dorucenim_postou_najprv_stitky_")}
         </p>
       </div>
 
       {stavPosty && !stavPosty.pripravene && (
         <Card className="p-4 bg-amber-500/10 border-amber-500/30 text-sm">
-          <strong>Pošta nie je nastavená:</strong> {stavPosty.detail}{" "}
+          <strong>{t("ui.posta_nie_je_nastavena")}</strong> {stavPosty.detail}{" "}
           <Link to="/admin/system/payments" className="underline">
-            Doplniť prístupy
+            {t("ui.doplnit_pristupy")}
           </Link>
         </Card>
       )}
@@ -164,25 +169,25 @@ function Page() {
             onClick={() => setPodane(false)}
             className="flex-1 sm:flex-initial"
           >
-            <Truck className="size-4 mr-2" /> Čaká na podaj
+            <Truck className="size-4 mr-2" /> {t("ui.caka_na_podaj")}
           </Button>
           <Button
             variant={podane ? "default" : "outline"}
             onClick={() => setPodane(true)}
             className="flex-1 sm:flex-initial"
           >
-            Podané
+            {t("ui.podane")}
           </Button>
         </div>
         <div className="hidden sm:block sm:flex-1" />
         <Button
           variant="outline"
           onClick={() => qc.invalidateQueries({ queryKey: ["zasielky"] })}
-          aria-label="Obnoviť"
+          aria-label={t("ui.obnovit")}
           className="shrink-0"
         >
           <RefreshCw className="size-4 sm:mr-2" />
-          <span className="hidden sm:inline">Obnoviť</span>
+          <span className="hidden sm:inline">{t("ui.obnovit")}</span>
         </Button>
       </Card>
 
@@ -190,7 +195,7 @@ function Page() {
         <PanelHladania
           hladaj={hladaj}
           zmenHladaj={setHladaj}
-          placeholder="Meno, adresa, číslo objednávky…"
+          placeholder={t("ui.meno_adresa_cislo_objednavky")}
           filtre={[
             {
               kluc: "podujatie",
@@ -210,12 +215,14 @@ function Page() {
         // scrollovaním a tlačidlo podaja by inak zostalo niekde nad hlavou.
         <Card className="p-3 sm:p-4 bg-card/95 sm:bg-card/60 border-border/50 backdrop-blur sm:backdrop-blur-none sticky bottom-3 z-20 sm:static shadow-lg sm:shadow-none flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-3">
           <div className="flex items-center justify-between sm:block">
-            <span className="text-sm font-medium">Vybraných {ids.length}</span>
+            <span className="text-sm font-medium">
+              {t("ui.vybranych_x", { length: ids.length })}
+            </span>
             <button
               onClick={() => setVybrane(new Set())}
               className="text-xs text-muted-foreground hover:text-foreground sm:hidden"
             >
-              Zrušiť výber
+              {t("ui.zrusit_vyber")}
             </button>
           </div>
           <div className="hidden sm:block sm:flex-1" />
@@ -225,7 +232,7 @@ function Page() {
               onClick={() => tlacStitky.mutate()}
               disabled={tlacStitky.isPending}
             >
-              <Printer className="size-4 mr-2" /> Štítky
+              <Printer className="size-4 mr-2" /> {t("ui.stitky")}
             </Button>
             {/* Nasucho najprv: poskladá hárok a povie, čo by odišlo, bez toho,
                 aby pošte niečo poslal. Pri prvom podaji to chce človek vedieť. */}
@@ -234,7 +241,7 @@ function Page() {
               onClick={() => vytvor.mutate(true)}
               disabled={vytvor.isPending || !stavPosty?.pripravene}
             >
-              Nasucho
+              {t("ui.nasucho")}
             </Button>
           </div>
           <Button
@@ -247,7 +254,7 @@ function Page() {
             ) : (
               <Send className="size-4 mr-2" />
             )}
-            Vytvoriť ePodací hárok
+            {t("ui.vytvorit_epodaci_harok")}
           </Button>
         </Card>
       )}
@@ -255,7 +262,7 @@ function Page() {
       {podane && harky.length > 0 && (
         <Card className="p-3 sm:p-4 bg-card/60 border-border/50 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
           <span className="text-sm text-muted-foreground">
-            Po podaji si vyžiadaj podacie čísla — pošta ich prideľuje až pri spracovaní hárku.
+            {t("ui.po_podaji_si_vyziadaj_podacie_cisla_posta_ic")}
           </span>
           <div className="hidden sm:block sm:flex-1" />
           <div className="flex flex-wrap gap-2">
@@ -267,7 +274,7 @@ function Page() {
                 onClick={() => cisla.mutate(h)}
                 disabled={cisla.isPending}
               >
-                Hárok {h}
+                {t("ui.harok_x", { h: h })}
               </Button>
             ))}
           </div>
@@ -281,10 +288,10 @@ function Page() {
       ) : riadky.length === 0 ? (
         <Card className="p-10 text-center text-muted-foreground bg-card/60 border-border/50">
           {vsetkyRiadky.length > 0
-            ? "Nič sa nenašlo."
+            ? t("ui.nic_sa_nenaslo")
             : podane
-              ? "Zatiaľ nič podané."
-              : "Nič nečaká na podaj. Objednávky s doručením poštou sa tu zjavia po zaplatení."}
+              ? t("ui.zatial_nic_podane")
+              : t("ui.nic_necaka_na_podaj_objednavky_s_dorucenim_p")}
         </Card>
       ) : (
         <>
@@ -300,7 +307,7 @@ function Page() {
                 onClick={vsetky}
                 className="w-full text-xs text-muted-foreground hover:text-foreground text-right px-1"
               >
-                {vsetkyViditelneVybrane ? "Odznačiť všetky" : "Označiť všetky"}
+                {vsetkyViditelneVybrane ? t("ui.odznacit_vsetky") : t("ui.oznacit_vsetky")}
               </button>
             )}
             {riadky.map((r) => {
@@ -349,12 +356,14 @@ function Page() {
 
                       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                         <Badge variant="outline" className="font-normal">
-                          {r.pocet_vstupeniek}× vstupenka
+                          {t("ui.x_vstupenka", { pocet_vstupeniek: r.pocet_vstupeniek })}
                         </Badge>
                         <Badge variant="outline" className="font-normal">
                           {eur(r.delivery_fee)}
                         </Badge>
-                        <span className="text-muted-foreground">zapl. {datum(r.paid_at)}</span>
+                        <span className="text-muted-foreground">
+                          {t("ui.zapl_x", { paid_at: datum(r.paid_at) })}
+                        </span>
                       </div>
 
                       {r.event_title && (
@@ -368,11 +377,13 @@ function Page() {
                           r.eph_code ? (
                             <span className="font-mono">{r.eph_code}</span>
                           ) : (
-                            <span className="text-muted-foreground">čaká na podacie číslo</span>
+                            <span className="text-muted-foreground">
+                              {t("ui.caka_na_podacie_cislo")}
+                            </span>
                           )
                         ) : (
                           <span className="font-mono text-muted-foreground">
-                            obj. {r.order_id.slice(0, 8)}
+                            {t("ui.obj_x", { p1: r.order_id.slice(0, 8) })}
                           </span>
                         )}
                       </div>
@@ -393,12 +404,14 @@ function Page() {
                       <Checkbox checked={vsetkyViditelneVybrane} onCheckedChange={vsetky} />
                     )}
                   </th>
-                  <th className="text-left p-3">Zaplatené</th>
-                  <th className="text-left p-3">Adresát</th>
-                  <th className="text-left p-3">Podujatie</th>
-                  <th className="text-right p-3">Vstupeniek</th>
-                  <th className="text-right p-3">Poštovné</th>
-                  <th className="text-left p-3">{podane ? "Podacie číslo" : "Objednávka"}</th>
+                  <th className="text-left p-3">{t("ui.zaplatene")}</th>
+                  <th className="text-left p-3">{t("ui.adresat")}</th>
+                  <th className="text-left p-3">{t("ui.podujatie")}</th>
+                  <th className="text-right p-3">{t("ui.vstupeniek")}</th>
+                  <th className="text-right p-3">{t("ui.postovne")}</th>
+                  <th className="text-left p-3">
+                    {podane ? t("ui.podacie_cislo") : t("ui.objednavka")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -430,7 +443,7 @@ function Page() {
                           <span className="font-mono text-xs">{r.eph_code}</span>
                         ) : (
                           <Badge variant="outline" className="text-xs">
-                            čaká na číslo
+                            {t("ui.caka_na_cislo")}
                           </Badge>
                         )
                       ) : (

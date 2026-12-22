@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { FileDown, Loader2 } from "lucide-react";
 import { listBankAccounts, bankReport } from "@/lib/bank.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/accounting-report")({
   head: () => ({ meta: [{ title: "Účtovanie · report · eticketo.eu Admin" }] }),
@@ -45,6 +46,7 @@ function monthLabel(ym: string) {
 }
 
 function Page() {
+  const { t } = useI18n();
   const fetchAccounts = useServerFn(listBankAccounts);
   const fetchReport = useServerFn(bankReport);
   const [accountFilter, setAccountFilter] = useState<string>("all");
@@ -93,11 +95,13 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Účtovanie · report</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.uctovanie_report")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Mesačný prehľad bankových pohybov z{" "}
+            {t("ui.mesacny_prehlad_bankovych_pohybov_z")}{" "}
             <Link to="/admin/eticketo/accounting-bank" className="text-primary hover:underline">
-              výpisov
+              {t("ui.vypisov")}
             </Link>
             .
           </p>
@@ -105,10 +109,10 @@ function Page() {
         <div className="flex gap-2">
           <Select value={accountFilter} onValueChange={setAccountFilter}>
             <SelectTrigger className="w-60">
-              <SelectValue placeholder="Všetky účty" />
+              <SelectValue placeholder={t("ui.vsetky_ucty")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Všetky účty</SelectItem>
+              <SelectItem value="all">{t("ui.vsetky_ucty")}</SelectItem>
               {(accounts.data ?? []).map((a) => (
                 <SelectItem key={a.id} value={a.id}>
                   {a.bank_name} · {(a.iban ?? a.psp_key ?? "").slice(-6)}
@@ -117,16 +121,20 @@ function Page() {
             </SelectContent>
           </Select>
           <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}>
-            <FileDown className="size-4 mr-2" /> CSV
+            <FileDown className="size-4 mr-2" /> {t("ui.csv")}
           </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Stat label="Príjmy" value={eur(totals.incoming)} />
-        <Stat label="Výdavky" value={eur(totals.outgoing)} />
-        <Stat label="Spárované pohyby" value={String(totals.matched)} />
-        <Stat label="Nespárované" value={String(totals.unmatched)} warn={totals.unmatched > 0} />
+        <Stat label={t("ui.prijmy")} value={eur(totals.incoming)} />
+        <Stat label={t("ui.vydavky")} value={eur(totals.outgoing)} />
+        <Stat label={t("ui.sparovane_pohyby")} value={String(totals.matched)} />
+        <Stat
+          label={t("ui.nesparovane")}
+          value={String(totals.unmatched)}
+          warn={totals.unmatched > 0}
+        />
       </div>
 
       <Card className="bg-card/60 border-border/50 overflow-x-auto">
@@ -136,18 +144,18 @@ function Page() {
           </div>
         ) : rows.length === 0 ? (
           <div className="p-10 text-center text-muted-foreground">
-            Žiadne pohyby. Report sa naplní, keď pribudnú výpisy z banky.
+            {t("ui.ziadne_pohyby_report_sa_naplni_ked_pribudnu_")}
           </div>
         ) : (
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th className="px-4 py-3 font-medium">Mesiac</th>
-                <th className="px-4 py-3 font-medium text-right">Príjmy</th>
-                <th className="px-4 py-3 font-medium text-right">Výdavky</th>
-                <th className="px-4 py-3 font-medium text-right">Rozdiel</th>
-                <th className="px-4 py-3 font-medium text-right">Spárované</th>
-                <th className="px-4 py-3 font-medium text-right">Nespárované</th>
+                <th className="px-4 py-3 font-medium">{t("ui.mesiac")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.prijmy")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.vydavky")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.rozdiel")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.sparovane")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.nesparovane")}</th>
               </tr>
             </thead>
             <tbody>

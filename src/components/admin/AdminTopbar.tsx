@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useI18n } from "@/hooks/use-i18n";
 
 const labels: Record<string, string> = {
   admin: "Admin",
@@ -83,6 +84,7 @@ const labelsPodlaCesty: Record<string, string> = {
 };
 
 export function AdminTopbar() {
+  const { t } = useI18n();
   const path = useRouterState({ select: (r) => r.location.pathname });
   const segments = path.split("/").filter(Boolean);
   const { user, signOut } = useAuth();
@@ -107,7 +109,7 @@ export function AdminTopbar() {
   const odhlas = async () => {
     setOknoOdchodu(false);
     await signOut();
-    toast.success("Odhlásený");
+    toast.success(t("ui.odhlaseny"));
     navigate({ to: "/login", replace: true });
   };
   // Zamestnanec pri odhlásení vyplní denný súhrn práce (dochádzka).
@@ -168,7 +170,7 @@ export function AdminTopbar() {
                 variant="ghost"
                 size="icon"
                 className="relative h-9 w-9"
-                aria-label="Upozornenia"
+                aria-label={t("ui.upozornenia")}
               >
                 <Bell className="h-4 w-4" />
                 {zavady.length > 0 && (
@@ -185,11 +187,13 @@ export function AdminTopbar() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
-              <DropdownMenuLabel>Prevádzka</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("ui.prevadzka")}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {zavady.length === 0 ? (
                 <div className="px-2 py-3 text-sm text-muted-foreground">
-                  {prevadzka.isLoading ? "Načítavam…" : "Všetko beží bez zistených problémov."}
+                  {prevadzka.isLoading
+                    ? t("ui.nacitavam")
+                    : t("ui.vsetko_bezi_bez_zistenych_problemov")}
                 </div>
               ) : (
                 zavady.slice(0, 6).map((z, i) => (
@@ -215,7 +219,7 @@ export function AdminTopbar() {
               )}
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link to="/admin/system/health">Otvoriť Prevádzku</Link>
+                <Link to="/admin/system/health">{t("ui.otvorit_prevadzku")}</Link>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -230,27 +234,27 @@ export function AdminTopbar() {
                 </Avatar>
                 <div className="hidden min-w-0 text-left leading-tight md:block">
                   <div className="max-w-[10rem] truncate text-xs font-semibold">
-                    {user?.full_name || user?.email || "Admin"}
+                    {user?.full_name || user?.email || t("ui.admin")}
                   </div>
                   <div className="text-[10px] text-muted-foreground">
-                    {user?.role === "admin" ? "Super Admin" : (user?.role ?? "")}
+                    {user?.role === "admin" ? t("ui.super_admin") : (user?.role ?? "")}
                   </div>
                 </div>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel>Môj účet</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("ui.moj_ucet")}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link to="/account">
                   <User className="mr-2 h-4 w-4" />
-                  Profil
+                  {t("ui.profil")}
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link to="/admin/system/payments">
                   <Settings className="mr-2 h-4 w-4" />
-                  Nastavenia systému
+                  {t("ui.nastavenia_systemu")}
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -262,7 +266,7 @@ export function AdminTopbar() {
                 className="text-destructive focus:text-destructive"
               >
                 <LogOut className="mr-2 h-4 w-4" />
-                Odhlásiť sa
+                {t("ui.odhlasit_sa")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

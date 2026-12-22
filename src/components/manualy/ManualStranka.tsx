@@ -9,8 +9,10 @@ import { downloadBase64 } from "@/lib/download";
 import { parseManual } from "@/lib/manual-markdown";
 import { MANUALY, type ManualKey } from "@/lib/manualy";
 import { renderManualPdf } from "@/lib/manualy.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export function ManualStranka({ manual }: { manual: ManualKey }) {
+  const { t } = useI18n();
   const m = MANUALY[manual];
   const chapters = useMemo(() => parseManual(m.text), [m.text]);
   const pdf = useServerFn(renderManualPdf);
@@ -26,7 +28,7 @@ export function ManualStranka({ manual }: { manual: ManualKey }) {
           const r = await pdf({ data: { manual } });
           downloadBase64(r.filename, r.base64);
         } catch (e) {
-          toast.error(e instanceof Error ? e.message : "PDF sa nepodarilo pripraviť");
+          toast.error(e instanceof Error ? e.message : t("ui.pdf_sa_nepodarilo_pripravit"));
         }
       }}
     />

@@ -30,6 +30,7 @@ import {
   zmazZmluvu,
   type Zmluva,
 } from "@/lib/zmluvy.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/zmluvy")({
   head: () => ({ meta: [{ title: "Zmluvy · Admin" }] }),
@@ -94,6 +95,7 @@ function koncíCoskoro(z: Zmluva) {
 }
 
 function ZmluvyPage() {
+  const { t } = useI18n();
   const nacitaj = useServerFn(listZmluvy);
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ["zmluvy"], queryFn: () => nacitaj() });
@@ -122,10 +124,10 @@ function ZmluvyPage() {
   const zmazanie = useMutation({
     mutationFn: (id: string) => zmaz({ data: { id } }),
     onSuccess: () => {
-      toast.success("Zmluva zmazaná");
+      toast.success(t("ui.zmluva_zmazana"));
       qc.invalidateQueries({ queryKey: ["zmluvy"] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa zmazať"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa_zmazat")),
   });
 
   const otvorSubor = async (id: string) => {
@@ -133,7 +135,7 @@ function ZmluvyPage() {
       const { url } = await stiahni({ data: { id } });
       window.open(url, "_blank", "noopener");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Súbor sa nepodarilo otvoriť");
+      toast.error(e instanceof Error ? e.message : t("ui.subor_sa_nepodarilo_otvorit"));
     }
   };
 
@@ -141,21 +143,20 @@ function ZmluvyPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Zmluvy</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("ui.zmluvy")}</h1>
           <p className="text-sm text-muted-foreground">
-            Zmluvy s organizátormi aj ostatnými partnermi. Súbory sú v súkromnom úložisku, odkaz na
-            stiahnutie platí 15 minút.
+            {t("ui.zmluvy_s_organizatormi_aj_ostatnymi_partnerm")}
           </p>
         </div>
         <Button onClick={() => setForm({ ...PRAZDNY })}>
-          <Plus className="mr-1 size-4" /> Nová zmluva
+          <Plus className="mr-1 size-4" /> {t("ui.nova_zmluva")}
         </Button>
       </div>
 
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať názov, číslo, protistranu…"
+        placeholder={t("ui.hladat_nazov_cislo_protistranu")}
         pocet={zoznam.length}
         spolu={vsetky.length}
         filtre={[
@@ -165,7 +166,7 @@ function ZmluvyPage() {
             hodnota: organizator,
             zmen: setOrganizator,
             moznosti: [
-              { value: BEZ, label: "— bez organizátora —" },
+              { value: BEZ, label: t("ui.bez_organizatora") },
               ...(data?.organizatori ?? []).map((o) => ({ value: o.id, label: o.nazov })),
             ],
           },
@@ -194,18 +195,18 @@ function ZmluvyPage() {
         ) : !zoznam.length ? (
           <p className="p-5 text-sm text-muted-foreground">
             {vsetky.length
-              ? "Filtru nezodpovedá žiadna zmluva."
-              : "Zatiaľ tu nie je žiadna zmluva."}
+              ? t("ui.filtru_nezodpoveda_ziadna_zmluva")
+              : t("ui.zatial_tu_nie_je_ziadna_zmluva")}
           </p>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
-                <th className="px-4 py-2 font-medium">Zmluva</th>
-                <th className="px-4 py-2 font-medium">Organizátor / protistrana</th>
-                <th className="px-4 py-2 font-medium">Platnosť</th>
-                <th className="px-4 py-2 font-medium">Stav</th>
-                <th className="px-4 py-2 font-medium">Súbor</th>
+                <th className="px-4 py-2 font-medium">{t("ui.zmluva")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.organizator_protistrana")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.platnost")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.stav")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.subor")}</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -217,7 +218,9 @@ function ZmluvyPage() {
                     <div className="text-xs text-muted-foreground">
                       {TYPY_ZMLUV[z.typ]}
                       {z.cislo ? ` · č. ${z.cislo}` : ""}
-                      {z.podpisana_dna ? ` · podpísaná ${datum(z.podpisana_dna)}` : ""}
+                      {z.podpisana_dna
+                        ? t("ui.podpisana_x", { podpisana_dna: datum(z.podpisana_dna) })
+                        : ""}
                     </div>
                   </td>
                   <td className="px-4 py-2">
@@ -231,7 +234,9 @@ function ZmluvyPage() {
                       ? `${datum(z.platna_od)} – ${z.platna_do ? datum(z.platna_do) : "neurčito"}`
                       : "—"}
                     {koncíCoskoro(z) && (
-                      <div className="text-xs font-medium text-amber-600">končí do 30 dní</div>
+                      <div className="text-xs font-medium text-amber-600">
+                        {t("ui.konci_do_30_dni")}
+                      </div>
                     )}
                   </td>
                   <td className="px-4 py-2">
@@ -262,7 +267,7 @@ function ZmluvyPage() {
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label="Upraviť"
+                      aria-label={t("ui.upravit")}
                       onClick={() =>
                         setForm({
                           id: z.id,
@@ -285,10 +290,10 @@ function ZmluvyPage() {
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label="Zmazať"
+                      aria-label={t("ui.zmazat")}
                       disabled={zmazanie.isPending}
                       onClick={() => {
-                        if (confirm(`Zmazať zmluvu „${z.nazov}“ aj s jej súborom?`))
+                        if (confirm(t("ui.zmazat_zmluvu_x_aj_s_jej_suborom", { nazov: z.nazov })))
                           zmazanie.mutate(z.id);
                       }}
                     >
@@ -325,6 +330,7 @@ function FormularZmluvy({
   organizatori: { id: string; nazov: string }[];
   poUlozeni: () => void;
 }) {
+  const { t } = useI18n();
   const pripravNahratie = useServerFn(pripravNahratieZmluvy);
   const uloz = useServerFn(ulozZmluvu);
   const [subor, setSubor] = useState<File | null>(null);
@@ -332,10 +338,10 @@ function FormularZmluvy({
   const zmen = (p: Partial<Formular>) => setForm({ ...form, ...p });
 
   const odosli = async () => {
-    if (!form.nazov.trim()) return toast.error("Zadaj názov zmluvy.");
+    if (!form.nazov.trim()) return toast.error(t("ui.zadaj_nazov_zmluvy"));
     if (subor && !POVOLENE.includes(subor.type))
-      return toast.error("Podporujeme PDF, Word (DOC, DOCX) a obrázky (JPG, PNG).");
-    if (subor && subor.size > MAX_BYTES) return toast.error("Súbor má viac ako 25 MB.");
+      return toast.error(t("ui.podporujeme_pdf_word_doc_docx_a_obrazky_jpg_"));
+    if (subor && subor.size > MAX_BYTES) return toast.error(t("ui.subor_ma_viac_ako_25_mb"));
     setUklada(true);
     try {
       let nahrany: { cesta: string; nazov: string; typ: string; velkost: number } | undefined;
@@ -366,11 +372,11 @@ function FormularZmluvy({
           subor: nahrany,
         },
       });
-      toast.success("Zmluva uložená");
+      toast.success(t("ui.zmluva_ulozena"));
       poUlozeni();
       setForm(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Nepodarilo sa uložiť");
+      toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa_ulozit"));
     } finally {
       setUklada(false);
     }
@@ -382,21 +388,22 @@ function FormularZmluvy({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileSignature className="size-5" /> {form.id ? "Upraviť zmluvu" : "Nová zmluva"}
+            <FileSignature className="size-5" />{" "}
+            {form.id ? t("ui.upravit_zmluvu") : t("ui.nova_zmluva")}
           </DialogTitle>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5 sm:col-span-2">
-            <Label>Názov *</Label>
+            <Label>{t("ui.nazov_8584")}</Label>
             <Input
               maxLength={200}
-              placeholder="napr. Zmluva o predaji vstupeniek – Bábkové divadlo"
+              placeholder={t("ui.napr_zmluva_o_predaji_vstupeniek_babkove_div")}
               value={form.nazov}
               onChange={(e) => zmen({ nazov: e.target.value })}
             />
           </div>
           <div className="grid gap-1.5">
-            <Label>Typ</Label>
+            <Label>{t("ui.typ")}</Label>
             <select
               className={select}
               value={form.typ}
@@ -410,7 +417,7 @@ function FormularZmluvy({
             </select>
           </div>
           <div className="grid gap-1.5">
-            <Label>Stav</Label>
+            <Label>{t("ui.stav")}</Label>
             <select
               className={select}
               value={form.stav}
@@ -424,13 +431,13 @@ function FormularZmluvy({
             </select>
           </div>
           <div className="grid gap-1.5">
-            <Label>Organizátor</Label>
+            <Label>{t("ui.organizator_c9f9")}</Label>
             <select
               className={select}
               value={form.organizer_id}
               onChange={(e) => zmen({ organizer_id: e.target.value })}
             >
-              <option value="">— nepriradená —</option>
+              <option value="">{t("ui.nepriradena")}</option>
               {organizatori.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.nazov}
@@ -439,16 +446,16 @@ function FormularZmluvy({
             </select>
           </div>
           <div className="grid gap-1.5">
-            <Label>Iná protistrana</Label>
+            <Label>{t("ui.ina_protistrana")}</Label>
             <Input
               maxLength={200}
-              placeholder="dodávateľ, prenajímateľ…"
+              placeholder={t("ui.dodavatel_prenajimatel")}
               value={form.protistrana}
               onChange={(e) => zmen({ protistrana: e.target.value })}
             />
           </div>
           <div className="grid gap-1.5">
-            <Label>Číslo zmluvy</Label>
+            <Label>{t("ui.cislo_zmluvy")}</Label>
             <Input
               maxLength={60}
               value={form.cislo}
@@ -456,7 +463,7 @@ function FormularZmluvy({
             />
           </div>
           <div className="grid gap-1.5">
-            <Label>Podpísaná dňa</Label>
+            <Label>{t("ui.podpisana_dna")}</Label>
             <Input
               type="date"
               value={form.podpisana_dna}
@@ -464,7 +471,7 @@ function FormularZmluvy({
             />
           </div>
           <div className="grid gap-1.5">
-            <Label>Platná od</Label>
+            <Label>{t("ui.platna_od")}</Label>
             <Input
               type="date"
               value={form.platna_od}
@@ -472,7 +479,7 @@ function FormularZmluvy({
             />
           </div>
           <div className="grid gap-1.5">
-            <Label>Platná do (prázdne = neurčito)</Label>
+            <Label>{t("ui.platna_do_prazdne_neurcito")}</Label>
             <Input
               type="date"
               value={form.platna_do}
@@ -480,10 +487,10 @@ function FormularZmluvy({
             />
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
-            <Label>Súbor (PDF, Word, JPG, PNG — do 25 MB)</Label>
+            <Label>{t("ui.subor_pdf_word_jpg_png_do_25_mb")}</Label>
             {form.subor_nazov && !subor && (
               <p className="text-xs text-muted-foreground">
-                Nahraný: {form.subor_nazov}. Nový súbor ho nahradí.
+                {t("ui.nahrany_x_novy_subor_ho_nahradi", { subor_nazov: form.subor_nazov })}
               </p>
             )}
             <Input
@@ -493,7 +500,7 @@ function FormularZmluvy({
             />
           </div>
           <div className="grid gap-1.5 sm:col-span-2">
-            <Label>Poznámka</Label>
+            <Label>{t("ui.poznamka")}</Label>
             <Textarea
               rows={3}
               maxLength={2000}
@@ -504,11 +511,11 @@ function FormularZmluvy({
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => setForm(null)} disabled={uklada}>
-            Zrušiť
+            {t("ui.zrusit")}
           </Button>
           <Button onClick={odosli} disabled={uklada}>
             {uklada && <Loader2 className="mr-1 size-4 animate-spin" />}
-            Uložiť
+            {t("ui.ulozit")}
           </Button>
         </DialogFooter>
       </DialogContent>

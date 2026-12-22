@@ -5,6 +5,7 @@ import { Wallet, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getApplePassLink, getGoogleWalletSaveLink } from "@/lib/wallet.functions";
 import type { IssuedTicket } from "@/lib/ticketing-db";
+import { useI18n } from "@/hooks/use-i18n";
 
 // Optional event context so the wallet pass shows title / date / venue.
 export type WalletEventInfo = {
@@ -24,6 +25,7 @@ type Props = {
 };
 
 export function AppleWalletButton({ ticket, size = "default", compact }: Props) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const ziadajOdkaz = useServerFn(getApplePassLink);
 
@@ -36,7 +38,7 @@ export function AppleWalletButton({ ticket, size = "default", compact }: Props) 
       if (res.ok) window.location.href = res.url;
       else toast.info(res.message);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Pass sa nepodarilo pripraviť.");
+      toast.error(e instanceof Error ? e.message : t("ui.pass_sa_nepodarilo_pripravit"));
     } finally {
       setLoading(false);
     }
@@ -47,15 +49,16 @@ export function AppleWalletButton({ ticket, size = "default", compact }: Props) 
       disabled={loading}
       size={size}
       className="gap-2 bg-black text-white hover:bg-black/90 border border-black/40"
-      aria-label="Pridať do Apple Wallet"
+      aria-label={t("ui.pridat_do_apple_wallet")}
     >
       <Smartphone className="size-4" />
-      {compact ? "Apple Wallet" : "Pridať do Apple Wallet"}
+      {compact ? t("ui.apple_wallet") : t("ui.pridat_do_apple_wallet")}
     </Button>
   );
 }
 
 export function GoogleWalletButton({ ticket, size = "default", compact }: Props) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const buildLink = useServerFn(getGoogleWalletSaveLink);
 
@@ -76,7 +79,7 @@ export function GoogleWalletButton({ ticket, size = "default", compact }: Props)
         toast.info(res.message);
       }
     } catch {
-      toast.error("Google Wallet: generovanie zlyhalo, skús to znova.");
+      toast.error(t("ui.google_wallet_generovanie_zlyhalo_skus_to_zn"));
     } finally {
       setLoading(false);
     }
@@ -89,10 +92,10 @@ export function GoogleWalletButton({ ticket, size = "default", compact }: Props)
       size={size}
       variant="outline"
       className="gap-2 border-border/60"
-      aria-label="Pridať do Google Wallet"
+      aria-label={t("ui.pridat_do_google_wallet")}
     >
       <Wallet className="size-4" />
-      {compact ? "Google Wallet" : "Pridať do Google Wallet"}
+      {compact ? t("ui.google_wallet") : t("ui.pridat_do_google_wallet")}
     </Button>
   );
 }

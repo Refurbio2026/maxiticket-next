@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { Loader2, Save, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 
 type FormState = {
   enabled: boolean;
@@ -58,6 +59,7 @@ const EMPTY: FormState = {
 };
 
 export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const load = useServerFn(getFiscalSettings);
   const save = useServerFn(updateFiscalSettings);
@@ -98,10 +100,10 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
   const mutation = useMutation({
     mutationFn: (payload: Record<string, unknown>) => save({ data: payload as never }),
     onSuccess: () => {
-      toast.success("Nastavenie ORP uložené.");
+      toast.success(t("ui.nastavenie_orp_ulozene"));
       qc.invalidateQueries({ queryKey: ["fiscal-settings"] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) =>
@@ -151,18 +153,18 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
     <Card className="p-5 bg-card/60 border-border/50 space-y-5">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="font-display text-lg font-bold">Údaje pre finančnú správu</h2>
+          <h2 className="font-display text-lg font-bold">{t("ui.udaje_pre_financnu_spravu")}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Kódy z registrácie pokladnice. Bez nich sa doklad nedá odoslať do eKasy.
+            {t("ui.kody_z_registracie_pokladnice_bez_nich_sa_do")}
           </p>
         </div>
         <Badge variant={form.mode === "production" ? "default" : "outline"}>
-          {form.mode === "production" ? "ostrá prevádzka" : "skúšobný režim"}
+          {form.mode === "production" ? t("ui.ostra_prevadzka") : t("ui.skusobny_rezim")}
         </Badge>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Field label="Režim">
+        <Field label={t("ui.rezim")}>
           <NativeSelect
             value={form.mode}
             onChange={(v) => set("mode", v as FormState["mode"])}
@@ -172,7 +174,7 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
             ]}
           />
         </Field>
-        <Field label="Typ pokladnice">
+        <Field label={t("ui.typ_pokladnice")}>
           <NativeSelect
             value={form.fiscal_type}
             onChange={(v) => set("fiscal_type", v as FormState["fiscal_type"])}
@@ -184,20 +186,22 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
           />
           {form.fiscal_type === "eTicketo" && (
             <p className="text-xs text-muted-foreground mt-1">
-              Doklady vydáva eTicketo s vlastným číselným radom. Na finančnú správu sa nič
-              neodosiela — prepojenie na eKasu zatiaľ nie je k dispozícii.
+              {t("ui.doklady_vydava_eticketo_s_vlastnym_ciselnym_")}
             </p>
           )}
         </Field>
-        <Field label="Poskytovateľ ORP">
+        <Field label={t("ui.poskytovatel_orp")}>
           <Input
             value={form.provider}
             onChange={(e) => set("provider", e.target.value)}
-            placeholder="napr. Bowa, Elcom…"
+            placeholder={t("ui.napr_bowa_elcom")}
           />
         </Field>
 
-        <Field label="DKP — kód pokladnice" hint="Pridelí finančná správa pri registrácii.">
+        <Field
+          label={t("ui.dkp_kod_pokladnice")}
+          hint={t("ui.prideli_financna_sprava_pri_registracii")}
+        >
           <Input
             value={form.cash_register_code}
             onChange={(e) => set("cash_register_code", e.target.value)}
@@ -205,47 +209,47 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
             className="font-mono"
           />
         </Field>
-        <Field label="IČO">
+        <Field label={t("ui.ico")}>
           <Input
             value={form.ico}
             onChange={(e) => set("ico", e.target.value)}
             placeholder="12345678"
           />
         </Field>
-        <Field label="DIČ">
+        <Field label={t("ui.dic")}>
           <Input
             value={form.dic}
             onChange={(e) => set("dic", e.target.value)}
             placeholder="2020000000"
           />
         </Field>
-        <Field label="IČ DPH" hint="Nechaj prázdne, ak nie si platiteľ DPH.">
+        <Field label={t("ui.ic_dph")} hint={t("ui.nechaj_prazdne_ak_nie_si_platitel_dph")}>
           <Input
             value={form.ic_dph}
             onChange={(e) => set("ic_dph", e.target.value)}
-            placeholder="SK2020000000"
+            placeholder={t("ui.sk2020000000")}
           />
         </Field>
 
-        <Field label="Kód prevádzky">
+        <Field label={t("ui.kod_prevadzky")}>
           <Input
             value={form.premises_code}
             onChange={(e) => set("premises_code", e.target.value)}
-            placeholder="PREV-001"
+            placeholder={t("ui.prev_001")}
           />
         </Field>
-        <Field label="Názov prevádzky">
+        <Field label={t("ui.nazov_prevadzky")}>
           <Input
             value={form.premises_name}
             onChange={(e) => set("premises_name", e.target.value)}
-            placeholder="Pokladňa – hlavný vchod"
+            placeholder={t("ui.pokladna_hlavny_vchod")}
           />
         </Field>
-        <Field label="Adresa prevádzky" className="md:col-span-2">
+        <Field label={t("ui.adresa_prevadzky")} className="md:col-span-2">
           <Input
             value={form.premises_address}
             onChange={(e) => set("premises_address", e.target.value)}
-            placeholder="Hlavná 1, 811 01 Bratislava"
+            placeholder={t("ui.hlavna_1_811_01_bratislava")}
           />
         </Field>
       </div>
@@ -253,58 +257,58 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
       <Separator />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Field label="URL brány poskytovateľa" className="md:col-span-2">
+        <Field label={t("ui.url_brany_poskytovatela")} className="md:col-span-2">
           <Input
             value={form.endpoint_url}
             onChange={(e) => set("endpoint_url", e.target.value)}
             placeholder="https://…"
           />
         </Field>
-        <Field label="Client ID">
+        <Field label={t("ui.client_id")}>
           <Input
             value={form.client_id}
             onChange={(e) => set("client_id", e.target.value)}
-            placeholder="client_id"
+            placeholder={t("ui.client_id_2bfe")}
           />
         </Field>
         <Field
-          label="Client secret"
-          hint={secretsSet.client_secret ? "Uložený — vyplň len pri zmene." : undefined}
+          label={t("ui.client_secret")}
+          hint={secretsSet.client_secret ? t("ui.ulozeny_vypln_len_pri_zmene") : undefined}
         >
           <Input
             type="password"
             value={form.client_secret}
             onChange={(e) => set("client_secret", e.target.value)}
-            placeholder={secretsSet.client_secret ? "••••••••" : "nezadané"}
+            placeholder={secretsSet.client_secret ? "••••••••" : t("ui.nezadane")}
           />
         </Field>
         <Field
-          label="API kľúč"
-          hint={secretsSet.api_key ? "Uložený — vyplň len pri zmene." : undefined}
+          label={t("ui.api_kluc")}
+          hint={secretsSet.api_key ? t("ui.ulozeny_vypln_len_pri_zmene") : undefined}
           className="md:col-span-2"
         >
           <Input
             type="password"
             value={form.api_key}
             onChange={(e) => set("api_key", e.target.value)}
-            placeholder={secretsSet.api_key ? "••••••••" : "nezadané"}
+            placeholder={secretsSet.api_key ? "••••••••" : t("ui.nezadane")}
           />
         </Field>
-        <Field label="Poznámka" className="md:col-span-2">
+        <Field label={t("ui.poznamka")} className="md:col-span-2">
           <Textarea
             rows={2}
             value={form.note}
             onChange={(e) => set("note", e.target.value)}
-            placeholder="Číslo zmluvy, kontakt na poskytovateľa…"
+            placeholder={t("ui.cislo_zmluvy_kontakt_na_poskytovatela")}
           />
         </Field>
       </div>
 
       <div className="flex items-center justify-between rounded-lg border border-border/50 p-3">
         <div>
-          <Label className="cursor-pointer">Odosielať doklady do eKasy</Label>
+          <Label className="cursor-pointer">{t("ui.odosielat_doklady_do_ekasy")}</Label>
           <p className="text-[11px] text-muted-foreground">
-            Kým chýba certifikát a zmluva s poskytovateľom, odoslanie je simulované.
+            {t("ui.kym_chyba_certifikat_a_zmluva_s_poskytovatel")}
           </p>
         </div>
         <Switch checked={form.enabled} onCheckedChange={(v) => set("enabled", v)} />
@@ -314,7 +318,7 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
         <div className="flex items-start gap-2 text-sm rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
           <ShieldCheck className="size-4 text-amber-500 shrink-0 mt-0.5" />
           <div>
-            <div className="font-medium">Na ostrú prevádzku ešte chýba</div>
+            <div className="font-medium">{t("ui.na_ostru_prevadzku_este_chyba")}</div>
             <p className="text-muted-foreground">{missing.join(", ")}.</p>
           </div>
         </div>
@@ -331,11 +335,13 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
           ) : (
             <Save className="size-4 mr-2" />
           )}
-          Uložiť nastavenie
+          {t("ui.ulozit_nastavenie")}
         </Button>
         {settings.data?.last_check_at && (
           <span className="text-xs text-muted-foreground self-center">
-            Naposledy overené: {new Date(settings.data.last_check_at).toLocaleString("sk-SK")}
+            {t("ui.naposledy_overene_x_3da1", {
+              SK: new Date(settings.data.last_check_at).toLocaleString("sk-SK"),
+            })}
           </span>
         )}
       </div>

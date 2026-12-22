@@ -135,6 +135,7 @@ export function GaleriaEditor({
 }
 
 export function GaleriaVerejna({ obrazky, nazov }: { obrazky: string[]; nazov: string }) {
+  const { t } = useI18n();
   const [otvoreny, setOtvoreny] = useState<number | null>(null);
   const pocet = obrazky.length;
   const posun = useCallback(
@@ -156,7 +157,7 @@ export function GaleriaVerejna({ obrazky, nazov }: { obrazky: string[]; nazov: s
 
   return (
     <div>
-      <h2 className="font-display font-semibold text-lg mb-3">Galéria</h2>
+      <h2 className="font-display font-semibold text-lg mb-3">{t("ui.galeria")}</h2>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {obrazky.map((url, i) => (
           <button
@@ -164,7 +165,7 @@ export function GaleriaVerejna({ obrazky, nazov }: { obrazky: string[]; nazov: s
             type="button"
             onClick={() => setOtvoreny(i)}
             className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-border/50 bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            aria-label={`${nazov} – obrázok ${i + 1}`}
+            aria-label={t("ui.x_obrazok_x", { nazov: nazov, p1: i + 1 })}
           >
             <img
               src={url}
@@ -179,7 +180,7 @@ export function GaleriaVerejna({ obrazky, nazov }: { obrazky: string[]; nazov: s
       <Dialog open={otvoreny !== null} onOpenChange={(o) => !o && setOtvoreny(null)}>
         <DialogContent className="max-w-5xl border-none bg-black/95 p-2 sm:p-4">
           <DialogTitle className="sr-only">
-            {nazov} – obrázok {(otvoreny ?? 0) + 1} z {pocet}
+            {t("ui.x_obrazok_x_z_x", { nazov: nazov, p3: (otvoreny ?? 0) + 1, pocet: pocet })}
           </DialogTitle>
           {otvoreny !== null && (
             <div className="relative flex items-center justify-center">
@@ -194,7 +195,7 @@ export function GaleriaVerejna({ obrazky, nazov }: { obrazky: string[]; nazov: s
                     type="button"
                     onClick={() => posun(-1)}
                     className="absolute left-1 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2 text-white hover:bg-black/80"
-                    aria-label="Predchádzajúci obrázok"
+                    aria-label={t("ui.predchadzajuci_obrazok")}
                   >
                     <ChevronLeft className="size-5" />
                   </button>
@@ -202,7 +203,7 @@ export function GaleriaVerejna({ obrazky, nazov }: { obrazky: string[]; nazov: s
                     type="button"
                     onClick={() => posun(1)}
                     className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2 text-white hover:bg-black/80"
-                    aria-label="Ďalší obrázok"
+                    aria-label={t("ui.dalsi_obrazok")}
                   >
                     <ChevronRight className="size-5" />
                   </button>

@@ -53,7 +53,9 @@ function Page() {
             className="mb-2"
           />
           {isLoading ? null : zoznam.length === 0 && podujatia.length > 0 ? (
-            <p className="px-2 py-4 text-center text-sm text-muted-foreground">Nič sa nenašlo.</p>
+            <p className="px-2 py-4 text-center text-sm text-muted-foreground">
+              {t("ui.nic_sa_nenaslo")}
+            </p>
           ) : (
             <div className="space-y-0.5">
               {zoznam.slice(0, 200).map((e) => (

@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
 import { ReceiptDownloadButton } from "@/components/pos/ReceiptDownloadButton";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/pos/sales")({
   head: () => ({ meta: [{ title: "POS Predaje · Admin" }] }),
@@ -22,6 +23,7 @@ const SPOSOBY_PLATBY: Record<string, string> = {
 };
 
 function AdminPosSalesPage() {
+  const { t } = useI18n();
   // Admin bez zadaného organizátora vidí pokladne všetkých.
   const { data: vsetky = [], isLoading } = usePosSales({ limit: 500 });
   // Doklad o organizátorovi nevie — vlastníkom je podujatie.
@@ -76,15 +78,17 @@ function AdminPosSalesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold">POS Predaje (všetci organizátori)</h1>
+        <h1 className="font-display text-3xl font-bold">
+          {t("ui.pos_predaje_vsetci_organizatori")}
+        </h1>
         <p className="text-muted-foreground mt-1">
-          {sales.length} dokladov · zaplatené spolu €{total}
+          {t("ui.x_dokladov_zaplatene_spolu_x", { length: sales.length, total: total })}
         </p>
       </div>
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať doklad, pokladníka, podujatie…"
+        placeholder={t("ui.hladat_doklad_pokladnika_podujatie")}
         filtre={[
           {
             kluc: "organizator",
@@ -103,21 +107,21 @@ function AdminPosSalesPage() {
         {isLoading ? (
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
         ) : vsetky.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Žiadne predaje z pokladne.</p>
+          <p className="text-sm text-muted-foreground">{t("ui.ziadne_predaje_z_pokladne")}</p>
         ) : sales.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nič sa nenašlo.</p>
+          <p className="text-sm text-muted-foreground">{t("ui.nic_sa_nenaslo")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs text-muted-foreground border-b border-border/50">
               <tr>
-                <th className="text-left py-2">Doklad</th>
-                <th className="text-left">Dátum</th>
-                <th className="text-left">Podujatie</th>
-                <th className="text-left">Termín</th>
-                <th className="text-left">Pokladník</th>
-                <th className="text-left">Platba</th>
-                <th className="text-right">Suma</th>
-                <th className="text-left">Stav</th>
+                <th className="text-left py-2">{t("ui.doklad")}</th>
+                <th className="text-left">{t("ui.datum_1d71")}</th>
+                <th className="text-left">{t("ui.podujatie")}</th>
+                <th className="text-left">{t("ui.termin_0e01")}</th>
+                <th className="text-left">{t("ui.pokladnik")}</th>
+                <th className="text-left">{t("ui.platba")}</th>
+                <th className="text-right">{t("ui.suma")}</th>
+                <th className="text-left">{t("ui.stav")}</th>
                 <th></th>
               </tr>
             </thead>
@@ -136,7 +140,7 @@ function AdminPosSalesPage() {
                       variant={s.status === "paid" ? "default" : "destructive"}
                       className="text-[10px]"
                     >
-                      {s.status === "paid" ? "Zaplatené" : "Storno"}
+                      {s.status === "paid" ? t("ui.zaplatene") : t("ui.storno")}
                     </Badge>
                   </td>
                   <td className="text-right">

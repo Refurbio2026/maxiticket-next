@@ -25,6 +25,7 @@ import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { Calendar, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/events")({
   head: ({ loaderData }) => ({
@@ -56,6 +57,7 @@ function priceOf(e: EventRecord) {
 }
 
 function EventsPage() {
+  const { t } = useI18n();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const search = useSearch({ strict: false }) as {
     q?: string;
@@ -160,25 +162,25 @@ function EventsPage() {
 
   const filterPanel = (
     <div className="space-y-5">
-      <FilterBlock label="Vyhľadávanie">
+      <FilterBlock label={t("ui.vyhladavanie")}>
         <div className="relative">
           <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Názov, miesto…"
+            placeholder={t("ui.nazov_miesto")}
             className="pl-9"
           />
         </div>
       </FilterBlock>
 
-      <FilterBlock label="Mesto">
+      <FilterBlock label={t("ui.mesto_3eab")}>
         <Select value={city} onValueChange={setCity}>
           <SelectTrigger>
-            <SelectValue placeholder="Všetky" />
+            <SelectValue placeholder={t("ui.vsetky")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Všetky mestá</SelectItem>
+            <SelectItem value={ALL}>{t("ui.vsetky_mesta")}</SelectItem>
             {cities.map((c) => (
               <SelectItem key={c} value={c}>
                 {c}
@@ -188,13 +190,13 @@ function EventsPage() {
         </Select>
       </FilterBlock>
 
-      <FilterBlock label="Kategória">
+      <FilterBlock label={t("ui.kategoria_b7e8")}>
         <Select value={category} onValueChange={setCategory}>
           <SelectTrigger>
-            <SelectValue placeholder="Všetky" />
+            <SelectValue placeholder={t("ui.vsetky")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Všetky kategórie</SelectItem>
+            <SelectItem value={ALL}>{t("ui.vsetky_kategorie")}</SelectItem>
             {categories.map((c) => (
               <SelectItem key={c} value={c}>
                 {nazovKategorie(c)}
@@ -205,13 +207,13 @@ function EventsPage() {
       </FilterBlock>
 
       {groups.length > 0 && (
-        <FilterBlock label="Séria">
+        <FilterBlock label={t("ui.seria")}>
           <Select value={group} onValueChange={setGroup}>
             <SelectTrigger>
-              <SelectValue placeholder="Všetky" />
+              <SelectValue placeholder={t("ui.vsetky")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Všetky série</SelectItem>
+              <SelectItem value={ALL}>{t("ui.vsetky_serie")}</SelectItem>
               {groups.map((g) => (
                 <SelectItem key={g} value={g}>
                   {g}
@@ -222,14 +224,14 @@ function EventsPage() {
         </FilterBlock>
       )}
 
-      <FilterBlock label="Dátum od">
+      <FilterBlock label={t("ui.datum_od")}>
         <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
       </FilterBlock>
-      <FilterBlock label="Dátum do">
+      <FilterBlock label={t("ui.datum_do")}>
         <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
       </FilterBlock>
 
-      <FilterBlock label={`Max. cena: €${maxPrice ?? priceCeiling}`}>
+      <FilterBlock label={t("ui.max_cena_x", { priceCeiling: maxPrice ?? priceCeiling })}>
         <Slider
           min={0}
           max={priceCeiling}
@@ -241,7 +243,7 @@ function EventsPage() {
 
       {activeFilters > 0 && (
         <Button variant="outline" size="sm" onClick={reset} className="w-full gap-1.5">
-          <X className="size-3.5" /> Vyčistiť filtre ({activeFilters})
+          <X className="size-3.5" /> {t("ui.vycistit_filtre_x", { activeFilters: activeFilters })}
         </Button>
       )}
     </div>
@@ -252,9 +254,9 @@ function EventsPage() {
       <Navbar />
       <main className="mx-auto max-w-7xl px-4 pt-32 pb-20">
         <div className="mb-8">
-          <h1 className="font-display text-5xl font-bold tracking-tight">Podujatia</h1>
+          <h1 className="font-display text-5xl font-bold tracking-tight">{t("ui.podujatia")}</h1>
           <p className="text-muted-foreground mt-2">
-            {pocetPodujati(filtered.length)} · všetko na jednom mieste
+            {t("ui.x_vsetko_na_jednom_mieste", { length: pocetPodujati(filtered.length) })}
           </p>
         </div>
 
@@ -265,7 +267,7 @@ function EventsPage() {
             className="gap-2 w-full"
           >
             <SlidersHorizontal className="size-4" />
-            Filtre{" "}
+            {t("ui.filtre")}{" "}
             {activeFilters > 0 && (
               <span className="ml-1 rounded-full bg-primary text-primary-foreground text-[10px] px-2 py-0.5">
                 {activeFilters}
@@ -292,13 +294,15 @@ function EventsPage() {
             ) : filtered.length === 0 ? (
               <Card className="p-12 text-center bg-card/60 border-dashed border-border/50">
                 <Calendar className="size-10 text-muted-foreground mx-auto mb-3" />
-                <div className="font-semibold">Žiadne podujatia nezodpovedajú filtrom</div>
+                <div className="font-semibold">
+                  {t("ui.ziadne_podujatia_nezodpovedaju_filtrom")}
+                </div>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Skús zmeniť kritériá vyhľadávania.
+                  {t("ui.skus_zmenit_kriteria_vyhladavania")}
                 </p>
                 {activeFilters > 0 && (
                   <Button variant="outline" size="sm" onClick={reset} className="mt-4 gap-1.5">
-                    <X className="size-3.5" /> Vyčistiť filtre
+                    <X className="size-3.5" /> {t("ui.vycistit_filtre")}
                   </Button>
                 )}
               </Card>
@@ -356,7 +360,7 @@ function EventsPage() {
                             </div>
                             <div className="pt-2 flex items-center justify-between">
                               <div className="text-sm">
-                                <span className="text-muted-foreground">od </span>
+                                <span className="text-muted-foreground">{t("ui.od_afc7")} </span>
                                 <span className="font-display font-bold text-base">
                                   €{priceOf(e).toFixed(2)}
                                 </span>
@@ -367,7 +371,7 @@ function EventsPage() {
                                   "bg-gradient-flame text-primary-foreground shadow-glow",
                                 )}
                               >
-                                Kúpiť vstupenky
+                                {t("ui.kupit_vstupenky")}
                               </span>
                             </div>
                           </div>
@@ -395,6 +399,7 @@ function KartaSerie({
 }: {
   s: Extract<ReturnType<typeof zoskupPodujatia<EventRecord>>[number], { druh: "seria" }>;
 }) {
+  const { t } = useI18n();
   const odDo = s.od === s.po ? den(s.od) : rozsah(s.od, s.po);
   return (
     <Card className="overflow-hidden bg-card/60 border-border/50 hover:border-primary/40 hover:shadow-glow transition group">
@@ -428,7 +433,7 @@ function KartaSerie({
             <div className="text-sm">
               {s.cenaOd > 0 && (
                 <>
-                  <span className="text-muted-foreground">od </span>
+                  <span className="text-muted-foreground">{t("ui.od_afc7")} </span>
                   <span className="font-display font-bold text-base">€{s.cenaOd.toFixed(2)}</span>
                 </>
               )}
@@ -439,7 +444,7 @@ function KartaSerie({
                 "bg-gradient-flame text-primary-foreground shadow-glow",
               )}
             >
-              Vybrať mesto
+              {t("ui.vybrat_mesto")}
             </span>
           </div>
         </div>

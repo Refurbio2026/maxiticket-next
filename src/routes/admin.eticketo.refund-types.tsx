@@ -31,6 +31,7 @@ import {
   deleteRefundReason,
   type RefundReasonRecord,
 } from "@/lib/refund-reasons.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/refund-types")({
   head: () => ({ meta: [{ title: "Typy refundácií · eticketo.eu Admin" }] }),
@@ -85,6 +86,7 @@ function slugify(name: string): string {
 const idRiadku = (r: RefundReasonRecord) => r.id;
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchReasons = useServerFn(listRefundReasons);
   const saveReason = useServerFn(upsertRefundReason);
@@ -113,19 +115,19 @@ function Page() {
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["refund-reasons"] });
-      toast.success("Dôvod uložený");
+      toast.success(t("ui.dovod_ulozeny"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => removeReason({ data: { id } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["refund-reasons"] });
-      toast.success("Dôvod zmazaný");
+      toast.success(t("ui.dovod_zmazany"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const rows = reasons.data ?? [];
@@ -150,17 +152,18 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Typy refundácií</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.typy_refundacii")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Číselník dôvodov, z ktorého sa vyberá pri vrátení peňazí. Vďaka nemu sa dá povedať,
-            koľko refundácií išlo na vrub zrušených podujatí a koľko na žiadosť zákazníka.
+            {t("ui.ciselnik_dovodov_z_ktoreho_sa_vybera_pri_vra")}
           </p>
         </div>
         <Button
           onClick={() => setEditing({ ...emptyForm })}
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
-          <Plus className="size-4 mr-2" /> Nový dôvod
+          <Plus className="size-4 mr-2" /> {t("ui.novy_dovod")}
         </Button>
       </div>
 
@@ -172,7 +175,7 @@ function Page() {
 
       {!reasons.isLoading && rows.length === 0 && (
         <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
-          Číselník je prázdny.
+          {t("ui.ciselnik_je_prazdny")}
         </Card>
       )}
 
@@ -185,10 +188,10 @@ function Page() {
                   <th className="w-8 px-4 py-3">
                     <VyberVsetky vyber={vyber} />
                   </th>
-                  <th className="px-4 py-3 font-medium">Dôvod</th>
-                  <th className="px-4 py-3 font-medium">Kód</th>
-                  <th className="px-4 py-3 font-medium text-right">Použité</th>
-                  <th className="px-4 py-3 font-medium">Stav</th>
+                  <th className="px-4 py-3 font-medium">{t("ui.dovod")}</th>
+                  <th className="px-4 py-3 font-medium">{t("ui.kod")}</th>
+                  <th className="px-4 py-3 font-medium text-right">{t("ui.pouzite")}</th>
+                  <th className="px-4 py-3 font-medium">{t("ui.stav")}</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -203,7 +206,7 @@ function Page() {
                         {r.name}
                         {r.requires_note && (
                           <Badge variant="outline" className="ml-2 text-[10px]">
-                            vyžaduje poznámku
+                            {t("ui.vyzaduje_poznamku")}
                           </Badge>
                         )}
                       </div>
@@ -216,23 +219,23 @@ function Page() {
                     <td className="px-4 py-3">
                       {r.active ? (
                         <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-0 text-[10px]">
-                          v ponuke
+                          {t("ui.v_ponuke")}
                         </Badge>
                       ) : (
                         <Badge variant="outline" className="text-[10px]">
-                          skrytý
+                          {t("ui.skryty")}
                         </Badge>
                       )}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1.5">
                         <Button size="sm" variant="outline" onClick={() => setEditing(toForm(r))}>
-                          <Pencil className="size-3.5 mr-1.5" /> Upraviť
+                          <Pencil className="size-3.5 mr-1.5" /> {t("ui.upravit")}
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
-                          title={r.active ? "Skryť z ponuky" : "Vrátiť do ponuky"}
+                          title={r.active ? t("ui.skryt_z_ponuky") : t("ui.vratit_do_ponuky")}
                           onClick={() => saveMutation.mutate({ ...toForm(r), active: !r.active })}
                         >
                           <RotateCcw className="size-3.5" />
@@ -244,11 +247,12 @@ function Page() {
                           disabled={r.used_count > 0}
                           title={
                             r.used_count > 0
-                              ? "Dôvod sa už použil — radšej ho skry, nech ostane v histórii"
-                              : "Zmazať"
+                              ? t("ui.dovod_sa_uz_pouzil_radsej_ho_skry_nech_ostan")
+                              : t("ui.zmazat")
                           }
                           onClick={() => {
-                            if (confirm(`Zmazať dôvod ${r.name}?`)) deleteMutation.mutate(r.id);
+                            if (confirm(t("ui.zmazat_dovod_x", { name: r.name })))
+                              deleteMutation.mutate(r.id);
                           }}
                         >
                           <Trash2 className="size-3.5" />
@@ -312,17 +316,17 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť dôvod" : "Nový dôvod"}</DialogTitle>
+            <DialogTitle>{editing?.id ? t("ui.upravit_dovod") : t("ui.novy_dovod")}</DialogTitle>
             <DialogDescription>
-              Názov uvidí obsluha v refundačnom dialógu a uloží sa k refundácii.
+              {t("ui.nazov_uvidi_obsluha_v_refundacnom_dialogu_a_")}
             </DialogDescription>
           </DialogHeader>
           {editing && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label>Názov</Label>
+                <Label>{t("ui.nazov")}</Label>
                 <Input
-                  placeholder="Zrušené podujatie"
+                  placeholder={t("ui.zrusene_podujatie")}
                   value={editing.name}
                   onChange={(e) =>
                     setEditing({
@@ -336,7 +340,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Kód</Label>
+                <Label>{t("ui.kod")}</Label>
                 <Input
                   className="font-mono"
                   value={editing.code}
@@ -344,7 +348,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Poradie v zozname</Label>
+                <Label>{t("ui.poradie_v_zozname")}</Label>
                 <Input
                   type="number"
                   min={0}
@@ -353,7 +357,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Popis</Label>
+                <Label>{t("ui.popis")}</Label>
                 <Textarea
                   rows={2}
                   value={editing.description}
@@ -365,27 +369,27 @@ function Page() {
                   checked={editing.requires_note}
                   onCheckedChange={(v) => setEditing({ ...editing, requires_note: v })}
                 />
-                Vyžaduje doplňujúcu poznámku
+                {t("ui.vyzaduje_doplnujucu_poznamku")}
               </label>
               <label className="flex items-center gap-2 text-sm sm:col-span-2">
                 <Switch
                   checked={editing.active}
                   onCheckedChange={(v) => setEditing({ ...editing, active: v })}
                 />
-                Ponúkať pri refundácii
+                {t("ui.ponukat_pri_refundacii")}
               </label>
             </div>
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => editing && saveMutation.mutate(editing)}
               disabled={saveMutation.isPending || !editing?.name.trim()}
             >
               {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>

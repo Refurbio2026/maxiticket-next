@@ -44,8 +44,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   return <I18nContext.Provider value={{ lang, setLang, t }}>{children}</I18nContext.Provider>;
 }
 
+const ZALOHA = {
+  lang: "sk" as Lang,
+  setLang: () => {},
+  t: (key: string, vars?: TranslateVars) => translate("sk", key, vars),
+};
+
 export function useI18n() {
   const c = useContext(I18nContext);
-  if (!c) throw new Error("useI18n must be used within I18nProvider");
-  return c;
+  // Mimo providera (chybová stránka koreňa, ktorá nahradí celý strom) nespadnúť —
+  // vtedy po slovensky.
+  return c ?? ZALOHA;
 }

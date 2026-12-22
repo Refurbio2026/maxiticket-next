@@ -91,13 +91,13 @@ export function Navbar() {
           to="/"
           className="flex shrink-0 items-center"
           onClick={zavri}
-          aria-label="eticketo.eu"
+          aria-label={t("ui.eticketo_eu_eb57")}
         >
           <Wordmark />
         </Link>
 
         <nav
-          aria-label="Hlavné menu"
+          aria-label={t("ui.hlavne_menu")}
           className="hidden flex-1 items-center justify-center gap-0.5 text-sm lg:flex"
         >
           <Rozbalovacie

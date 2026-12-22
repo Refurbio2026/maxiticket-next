@@ -29,6 +29,7 @@ import {
   zaznamenajPrichod,
   type RiadokPrehladu,
 } from "@/lib/dochadzka.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/dochadzka")({
   head: () => ({ meta: [{ title: "Dochádzka · Admin" }] }),
@@ -56,6 +57,7 @@ function nazovMesiaca(mesiac: string) {
 }
 
 function DochadzkaPage() {
+  const { t } = useI18n();
   const { sekcie } = useAdminSekcie();
   const smiePrehlad = smieDoSekcie(sekcie, "system");
   const { data, isLoading } = useMojaDochadzka();
@@ -64,9 +66,9 @@ function DochadzkaPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Dochádzka</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("ui.dochadzka")}</h1>
         <p className="text-sm text-muted-foreground">
-          Príchod sa zapisuje pri vstupe do administrácie, odchod so súhrnom práce pri odhlásení.
+          {t("ui.prichod_sa_zapisuje_pri_vstupe_do_administra")}
         </p>
       </div>
 
@@ -87,6 +89,7 @@ function DochadzkaPage() {
 }
 
 function MojDen() {
+  const { t } = useI18n();
   const { data } = useMojaDochadzka();
   const qc = useQueryClient();
   const prichod = useServerFn(zaznamenajPrichod);
@@ -94,10 +97,10 @@ function MojDen() {
   const zapis = useMutation({
     mutationFn: () => prichod(),
     onSuccess: () => {
-      toast.success("Príchod zaznamenaný");
+      toast.success(t("ui.prichod_zaznamenany"));
       qc.invalidateQueries({ queryKey: KLUC_DOCHADZKY });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa zapísať"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa_zapisat")),
   });
   const d = data?.dnes;
   return (
@@ -105,15 +108,15 @@ function MojDen() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="text-sm text-muted-foreground">
-            Dnes · {data ? datumSk(data.den) : ""}
+            {t("ui.dnes")} {data ? datumSk(data.den) : ""}
             {data?.pozicia ? ` · ${data.pozicia}` : ""}
           </div>
           <div className="flex flex-wrap gap-6 text-lg">
             <span>
-              Príchod: <b>{casBa(d?.prichod_at) || "—"}</b>
+              {t("ui.prichod")} <b>{casBa(d?.prichod_at) || "—"}</b>
             </span>
             <span>
-              Odchod: <b>{casBa(d?.odchod_at) || "—"}</b>
+              {t("ui.odchod")} <b>{casBa(d?.odchod_at) || "—"}</b>
             </span>
             <span className="text-muted-foreground">
               {popisHodin(hodiny(d?.prichod_at ?? null, d?.odchod_at ?? null))}
@@ -128,12 +131,12 @@ function MojDen() {
               ) : (
                 <Clock className="mr-1 size-4" />
               )}
-              Zaznamenať príchod
+              {t("ui.zaznamenat_prichod")}
             </Button>
           )}
           <Button variant="outline" onClick={() => setOkno(true)}>
             <LogOut className="mr-1 size-4" />
-            {d?.odchod_at ? "Upraviť súhrn a odchod" : "Zaznamenať odchod"}
+            {d?.odchod_at ? t("ui.upravit_suhrn_a_odchod") : t("ui.zaznamenat_odchod")}
           </Button>
         </div>
       </div>
@@ -162,6 +165,7 @@ function VyberMesiaca({ mesiac, setMesiac }: { mesiac: string; setMesiac: (m: st
 }
 
 function MojMesiac({ mesiac, setMesiac }: { mesiac: string; setMesiac: (m: string) => void }) {
+  const { t } = useI18n();
   const nacitaj = useServerFn(mojaDochadzka);
   const { data } = useQuery({
     queryKey: [...KLUC_DOCHADZKY, mesiac],
@@ -172,12 +176,14 @@ function MojMesiac({ mesiac, setMesiac }: { mesiac: string; setMesiac: (m: strin
   return (
     <Card className="p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold">Moja dochádzka — {nazovMesiaca(mesiac)}</h2>
+        <h2 className="font-semibold">
+          {t("ui.moja_dochadzka_x", { mesiac: nazovMesiaca(mesiac) })}
+        </h2>
         <VyberMesiaca mesiac={mesiac} setMesiac={setMesiac} />
       </div>
       <TabulkaZaznamov zaznamy={zaznamy} />
       <p className="text-sm text-muted-foreground">
-        Spolu: <b>{zaznamy.length}</b> dní · <b>{popisHodin(spolu)}</b>
+        {t("ui.spolu")} <b>{zaznamy.length}</b> {t("ui.dni")} <b>{popisHodin(spolu)}</b>
       </p>
     </Card>
   );
@@ -192,20 +198,25 @@ function TabulkaZaznamov({
   sMenom?: boolean;
   onUprav?: (z: RiadokPrehladu) => void;
 }) {
+  const { t } = useI18n();
   if (!zaznamy.length) {
-    return <p className="text-sm text-muted-foreground">Za tento mesiac nie sú žiadne záznamy.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t("ui.za_tento_mesiac_nie_su_ziadne_zaznamy")}
+      </p>
+    );
   }
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead className="text-left text-muted-foreground">
           <tr className="border-b">
-            <th className="py-2 pr-3 font-medium">Deň</th>
-            {sMenom && <th className="py-2 pr-3 font-medium">Zamestnanec</th>}
-            <th className="py-2 pr-3 font-medium">Príchod</th>
-            <th className="py-2 pr-3 font-medium">Odchod</th>
-            <th className="py-2 pr-3 font-medium">Odpracované</th>
-            <th className="py-2 pr-3 font-medium">Súhrn práce</th>
+            <th className="py-2 pr-3 font-medium">{t("ui.den")}</th>
+            {sMenom && <th className="py-2 pr-3 font-medium">{t("ui.zamestnanec")}</th>}
+            <th className="py-2 pr-3 font-medium">{t("ui.prichod_29d1")}</th>
+            <th className="py-2 pr-3 font-medium">{t("ui.odchod_8efc")}</th>
+            <th className="py-2 pr-3 font-medium">{t("ui.odpracovane")}</th>
+            <th className="py-2 pr-3 font-medium">{t("ui.suhrn_prace")}</th>
             {onUprav && <th className="py-2" />}
           </tr>
         </thead>
@@ -223,7 +234,7 @@ function TabulkaZaznamov({
                 <div className="whitespace-pre-wrap">{z.suhrn || "—"}</div>
                 {(z.poznamka || z.upravil) && (
                   <div className="mt-1 text-xs text-muted-foreground">
-                    {z.upravil ? "Upravil admin. " : ""}
+                    {z.upravil ? t("ui.upravil_admin") : ""}
                     {z.poznamka}
                   </div>
                 )}
@@ -234,7 +245,7 @@ function TabulkaZaznamov({
                     size="icon"
                     variant="ghost"
                     onClick={() => onUprav(z as RiadokPrehladu)}
-                    aria-label="Upraviť záznam"
+                    aria-label={t("ui.upravit_zaznam")}
                   >
                     <Pencil className="size-4" />
                   </Button>
@@ -265,6 +276,7 @@ function PrehladZamestnancov({
   mesiac: string;
   setMesiac: (m: string) => void;
 }) {
+  const { t } = useI18n();
   const nacitaj = useServerFn(prehladDochadzky);
   const uloz = useServerFn(upravZaznamDochadzky);
   const qc = useQueryClient();
@@ -303,12 +315,12 @@ function PrehladZamestnancov({
         },
       }),
     onSuccess: () => {
-      toast.success("Uložené");
+      toast.success(t("ui.ulozene"));
       setUprava(null);
       qc.invalidateQueries({ queryKey: ["dochadzka-prehlad"] });
       qc.invalidateQueries({ queryKey: KLUC_DOCHADZKY });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa uložiť"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa_ulozit")),
   });
 
   const exportCsv = () => {
@@ -342,7 +354,8 @@ function PrehladZamestnancov({
     <Card className="p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-semibold flex items-center gap-2">
-          <CalendarCheck className="size-5" /> Prehľad zamestnancov — {nazovMesiaca(mesiac)}
+          <CalendarCheck className="size-5" />{" "}
+          {t("ui.prehlad_zamestnancov_x", { mesiac: nazovMesiaca(mesiac) })}
         </h2>
         <div className="flex flex-wrap gap-2">
           <VyberMesiaca mesiac={mesiac} setMesiac={setMesiac} />
@@ -351,11 +364,11 @@ function PrehladZamestnancov({
             value={kto}
             onChange={(e) => setKto(e.target.value)}
           >
-            <option value="">Všetci zamestnanci</option>
+            <option value="">{t("ui.vsetci_zamestnanci")}</option>
             {(data?.zamestnanci ?? []).map((z) => (
               <option key={z.user_id} value={z.user_id}>
                 {z.meno}
-                {z.aktivny ? "" : " (neaktívny)"}
+                {z.aktivny ? "" : t("ui.neaktivny")}
               </option>
             ))}
           </select>
@@ -374,10 +387,10 @@ function PrehladZamestnancov({
             }
             disabled={!data?.zamestnanci.length}
           >
-            Doplniť deň
+            {t("ui.doplnit_den")}
           </Button>
           <Button variant="outline" onClick={exportCsv} disabled={!zaznamy.length}>
-            <Download className="mr-1 size-4" /> CSV
+            <Download className="mr-1 size-4" /> {t("ui.csv")}
           </Button>
         </div>
       </div>
@@ -386,8 +399,7 @@ function PrehladZamestnancov({
         <Loader2 className="size-5 animate-spin text-muted-foreground" />
       ) : !data?.zamestnanci.length ? (
         <p className="text-sm text-muted-foreground">
-          Zatiaľ nikto nie je označený ako zamestnanec — nastavíš to v Systém → Používatelia →
-          detail účtu.
+          {t("ui.zatial_nikto_nie_je_oznaceny_ako_zamestnanec")}
         </p>
       ) : (
         <>
@@ -397,7 +409,7 @@ function PrehladZamestnancov({
                 <div key={s.meno} className="rounded-md border px-3 py-2 text-sm">
                   <div className="font-medium">{s.meno}</div>
                   <div className="text-muted-foreground">
-                    {s.dni} dní · {popisHodin(s.hodiny)}
+                    {t("ui.x_dni_x", { dni: s.dni, hodiny: popisHodin(s.hodiny) })}
                   </div>
                 </div>
               ))}
@@ -424,13 +436,13 @@ function PrehladZamestnancov({
       <Dialog open={!!uprava} onOpenChange={(o) => !o && setUprava(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{uprava?.novy ? "Doplniť deň" : "Upraviť záznam"}</DialogTitle>
+            <DialogTitle>{uprava?.novy ? t("ui.doplnit_den") : t("ui.upravit_zaznam")}</DialogTitle>
           </DialogHeader>
           {uprava && (
             <div className="grid gap-3">
               {uprava.novy && (
                 <div className="grid gap-1.5">
-                  <Label>Zamestnanec</Label>
+                  <Label>{t("ui.zamestnanec")}</Label>
                   <select
                     className="h-9 rounded-md border bg-background px-2 text-sm"
                     value={uprava.user_id}
@@ -446,7 +458,7 @@ function PrehladZamestnancov({
               )}
               <div className="grid grid-cols-3 gap-3">
                 <div className="grid gap-1.5">
-                  <Label>Deň</Label>
+                  <Label>{t("ui.den")}</Label>
                   <Input
                     type="date"
                     value={uprava.den}
@@ -455,7 +467,7 @@ function PrehladZamestnancov({
                   />
                 </div>
                 <div className="grid gap-1.5">
-                  <Label>Príchod</Label>
+                  <Label>{t("ui.prichod_29d1")}</Label>
                   <Input
                     type="time"
                     value={uprava.prichod}
@@ -463,7 +475,7 @@ function PrehladZamestnancov({
                   />
                 </div>
                 <div className="grid gap-1.5">
-                  <Label>Odchod</Label>
+                  <Label>{t("ui.odchod_8efc")}</Label>
                   <Input
                     type="time"
                     value={uprava.odchod}
@@ -472,7 +484,7 @@ function PrehladZamestnancov({
                 </div>
               </div>
               <div className="grid gap-1.5">
-                <Label>Súhrn práce</Label>
+                <Label>{t("ui.suhrn_prace")}</Label>
                 <Textarea
                   rows={4}
                   maxLength={4000}
@@ -481,10 +493,10 @@ function PrehladZamestnancov({
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label>Poznámka k úprave</Label>
+                <Label>{t("ui.poznamka_k_uprave")}</Label>
                 <Input
                   maxLength={500}
-                  placeholder="napr. zabudol sa odhlásiť, doplnené podľa e-mailu"
+                  placeholder={t("ui.napr_zabudol_sa_odhlasit_doplnene_podla_e_ma")}
                   value={uprava.poznamka}
                   onChange={(e) => setUprava({ ...uprava, poznamka: e.target.value })}
                 />
@@ -498,11 +510,11 @@ function PrehladZamestnancov({
                 className="text-destructive"
                 disabled={ulozit.isPending}
                 onClick={() => {
-                  if (confirm("Zmazať tento záznam dochádzky?"))
+                  if (confirm(t("ui.zmazat_tento_zaznam_dochadzky")))
                     ulozit.mutate({ ...uprava, zmazat: true });
                 }}
               >
-                Zmazať
+                {t("ui.zmazat")}
               </Button>
             )}
             <Button
@@ -510,7 +522,7 @@ function PrehladZamestnancov({
               onClick={() => uprava && ulozit.mutate(uprava)}
             >
               {ulozit.isPending && <Loader2 className="mr-1 size-4 animate-spin" />}
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -520,23 +532,23 @@ function PrehladZamestnancov({
 }
 
 function NieSomZamestnanec() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const qc = useQueryClient();
   const nastav = useServerFn(nastavZamestnanca);
   const zapni = useMutation({
     mutationFn: () => nastav({ data: { user_id: user!.id, zamestnanec: true } }),
     onSuccess: () => {
-      toast.success("Odteraz si zapisuješ dochádzku");
+      toast.success(t("ui.odteraz_si_zapisujes_dochadzku"));
       qc.invalidateQueries({ queryKey: KLUC_DOCHADZKY });
       qc.invalidateQueries({ queryKey: ["dochadzka-prehlad"] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa")),
   });
   return (
     <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
       <p className="text-sm text-muted-foreground">
-        Tvoj účet ešte nie je zamestnanec, dochádzku si preto nezapisuješ. Ostatným to zapneš v
-        Systém → Používatelia (tlačidlo „Zamestnanec“ alebo rola pri zakladaní účtu).
+        {t("ui.tvoj_ucet_este_nie_je_zamestnanec_dochadzku_")}
       </p>
       <Button onClick={() => zapni.mutate()} disabled={!user || zapni.isPending}>
         {zapni.isPending ? (
@@ -544,7 +556,7 @@ function NieSomZamestnanec() {
         ) : (
           <Clock className="mr-1 size-4" />
         )}
-        Zapisovať si dochádzku
+        {t("ui.zapisovat_si_dochadzku")}
       </Button>
     </Card>
   );

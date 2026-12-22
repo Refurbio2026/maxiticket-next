@@ -4,10 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { getPublicStats } from "@/lib/public-stats.functions";
 import { Link } from "@tanstack/react-router";
 import { fotkaMesta } from "@/lib/fotky-miest";
+import { useI18n } from "@/hooks/use-i18n";
 
 const foto = fotkaMesta;
 
 export function Cities() {
+  const { t } = useI18n();
   const fetchStats = useServerFn(getPublicStats);
   const { data } = useQuery({
     queryKey: ["public-stats"],
@@ -28,10 +30,11 @@ export function Cities() {
       <div className="mx-auto max-w-7xl px-4">
         <div className="flex items-end justify-between mb-12">
           <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tight max-w-lg">
-            Tvoje mesto <br />— tvoja scéna.
+            {t("ui.tvoje_mesto")} <br />
+            {t("ui.tvoja_scena")}
           </h2>
           <p className="text-muted-foreground max-w-xs hidden md:block">
-            Objav, čo sa deje vo tvojom okolí. Od malých klubov po veľké arény.
+            {t("ui.objav_co_sa_deje_vo_tvojom_okoli_od_malych_k")}
           </p>
         </div>
 
@@ -52,7 +55,7 @@ export function Cities() {
                 {foto(c.nazov) ? (
                   <img
                     src={foto(c.nazov)!.src}
-                    alt={`${c.nazov} — podujatia a koncerty`}
+                    alt={t("ui.x_podujatia_a_koncerty", { nazov: c.nazov })}
                     loading="lazy"
                     width={800}
                     height={640}
@@ -68,7 +71,7 @@ export function Cities() {
                   </div>
                   <div>
                     <div className="font-display text-2xl font-bold drop-shadow-lg">{c.nazov}</div>
-                    <div className="mt-1 text-xs text-primary">Pozrieť →</div>
+                    <div className="mt-1 text-xs text-primary">{t("ui.pozriet")}</div>
                   </div>
                 </div>
                 {foto(c.nazov)?.kredit && (

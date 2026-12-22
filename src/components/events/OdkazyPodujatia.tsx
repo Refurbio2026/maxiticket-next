@@ -29,6 +29,7 @@ import {
   type OdkazPodujatia,
   type Platforma,
 } from "@/lib/odkazy-podujatia";
+import { useI18n } from "@/hooks/use-i18n";
 
 const IKONA: Record<Platforma, typeof Globe> = {
   youtube: Youtube,
@@ -49,6 +50,7 @@ export function OdkazyEditor({
   odkazy: OdkazPodujatia[];
   onChange: (o: OdkazPodujatia[]) => void;
 }) {
+  const { t } = useI18n();
   const zmen = (i: number, zmena: Partial<OdkazPodujatia>) =>
     onChange(odkazy.map((o, j) => (j === i ? { ...o, ...zmena } : o)));
   return (
@@ -75,7 +77,7 @@ export function OdkazyEditor({
               <Input
                 value={o.nazov ?? ""}
                 onChange={(e) => zmen(i, { nazov: e.target.value })}
-                placeholder="Popis (nepovinné)"
+                placeholder={t("ui.popis_nepovinne")}
                 maxLength={80}
                 className="min-w-0 flex-1"
               />
@@ -85,19 +87,19 @@ export function OdkazyEditor({
                 size="icon"
                 className="shrink-0"
                 onClick={() => onChange(odkazy.filter((_, j) => j !== i))}
-                aria-label="Odstrániť odkaz"
+                aria-label={t("ui.odstranit_odkaz")}
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
             {o.url.trim() && !url && (
               <p className="pl-11 text-[11px] text-destructive">
-                Neplatná adresa — musí začínať https://. Pri uložení sa vynechá.
+                {t("ui.neplatna_adresa_musi_zacinat_https_pri_uloze")}
               </p>
             )}
             {url && embedVidea(url) && (
               <p className="pl-11 text-[11px] text-muted-foreground">
-                Na stránke podujatia sa zobrazí ako video.
+                {t("ui.na_stranke_podujatia_sa_zobrazi_ako_video")}
               </p>
             )}
           </div>
@@ -111,18 +113,18 @@ export function OdkazyEditor({
           className="gap-1.5"
           onClick={() => onChange([...odkazy, { url: "" }])}
         >
-          <Plus className="h-4 w-4" /> Pridať odkaz
+          <Plus className="h-4 w-4" /> {t("ui.pridat_odkaz")}
         </Button>
       )}
       <p className="text-[11px] text-muted-foreground">
-        YouTube a Vimeo sa ukážu ako prehrávač, Instagram, TikTok, Facebook, Spotify a ďalšie ako
-        odkazy s ikonou. Najviac {MAX_ODKAZOV} odkazov.
+        {t("ui.youtube_a_vimeo_sa_ukazu_ako_prehravac_insta", { MAX_ODKAZOV: MAX_ODKAZOV })}
       </p>
     </div>
   );
 }
 
 function Video({ url, nazov }: { url: string; nazov?: string | null }) {
+  const { t } = useI18n();
   const [hra, setHra] = useState(false);
   const embed = embedVidea(url)!;
   const yt = youtubeId(url);
@@ -131,7 +133,7 @@ function Video({ url, nazov }: { url: string; nazov?: string | null }) {
       {hra ? (
         <iframe
           src={embed}
-          title={nazov || "Video k podujatiu"}
+          title={nazov || t("ui.video_k_podujatiu")}
           className="absolute inset-0 h-full w-full"
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
@@ -142,7 +144,7 @@ function Video({ url, nazov }: { url: string; nazov?: string | null }) {
           type="button"
           onClick={() => setHra(true)}
           className="group absolute inset-0 flex items-center justify-center"
-          aria-label={`Prehrať video${nazov ? `: ${nazov}` : ""}`}
+          aria-label={t("ui.prehrat_videox", { nazov: nazov ? `: ${nazov}` : "" })}
         >
           {yt && (
             <img

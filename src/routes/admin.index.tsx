@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getAdminOverview, getScanStatsAll } from "@/lib/admin-stats.functions";
 import { PrehladPodujati } from "@/components/stats/PrehladPodujati";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/")({
   component: AdminDashboard,
@@ -60,6 +61,7 @@ const statusLabel: Record<string, string> = {
 };
 
 function AdminDashboard() {
+  const { t } = useI18n();
   const fetchOverview = useServerFn(getAdminOverview);
   const fetchScans = useServerFn(getScanStatsAll);
 
@@ -82,32 +84,32 @@ function AdminDashboard() {
 
   const stats = [
     {
-      label: "Dnešné tržby",
+      label: t("ui.dnesne_trzby"),
       value: kpi ? fmtEur(kpi.today_revenue) : "—",
       icon: TrendingUp,
       tone: "primary",
     },
     {
-      label: "Vstupenky (dnes)",
+      label: t("ui.vstupenky_dnes"),
       value: kpi ? fmtNum(kpi.today_tickets) : "—",
       icon: Ticket,
       tone: "accent",
     },
     {
-      label: "Aktívne podujatia",
+      label: t("ui.aktivne_podujatia"),
       value: kpi ? fmtNum(kpi.active_events) : "—",
       icon: CalendarDays,
       tone: "success",
     },
     {
-      label: "Organizátori",
+      label: t("ui.organizatori"),
       value: kpi ? fmtNum(kpi.organizers) : "—",
       icon: Users,
       tone: "muted",
     },
     {
       // Počet refundovaných objednávok spolu — nie „čakajúce" refundy.
-      label: "Refundované objednávky",
+      label: t("ui.refundovane_objednavky"),
       value: kpi ? fmtNum(kpi.pending_refunds) : "—",
       icon: RotateCcw,
       tone: "destructive",
@@ -134,23 +136,27 @@ function AdminDashboard() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="mb-1 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-primary">
-            <Flame className="h-3 w-3" /> Live · {today}
+            <Flame className="h-3 w-3" /> {t("ui.live_x", { today: today })}
           </div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Prehľad eticketo.eu</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.prehlad_eticketo_eu")}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Reálne dáta z platformy. Auto-refresh každú minútu.
+            {t("ui.realne_data_z_platformy_auto_refresh_kazdu_m")}
           </p>
         </div>
         <Button asChild className="bg-gradient-flame text-primary-foreground hover:opacity-90">
           <Link to="/admin/events/events">
-            Nové podujatie <ArrowRight className="ml-2 h-4 w-4" />
+            {t("ui.nove_podujatie")} <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>
       </div>
 
       {overview.isError && (
         <Card className="border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-          Nepodarilo sa načítať prehľad: {overview.error?.message || "neznáma chyba"}
+          {t("ui.nepodarilo_sa_nacitat_prehlad_x", {
+            chyba: overview.error?.message || "neznáma chyba",
+          })}
         </Card>
       )}
 
@@ -184,11 +190,15 @@ function AdminDashboard() {
         <Card className="border-border/50 bg-card xl:col-span-2">
           <CardHeader className="flex flex-row items-start justify-between pb-2">
             <div>
-              <CardTitle className="font-display text-lg">Predaje za posledných 7 dní</CardTitle>
-              <p className="mt-1 text-xs text-muted-foreground">Tržby (€) z reálnych objednávok</p>
+              <CardTitle className="font-display text-lg">
+                {t("ui.predaje_za_poslednych_7_dni")}
+              </CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("ui.trzby_z_realnych_objednavok")}
+              </p>
             </div>
             <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
-              Spolu zaplatené: {kpi ? fmtEur(kpi.paid_orders_total) : "—"}
+              {t("ui.spolu_zaplatene")} {kpi ? fmtEur(kpi.paid_orders_total) : "—"}
             </Badge>
           </CardHeader>
           <CardContent>
@@ -232,7 +242,7 @@ function AdminDashboard() {
         <Card className="border-border/50 bg-card">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="font-display text-lg inline-flex items-center gap-2">
-              <ScanLine className="h-4 w-4 text-primary" /> Live kontrola vstupov
+              <ScanLine className="h-4 w-4 text-primary" /> {t("ui.live_kontrola_vstupov")}
             </CardTitle>
             <Badge
               variant="outline"
@@ -248,7 +258,7 @@ function AdminDashboard() {
               </div>
             ) : (scans.data || []).length === 0 ? (
               <div className="py-6 text-center text-xs text-muted-foreground">
-                Žiadne predané vstupenky.
+                {t("ui.ziadne_predane_vstupenky")}
               </div>
             ) : (
               (scans.data || []).slice(0, 6).map((r) => {
@@ -285,19 +295,21 @@ function AdminDashboard() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="border-border/50 bg-card">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="font-display text-lg">Najpredávanejšie podujatia</CardTitle>
+            <CardTitle className="font-display text-lg">
+              {t("ui.najpredavanejsie_podujatia")}
+            </CardTitle>
             <Link
               to="/admin/events/events"
               className="inline-flex items-center text-xs font-medium text-primary hover:underline"
             >
-              Všetky <ArrowUpRight className="ml-1 h-3 w-3" />
+              {t("ui.vsetky")} <ArrowUpRight className="ml-1 h-3 w-3" />
             </Link>
           </CardHeader>
           <CardContent>
             <div className="h-[260px]">
               {top.length === 0 && !overview.isLoading ? (
                 <div className="grid h-full place-items-center text-sm text-muted-foreground">
-                  Žiadne predané vstupenky.
+                  {t("ui.ziadne_predane_vstupenky")}
                 </div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
@@ -338,18 +350,18 @@ function AdminDashboard() {
 
         <Card className="border-border/50 bg-card">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="font-display text-lg">Posledné objednávky</CardTitle>
+            <CardTitle className="font-display text-lg">{t("ui.posledne_objednavky")}</CardTitle>
             <Link
               to="/admin/sales/sales"
               className="inline-flex items-center text-xs font-medium text-primary hover:underline"
             >
-              Všetky <ArrowUpRight className="ml-1 h-3 w-3" />
+              {t("ui.vsetky")} <ArrowUpRight className="ml-1 h-3 w-3" />
             </Link>
           </CardHeader>
           <CardContent>
             {recent.length === 0 && !overview.isLoading ? (
               <div className="py-6 text-center text-sm text-muted-foreground">
-                Zatiaľ žiadne objednávky.
+                {t("ui.zatial_ziadne_objednavky")}
               </div>
             ) : (
               <div className="divide-y divide-border/30">
@@ -379,7 +391,9 @@ function AdminDashboard() {
                     </div>
                     <div className="text-right shrink-0">
                       <div className="font-display text-sm font-bold">{fmtEur(o.total_amount)}</div>
-                      <div className="text-xs text-muted-foreground">{o.qty} ks</div>
+                      <div className="text-xs text-muted-foreground">
+                        {t("ui.x_ks", { qty: o.qty })}
+                      </div>
                     </div>
                   </div>
                 ))}

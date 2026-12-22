@@ -77,7 +77,7 @@ function ClosingPage() {
       const doc = await fetchDoc({ data: { id } });
       downloadBase64(doc.filename, doc.base64, doc.content_type);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Stiahnutie zlyhalo");
+      toast.error(e instanceof Error ? e.message : t("ui.stiahnutie_zlyhalo"));
     } finally {
       setBusyDoc(null);
     }
@@ -200,7 +200,7 @@ function ClosingPage() {
             title={documents.data?.length ? documents.data[0].title : t("posx.noClosingYet")}
             onClick={() => documents.data?.[0] && stiahni(documents.data[0].id)}
           >
-            <FileText className="size-4 mr-2" /> Posledná uzávierka (PDF)
+            <FileText className="size-4 mr-2" /> {t("ui.posledna_uzavierka_pdf")}
           </Button>
           <Button variant="outline" onClick={closeShift}>
             <LogOut className="size-4 mr-2" /> {t("orgPosClosing.closeShift")}
@@ -312,13 +312,13 @@ function ClosingPage() {
 
       <Card className="p-5 bg-card/60 border-border/50">
         <div className="text-xs uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
-          <FileText className="size-3.5" /> Uložené uzávierky
+          <FileText className="size-3.5" /> {t("ui.ulozene_uzavierky")}
         </div>
         {documents.data === undefined ? (
           <p className="text-sm text-muted-foreground">{t("posx.loading")}</p>
         ) : documents.data.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Zatiaľ žiadna. PDF vznikne automaticky pri uzavretí dňa alebo smeny.
+            {t("ui.zatial_ziadna_pdf_vznikne_automaticky_pri_uz")}
           </p>
         ) : (
           <ul className="divide-y divide-border/40">
@@ -327,8 +327,10 @@ function ClosingPage() {
                 <div className="min-w-0">
                   <div className="font-medium text-sm truncate">{d.title}</div>
                   <div className="text-xs text-muted-foreground">
-                    {new Date(d.created_at).toLocaleString("sk-SK")} ·{" "}
-                    {Math.round(d.size_bytes / 1024)} kB
+                    {t("ui.x_x_kb", {
+                      SK: new Date(d.created_at).toLocaleString("sk-SK"),
+                      p5: Math.round(d.size_bytes / 1024),
+                    })}
                   </div>
                 </div>
                 <Button
@@ -337,7 +339,7 @@ function ClosingPage() {
                   disabled={busyDoc === d.id}
                   onClick={() => stiahni(d.id)}
                 >
-                  <Download className="size-4 mr-1.5" /> Stiahnuť
+                  <Download className="size-4 mr-1.5" /> {t("ui.stiahnut")}
                 </Button>
               </li>
             ))}
@@ -347,7 +349,7 @@ function ClosingPage() {
 
       <Card className="p-5 bg-card/60 border-border/50">
         <div className="text-xs uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
-          <Receipt className="size-3.5" /> Hotovosť v zásuvke
+          <Receipt className="size-3.5" /> {t("ui.hotovost_v_zasuvke")}
         </div>
         {activeSession ? (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
@@ -366,7 +368,7 @@ function ClosingPage() {
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Žiadna otvorená smena — čísla vyššie sú za celý deň.
+            {t("ui.ziadna_otvorena_smena_cisla_vyssie_su_za_cel")}
           </p>
         )}
       </Card>

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, CalendarHeart, ShieldCheck } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/manualy/")({
   head: () => ({ meta: [{ title: "Manuály · eticketo.eu Admin" }] }),
@@ -26,12 +27,15 @@ const MANUALY = [
 ];
 
 function Page() {
+  const { t } = useI18n();
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight md:text-3xl">Manuály</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight md:text-3xl">
+          {t("ui.manualy")}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Návody na prácu s eTicketom, písané podľa toho, čo admin naozaj ukazuje.
+          {t("ui.navody_na_pracu_s_eticketom_pisane_podla_toh")}
         </p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
@@ -52,7 +56,7 @@ function Page() {
             <h2 className="mt-5 font-display text-xl font-bold tracking-tight">{m.title}</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{m.text}</p>
             <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-              Otvoriť manuál
+              {t("ui.otvorit_manual")}
               <ArrowRight className="size-4 transition group-hover:translate-x-1" />
             </span>
           </Link>

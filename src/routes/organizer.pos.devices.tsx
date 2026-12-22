@@ -225,7 +225,7 @@ function DevicesPage() {
                 <option value="terminal">{t("orgPosDevices.typeTerminal")}</option>
                 <option value="printer">{t("orgPosDevices.typePrinter")}</option>
                 <option value="scanner">{t("orgPosDevices.typeScanner")}</option>
-                <option value="kiosk">Kiosk</option>
+                <option value="kiosk">{t("ui.kiosk")}</option>
               </select>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

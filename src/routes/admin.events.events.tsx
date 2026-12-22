@@ -25,6 +25,7 @@ import {
   VyberRiadok,
   VyberVsetky,
 } from "@/components/admin/HromadneAkcie";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/events/events")({
   head: () => ({ meta: [{ title: "Podujatia · eticketo.eu Admin" }] }),
@@ -61,6 +62,7 @@ const STAV: Record<string, string> = {
 };
 
 function Page() {
+  const { t } = useI18n();
   // Admin vidí všetky podujatia vrátane konceptov (vynucuje to server podľa roly).
   const { data: vsetky = [] } = useEvents({ scope: "all" });
   const [filter, setFilter] = useState<FilterStavu>("aktivne");
@@ -122,9 +124,9 @@ function Page() {
       // ani údaje kupujúcich sa tak nedostanú k nepovolanému.
       const res = await renderPdf({ data: { event_id: e.id } });
       downloadBase64(res.filename, res.base64);
-      toast.success("PDF s vstupenkami stiahnuté.");
+      toast.success(t("ui.pdf_s_vstupenkami_stiahnute"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Nepodarilo sa vygenerovať PDF.");
+      toast.error(err instanceof Error ? err.message : t("ui.nepodarilo_sa_vygenerovat_pdf"));
     } finally {
       setQrLoading(null);
     }
@@ -133,19 +135,19 @@ function Page() {
   const setStatus = async (e: EventRecord, status: "draft" | "published") => {
     try {
       await upsert.mutateAsync(toEventInput(e, { status }));
-      toast.success(status === "published" ? "Publikované" : "Stiahnuté ako koncept");
+      toast.success(status === "published" ? t("ui.publikovane") : t("ui.stiahnute_ako_koncept"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Zmena stavu zlyhala");
+      toast.error(err instanceof Error ? err.message : t("ui.zmena_stavu_zlyhala"));
     }
   };
 
   const remove = async (id: string) => {
-    if (!confirm("Naozaj zmazať podujatie?")) return;
+    if (!confirm(t("ui.naozaj_zmazat_podujatie"))) return;
     try {
       await del.mutateAsync(id);
-      toast.success("Zmazané");
+      toast.success(t("ui.zmazane"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Zmazanie zlyhalo");
+      toast.error(err instanceof Error ? err.message : t("ui.zmazanie_zlyhalo"));
     }
   };
 
@@ -153,15 +155,15 @@ function Page() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Podujatia</h1>
-          <p className="text-muted-foreground mt-1">Všetky podujatia v systéme.</p>
+          <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.podujatia")}</h1>
+          <p className="text-muted-foreground mt-1">{t("ui.vsetky_podujatia_v_systeme")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
             onClick={() => setDialog({ open: true, event: null })}
             className="gap-1.5 bg-gradient-flame text-primary-foreground"
           >
-            <Plus className="size-4" /> Pridať podujatie
+            <Plus className="size-4" /> {t("ui.pridat_podujatie")}
           </Button>
         </div>
       </div>
@@ -186,7 +188,7 @@ function Page() {
         <PanelHladania
           hladaj={hladaj}
           zmenHladaj={setHladaj}
-          placeholder="Hľadať názov, miesto, mesto, organizátora…"
+          placeholder={t("ui.hladat_nazov_miesto_mesto_organizatora")}
           filtre={[
             {
               kluc: "organizator",
@@ -205,12 +207,14 @@ function Page() {
       {events.length === 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed">
           <div className="font-semibold">
-            {vsetky.length === 0 ? "Žiadne podujatia" : "Filtru nevyhovuje žiadne podujatie"}
+            {vsetky.length === 0
+              ? t("ui.ziadne_podujatia")
+              : t("ui.filtru_nevyhovuje_ziadne_podujatie")}
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             {vsetky.length === 0
-              ? "Použi tlačidlo „Pridať podujatie“."
-              : "Skús iný stav alebo vymaž hľadaný text."}
+              ? t("ui.pouzi_tlacidlo_pridat_podujatie")
+              : t("ui.skus_iny_stav_alebo_vymaz_hladany_text")}
           </p>
         </Card>
       ) : (
@@ -221,12 +225,12 @@ function Page() {
                 <th className="w-8 p-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="text-left p-3">Názov</th>
-                <th className="text-left p-3">Kategória</th>
-                <th className="text-left p-3">Dátum</th>
-                <th className="text-left p-3">Typ</th>
-                <th className="text-left p-3">Stav</th>
-                <th className="text-right p-3">Akcie</th>
+                <th className="text-left p-3">{t("ui.nazov")}</th>
+                <th className="text-left p-3">{t("ui.kategoria_b7e8")}</th>
+                <th className="text-left p-3">{t("ui.datum_1d71")}</th>
+                <th className="text-left p-3">{t("ui.typ")}</th>
+                <th className="text-left p-3">{t("ui.stav")}</th>
+                <th className="text-right p-3">{t("ui.akcie")}</th>
               </tr>
             </thead>
             <tbody>
@@ -244,17 +248,17 @@ function Page() {
                         to="/admin/events/dates"
                         className="ml-2 text-primary hover:underline whitespace-nowrap"
                       >
-                        +{e.dates.length - 1} ďalších
+                        {t("ui.x_dalsich", { p1: e.dates.length - 1 })}
                       </Link>
                     )}
                   </td>
                   <td className="p-3 text-muted-foreground">
                     {e.sale_type === "seating_map"
-                      ? "Mapa sedenia"
+                      ? t("ui.mapa_sedenia")
                       : e.sale_type === "seating"
-                        ? "Sedenie"
+                        ? t("ui.sedenie")
                         : e.sale_type === "standing"
-                          ? "Státie"
+                          ? t("ui.statie")
                           : "—"}
                   </td>
                   <td className="p-3">
@@ -268,10 +272,10 @@ function Page() {
                       }`}
                     >
                       {e.status === "published"
-                        ? "Publikované"
+                        ? t("ui.publikovane")
                         : e.status === "cancelled"
-                          ? "Zrušené"
-                          : "Koncept"}
+                          ? t("ui.zrusene")
+                          : t("ui.koncept")}
                     </span>
                   </td>
                   <td className="p-3 text-right space-x-1">
@@ -286,14 +290,14 @@ function Page() {
                       className="gap-1.5"
                       onClick={() => downloadQrs(e)}
                       disabled={qrLoading === e.id}
-                      title="Stiahnuť QR kódy predaných lístkov (PDF)"
+                      title={t("ui.stiahnut_qr_kody_predanych_listkov_pdf")}
                     >
                       {qrLoading === e.id ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
                         <QrCode className="size-3.5" />
                       )}
-                      QR lístky
+                      {t("ui.qr_listky")}
                     </Button>
                     <Button
                       size="sm"
@@ -301,15 +305,15 @@ function Page() {
                       className="gap-1.5"
                       onClick={() => setDialog({ open: true, event: e })}
                     >
-                      <Pencil className="size-3.5" /> Upraviť
+                      <Pencil className="size-3.5" /> {t("ui.upravit")}
                     </Button>
                     {e.status === "draft" ? (
                       <Button size="sm" variant="outline" onClick={() => setStatus(e, "published")}>
-                        Publikovať
+                        {t("ui.publikovat")}
                       </Button>
                     ) : (
                       <Button size="sm" variant="outline" onClick={() => setStatus(e, "draft")}>
-                        Stiahnuť
+                        {t("ui.stiahnut")}
                       </Button>
                     )}
                     {e.status !== "cancelled" && (
@@ -319,7 +323,7 @@ function Page() {
                         className="text-amber-500 hover:text-amber-500"
                         onClick={() => setZrusit(e)}
                       >
-                        <Ban className="size-3.5 mr-1" /> Zrušiť
+                        <Ban className="size-3.5 mr-1" /> {t("ui.zrusit")}
                       </Button>
                     )}
                     <Button
@@ -328,7 +332,7 @@ function Page() {
                       className="text-destructive hover:text-destructive"
                       onClick={() => remove(e.id)}
                     >
-                      Zmazať
+                      {t("ui.zmazat")}
                     </Button>
                   </td>
                 </tr>

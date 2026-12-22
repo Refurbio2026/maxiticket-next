@@ -23,6 +23,7 @@ import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { getKanonickaOrganizatora } from "@/lib/subdomena-seo.functions";
 import type { PublicOrganizerPage } from "@/lib/organizers-public.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/o/$subdomena")({
   // Profil ťahá loader, nie dopyt v prehliadači: neexistujúci alebo neschválený
@@ -126,6 +127,7 @@ function Page() {
 
 /** Obsah stránky organizátora — aj pre koreň jeho subdomény. */
 export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
+  const { t } = useI18n();
   const { organizer: o, links, upcoming, past_count } = data;
 
   return (
@@ -157,8 +159,8 @@ export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
                 {o.city ? `${o.city} · ` : ""}
                 {upcoming.length > 0
                   ? `${upcoming.length} ${upcoming.length === 1 ? "najbližšie podujatie" : "najbližších podujatí"}`
-                  : "zatiaľ bez vypísaných podujatí"}
-                {past_count > 0 ? ` · ${past_count} odohraných` : ""}
+                  : t("ui.zatial_bez_vypisanych_podujati")}
+                {past_count > 0 ? t("ui.x_odohranych", { past_count: past_count }) : ""}
               </p>
             </div>
           </div>
@@ -178,7 +180,7 @@ export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
             {(o.website || links.length > 0) && (
               <Card className="p-6 bg-card/60 border-border/50">
                 <h2 className="font-display text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-                  Kde nás nájdeš
+                  {t("ui.kde_nas_najdes")}
                 </h2>
                 <ul className="mt-3 space-y-2 text-sm">
                   {o.website && (
@@ -213,13 +215,15 @@ export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
         )}
 
         <section className="space-y-5">
-          <h2 className="font-display text-2xl font-bold tracking-tight">Najbližšie podujatia</h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight">
+            {t("ui.najblizsie_podujatia")}
+          </h2>
           {upcoming.length === 0 ? (
             <Card className="p-10 text-center bg-card/60 border-dashed border-border/60">
               <p className="text-sm text-muted-foreground">
-                Práve teraz nie je v predaji žiadne podujatie. Pozri si{" "}
+                {t("ui.prave_teraz_nie_je_v_predaji_ziadne_podujati")}{" "}
                 <Link to="/events" className="text-primary hover:underline">
-                  celú ponuku
+                  {t("ui.celu_ponuku")}
                 </Link>
                 .
               </p>
@@ -257,7 +261,7 @@ export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
                         <div className="text-sm">
                           {e.base_price !== null && (
                             <>
-                              <span className="text-muted-foreground">od </span>
+                              <span className="text-muted-foreground">{t("ui.od_afc7")} </span>
                               <span className="font-display text-base font-bold">
                                 €{e.base_price.toFixed(2)}
                               </span>
@@ -270,7 +274,7 @@ export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
                             "bg-gradient-flame text-primary-foreground shadow-glow",
                           )}
                         >
-                          Kúpiť vstupenky
+                          {t("ui.kupit_vstupenky")}
                         </span>
                       </div>
                     </div>
@@ -289,7 +293,7 @@ export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
               <div className="flex items-center gap-2">
                 <ShieldQuestion className="size-4 text-muted-foreground" />
                 <h2 className="font-display text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-                  Nákup a reklamácie
+                  {t("ui.nakup_a_reklamacie")}
                 </h2>
               </div>
               {o.cancellation_policy && (
@@ -300,13 +304,15 @@ export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
               <div className="grid grid-cols-1 gap-2 text-sm text-muted-foreground sm:grid-cols-2">
                 {o.company_name && (
                   <div>
-                    Organizátor: <span className="text-foreground">{o.company_name}</span>
-                    {o.ico ? `, IČO ${o.ico}` : ""}
+                    {t("ui.organizator_b8b1")}{" "}
+                    <span className="text-foreground">{o.company_name}</span>
+                    {o.ico ? t("ui.ico_x_8673", { ico: o.ico }) : ""}
                   </div>
                 )}
                 {o.complaint_contact && (
                   <div>
-                    Reklamácie: <span className="text-foreground">{o.complaint_contact}</span>
+                    {t("ui.reklamacie")}{" "}
+                    <span className="text-foreground">{o.complaint_contact}</span>
                   </div>
                 )}
               </div>

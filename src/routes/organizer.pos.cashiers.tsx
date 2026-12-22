@@ -152,7 +152,7 @@ function CashiersPage() {
       // Pokladníka s históriou nemažeme — doklad musí vedieť, kto ho vystavil.
       toast.success(res.deactivated ? t("posx.cashierDeactivated") : t("orgPosCashiers.deleted"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo");
+      toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo"));
     }
   };
 
@@ -171,7 +171,7 @@ function CashiersPage() {
         next === "active" ? t("orgPosCashiers.activated") : t("orgPosCashiers.deactivated"),
       );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Zmena stavu zlyhala");
+      toast.error(e instanceof Error ? e.message : t("ui.zmena_stavu_zlyhala"));
     }
   };
 
@@ -192,7 +192,7 @@ function CashiersPage() {
       setResetFor(null);
       setNewPin("");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Zmena PIN-u zlyhala");
+      toast.error(e instanceof Error ? e.message : t("ui.zmena_pin_u_zlyhala"));
     }
   };
 

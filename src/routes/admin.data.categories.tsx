@@ -34,6 +34,7 @@ import {
   VyberVsetky,
 } from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/data/categories")({
   head: () => ({ meta: [{ title: "Kategórie podujatí · eticketo.eu Admin" }] }),
@@ -53,6 +54,7 @@ const emptyForm: Form = { name: "", description: "", sort_order: "100", active: 
 const idRiadku = (c: EventCategoryRecord) => c.id;
 
 function Page() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const fetchCategories = useServerFn(listEventCategories);
@@ -88,10 +90,10 @@ function Page() {
       }),
     onSuccess: (_r, form) => {
       invalidate();
-      toast.success(form.id ? "Kategória upravená" : "Kategória pridaná");
+      toast.success(form.id ? t("ui.kategoria_upravena") : t("ui.kategoria_pridana"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const deleteMutation = useMutation({
@@ -100,11 +102,13 @@ function Page() {
       invalidate();
       toast.success(
         res.deactivated
-          ? `Kategóriu používa ${pocetPodujati(res.events_count)} — namiesto zmazania je deaktivovaná.`
-          : "Zmazané",
+          ? t("ui.kategoriu_pouziva_x_namiesto_zmazania_je_dea", {
+              events_count: pocetPodujati(res.events_count),
+            })
+          : t("ui.zmazane"),
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const vsetky = useMemo(() => categories.data ?? [], [categories.data]);
@@ -152,23 +156,25 @@ function Page() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Kategórie podujatí</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.kategorie_podujati")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Ponuka, z ktorej sa vyberá pri zakladaní podujatia, a podľa ktorej sa filtruje katalóg.
+            {t("ui.ponuka_z_ktorej_sa_vybera_pri_zakladani_podu")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setEditing({ ...emptyForm })}>
-            <Plus className="size-4 mr-1.5" /> Pridať kategóriu
+            <Plus className="size-4 mr-1.5" /> {t("ui.pridat_kategoriu")}
           </Button>
           <Button
             className="bg-gradient-flame text-primary-foreground shadow-glow"
             onClick={() => {
-              if (vsetky.length === 0) return toast.error("Najprv vytvor kategóriu");
+              if (vsetky.length === 0) return toast.error(t("ui.najprv_vytvor_kategoriu"));
               addEventTo(vsetky[0]);
             }}
           >
-            <CalendarPlus className="size-4 mr-1.5" /> Pridať podujatie do kategórie
+            <CalendarPlus className="size-4 mr-1.5" /> {t("ui.pridat_podujatie_do_kategorie")}
           </Button>
         </div>
       </div>
@@ -176,7 +182,7 @@ function Page() {
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať názov, slug, popis…"
+        placeholder={t("ui.hladat_nazov_slug_popis")}
         filtre={[
           {
             kluc: "stav",
@@ -184,8 +190,8 @@ function Page() {
             hodnota: stav,
             zmen: setStav,
             moznosti: [
-              { value: "aktivne", label: "Aktívne" },
-              { value: "skryte", label: "Skryté" },
+              { value: "aktivne", label: t("ui.aktivne") },
+              { value: "skryte", label: t("ui.skryte") },
             ],
           },
         ]}
@@ -199,12 +205,14 @@ function Page() {
         </Card>
       ) : rows.length === 0 && vsetky.length > 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed text-muted-foreground">
-          Nič sa nenašlo.
+          {t("ui.nic_sa_nenaslo")}
         </Card>
       ) : rows.length === 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed">
-          <div className="font-semibold">Žiadne kategórie</div>
-          <p className="text-sm text-muted-foreground mt-1">Začni pridaním prvej kategórie.</p>
+          <div className="font-semibold">{t("ui.ziadne_kategorie")}</div>
+          <p className="text-sm text-muted-foreground mt-1">
+            {t("ui.zacni_pridanim_prvej_kategorie")}
+          </p>
         </Card>
       ) : (
         <Card className="bg-card/60 border-border/50 overflow-x-auto">
@@ -214,12 +222,12 @@ function Page() {
                 <th className="w-8 p-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="text-left p-3">Názov</th>
-                <th className="text-left p-3">Slug</th>
-                <th className="text-left p-3">Popis</th>
-                <th className="text-right p-3">Poradie</th>
-                <th className="text-right p-3">Podujatí</th>
-                <th className="text-right p-3">Akcie</th>
+                <th className="text-left p-3">{t("ui.nazov")}</th>
+                <th className="text-left p-3">{t("ui.slug")}</th>
+                <th className="text-left p-3">{t("ui.popis")}</th>
+                <th className="text-right p-3">{t("ui.poradie")}</th>
+                <th className="text-right p-3">{t("ui.podujati")}</th>
+                <th className="text-right p-3">{t("ui.akcie")}</th>
               </tr>
             </thead>
             <tbody>
@@ -232,7 +240,7 @@ function Page() {
                     {c.name}
                     {!c.active && (
                       <Badge variant="outline" className="ml-2 text-[10px]">
-                        skrytá
+                        {t("ui.skryta")}
                       </Badge>
                     )}
                   </td>
@@ -246,23 +254,24 @@ function Page() {
                   <td className="p-3 text-right tabular-nums">{c.events_count}</td>
                   <td className="p-3 text-right space-x-1 whitespace-nowrap">
                     <Button size="sm" variant="ghost" onClick={() => setDetail(c)}>
-                      <Eye className="size-3.5 mr-1" /> Detail
+                      <Eye className="size-3.5 mr-1" /> {t("ui.detail")}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setEditing(toForm(c))}>
-                      <Pencil className="size-3.5 mr-1" /> Upraviť
+                      <Pencil className="size-3.5 mr-1" /> {t("ui.upravit")}
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => addEventTo(c)}>
-                      <CalendarPlus className="size-3.5 mr-1" /> Pridať podujatie
+                      <CalendarPlus className="size-3.5 mr-1" /> {t("ui.pridat_podujatie")}
                     </Button>
                     <Button
                       size="sm"
                       variant="ghost"
                       className="text-destructive hover:text-destructive"
                       onClick={() => {
-                        if (confirm(`Zmazať kategóriu „${c.name}"?`)) deleteMutation.mutate(c.id);
+                        if (confirm(t("ui.zmazat_kategoriu_x", { name: c.name })))
+                          deleteMutation.mutate(c.id);
                       }}
                     >
-                      <Trash2 className="size-3.5 mr-1" /> Zmazať
+                      <Trash2 className="size-3.5 mr-1" /> {t("ui.zmazat")}
                     </Button>
                   </td>
                 </tr>
@@ -318,12 +327,14 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť kategóriu" : "Nová kategória"}</DialogTitle>
+            <DialogTitle>
+              {editing?.id ? t("ui.upravit_kategoriu") : t("ui.nova_kategoria")}
+            </DialogTitle>
           </DialogHeader>
           {editing && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Názov</Label>
+                <Label>{t("ui.nazov")}</Label>
                 <Input
                   autoFocus
                   maxLength={80}
@@ -331,13 +342,12 @@ function Page() {
                   onChange={(e) => setEditing({ ...editing, name: e.target.value })}
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  Premenovanie sa prepíše aj do podujatí, ktoré kategóriu používajú. Slug si systém
-                  odvodí sám.
+                  {t("ui.premenovanie_sa_prepise_aj_do_podujati_ktore")}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Poradie v ponuke</Label>
+                  <Label>{t("ui.poradie_v_ponuke")}</Label>
                   <Input
                     type="number"
                     min={0}
@@ -346,7 +356,7 @@ function Page() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Zobrazovať v ponuke</Label>
+                  <Label>{t("ui.zobrazovat_v_ponuke")}</Label>
                   <div className="flex h-10 items-center">
                     <Switch
                       checked={editing.active}
@@ -356,7 +366,7 @@ function Page() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Popis</Label>
+                <Label>{t("ui.popis")}</Label>
                 <Textarea
                   rows={3}
                   maxLength={500}
@@ -368,7 +378,7 @@ function Page() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => editing && saveMutation.mutate(editing)}
@@ -376,7 +386,7 @@ function Page() {
               className="bg-gradient-flame text-primary-foreground shadow-glow"
             >
               {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              {editing?.id ? "Uložiť" : "Vytvoriť"}
+              {editing?.id ? t("ui.ulozit") : t("ui.vytvorit")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -390,20 +400,22 @@ function Page() {
           {detail && (
             <div className="space-y-3 text-sm">
               <div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground">Slug</div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                  {t("ui.slug")}
+                </div>
                 <div className="font-mono">{detail.slug}</div>
               </div>
               {detail.description && (
                 <div>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                    Popis
+                    {t("ui.popis")}
                   </div>
                   <div>{detail.description}</div>
                 </div>
               )}
               <div>
                 <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
-                  Podujatia v kategórii ({detail.events_count})
+                  {t("ui.podujatia_v_kategorii_x", { events_count: detail.events_count })}
                 </div>
                 <ul className="space-y-1">
                   {events
@@ -420,7 +432,9 @@ function Page() {
                       </li>
                     ))}
                   {detail.events_count === 0 && (
-                    <li className="text-muted-foreground text-xs">Zatiaľ žiadne podujatia.</li>
+                    <li className="text-muted-foreground text-xs">
+                      {t("ui.zatial_ziadne_podujatia")}
+                    </li>
                   )}
                 </ul>
               </div>
@@ -430,7 +444,7 @@ function Page() {
                     to="/admin/data/categories/$categoryId/events/new"
                     params={{ categoryId: detail.id }}
                   >
-                    <CalendarPlus className="size-4 mr-1.5" /> Pridať podujatie
+                    <CalendarPlus className="size-4 mr-1.5" /> {t("ui.pridat_podujatie")}
                   </Link>
                 </Button>
               </DialogFooter>

@@ -17,29 +17,30 @@ import appCss from "../styles.css?url";
 import { listFooterPages, type SitePageLink } from "@/lib/site-pages.functions";
 import { Providers } from "@/components/providers";
 import { SupportChat } from "@/components/support/SupportChat";
+import { useI18n } from "@/hooks/use-i18n";
 
 function NotFoundComponent() {
+  const { t } = useI18n();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Stránka sa nenašla</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{t("ui.stranka_sa_nenasla")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Táto adresa neexistuje, alebo už nie je v predaji. Skús ponuku podujatí — možno hľadáš
-          niečo, čo sa presunulo.
+          {t("ui.tato_adresa_neexistuje_alebo_uz_nie_je_v_pre")}
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/events"
             className="inline-flex items-center justify-center rounded-md bg-gradient-flame px-4 py-2 text-sm font-medium text-primary-foreground shadow-glow transition-opacity hover:opacity-90"
           >
-            Pozrieť podujatia
+            {t("ui.pozriet_podujatia")}
           </Link>
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md border border-border/60 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/40"
           >
-            Na úvod
+            {t("ui.na_uvod")}
           </Link>
         </div>
       </div>
@@ -48,6 +49,7 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
+  const { t } = useI18n();
   console.error(error);
   const router = useRouter();
 
@@ -55,10 +57,10 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          {t("ui.this_page_didn_t_load")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {t("ui.something_went_wrong_on_our_end_you_can_try_")}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -68,13 +70,13 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            {t("ui.try_again")}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            {t("ui.go_home")}
           </a>
         </div>
       </div>

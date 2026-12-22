@@ -25,6 +25,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { getCart, type CartGroup } from "@/lib/cart.functions";
 import { releaseHolds } from "@/lib/event-dates.functions";
 import { getCartSessionId } from "@/lib/ticketing-db";
+import { useI18n } from "@/hooks/use-i18n";
 
 const eur = (n: number) =>
   `€ ${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -37,6 +38,7 @@ function minutDoKonca(until: string | null, teraz: number): number | null {
 }
 
 export function CartButton({ className }: { className?: string }) {
+  const { t: tr } = useI18n();
   const qc = useQueryClient();
   // Id relácie je v `sessionStorage`, čiže na serveri neexistuje. Kým sa
   // komponenta nepripojí, nesmie nič vykresliť — inak by SSR a prehliadač
@@ -80,7 +82,7 @@ export function CartButton({ className }: { className?: string }) {
         <Button
           variant="outline"
           className={`relative rounded-xl text-sm ${className ?? ""}`}
-          aria-label={`Košík, ${data.count} vstupeniek`}
+          aria-label={tr("ui.kosik_x_vstupeniek", { count: data.count })}
         >
           <ShoppingCart className="size-4" />
           <span
@@ -94,9 +96,9 @@ export function CartButton({ className }: { className?: string }) {
 
       <PopoverContent align="end" className="w-80 p-0">
         <div className="border-b border-border/50 px-4 py-3">
-          <div className="text-sm font-semibold">Vybrané vstupenky</div>
+          <div className="text-sm font-semibold">{tr("ui.vybrane_vstupenky")}</div>
           <div className="text-xs text-muted-foreground">
-            Miesta sú pre teba podržané. Keď čas vyprší, uvoľnia sa ostatným.
+            {tr("ui.miesta_su_pre_teba_podrzane_ked_cas_vyprsi_u")}
           </div>
         </div>
 
@@ -126,7 +128,7 @@ export function CartButton({ className }: { className?: string }) {
                     variant="ghost"
                     size="sm"
                     className="shrink-0 text-muted-foreground hover:text-destructive"
-                    aria-label="Vyhodiť z košíka"
+                    aria-label={tr("ui.vyhodit_z_kosika")}
                     disabled={vyhod.isPending}
                     onClick={() => vyhod.mutate(g)}
                   >
@@ -135,7 +137,7 @@ export function CartButton({ className }: { className?: string }) {
                 </div>
 
                 <div className="mt-2 text-xs text-foreground/80">
-                  {g.seats.length} {g.seats.length === 1 ? "miesto" : "miest"}
+                  {g.seats.length} {g.seats.length === 1 ? tr("ui.miesto_238b") : tr("ui.miest")}
                   {g.seats[0]?.label
                     ? ` · ${g.seats
                         .map((s) => s.label)
@@ -153,7 +155,7 @@ export function CartButton({ className }: { className?: string }) {
                       }`}
                     >
                       <Clock className="size-3" />
-                      {minuty > 0 ? `${minuty} min` : "už vypršalo"}
+                      {minuty > 0 ? tr("ui.x_min", { minuty: minuty }) : tr("ui.uz_vyprsalo")}
                     </span>
                   )}
                 </div>
@@ -164,7 +166,7 @@ export function CartButton({ className }: { className?: string }) {
 
         <div className="flex items-center justify-between gap-3 border-t border-border/50 px-4 py-3">
           <div className="text-sm">
-            <span className="text-muted-foreground">Spolu </span>
+            <span className="text-muted-foreground">{tr("ui.spolu_5d0c")} </span>
             <span className="font-display font-bold">{eur(data.total)}</span>
           </div>
           {/* Zaplatiť sa dá vždy za jedno podujatie — jedna objednávka je jeden
@@ -175,7 +177,7 @@ export function CartButton({ className }: { className?: string }) {
             className="bg-gradient-flame text-primary-foreground shadow-glow"
           >
             <Link to="/events/$id" params={{ id: data.groups[0].event_id }}>
-              Dokončiť nákup
+              {tr("ui.dokoncit_nakup")}
             </Link>
           </Button>
         </div>

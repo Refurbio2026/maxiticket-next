@@ -32,6 +32,7 @@ import {
   VyberVsetky,
 } from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/data/content")({
   head: () => ({ meta: [{ title: "Obsah / stránky · eticketo.eu Admin" }] }),
@@ -62,6 +63,7 @@ const emptyForm: Form = {
 const idRiadku = (p: SitePage) => p.id;
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchPages = useServerFn(listSitePages);
   const savePage = useServerFn(upsertSitePage);
@@ -97,19 +99,19 @@ function Page() {
       }),
     onSuccess: (_r, f) => {
       invalidate();
-      toast.success(f.id ? "Stránka uložená" : "Stránka vytvorená");
+      toast.success(f.id ? t("ui.stranka_ulozena") : t("ui.stranka_vytvorena"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const remove = useMutation({
     mutationFn: (id: string) => removePage({ data: { id } }),
     onSuccess: () => {
       invalidate();
-      toast.success("Zmazané");
+      toast.success(t("ui.zmazane"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const vsetky = useMemo(() => pages.data ?? [], [pages.data]);
@@ -158,30 +160,35 @@ function Page() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Obsah / stránky</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.obsah_stranky")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Textové stránky verejného webu — O nás, obchodné podmienky, ochrana osobných údajov.
-            Publikovaná stránka je dostupná na <code className="text-xs">/p/adresa</code> a objaví
-            sa v pätičke.
+            {t("ui.textove_stranky_verejneho_webu_o_nas_obchodn")}{" "}
+            <code className="text-xs">/p/adresa</code> {t("ui.a_objavi_sa_v_paticke")}
           </p>
         </div>
         <Button
           className="bg-gradient-flame text-primary-foreground shadow-glow"
           onClick={() => setEditing({ ...emptyForm })}
         >
-          <Plus className="size-4 mr-1.5" /> Pridať stránku
+          <Plus className="size-4 mr-1.5" /> {t("ui.pridat_stranku")}
         </Button>
       </div>
 
       {empty > 0 && (
         <Card className="p-4 bg-amber-500/10 border-amber-500/40 text-sm">
           <div className="font-semibold">
-            {empty} {empty === 1 ? "stránka čaká" : empty < 5 ? "stránky čakajú" : "stránok čaká"}{" "}
-            na text
+            {empty}{" "}
+            {empty === 1
+              ? t("ui.stranka_caka")
+              : empty < 5
+                ? t("ui.stranky_cakaju")
+                : t("ui.stranok_caka")}{" "}
+            {t("ui.na_text")}
           </div>
           <p className="text-muted-foreground">
-            Obchodné podmienky ani ochranu osobných údajov za teba nikto nenapíše — sú to právne
-            dokumenty prevádzkovateľa. Kým sú prázdne, na web sa nedostanú.
+            {t("ui.obchodne_podmienky_ani_ochranu_osobnych_udaj")}
           </p>
         </Card>
       )}
@@ -189,7 +196,7 @@ function Page() {
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať názov, adresu…"
+        placeholder={t("ui.hladat_nazov_adresu")}
         filtre={[
           {
             kluc: "stav",
@@ -197,8 +204,8 @@ function Page() {
             hodnota: stav,
             zmen: setStav,
             moznosti: [
-              { value: "aktivne", label: "Zverejnené" },
-              { value: "skryte", label: "Nezverejnené" },
+              { value: "aktivne", label: t("ui.zverejnene") },
+              { value: "skryte", label: t("ui.nezverejnene") },
             ],
           },
         ]}
@@ -212,12 +219,12 @@ function Page() {
         </Card>
       ) : rows.length === 0 && vsetky.length > 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed text-muted-foreground">
-          Nič sa nenašlo.
+          {t("ui.nic_sa_nenaslo")}
         </Card>
       ) : rows.length === 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed">
           <FileCode className="mx-auto size-6 text-muted-foreground mb-2" />
-          <div className="font-semibold">Žiadne stránky</div>
+          <div className="font-semibold">{t("ui.ziadne_stranky")}</div>
         </Card>
       ) : (
         <Card className="bg-card/60 border-border/50 overflow-x-auto">
@@ -227,12 +234,12 @@ function Page() {
                 <th className="w-8 p-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="text-left p-3">Názov</th>
-                <th className="text-left p-3">Adresa</th>
-                <th className="text-left p-3">Stav</th>
-                <th className="text-right p-3">Poradie</th>
-                <th className="text-left p-3">Upravené</th>
-                <th className="text-right p-3">Akcie</th>
+                <th className="text-left p-3">{t("ui.nazov")}</th>
+                <th className="text-left p-3">{t("ui.adresa")}</th>
+                <th className="text-left p-3">{t("ui.stav")}</th>
+                <th className="text-right p-3">{t("ui.poradie")}</th>
+                <th className="text-left p-3">{t("ui.upravene")}</th>
+                <th className="text-right p-3">{t("ui.akcie")}</th>
               </tr>
             </thead>
             <tbody>
@@ -246,16 +253,16 @@ function Page() {
                   <td className="p-3 space-x-1 whitespace-nowrap">
                     {p.published ? (
                       <Badge className="bg-emerald-500/15 text-emerald-500 text-[10px]">
-                        na webe
+                        {t("ui.na_webe")}
                       </Badge>
                     ) : (
                       <Badge variant="outline" className="text-[10px]">
-                        rozpracované
+                        {t("ui.rozpracovane")}
                       </Badge>
                     )}
                     {!p.body.trim() && (
                       <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px]">
-                        bez textu
+                        {t("ui.bez_textu")}
                       </Badge>
                     )}
                   </td>
@@ -269,22 +276,23 @@ function Page() {
                     {p.published && (
                       <Button size="sm" variant="ghost" asChild>
                         <a href={`/p/${p.slug}`} target="_blank" rel="noreferrer">
-                          <ExternalLink className="size-3.5 mr-1" /> Náhľad
+                          <ExternalLink className="size-3.5 mr-1" /> {t("ui.nahlad")}
                         </a>
                       </Button>
                     )}
                     <Button size="sm" variant="ghost" onClick={() => setEditing(toForm(p))}>
-                      <Pencil className="size-3.5 mr-1" /> Upraviť
+                      <Pencil className="size-3.5 mr-1" /> {t("ui.upravit")}
                     </Button>
                     <Button
                       size="sm"
                       variant="ghost"
                       className="text-destructive hover:text-destructive"
                       onClick={() => {
-                        if (confirm(`Zmazať stránku „${p.title}"?`)) remove.mutate(p.id);
+                        if (confirm(t("ui.zmazat_stranku_x", { title: p.title })))
+                          remove.mutate(p.id);
                       }}
                     >
-                      <Trash2 className="size-3.5 mr-1" /> Zmazať
+                      <Trash2 className="size-3.5 mr-1" /> {t("ui.zmazat")}
                     </Button>
                   </td>
                 </tr>
@@ -339,13 +347,15 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť stránku" : "Nová stránka"}</DialogTitle>
+            <DialogTitle>
+              {editing?.id ? t("ui.upravit_stranku") : t("ui.nova_stranka")}
+            </DialogTitle>
           </DialogHeader>
           {editing && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Názov</Label>
+                  <Label>{t("ui.nazov")}</Label>
                   <Input
                     autoFocus
                     maxLength={300}
@@ -354,21 +364,23 @@ function Page() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Adresa</Label>
+                  <Label>{t("ui.adresa")}</Label>
                   <Input
                     maxLength={200}
-                    placeholder="obchodne-podmienky"
+                    placeholder={t("ui.obchodne_podmienky")}
                     value={editing.slug}
                     onChange={(e) => setEditing({ ...editing, slug: e.target.value })}
                   />
                   <p className="text-[11px] text-muted-foreground">
-                    Stránka bude na /p/{editing.slug || "adresa"}. Malé písmená, číslice a pomlčky.
+                    {t("ui.stranka_bude_na_p_x_male_pismena_cislice_a_p", {
+                      adresa: editing.slug || "adresa",
+                    })}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label>Text</Label>
+                <Label>{t("ui.text")}</Label>
                 <Textarea
                   rows={14}
                   maxLength={100000}
@@ -377,13 +389,14 @@ function Page() {
                   onChange={(e) => setEditing({ ...editing, body: e.target.value })}
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  Prázdny riadok oddeľuje odsek. Riadok začínajúci <code>## </code> je nadpis,
-                  riadok začínajúci <code>- </code> je odrážka. HTML sa nevkladá.
+                  {t("ui.prazdny_riadok_oddeluje_odsek_riadok_zacinaj")} <code>## </code>{" "}
+                  {t("ui.je_nadpis_riadok_zacinajuci")} <code>- </code>{" "}
+                  {t("ui.je_odrazka_html_sa_nevklada")}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <Label>Popis pre vyhľadávače</Label>
+                <Label>{t("ui.popis_pre_vyhladavace")}</Label>
                 <Input
                   maxLength={500}
                   value={editing.meta_description}
@@ -393,21 +406,21 @@ function Page() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="flex items-center justify-between rounded-lg border border-border/50 p-3">
-                  <Label className="cursor-pointer text-sm">Publikovať</Label>
+                  <Label className="cursor-pointer text-sm">{t("ui.publikovat")}</Label>
                   <Switch
                     checked={editing.published}
                     onCheckedChange={(v) => setEditing({ ...editing, published: v })}
                   />
                 </div>
                 <div className="flex items-center justify-between rounded-lg border border-border/50 p-3">
-                  <Label className="cursor-pointer text-sm">V pätičke</Label>
+                  <Label className="cursor-pointer text-sm">{t("ui.v_paticke")}</Label>
                   <Switch
                     checked={editing.show_in_footer}
                     onCheckedChange={(v) => setEditing({ ...editing, show_in_footer: v })}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Poradie</Label>
+                  <Label>{t("ui.poradie")}</Label>
                   <Input
                     type="number"
                     min={0}
@@ -420,7 +433,7 @@ function Page() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => editing && save.mutate(editing)}
@@ -428,7 +441,7 @@ function Page() {
               className="bg-gradient-flame text-primary-foreground shadow-glow"
             >
               {save.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>

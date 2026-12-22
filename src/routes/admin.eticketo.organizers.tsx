@@ -29,6 +29,7 @@ import {
   updatePlatformSettings,
   type OrganizerAccount,
 } from "@/lib/settlements.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/organizers")({
   head: () => ({ meta: [{ title: "Organizátori · eticketo.eu Admin" }] }),
@@ -57,6 +58,7 @@ type EditForm = {
 };
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchOrganizers = useServerFn(listOrganizerAccounts);
   const saveOrganizer = useServerFn(updateOrganizerAccount);
@@ -121,10 +123,10 @@ function Page() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-organizers"] });
-      toast.success("Údaje organizátora uložené");
+      toast.success(t("ui.udaje_organizatora_ulozene"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const settingsMutation = useMutation({
@@ -133,9 +135,9 @@ function Page() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["platform-settings"] });
       qc.invalidateQueries({ queryKey: ["admin-organizers"] });
-      toast.success("Predvolená sadzba uložená");
+      toast.success(t("ui.predvolena_sadzba_ulozena"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const openEdit = (o: OrganizerAccount) => {
@@ -202,9 +204,9 @@ function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Organizátori</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.organizatori")}</h1>
         <p className="text-muted-foreground mt-1">
-          Fakturačné údaje, výplatný účet a provízia. Z tejto sadzby počíta vyúčtovanie.
+          {t("ui.fakturacne_udaje_vyplatny_ucet_a_provizia_z_")}
         </p>
       </div>
 
@@ -215,15 +217,15 @@ function Page() {
               <Percent className="size-4" />
             </div>
             <div>
-              <div className="text-sm font-semibold">Predvolená provízia platformy</div>
+              <div className="text-sm font-semibold">{t("ui.predvolena_provizia_platformy")}</div>
               <div className="text-xs text-muted-foreground">
-                Použije sa u organizátora, ktorý nemá vlastnú sadzbu.
+                {t("ui.pouzije_sa_u_organizatora_ktory_nema_vlastnu")}
               </div>
             </div>
           </div>
           <div className="flex items-end gap-2">
             <div className="space-y-1">
-              <Label className="text-xs">Sadzba (%)</Label>
+              <Label className="text-xs">{t("ui.sadzba")}</Label>
               <Input
                 className="w-28"
                 inputMode="decimal"
@@ -242,7 +244,7 @@ function Page() {
               disabled={settingsMutation.isPending || defaultRate === ""}
               onClick={() => settingsMutation.mutate()}
             >
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </div>
         </div>
@@ -251,7 +253,7 @@ function Page() {
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Meno, firma, e-mail, IČO, IBAN, subdoména…"
+        placeholder={t("ui.meno_firma_e_mail_ico_iban_subdomena")}
         filtre={[
           {
             kluc: "iban",
@@ -259,8 +261,8 @@ function Page() {
             hodnota: fIban,
             zmen: setFIban,
             moznosti: [
-              { value: "ma", label: "s IBAN-om" },
-              { value: "chyba", label: "bez IBAN-u" },
+              { value: "ma", label: t("ui.s_iban_om") },
+              { value: "chyba", label: t("ui.bez_iban_u") },
             ],
           },
           {
@@ -269,8 +271,8 @@ function Page() {
             hodnota: fSadzba,
             zmen: setFSadzba,
             moznosti: [
-              { value: "vlastna", label: "vlastná sadzba" },
-              { value: "predvolena", label: "predvolená" },
+              { value: "vlastna", label: t("ui.vlastna_sadzba") },
+              { value: "predvolena", label: t("ui.predvolena") },
             ],
           },
           {
@@ -279,8 +281,8 @@ function Page() {
             hodnota: fAdresa,
             zmen: setFAdresa,
             moznosti: [
-              { value: "ma", label: "má subdoménu" },
-              { value: "chyba", label: "bez subdomény" },
+              { value: "ma", label: t("ui.ma_subdomenu") },
+              { value: "chyba", label: t("ui.bez_subdomeny") },
             ],
           },
         ]}
@@ -293,14 +295,14 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th className="px-4 py-3 font-medium">Organizátor</th>
-                <th className="px-4 py-3 font-medium">Kontakt</th>
-                <th className="px-4 py-3 font-medium">IČO / DIČ</th>
-                <th className="px-4 py-3 font-medium">Výplatný účet</th>
-                <th className="px-4 py-3 font-medium text-right">Provízia</th>
-                <th className="px-4 py-3 font-medium text-right">Podujatia</th>
-                <th className="px-4 py-3 font-medium text-right">Hrubá tržba</th>
-                <th className="px-4 py-3 font-medium text-right">Vyplatené</th>
+                <th className="px-4 py-3 font-medium">{t("ui.organizator_c9f9")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.kontakt")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.ico_dic")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.vyplatny_ucet")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.provizia")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.podujatia")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.hruba_trzba")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.vyplatene")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -316,8 +318,8 @@ function Page() {
                 <tr>
                   <td colSpan={9} className="px-4 py-10 text-center text-muted-foreground">
                     {vsetky.length === 0
-                      ? "Zatiaľ žiadny organizátor. Rolu prideľuješ v sekcii Používatelia."
-                      : "Nič sa nenašlo."}
+                      ? t("ui.zatial_ziadny_organizator_rolu_pridelujes_v_")
+                      : t("ui.nic_sa_nenaslo")}
                   </td>
                 </tr>
               )}
@@ -337,7 +339,7 @@ function Page() {
                       </a>
                     ) : (
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        bez subdomény
+                        {t("ui.bez_subdomeny")}
                       </div>
                     )}
                   </td>
@@ -349,13 +351,13 @@ function Page() {
                         {o.phone}
                       </a>
                     ) : (
-                      <span className="text-muted-foreground">bez telefónu</span>
+                      <span className="text-muted-foreground">{t("ui.bez_telefonu")}</span>
                     )}
                     <div
                       className="max-w-[16rem] truncate text-muted-foreground"
                       title={o.billing_address ?? ""}
                     >
-                      {o.billing_address || "bez adresy"}
+                      {o.billing_address || t("ui.bez_adresy")}
                     </div>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
@@ -366,12 +368,15 @@ function Page() {
                     {o.payout_iban ? (
                       <span className="font-mono text-xs">{o.payout_iban}</span>
                     ) : (
-                      <Badge className="border-0 bg-destructive/15 text-destructive">chýba</Badge>
+                      <Badge className="border-0 bg-destructive/15 text-destructive">
+                        {t("ui.chyba_d188")}
+                      </Badge>
                     )}
                     {/* Želanie organizátora z registrácie — predtým ho nikto nevidel. */}
                     {o.payout_frequency && (
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        výplata {o.payout_frequency === "monthly" ? "mesačne" : "po podujatí"}
+                        {t("ui.vyplata")}{" "}
+                        {o.payout_frequency === "monthly" ? t("ui.mesacne") : t("ui.po_podujati")}
                       </div>
                     )}
                   </td>
@@ -379,16 +384,16 @@ function Page() {
                     {o.effective_rate.toLocaleString("sk-SK", { minimumFractionDigits: 1 })} %
                     {o.commission_rate === null && (
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        predvolená
+                        {t("ui.predvolena")}
                       </div>
                     )}
                     {o.commission_rate_pos !== null && (
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        pokladňa{" "}
-                        {o.commission_rate_pos.toLocaleString("sk-SK", {
-                          minimumFractionDigits: 1,
-                        })}{" "}
-                        %
+                        {t("ui.pokladna_x", {
+                          p3: o.commission_rate_pos.toLocaleString("sk-SK", {
+                            minimumFractionDigits: 1,
+                          }),
+                        })}
                       </div>
                     )}
                   </td>
@@ -399,7 +404,7 @@ function Page() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Button size="sm" variant="outline" onClick={() => openEdit(o)}>
-                      <Pencil className="size-3.5 mr-1.5" /> Upraviť
+                      <Pencil className="size-3.5 mr-1.5" /> {t("ui.upravit")}
                     </Button>
                   </td>
                 </tr>
@@ -414,21 +419,21 @@ function Page() {
           <DialogHeader>
             <DialogTitle>{editing?.full_name || editing?.email}</DialogTitle>
             <DialogDescription>
-              Údaje sa použijú na vyúčtovacom protokole a pri výplate tržby.
+              {t("ui.udaje_sa_pouziju_na_vyuctovacom_protokole_a_")}
             </DialogDescription>
           </DialogHeader>
           {form && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
                 <Label className="flex items-center gap-1.5">
-                  <Globe className="size-3.5" /> Subdoména obchodu
+                  <Globe className="size-3.5" /> {t("ui.subdomena_obchodu")}
                 </Label>
                 <div className="flex gap-2">
                   <Input
                     className="font-mono"
                     placeholder={
                       navrhSubdomeny(editing?.company_name || editing?.full_name || "") ||
-                      "napr. bbd"
+                      t("ui.napr_bbd")
                     }
                     value={form.subdomain}
                     onChange={(e) => {
@@ -440,7 +445,7 @@ function Page() {
                     }}
                   />
                   <Button type="button" variant="outline" onClick={overit}>
-                    Overiť
+                    {t("ui.overit")}
                   </Button>
                   {editing?.subdomain && (
                     <Button type="button" variant="ghost" size="icon" asChild>
@@ -448,7 +453,7 @@ function Page() {
                         href={`/o/${editing.subdomain}`}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label="Otvoriť obchod"
+                        aria-label={t("ui.otvorit_obchod")}
                       >
                         <ExternalLink className="size-4" />
                       </a>
@@ -456,47 +461,46 @@ function Page() {
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {stavSubdomeny ??
-                    "3–32 znakov: malé písmená, číslice a pomlčka. Obchod je na /o/<subdoména>; zmena starú adresu zruší. Prázdne = bez subdomény."}
+                  {stavSubdomeny ?? t("ui.3_32_znakov_male_pismena_cislice_a_pomlcka_o")}
                 </p>
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Obchodné meno</Label>
+                <Label>{t("ui.obchodne_meno")}</Label>
                 <Input
                   value={form.company_name}
                   onChange={(e) => setForm({ ...form, company_name: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>IČO</Label>
+                <Label>{t("ui.ico")}</Label>
                 <Input
                   value={form.ico}
                   onChange={(e) => setForm({ ...form, ico: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>DIČ</Label>
+                <Label>{t("ui.dic")}</Label>
                 <Input
                   value={form.dic}
                   onChange={(e) => setForm({ ...form, dic: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>IČ DPH</Label>
+                <Label>{t("ui.ic_dph")}</Label>
                 <Input
                   value={form.ic_dph}
                   onChange={(e) => setForm({ ...form, ic_dph: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Telefón</Label>
+                <Label>{t("ui.telefon")}</Label>
                 <Input
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Fakturačná adresa</Label>
+                <Label>{t("ui.fakturacna_adresa")}</Label>
                 <Input
                   value={form.billing_address}
                   onChange={(e) => setForm({ ...form, billing_address: e.target.value })}
@@ -504,38 +508,39 @@ function Page() {
               </div>
               <div className="space-y-2">
                 <Label className="flex items-center gap-1.5">
-                  <Landmark className="size-3.5" /> IBAN na výplatu
+                  <Landmark className="size-3.5" /> {t("ui.iban_na_vyplatu")}
                 </Label>
                 <Input
                   className="font-mono"
-                  placeholder="SK00 0000 0000 0000 0000 0000"
+                  placeholder={t("ui.sk00_0000_0000_0000_0000_0000")}
                   value={form.payout_iban}
                   onChange={(e) => setForm({ ...form, payout_iban: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Provízia – online predaj (%)</Label>
+                <Label>{t("ui.provizia_online_predaj")}</Label>
                 <Input
                   inputMode="decimal"
-                  placeholder={`predvolená ${settings.data?.default_commission_rate ?? ""}`}
+                  placeholder={t("ui.predvolena_x", {
+                    default_commission_rate: settings.data?.default_commission_rate ?? "",
+                  })}
                   value={form.commission_rate}
                   onChange={(e) => setForm({ ...form, commission_rate: e.target.value })}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Nechaj prázdne, ak má platiť predvolená sadzba platformy.
+                  {t("ui.nechaj_prazdne_ak_ma_platit_predvolena_sadzb")}
                 </p>
               </div>
               <div className="space-y-2">
-                <Label>Provízia – predaj v pokladni (%)</Label>
+                <Label>{t("ui.provizia_predaj_v_pokladni")}</Label>
                 <Input
                   inputMode="decimal"
-                  placeholder="rovnaká ako online"
+                  placeholder={t("ui.rovnaka_ako_online")}
                   value={form.commission_rate_pos}
                   onChange={(e) => setForm({ ...form, commission_rate_pos: e.target.value })}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Hotovosť, terminál, prevod aj zdarma z pokladne. Prázdne = rovnaká sadzba ako
-                  online.
+                  {t("ui.hotovost_terminal_prevod_aj_zdarma_z_pokladn")}
                 </p>
               </div>
               <div className="space-y-2 sm:col-span-2 border-t border-border pt-4">
@@ -546,68 +551,75 @@ function Page() {
                     checked={form.ticket_show_organizer}
                     onChange={(e) => setForm({ ...form, ticket_show_organizer: e.target.checked })}
                   />
-                  Tlačiť usporiadateľa na vstupenke
+                  {t("ui.tlacit_usporiadatela_na_vstupenke")}
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  Na vstupenku pôjde obchodné meno, IČO a fakturačná adresa z polí vyššie.
+                  {t("ui.na_vstupenku_pojde_obchodne_meno_ico_a_faktu")}
                 </p>
-                <Label>Text na vstupenke</Label>
+                <Label>{t("ui.text_na_vstupenke")}</Label>
                 <Textarea
                   rows={2}
                   maxLength={300}
-                  placeholder="napr. Informácie: 0900 123 456, pokladňa otvorená hodinu pred začiatkom"
+                  placeholder={t("ui.napr_informacie_0900_123_456_pokladna_otvore")}
                   value={form.ticket_info}
                   onChange={(e) => setForm({ ...form, ticket_info: e.target.value })}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {form.ticket_info.length}/300 · tlačí sa na PDF vstupenke pod usporiadateľom.
+                  {t("ui.x_300_tlaci_sa_na_pdf_vstupenke_pod_usporiad", {
+                    length: form.ticket_info.length,
+                  })}
                 </p>
               </div>
               <div className="space-y-2 sm:col-span-2 border-t border-border pt-4">
-                <div className="text-sm font-medium">Vyhľadávače (subdoména)</div>
+                <div className="text-sm font-medium">{t("ui.vyhladavace_subdomena")}</div>
                 <p className="text-xs text-muted-foreground">
-                  Platí pre {form.subdomain ? <b>{form.subdomain}.eticketo.eu</b> : "subdoménu"} a
-                  stránku organizátora. Prázdne = poskladá sa z profilu.
+                  {t("ui.plati_pre")}{" "}
+                  {form.subdomain ? (
+                    <b>{t("ui.x_eticketo_eu", { subdomain: form.subdomain })}</b>
+                  ) : (
+                    t("ui.subdomenu")
+                  )}{" "}
+                  {t("ui.a_stranku_organizatora_prazdne_posklada_sa_z")}
                 </p>
-                <Label>Titulok vo vyhľadávači</Label>
+                <Label>{t("ui.titulok_vo_vyhladavaci")}</Label>
                 <Input
                   maxLength={70}
-                  placeholder="napr. Bratislavské bábkové divadlo – program a vstupenky"
+                  placeholder={t("ui.napr_bratislavske_babkove_divadlo_program_a_")}
                   value={form.seo_title}
                   onChange={(e) => setForm({ ...form, seo_title: e.target.value })}
                 />
                 <p className="text-xs text-muted-foreground">{form.seo_title.length}/70</p>
-                <Label>Popis vo vyhľadávači</Label>
+                <Label>{t("ui.popis_vo_vyhladavaci")}</Label>
                 <Textarea
                   rows={2}
                   maxLength={160}
-                  placeholder="Krátka veta, ktorá sa zobrazí pod titulkom v Google."
+                  placeholder={t("ui.kratka_veta_ktora_sa_zobrazi_pod_titulkom_v_")}
                   value={form.seo_description}
                   onChange={(e) => setForm({ ...form, seo_description: e.target.value })}
                 />
                 <p className="text-xs text-muted-foreground">{form.seo_description.length}/160</p>
-                <Label>Overenie Google Search Console</Label>
+                <Label>{t("ui.overenie_google_search_console")}</Label>
                 <Input
                   className="font-mono text-xs"
-                  placeholder='<meta name="google-site-verification" content="…" />'
+                  placeholder={t("ui.meta_name_google_site_verification_content")}
                   value={form.google_site_verification}
                   onChange={(e) => setForm({ ...form, google_site_verification: e.target.value })}
                 />
                 <p className="text-xs text-muted-foreground">
-                  V Search Console pridaj vlastníctvo typu „Predpona webovej adresy“ s adresou
-                  https://{form.subdomain || "<subdoména>"}.eticketo.eu/, zvoľ overenie HTML značkou
-                  a vlož ju sem celú. Uloží sa len kód.
+                  {t("ui.v_search_console_pridaj_vlastnictvo_typu_pre")}
+                  {form.subdomain || t("ui.subdomena_a8c6")}
+                  {t("ui.eticketo_eu_zvol_overenie_html_znackou_a_vlo")}
                 </p>
               </div>
             </div>
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
               {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>

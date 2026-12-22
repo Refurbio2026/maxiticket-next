@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { Flame } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/register")({
   head: () => ({ meta: [{ title: "Registrácia · eticketo.eu" }] }),
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/register")({
 type AccountType = "user" | "organizer";
 
 function RegisterPage() {
+  const { t: tr } = useI18n();
   const navigate = useNavigate();
   const { signUp } = useAuth();
   const [accountType, setAccountType] = useState<AccountType>("user");
@@ -35,11 +37,11 @@ function RegisterPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (form.password.length < 6) {
-      toast.error("Heslo musí mať aspoň 6 znakov");
+      toast.error(tr("ui.heslo_musi_mat_aspon_6_znakov"));
       return;
     }
     if (form.password !== form.confirm) {
-      toast.error("Heslá sa nezhodujú");
+      toast.error(tr("ui.hesla_sa_nezhoduju"));
       return;
     }
     setBusy(true);
@@ -55,7 +57,7 @@ function RegisterPage() {
       toast.error(res.error);
       return;
     }
-    toast.success("Účet vytvorený");
+    toast.success(tr("ui.ucet_vytvoreny"));
     // Konverzia až po úspešnom založení účtu, nie po kliknutí na tlačidlo.
     track("sign_up", { method: "email", account_type: accountType });
     // Organizátora vedieme rovno do sprievodcu — rolu dostane až po schválení,
@@ -72,16 +74,17 @@ function RegisterPage() {
             <Flame className="size-5 text-primary-foreground" />
           </div>
           <span className="font-display text-xl font-bold">
-            eticketo<span className="text-gradient-flame">.eu</span>
+            {tr("ui.eticketo")}
+            <span className="text-gradient-flame">{tr("ui.eu")}</span>
           </span>
         </Link>
-        <h1 className="font-display text-2xl font-bold mb-1">Vytvor si účet</h1>
+        <h1 className="font-display text-2xl font-bold mb-1">{tr("ui.vytvor_si_ucet")}</h1>
         <p className="text-sm text-muted-foreground mb-6">
-          Stačí e-mail a heslo. Organizátora potom prevedieme nastavením účtu.
+          {tr("ui.staci_e_mail_a_heslo_organizatora_potom_prev")}
         </p>
 
         <div className="mb-6">
-          <Label className="mb-2 block">Typ účtu</Label>
+          <Label className="mb-2 block">{tr("ui.typ_uctu")}</Label>
           <div className="grid grid-cols-2 gap-3">
             {(["user", "organizer"] as AccountType[]).map((t) => (
               <button
@@ -95,12 +98,12 @@ function RegisterPage() {
                 }`}
               >
                 <div className="font-semibold">
-                  {t === "user" ? "Bežný používateľ" : "Organizátor"}
+                  {t === "user" ? tr("ui.bezny_pouzivatel") : tr("ui.organizator_c9f9")}
                 </div>
                 <div className="text-xs mt-1 opacity-80">
                   {t === "user"
-                    ? "Nákup vstupeniek a správa účtu."
-                    : "Predaj vstupeniek, vlastná adresa profilu."}
+                    ? tr("ui.nakup_vstupeniek_a_sprava_uctu")
+                    : tr("ui.predaj_vstupeniek_vlastna_adresa_profilu")}
                 </div>
               </button>
             ))}
@@ -110,7 +113,7 @@ function RegisterPage() {
         <form onSubmit={submit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="first_name">Meno</Label>
+              <Label htmlFor="first_name">{tr("ui.meno")}</Label>
               <Input
                 id="first_name"
                 required
@@ -119,7 +122,7 @@ function RegisterPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="last_name">Priezvisko</Label>
+              <Label htmlFor="last_name">{tr("ui.priezvisko")}</Label>
               <Input
                 id="last_name"
                 required
@@ -129,7 +132,7 @@ function RegisterPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{tr("ui.email")}</Label>
             <Input
               id="email"
               type="email"
@@ -140,7 +143,7 @@ function RegisterPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="password">Heslo</Label>
+              <Label htmlFor="password">{tr("ui.heslo")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -151,7 +154,7 @@ function RegisterPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirm">Potvrdenie hesla</Label>
+              <Label htmlFor="confirm">{tr("ui.potvrdenie_hesla")}</Label>
               <Input
                 id="confirm"
                 type="password"
@@ -165,14 +168,14 @@ function RegisterPage() {
 
           {accountType === "organizer" && (
             <div className="space-y-2 rounded-xl border border-border/50 bg-muted/10 p-4 text-sm">
-              <div className="font-semibold">Čo bude po registrácii</div>
+              <div className="font-semibold">{tr("ui.co_bude_po_registracii")}</div>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Prevedieme ťa nastavením profilu — názov, logo, vlastná adresa, siete.</li>
-                <li>Doplníš fakturačné údaje a číslo účtu na výplatu tržby.</li>
-                <li>Žiadosť si pozrieme a účet schválime; ozveme sa e-mailom.</li>
+                <li>{tr("ui.prevedieme_ta_nastavenim_profilu_nazov_logo_")}</li>
+                <li>{tr("ui.doplnis_fakturacne_udaje_a_cislo_uctu_na_vyp")}</li>
+                <li>{tr("ui.ziadost_si_pozrieme_a_ucet_schvalime_ozveme_")}</li>
               </ol>
               <p className="text-xs text-muted-foreground">
-                Rozpracované sa ukladá, takže to nemusíš stihnúť naraz.
+                {tr("ui.rozpracovane_sa_uklada_takze_to_nemusis_stih")}
               </p>
             </div>
           )}
@@ -182,13 +185,13 @@ function RegisterPage() {
             disabled={busy}
             className="w-full bg-gradient-flame text-primary-foreground shadow-glow"
           >
-            {busy ? "Registrujem…" : "Vytvoriť účet"}
+            {busy ? tr("ui.registrujem") : tr("ui.vytvorit_ucet")}
           </Button>
         </form>
         <div className="mt-6 text-sm text-muted-foreground text-center">
-          Už máš účet?{" "}
+          {tr("ui.uz_mas_ucet")}{" "}
           <Link to="/login" className="text-primary hover:underline">
-            Prihlás sa
+            {tr("ui.prihlas_sa")}
           </Link>
         </div>
       </Card>

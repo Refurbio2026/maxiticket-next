@@ -15,10 +15,12 @@ import {
   zmazPosKategoriu,
   type PosKategoria,
 } from "@/lib/pos.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 const NAVRHY = ["ZŤP", "ZŤP/S sprievod", "Dieťa", "Študent", "Senior", "Rodinné"];
 
 export function CenoveKategorieCard() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const nacitaj = useServerFn(listPosKategorie);
   const uloz = useServerFn(ulozPosKategoriu);
@@ -41,9 +43,9 @@ export function CenoveKategorieCard() {
       setNazov("");
       setPct("");
       obnov();
-      toast.success("Kategória pridaná");
+      toast.success(t("ui.kategoria_pridana"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
   const prepni = useMutation({
     mutationFn: (k: PosKategoria) =>
@@ -57,25 +59,26 @@ export function CenoveKategorieCard() {
         },
       }),
     onSuccess: obnov,
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
   const odstran = useMutation({
     mutationFn: (k: PosKategoria) => zmaz({ data: { id: k.id } }),
     onSuccess: (r) => {
       obnov();
-      toast.success(r.vypnuta ? "Kategória sa už predávala — bola vypnutá" : "Kategória zmazaná");
+      toast.success(
+        r.vypnuta ? t("ui.kategoria_sa_uz_predavala_bola_vypnuta") : t("ui.kategoria_zmazana"),
+      );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const kategorie = q.data ?? [];
   return (
     <Card className="p-5 bg-card/60 border-border/50 space-y-4">
       <div>
-        <h2 className="font-display text-xl font-semibold">Cenové kategórie</h2>
+        <h2 className="font-display text-xl font-semibold">{t("ui.cenove_kategorie")}</h2>
         <p className="text-xs text-muted-foreground mt-0.5">
-          ZŤP, dieťa, študent… Pokladník ich vyberie pri vstupenke na ktorékoľvek tvoje podujatie.
-          Zľava sa počíta z ceny miesta, resp. základnej ceny podujatia.
+          {t("ui.ztp_dieta_student_pokladnik_ich_vyberie_pri_")}
         </p>
       </div>
 
@@ -90,14 +93,16 @@ export function CenoveKategorieCard() {
                 </span>
               </div>
               <Button size="sm" variant="ghost" onClick={() => prepni.mutate(k)}>
-                {k.aktivna ? "Vypnúť" : "Zapnúť"}
+                {k.aktivna ? t("ui.vypnut") : t("ui.zapnut")}
               </Button>
               <Button
                 size="icon"
                 variant="ghost"
                 className="size-8 text-destructive"
-                aria-label={`Zmazať ${k.nazov}`}
-                onClick={() => confirm(`Zmazať kategóriu „${k.nazov}“?`) && odstran.mutate(k)}
+                aria-label={t("ui.zmazat_x", { nazov: k.nazov })}
+                onClick={() =>
+                  confirm(t("ui.zmazat_kategoriu_x_f579", { nazov: k.nazov })) && odstran.mutate(k)
+                }
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -108,12 +113,12 @@ export function CenoveKategorieCard() {
 
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex-1 min-w-[160px]">
-          <div className="text-xs text-muted-foreground mb-1">Názov</div>
+          <div className="text-xs text-muted-foreground mb-1">{t("ui.nazov")}</div>
           <Input
             value={nazov}
             maxLength={60}
             list="navrhy-kategorii"
-            placeholder="napr. ZŤP"
+            placeholder={t("ui.napr_ztp")}
             onChange={(e) => setNazov(e.target.value)}
           />
           <datalist id="navrhy-kategorii">
@@ -123,7 +128,7 @@ export function CenoveKategorieCard() {
           </datalist>
         </div>
         <div className="w-28">
-          <div className="text-xs text-muted-foreground mb-1">Zľava (%)</div>
+          <div className="text-xs text-muted-foreground mb-1">{t("ui.zlava_ef10")}</div>
           <Input
             inputMode="decimal"
             value={pct}
@@ -137,12 +142,11 @@ export function CenoveKategorieCard() {
           ) : (
             <Plus className="size-4 mr-1.5" />
           )}
-          Pridať
+          {t("ui.pridat")}
         </Button>
       </div>
       <p className="text-[11px] text-muted-foreground">
-        Zľava 100 % = vstupenka zadarmo (napr. sprievod ZŤP/S). Kategória, ktorá sa už predala, sa
-        pri mazaní len vypne, aby ostala v štatistikách.
+        {t("ui.zlava_100_vstupenka_zadarmo_napr_sprievod_zt")}
       </p>
     </Card>
   );

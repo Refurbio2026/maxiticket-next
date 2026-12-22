@@ -102,7 +102,9 @@ export function OrganizerSidebar() {
           </div>
           {!collapsed && (
             <div className="flex flex-col leading-tight">
-              <span className="font-display text-base font-bold tracking-tight">eticketo.eu</span>
+              <span className="font-display text-base font-bold tracking-tight">
+                {t("ui.eticketo_eu_eb57")}
+              </span>
               <span className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
                 {t("orgNav.organizerLabel")}
               </span>

@@ -60,6 +60,7 @@ import {
   type StavVratenia,
 } from "@/lib/vratenia-prevodom";
 import { errorMessage } from "@/lib/error-message";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/refund-transfers")({
   head: () => ({ meta: [{ title: "Vrátenia prevodom · eticketo.eu Admin" }] }),
@@ -108,6 +109,7 @@ function stiahniXml(subor: string, obsah: string) {
 }
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchList = useServerFn(listVratenia);
   const uprav = useServerFn(upravVratenie);
@@ -206,33 +208,36 @@ function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Vrátenia prevodom</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">
+          {t("ui.vratenia_prevodom")}
+        </h1>
         <p className="text-muted-foreground mt-1 max-w-3xl">
-          Peniaze, ktoré brána vrátiť nevie — refund objednávky zaplatenej prevodom, preplatok alebo
-          platba po lehote. Skontroluj IBAN, schváľ, stiahni hromadný príkaz SEPA a nahraj ho do
-          internet bankingu. Keď odchádzajúca platba príde vo{" "}
+          {t("ui.peniaze_ktore_brana_vratit_nevie_refund_obje")}{" "}
           <Link to="/admin/eticketo/accounting-bank" className="text-primary hover:underline">
-            výpise
+            {t("ui.vypise")}
           </Link>
-          , spáruje sa sama a vrátenie sa uzavrie.
+          {t("ui.sparuje_sa_sama_a_vratenie_sa_uzavrie")}
         </p>
       </div>
 
       {!q.isLoading && !q.data?.ucetPlatformy && (
         <Card className="p-4 border-amber-500/40 bg-amber-500/10 text-sm">
-          Chýba IBAN účtu platformy, z ktorého sa vracia — bez neho sa príkaz SEPA nedá zostaviť.
-          Doplň ho v{" "}
+          {t("ui.chyba_iban_uctu_platformy_z_ktoreho_sa_vraci")}{" "}
           <Link to="/admin/system/payments" className="text-primary hover:underline">
-            Systém → Platobné brány
+            {t("ui.system_platobne_brany")}
           </Link>{" "}
-          (prevod na účet).
+          {t("ui.prevod_na_ucet")}
         </Card>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Tile label="Na schválenie" n={naSchvalenie.n} suma={naSchvalenie.suma} />
-        <Tile label="Schválené, čaká na odoslanie" n={naOdoslanie.n} suma={naOdoslanie.suma} />
-        <Tile label="Odoslané, čaká na výpis" n={odoslane.n} suma={odoslane.suma} />
+        <Tile label={t("ui.na_schvalenie")} n={naSchvalenie.n} suma={naSchvalenie.suma} />
+        <Tile
+          label={t("ui.schvalene_caka_na_odoslanie")}
+          n={naOdoslanie.n}
+          suma={naOdoslanie.suma}
+        />
+        <Tile label={t("ui.odoslane_caka_na_vypis")} n={odoslane.n} suma={odoslane.suma} />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -243,7 +248,7 @@ function Page() {
             variant={rozsah === r ? "default" : "outline"}
             onClick={() => setRozsah(r)}
           >
-            {r === "otvorene" ? "Otvorené" : "Všetky (posledných 500)"}
+            {r === "otvorene" ? t("ui.otvorene") : t("ui.vsetky_poslednych_500")}
           </Button>
         ))}
       </div>
@@ -251,7 +256,7 @@ function Page() {
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať meno, IBAN, číslo objednávky, e-mail, VS…"
+        placeholder={t("ui.hladat_meno_iban_cislo_objednavky_e_mail_vs")}
         filtre={[
           {
             kluc: "stav",
@@ -291,10 +296,14 @@ function Page() {
         ) : vsetky.length === 0 ? (
           <div className="p-10 text-center text-sm text-muted-foreground">
             <Banknote className="size-8 mx-auto mb-2 opacity-50" />
-            {rozsah === "otvorene" ? "Žiadne otvorené vrátenia." : "Zatiaľ žiadne vrátenia."}
+            {rozsah === "otvorene"
+              ? t("ui.ziadne_otvorene_vratenia")
+              : t("ui.zatial_ziadne_vratenia")}
           </div>
         ) : riadky.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">Nič sa nenašlo.</div>
+          <div className="p-10 text-center text-sm text-muted-foreground">
+            {t("ui.nic_sa_nenaslo")}
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -303,13 +312,13 @@ function Page() {
                   <th className="p-3 w-8">
                     <VyberVsetky vyber={vyber} />
                   </th>
-                  <th className="p-3">Vznik</th>
-                  <th className="p-3">Objednávka</th>
-                  <th className="p-3">Dôvod</th>
-                  <th className="p-3 text-right">Suma</th>
-                  <th className="p-3">Príjemca</th>
-                  <th className="p-3">Stav</th>
-                  <th className="p-3 text-right">Akcie</th>
+                  <th className="p-3">{t("ui.vznik")}</th>
+                  <th className="p-3">{t("ui.objednavka")}</th>
+                  <th className="p-3">{t("ui.dovod")}</th>
+                  <th className="p-3 text-right">{t("ui.suma")}</th>
+                  <th className="p-3">{t("ui.prijemca")}</th>
+                  <th className="p-3">{t("ui.stav")}</th>
+                  <th className="p-3 text-right">{t("ui.akcie")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -338,7 +347,7 @@ function Page() {
                             )}
                           </>
                         ) : (
-                          <span className="text-muted-foreground">bez objednávky</span>
+                          <span className="text-muted-foreground">{t("ui.bez_objednavky")}</span>
                         )}
                       </td>
                       <td className="p-3">
@@ -360,10 +369,10 @@ function Page() {
                             {formatujIban(r.iban)}
                           </div>
                         ) : (
-                          <div className="text-xs text-destructive">IBAN chýba</div>
+                          <div className="text-xs text-destructive">{t("ui.iban_chyba")}</div>
                         )}
                         <div className="text-xs text-muted-foreground">
-                          {r.holder_name ?? "meno chýba"}
+                          {r.holder_name ?? t("ui.meno_chyba")}
                         </div>
                       </td>
                       <td className="p-3">
@@ -387,7 +396,7 @@ function Page() {
                             size="icon"
                             variant="ghost"
                             className="size-8"
-                            title="Upraviť príjemcu a poznámku"
+                            title={t("ui.upravit_prijemcu_a_poznamku")}
                             onClick={() => setUpravuje(r)}
                           >
                             <Pencil className="size-3.5" />
@@ -399,7 +408,7 @@ function Page() {
                               disabled={chyby.length > 0 || stav.isPending}
                               onClick={() => stav.mutate({ id: r.id, stav: "approved" })}
                             >
-                              <Check className="size-3.5 mr-1" /> Schváliť
+                              <Check className="size-3.5 mr-1" /> {t("ui.schvalit")}
                             </Button>
                           )}
                           {(r.status === "approved" || r.status === "exported") && (
@@ -410,13 +419,15 @@ function Page() {
                               onClick={() => {
                                 if (
                                   confirm(
-                                    `Peniaze (${fmtEur(r.amount)}) už odišli z banky? Označ až po autorizácii príkazu.`,
+                                    t("ui.peniaze_x_uz_odisli_z_banky_oznac_az_po_auto", {
+                                      amount: fmtEur(r.amount),
+                                    }),
                                   )
                                 )
                                   stav.mutate({ id: r.id, stav: "sent" });
                               }}
                             >
-                              <Send className="size-3.5 mr-1" /> Odoslané
+                              <Send className="size-3.5 mr-1" /> {t("ui.odoslane")}
                             </Button>
                           )}
                           {r.status === "sent" && (
@@ -424,16 +435,16 @@ function Page() {
                               size="sm"
                               variant="ghost"
                               disabled={stav.isPending}
-                              title="Bežne to spraví párovanie výpisu samo"
+                              title={t("ui.bezne_to_spravi_parovanie_vypisu_samo")}
                               onClick={() => {
                                 const dovod = prompt(
-                                  'Potvrdiť ručne bez výpisu? Napíš, ako si to overil (napr. „výpis z 12. 12., riadok 4"):',
+                                  t("ui.potvrdit_rucne_bez_vypisu_napis_ako_si_to_ov"),
                                 );
                                 if (dovod?.trim())
                                   stav.mutate({ id: r.id, stav: "confirmed", dovod: dovod.trim() });
                               }}
                             >
-                              <CheckCheck className="size-3.5 mr-1" /> Potvrdiť
+                              <CheckCheck className="size-3.5 mr-1" /> {t("ui.potvrdit")}
                             </Button>
                           )}
                           {(r.status === "approved" || r.status === "exported") && (
@@ -441,7 +452,7 @@ function Page() {
                               size="icon"
                               variant="ghost"
                               className="size-8"
-                              title="Vrátiť na schválenie (napr. príkaz sa v banke nepodaril)"
+                              title={t("ui.vratit_na_schvalenie_napr_prikaz_sa_v_banke_")}
                               disabled={stav.isPending}
                               onClick={() => stav.mutate({ id: r.id, stav: "requested" })}
                             >
@@ -455,7 +466,7 @@ function Page() {
                               disabled={stav.isPending}
                               onClick={() => stav.mutate({ id: r.id, stav: "requested" })}
                             >
-                              <RotateCcw className="size-3.5 mr-1" /> Znovu otvoriť
+                              <RotateCcw className="size-3.5 mr-1" /> {t("ui.znovu_otvorit")}
                             </Button>
                           )}
                           {["requested", "approved", "exported"].includes(r.status) && (
@@ -463,7 +474,7 @@ function Page() {
                               size="icon"
                               variant="ghost"
                               className="size-8 text-destructive"
-                              title="Zamietnuť"
+                              title={t("ui.zamietnut")}
                               onClick={() => setZamieta(r)}
                             >
                               <X className="size-3.5" />
@@ -507,7 +518,7 @@ function Page() {
           onClose={() => setUpravuje(null)}
           onSave={async (v) => {
             await uprav({ data: { id: upravuje.id, ...v } });
-            toast.success("Uložené");
+            toast.success(t("ui.ulozene"));
             setUpravuje(null);
             obnov();
           }}
@@ -520,7 +531,7 @@ function Page() {
           onClose={() => setZamieta(null)}
           onSave={async (dovod) => {
             await zmenStav({ data: { id: zamieta.id, stav: "rejected", dovod } });
-            toast.success("Vrátenie zamietnuté");
+            toast.success(t("ui.vratenie_zamietnute"));
             setZamieta(null);
             obnov();
           }}
@@ -535,9 +546,7 @@ function Page() {
             const ids = sepa.map((r) => r.id);
             const v = await exportuj({ data: { ids, splatnost } });
             stiahniXml(v.subor, v.xml);
-            toast.success(
-              `Príkaz s ${v.pocet} platbami stiahnutý. Nahraj ho do internet bankingu.`,
-            );
+            toast.success(t("ui.prikaz_s_x_platbami_stiahnuty_nahraj_ho_do_i", { pocet: v.pocet }));
             setSepa(null);
             vyber.zrus();
             obnov();
@@ -549,11 +558,12 @@ function Page() {
 }
 
 function Tile({ label, n, suma }: { label: string; n: number; suma: number }) {
+  const { t } = useI18n();
   return (
     <Card className="p-4 bg-card/60 border-border/50">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-1 text-2xl font-semibold">{fmtEur(suma)}</div>
-      <div className="text-xs text-muted-foreground">{n} vrátení</div>
+      <div className="text-xs text-muted-foreground">{t("ui.x_vrateni", { n: n })}</div>
     </Card>
   );
 }
@@ -571,6 +581,7 @@ function UpravaDialog({
     note: string | null;
   }) => Promise<void>;
 }) {
+  const { t } = useI18n();
   const [iban, setIban] = useState(r.iban ? formatujIban(r.iban) : "");
   const [meno, setMeno] = useState(r.holder_name ?? "");
   const [poznamka, setPoznamka] = useState(r.note ?? "");
@@ -582,37 +593,37 @@ function UpravaDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Vrátenie {fmtEur(r.amount)}</DialogTitle>
+          <DialogTitle>{t("ui.vratenie_x", { amount: fmtEur(r.amount) })}</DialogTitle>
           <DialogDescription>
             {upravitelne
-              ? "Účet, na ktorý peniaze odídu. IBAN si nechaj potvrdiť od zákazníka."
-              : "Vrátenie je už schválené — príjemcu nemožno meniť. Ak treba, vráť ho najprv na schválenie."}
+              ? t("ui.ucet_na_ktory_peniaze_odidu_iban_si_nechaj_p")
+              : t("ui.vratenie_je_uz_schvalene_prijemcu_nemozno_me")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label className="text-xs">IBAN zákazníka</Label>
+            <Label className="text-xs">{t("ui.iban_zakaznika")}</Label>
             <Input
               value={iban}
               disabled={!upravitelne}
               onChange={(e) => setIban(e.target.value)}
-              placeholder="SK00 0000 0000 0000 0000 0000"
+              placeholder={t("ui.sk00_0000_0000_0000_0000_0000")}
               className="font-mono"
             />
-            {ibanZly && <p className="text-xs text-destructive">IBAN nie je platný.</p>}
+            {ibanZly && <p className="text-xs text-destructive">{t("ui.iban_nie_je_platny")}</p>}
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Majiteľ účtu</Label>
+            <Label className="text-xs">{t("ui.majitel_uctu")}</Label>
             <Input value={meno} disabled={!upravitelne} onChange={(e) => setMeno(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Poznámka</Label>
+            <Label className="text-xs">{t("ui.poznamka")}</Label>
             <Textarea rows={3} value={poznamka} onChange={(e) => setPoznamka(e.target.value)} />
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Zrušiť
+            {t("ui.zrusit")}
           </Button>
           <Button
             disabled={uklada || ibanZly}
@@ -632,7 +643,7 @@ function UpravaDialog({
             }}
           >
             {uklada && <Loader2 className="size-3.5 mr-1.5 animate-spin" />}
-            Uložiť
+            {t("ui.ulozit")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -649,27 +660,27 @@ function ZamietnutieDialog({
   onClose: () => void;
   onSave: (dovod: string) => Promise<void>;
 }) {
+  const { t } = useI18n();
   const [dovod, setDovod] = useState("");
   const [uklada, setUklada] = useState(false);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Zamietnuť vrátenie {fmtEur(r.amount)}?</DialogTitle>
+          <DialogTitle>{t("ui.zamietnut_vratenie_x", { amount: fmtEur(r.amount) })}</DialogTitle>
           <DialogDescription>
-            Napríklad keď zákazník peniaze dostal inak alebo platba nebola jeho. Dá sa znovu
-            otvoriť.
+            {t("ui.napriklad_ked_zakaznik_peniaze_dostal_inak_a")}
           </DialogDescription>
         </DialogHeader>
         <Textarea
           rows={3}
           value={dovod}
           onChange={(e) => setDovod(e.target.value)}
-          placeholder="Dôvod (povinný)"
+          placeholder={t("ui.dovod_povinny")}
         />
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Späť
+            {t("ui.spat")}
           </Button>
           <Button
             variant="destructive"
@@ -685,7 +696,7 @@ function ZamietnutieDialog({
               }
             }}
           >
-            Zamietnuť
+            {t("ui.zamietnut")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -702,6 +713,7 @@ function SepaDialog({
   onClose: () => void;
   onExport: (splatnost: string) => Promise<void>;
 }) {
+  const { t } = useI18n();
   const [splatnost, setSplatnost] = useState(pracovnyDen());
   const [pracuje, setPracuje] = useState(false);
   const schvalene = riadky.filter((r) => r.status === "approved");
@@ -712,30 +724,29 @@ function SepaDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Hromadný príkaz SEPA</DialogTitle>
+          <DialogTitle>{t("ui.hromadny_prikaz_sepa")}</DialogTitle>
           <DialogDescription>
-            Súbor XML (pain.001) na import do internet bankingu. Banka ho nepošle sama — po nahratí
-            ho treba autorizovať. Vrátenia sa preklopia na „V príkaze", aby neodišli dvakrát.
+            {t("ui.subor_xml_pain_001_na_import_do_internet_ban")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 text-sm">
           <p>
-            Platieb: <strong>{schvalene.length}</strong>, spolu <strong>{fmtEur(spolu)}</strong>
+            {t("ui.platieb")} <strong>{schvalene.length}</strong>
+            {t("ui.spolu_f942")} <strong>{fmtEur(spolu)}</strong>
           </p>
           {ostatne > 0 && (
             <p className="text-amber-600 dark:text-amber-400">
-              {ostatne} z vybraných nie je schválených — do príkazu sa nedostanú. Najprv ich schváľ
-              alebo zruš výber.
+              {t("ui.x_z_vybranych_nie_je_schvalenych_do_prikazu_", { ostatne: ostatne })}
             </p>
           )}
           <div className="space-y-1.5">
-            <Label className="text-xs">Dátum splatnosti</Label>
+            <Label className="text-xs">{t("ui.datum_splatnosti")}</Label>
             <Input type="date" value={splatnost} onChange={(e) => setSplatnost(e.target.value)} />
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Zrušiť
+            {t("ui.zrusit")}
           </Button>
           <Button
             disabled={schvalene.length === 0 || ostatne > 0 || pracuje || !splatnost}
@@ -751,7 +762,7 @@ function SepaDialog({
             }}
           >
             {pracuje && <Loader2 className="size-3.5 mr-1.5 animate-spin" />}
-            <FileDown className="size-3.5 mr-1.5" /> Stiahnuť príkaz
+            <FileDown className="size-3.5 mr-1.5" /> {t("ui.stiahnut_prikaz")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { BedDouble, Compass } from "lucide-react";
 import { cestovanieKPodujatiu } from "@/lib/travelpayouts/travelpayouts.functions";
 import { mestoNaHladanie, POPIS_TYPU, type TypCestovania } from "@/lib/travelpayouts/odkazy";
+import { useI18n } from "@/hooks/use-i18n";
 
 const IKONA: Record<TypCestovania, typeof BedDouble> = { ubytovanie: BedDouble, vylety: Compass };
 
@@ -16,6 +17,7 @@ export function CestovanieKPodujatiu({
   eventId: string;
   mesto: string | null;
 }) {
+  const { t: tr } = useI18n();
   const nacitaj = useServerFn(cestovanieKPodujatiu);
   const { data } = useQuery({
     queryKey: ["cestovanie-k-podujatiu"],
@@ -27,8 +29,10 @@ export function CestovanieKPodujatiu({
   const m = mestoNaHladanie(mesto);
   return (
     <div>
-      <h2 className="font-display font-semibold text-lg mb-1">Cestuješ na podujatie?</h2>
-      <p className="text-sm text-muted-foreground mb-3">Nájdi ubytovanie a program v okolí.</p>
+      <h2 className="font-display font-semibold text-lg mb-1">{tr("ui.cestujes_na_podujatie")}</h2>
+      <p className="text-sm text-muted-foreground mb-3">
+        {tr("ui.najdi_ubytovanie_a_program_v_okoli")}
+      </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {typy.map((t) => {
           const Ikona = IKONA[t];
@@ -47,7 +51,9 @@ export function CestovanieKPodujatiu({
                 <span className="block font-semibold">
                   {POPIS_TYPU[t]} — {m}
                 </span>
-                <span className="block text-xs text-muted-foreground">Partnerská ponuka</span>
+                <span className="block text-xs text-muted-foreground">
+                  {tr("ui.partnerska_ponuka")}
+                </span>
               </span>
             </a>
           );

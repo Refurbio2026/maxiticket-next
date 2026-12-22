@@ -40,6 +40,7 @@ import { refundOrder } from "@/lib/refunds.functions";
 import { listRefundReasons } from "@/lib/refund-reasons.functions";
 import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
 import { vRozsahuDatumov } from "@/lib/hladanie";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/sales/payments")({
   head: () => ({ meta: [{ title: "Platby · eticketo.eu Admin" }] }),
@@ -59,6 +60,7 @@ const STAVY: Record<string, { label: string; cls: string }> = {
 };
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const nacitaj = useServerFn(listGatewayPayments);
   const dopytaj = useServerFn(refreshPaymentState);
@@ -108,10 +110,10 @@ function Page() {
       if (r?.manual_action_required) {
         toast.warning(r.manual_action_required, { duration: 15000 });
       } else {
-        toast.success("Peniaze vrátené");
+        toast.success(t("ui.peniaze_vratene"));
       }
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Vrátenie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.vratenie_zlyhalo")),
   });
 
   const nacitane = platby.data;
@@ -127,22 +129,23 @@ function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Platby</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.platby")}</h1>
         <p className="text-muted-foreground mt-1">
-          Transakcie z platobnej brány. Stav sa dá kedykoľvek dopýtať priamo u nej a peniaze vrátiť
-          bez hľadania objednávky.
+          {t("ui.transakcie_z_platobnej_brany_stav_sa_da_kedy")}
         </p>
       </div>
 
       <Card className="p-4 bg-card/60 border-border/50 flex flex-wrap items-end gap-3">
         <div className="space-y-1.5">
-          <Label className="text-xs uppercase tracking-wider text-muted-foreground">Stav</Label>
+          <Label className="text-xs uppercase tracking-wider text-muted-foreground">
+            {t("ui.stav")}
+          </Label>
           <Select value={stav} onValueChange={setStav}>
             <SelectTrigger className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Všetky</SelectItem>
+              <SelectItem value="all">{t("ui.vsetky")}</SelectItem>
               {Object.entries(STAVY).map(([k, v]) => (
                 <SelectItem key={k} value={k}>
                   {v.label}
@@ -155,7 +158,7 @@ function Page() {
           <PanelHladania
             hladaj={hladaj}
             zmenHladaj={setHladaj}
-            placeholder="Referencia platby, napr. GZTX-ITBB-YBVW"
+            placeholder={t("ui.referencia_platby_napr_gztx_itbb_ybvw")}
             filtre={[
               {
                 kluc: "brana",
@@ -174,7 +177,7 @@ function Page() {
           variant="outline"
           onClick={() => qc.invalidateQueries({ queryKey: ["gateway-payments"] })}
         >
-          <RefreshCw className="size-4 mr-2" /> Obnoviť
+          <RefreshCw className="size-4 mr-2" /> {t("ui.obnovit")}
         </Button>
       </Card>
 
@@ -185,18 +188,18 @@ function Page() {
           </div>
         ) : riadky.length === 0 ? (
           <div className="p-10 text-center text-muted-foreground">
-            {vsetky.length > 0 ? "Nič sa nenašlo." : "Žiadne platby pre zvolený filter."}
+            {vsetky.length > 0 ? t("ui.nic_sa_nenaslo") : t("ui.ziadne_platby_pre_zvoleny_filter")}
           </div>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground border-b border-border/50">
               <tr>
-                <th className="text-left p-3">Kedy</th>
-                <th className="text-left p-3">Referencia</th>
-                <th className="text-left p-3">Zákazník</th>
-                <th className="text-left p-3">Podujatie</th>
-                <th className="text-right p-3">Suma</th>
-                <th className="text-left p-3">Stav</th>
+                <th className="text-left p-3">{t("ui.kedy")}</th>
+                <th className="text-left p-3">{t("ui.referencia")}</th>
+                <th className="text-left p-3">{t("ui.zakaznik")}</th>
+                <th className="text-left p-3">{t("ui.podujatie")}</th>
+                <th className="text-right p-3">{t("ui.suma")}</th>
+                <th className="text-left p-3">{t("ui.stav")}</th>
                 <th className="p-3" />
               </tr>
             </thead>
@@ -227,8 +230,8 @@ function Page() {
                           className="mt-1 border-violet-500/40 text-violet-600 dark:text-violet-400"
                         >
                           {p.order_total != null && p.order_refunded + 0.01 >= p.order_total
-                            ? "Refundované"
-                            : `Vrátené ${eur(p.order_refunded, p.currency)}`}
+                            ? t("ui.refundovane")
+                            : t("ui.vratene_x", { currency: eur(p.order_refunded, p.currency) })}
                         </Badge>
                       )}
                     </td>
@@ -240,7 +243,7 @@ function Page() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          title="Dopýtať stav u brány"
+                          title={t("ui.dopytat_stav_u_brany")}
                           disabled={dopytuje === p.id}
                           onClick={async () => {
                             setDopytuje(p.id);
@@ -270,18 +273,18 @@ function Page() {
                           size="sm"
                           className="text-destructive"
                           disabled={!p.refundovatelna}
-                          title={p.refund_dovod ?? "Vrátiť peniaze"}
+                          title={p.refund_dovod ?? t("ui.vratit_peniaze")}
                           onClick={() => {
                             setRefundFor(p);
                             setSuma("");
                             setDovod("");
                           }}
                         >
-                          <RotateCcw className="size-4 mr-1" /> Vrátiť
+                          <RotateCcw className="size-4 mr-1" /> {t("ui.vratit")}
                         </Button>
                         {p.order_id && (
                           <Button variant="ghost" size="sm" asChild>
-                            <Link to="/admin/sales/sales">Objednávka</Link>
+                            <Link to="/admin/sales/sales">{t("ui.objednavka")}</Link>
                           </Button>
                         )}
                       </div>
@@ -297,7 +300,7 @@ function Page() {
       <Dialog open={!!refundFor} onOpenChange={(o) => !o && setRefundFor(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Vrátiť peniaze</DialogTitle>
+            <DialogTitle>{t("ui.vratit_peniaze")}</DialogTitle>
             <DialogDescription>
               {refundFor &&
                 `${refundFor.customer_name ?? "Zákazník"} · ${eur(refundFor.order_total ?? refundFor.amount, refundFor.currency)} · ${refundFor.provider_payment_id ?? ""}`}
@@ -305,7 +308,7 @@ function Page() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label>Suma (prázdne = celá objednávka)</Label>
+              <Label>{t("ui.suma_prazdne_cela_objednavka")}</Label>
               <Input
                 inputMode="decimal"
                 placeholder={refundFor ? String(refundFor.order_total ?? refundFor.amount) : ""}
@@ -314,16 +317,18 @@ function Page() {
               />
               {!!refundFor?.order_refunded && refundFor.order_refunded > 0 && (
                 <p className="text-xs text-muted-foreground">
-                  Už vrátené: {eur(refundFor.order_refunded, refundFor.currency)}
+                  {t("ui.uz_vratene_x", {
+                    currency: eur(refundFor.order_refunded, refundFor.currency),
+                  })}
                 </p>
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Dôvod</Label>
+              <Label>{t("ui.dovod")}</Label>
               {dovody.data && dovody.data.length > 0 && (
                 <Select value={dovod} onValueChange={setDovod}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Vyber dôvod" />
+                    <SelectValue placeholder={t("ui.vyber_dovod")} />
                   </SelectTrigger>
                   <SelectContent>
                     {dovody.data.map((d) => (
@@ -336,19 +341,18 @@ function Page() {
               )}
               <Textarea
                 rows={2}
-                placeholder="Doplň podrobnosti (nepovinné)"
+                placeholder={t("ui.dopln_podrobnosti_nepovinne")}
                 value={dovod}
                 onChange={(e) => setDovod(e.target.value)}
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Zákazníkovi odíde e-mail o vrátení. Peniaze pošle brána; ak to cez API nevie, dostaneš
-              pokyn, čo dorobiť ručne.
+              {t("ui.zakaznikovi_odide_e_mail_o_vrateni_peniaze_p")}
             </p>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setRefundFor(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -356,7 +360,7 @@ function Page() {
               onClick={() => refundFor && refundovanie.mutate(refundFor)}
             >
               {refundovanie.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Vrátiť peniaze
+              {t("ui.vratit_peniaze")}
             </Button>
           </DialogFooter>
         </DialogContent>

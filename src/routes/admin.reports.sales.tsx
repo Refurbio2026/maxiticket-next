@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, TrendingUp, Download } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/reports/sales")({
   head: () => ({ meta: [{ title: "Reporty predajov · eticketo.eu Admin" }] }),
@@ -43,6 +44,7 @@ function monthRange() {
 }
 
 function Page() {
+  const { t: tr } = useI18n();
   const fetchReport = useServerFn(salesReport);
   const fetchOrganizers = useServerFn(listOrganizerAccounts);
 
@@ -101,29 +103,30 @@ function Page() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Reporty predajov</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {tr("ui.reporty_predajov")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Zaplatené objednávky za obdobie. Refundácie sa odpočítavajú, takže „čisté" je to, čo
-            naozaj ostalo — nie to, čo sa kedysi predalo.
+            {tr("ui.zaplatene_objednavky_za_obdobie_refundacie_s")}
           </p>
         </div>
         <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}>
-          <Download className="size-4 mr-1.5" /> Export CSV
+          <Download className="size-4 mr-1.5" /> {tr("ui.export_csv")}
         </Button>
       </div>
 
       <Card className="p-4 bg-card/60 border-border/50">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
           <div className="space-y-1.5">
-            <Label className="text-xs">Od</Label>
+            <Label className="text-xs">{tr("ui.od")}</Label>
             <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Do</Label>
+            <Label className="text-xs">{tr("ui.do")}</Label>
             <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Zoskupiť</Label>
+            <Label className="text-xs">{tr("ui.zoskupit")}</Label>
             <Select value={groupBy} onValueChange={(v) => setGroupBy(v as SalesReportGroup)}>
               <SelectTrigger>
                 <SelectValue />
@@ -138,13 +141,13 @@ function Page() {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Organizátor</Label>
+            <Label className="text-xs">{tr("ui.organizator_c9f9")}</Label>
             <Select value={organizer} onValueChange={setOrganizer}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Všetci</SelectItem>
+                <SelectItem value="all">{tr("ui.vsetci")}</SelectItem>
                 {(organizers.data ?? []).map((o) => (
                   <SelectItem key={o.id} value={o.id}>
                     {o.company_name || o.full_name || o.email}
@@ -157,26 +160,26 @@ function Page() {
       </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Čistá tržba" value={fmtEur(t?.net ?? 0)} accent />
-        <Tile label="Hrubá tržba" value={fmtEur(t?.gross ?? 0)} />
-        <Tile label="Refundácie" value={fmtEur(t?.refunded ?? 0)} />
+        <Tile label={tr("ui.cista_trzba")} value={fmtEur(t?.net ?? 0)} accent />
+        <Tile label={tr("ui.hruba_trzba")} value={fmtEur(t?.gross ?? 0)} />
+        <Tile label={tr("ui.refundacie")} value={fmtEur(t?.refunded ?? 0)} />
         <Tile
-          label="Objednávky"
+          label={tr("ui.objednavky")}
           value={String(t?.orders ?? 0)}
-          hint={`${t?.tickets ?? 0} vstupeniek`}
+          hint={tr("ui.x_vstupeniek", { p0: t?.tickets ?? 0 })}
         />
       </div>
 
       {timeline.length > 1 && (
         <Card className="p-5 bg-card/60 border-border/50">
-          <h2 className="font-display font-semibold mb-4">Denný priebeh</h2>
+          <h2 className="font-display font-semibold mb-4">{tr("ui.denny_priebeh")}</h2>
           <div className="flex items-end gap-1 h-32">
             {timeline.map((d) => (
               <div
                 key={d.day}
                 className="flex-1 min-w-[3px] bg-primary/70 hover:bg-primary rounded-t transition-colors"
                 style={{ height: `${Math.max(2, (d.net / peak) * 100)}%` }}
-                title={`${d.day}: ${fmtEur(d.net)} · ${d.orders} obj.`}
+                title={tr("ui.x_x_x_obj", { day: d.day, net: fmtEur(d.net), orders: d.orders })}
               />
             ))}
           </div>
@@ -195,20 +198,22 @@ function Page() {
         ) : rows.length === 0 ? (
           <div className="p-12 text-center">
             <TrendingUp className="mx-auto size-6 text-muted-foreground mb-2" />
-            <div className="font-semibold">Za obdobie sa nič nepredalo</div>
-            <p className="text-sm text-muted-foreground mt-1">Skús iné obdobie alebo filter.</p>
+            <div className="font-semibold">{tr("ui.za_obdobie_sa_nic_nepredalo")}</div>
+            <p className="text-sm text-muted-foreground mt-1">
+              {tr("ui.skus_ine_obdobie_alebo_filter")}
+            </p>
           </div>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
                 <th className="text-left p-3">{head}</th>
-                <th className="text-right p-3">Objednávky</th>
-                <th className="text-right p-3">Vstupenky</th>
-                <th className="text-right p-3">Hrubá tržba</th>
-                <th className="text-right p-3">Refundácie</th>
-                <th className="text-right p-3">Čisté</th>
-                <th className="text-left p-3 w-[140px]">Podiel</th>
+                <th className="text-right p-3">{tr("ui.objednavky")}</th>
+                <th className="text-right p-3">{tr("ui.vstupenky")}</th>
+                <th className="text-right p-3">{tr("ui.hruba_trzba")}</th>
+                <th className="text-right p-3">{tr("ui.refundacie")}</th>
+                <th className="text-right p-3">{tr("ui.ciste")}</th>
+                <th className="text-left p-3 w-[140px]">{tr("ui.podiel")}</th>
               </tr>
             </thead>
             <tbody>
@@ -246,7 +251,7 @@ function Page() {
             </tbody>
             <tfoot>
               <tr className="border-t border-border/40 font-semibold">
-                <td className="p-3">Spolu</td>
+                <td className="p-3">{tr("ui.spolu_5d0c")}</td>
                 <td className="p-3 text-right tabular-nums">{t?.orders ?? 0}</td>
                 <td className="p-3 text-right tabular-nums">{t?.tickets ?? 0}</td>
                 <td className="p-3 text-right tabular-nums">{fmtEur(t?.gross ?? 0)}</td>

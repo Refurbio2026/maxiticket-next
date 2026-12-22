@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { getClosingDocument } from "@/lib/pos-documents.functions";
 import { downloadBase64 } from "@/lib/download";
 import { PrehladPredaja } from "@/components/pos/PrehladPredaja";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/pos/closings")({
   head: () => ({ meta: [{ title: "Uzávierky · Admin" }] }),
@@ -29,6 +30,7 @@ function fmtDate(iso: string) {
 }
 
 function AdminPosClosingsPage() {
+  const { t } = useI18n();
   const { data: vsetky = [], isLoading } = usePosClosings();
   // Mená organizátorov z katalógu — uzávierka nesie len organizer_id.
   const { data: podujatia = [] } = useEvents({ scope: "all" });
@@ -70,7 +72,7 @@ function AdminPosClosingsPage() {
       const doc = await fetchDoc({ data: { closing_id: closingId } });
       downloadBase64(doc.filename, doc.base64);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Stiahnutie zlyhalo");
+      toast.error(e instanceof Error ? e.message : t("ui.stiahnutie_zlyhalo"));
     } finally {
       setBusy(null);
     }
@@ -79,16 +81,16 @@ function AdminPosClosingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold">Uzávierky pokladní</h1>
+        <h1 className="font-display text-3xl font-bold">{t("ui.uzavierky_pokladni")}</h1>
         <p className="text-muted-foreground mt-1">
-          Zmrazený doklad o tržbe za smenu alebo deň — neskorší predaj ním už nehýbe.
+          {t("ui.zmrazeny_doklad_o_trzbe_za_smenu_alebo_den_n")}
         </p>
       </div>
       <PrehladPredaja vsetci />
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať pokladníka, organizátora…"
+        placeholder={t("ui.hladat_pokladnika_organizatora")}
         filtre={[
           {
             kluc: "organizator",
@@ -106,23 +108,23 @@ function AdminPosClosingsPage() {
         {isLoading ? (
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
         ) : vsetky.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Žiadne uzávierky.</p>
+          <p className="text-sm text-muted-foreground">{t("ui.ziadne_uzavierky")}</p>
         ) : list.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nič sa nenašlo.</p>
+          <p className="text-sm text-muted-foreground">{t("ui.nic_sa_nenaslo")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs text-muted-foreground border-b border-border/50">
               <tr>
-                <th className="text-left py-2">Obdobie</th>
-                <th className="text-left">Organizátor</th>
-                <th className="text-left">Pokladník</th>
-                <th className="text-right">Hotovosť</th>
-                <th className="text-right">Karta</th>
-                <th className="text-right">Prevod</th>
-                <th className="text-right">Spolu</th>
-                <th className="text-right">Dokladov</th>
-                <th className="text-right">Vstupeniek</th>
-                <th className="text-right">Rozdiel v zásuvke</th>
+                <th className="text-left py-2">{t("ui.obdobie")}</th>
+                <th className="text-left">{t("ui.organizator_c9f9")}</th>
+                <th className="text-left">{t("ui.pokladnik")}</th>
+                <th className="text-right">{t("ui.hotovost")}</th>
+                <th className="text-right">{t("ui.karta")}</th>
+                <th className="text-right">{t("ui.prevod")}</th>
+                <th className="text-right">{t("ui.spolu_5d0c")}</th>
+                <th className="text-right">{t("ui.dokladov")}</th>
+                <th className="text-right">{t("ui.vstupeniek")}</th>
+                <th className="text-right">{t("ui.rozdiel_v_zasuvke")}</th>
                 <th></th>
               </tr>
             </thead>
@@ -166,7 +168,7 @@ function AdminPosClosingsPage() {
                       ) : (
                         <Download className="size-3.5" />
                       )}
-                      <span className="ml-1.5 hidden lg:inline">PDF</span>
+                      <span className="ml-1.5 hidden lg:inline">{t("ui.pdf")}</span>
                     </Button>
                   </td>
                 </tr>

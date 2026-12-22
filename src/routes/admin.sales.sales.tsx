@@ -41,6 +41,7 @@ import {
 } from "@/components/admin/HromadneAkcie";
 import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
 import { vRozsahuDatumov } from "@/lib/hladanie";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/sales/sales")({
   head: () => ({ meta: [{ title: "Predaj · eticketo.eu Admin" }] }),
@@ -64,6 +65,7 @@ const STATUSES: { value: string; label: string; cls?: string }[] = [
 const idRiadku = (r: AdminOrderRow) => r.id;
 
 function Page() {
+  const { t } = useI18n();
   const fetchOrders = useServerFn(listAdminOrders);
   const posliZnova = useServerFn(resendTicketsEmail);
   const doRefund = useServerFn(refundOrder);
@@ -146,7 +148,7 @@ function Page() {
     if (!refundFor) return;
     const amt = Number(refundAmount.replace(",", "."));
     if (!Number.isFinite(amt) || amt <= 0) {
-      toast.error("Zadaj platnú sumu");
+      toast.error(t("ui.zadaj_platnu_sumu"));
       return;
     }
     setRefunding(true);
@@ -174,7 +176,7 @@ function Page() {
       setRefundFor(null);
       q.refetch();
     } catch (e) {
-      toast.error(errorMessage(e) || "Refund zlyhal");
+      toast.error(errorMessage(e) || t("ui.refund_zlyhal"));
     } finally {
       setRefunding(false);
     }
@@ -184,12 +186,16 @@ function Page() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">Predaj</h1>
-          <p className="text-muted-foreground text-sm mt-1">Všetky objednávky v systéme.</p>
+          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">
+            {t("ui.predaj")}
+          </h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            {t("ui.vsetky_objednavky_v_systeme")}
+          </p>
         </div>
         <div className="text-right">
           <div className="text-xs uppercase tracking-wider text-muted-foreground">
-            Zaplatené spolu
+            {t("ui.zaplatene_spolu")}
           </div>
           <div className="font-display text-2xl font-bold">{fmtEur(totalAmount)}</div>
         </div>
@@ -223,7 +229,7 @@ function Page() {
                 setSearch(v);
                 if (!v) setActiveSearch("");
               }}
-              placeholder="Email, meno alebo ID objednávky… (Enter)"
+              placeholder={t("ui.email_meno_alebo_id_objednavky_enter")}
               filtre={[
                 {
                   kluc: "podujatie",
@@ -238,8 +244,8 @@ function Page() {
                   hodnota: kanal,
                   zmen: setKanal,
                   moznosti: [
-                    { value: "web", label: "Web" },
-                    { value: "pos", label: "Pokladňa" },
+                    { value: "web", label: t("ui.web") },
+                    { value: "pos", label: t("ui.pokladna_c21e") },
                   ],
                 },
                 {
@@ -266,11 +272,11 @@ function Page() {
             />
           </div>
           <Button type="submit" variant="outline" size="sm">
-            Hľadať
+            {t("ui.hladat")}
           </Button>
         </form>
         <Button variant="ghost" size="sm" onClick={() => q.refetch()} className="gap-1.5">
-          <RefreshCw className="size-4" /> Obnoviť
+          <RefreshCw className="size-4" /> {t("ui.obnovit")}
         </Button>
       </Card>
 
@@ -282,34 +288,34 @@ function Page() {
                 <th className="w-8 p-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="text-left p-3 font-medium">ID</th>
-                <th className="text-left p-3 font-medium">Podujatie</th>
-                <th className="text-left p-3 font-medium">Zákazník</th>
-                <th className="text-right p-3 font-medium">Suma</th>
-                <th className="text-center p-3 font-medium">Ks</th>
-                <th className="text-left p-3 font-medium">Stav</th>
-                <th className="text-left p-3 font-medium">Faktúra</th>
-                <th className="text-left p-3 font-medium">Dátum</th>
-                <th className="text-right p-3 font-medium">Akcie</th>
+                <th className="text-left p-3 font-medium">{t("ui.id")}</th>
+                <th className="text-left p-3 font-medium">{t("ui.podujatie")}</th>
+                <th className="text-left p-3 font-medium">{t("ui.zakaznik")}</th>
+                <th className="text-right p-3 font-medium">{t("ui.suma")}</th>
+                <th className="text-center p-3 font-medium">{t("ui.ks_f69f")}</th>
+                <th className="text-left p-3 font-medium">{t("ui.stav")}</th>
+                <th className="text-left p-3 font-medium">{t("ui.faktura")}</th>
+                <th className="text-left p-3 font-medium">{t("ui.datum_1d71")}</th>
+                <th className="text-right p-3 font-medium">{t("ui.akcie")}</th>
               </tr>
             </thead>
             <tbody>
               {q.isLoading ? (
                 <tr>
                   <td colSpan={10} className="p-10 text-center text-muted-foreground">
-                    <Loader2 className="size-5 inline animate-spin mr-2" /> Načítavam…
+                    <Loader2 className="size-5 inline animate-spin mr-2" /> {t("ui.nacitavam")}
                   </td>
                 </tr>
               ) : q.isError ? (
                 <tr>
                   <td colSpan={10} className="p-10 text-center text-destructive">
-                    {q.error?.message || "Chyba"}
+                    {q.error?.message || t("ui.chyba")}
                   </td>
                 </tr>
               ) : rows.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="p-10 text-center text-muted-foreground">
-                    {vsetky.length > 0 ? "Nič sa nenašlo." : "Žiadne objednávky."}
+                    {vsetky.length > 0 ? t("ui.nic_sa_nenaslo") : t("ui.ziadne_objednavky")}
                   </td>
                 </tr>
               ) : (
@@ -373,7 +379,7 @@ function Page() {
                           className="gap-1.5"
                         >
                           <StickyNote className="size-3.5" />
-                          Poznámky
+                          {t("ui.poznamky")}
                           {(noteCounts.data?.[r.id] ?? 0) > 0 && (
                             <Badge variant="outline" className="ml-1 text-[10px] px-1.5">
                               {noteCounts.data?.[r.id]}
@@ -387,7 +393,7 @@ function Page() {
                           onClick={() => openRefund(r)}
                           className="gap-1.5"
                         >
-                          <Undo2 className="size-3.5" /> Refund
+                          <Undo2 className="size-3.5" /> {t("ui.refund_76f0")}
                         </Button>
                       </td>
                     </tr>
@@ -404,20 +410,21 @@ function Page() {
       <Dialog open={!!refundFor} onOpenChange={(o) => !o && setRefundFor(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Refund objednávky</DialogTitle>
+            <DialogTitle>{t("ui.refund_objednavky")}</DialogTitle>
             <DialogDescription>
               {refundFor && (
                 <>
-                  Objednávka{" "}
-                  <span className="font-mono">#{refundFor.id.slice(0, 8).toUpperCase()}</span> ·{" "}
-                  {refundFor.customer_email} · spolu{" "}
+                  {t("ui.objednavka")}{" "}
+                  <span className="font-mono">#{refundFor.id.slice(0, 8).toUpperCase()}</span>{" "}
+                  {t("ui.x_spolu", { customer_email: refundFor.customer_email })}{" "}
                   <strong>{fmtEur(refundFor.total_amount, refundFor.currency)}</strong>
                   {refundFor.refunded_amount > 0 && (
                     <>
                       {" "}
-                      · už vrátené{" "}
-                      <strong>{fmtEur(refundFor.refunded_amount, refundFor.currency)}</strong>,
-                      zostáva <strong>{fmtEur(refundRemaining, refundFor.currency)}</strong>
+                      {t("ui.uz_vratene")}{" "}
+                      <strong>{fmtEur(refundFor.refunded_amount, refundFor.currency)}</strong>
+                      {t("ui.zostava")}{" "}
+                      <strong>{fmtEur(refundRemaining, refundFor.currency)}</strong>
                     </>
                   )}
                 </>
@@ -427,7 +434,9 @@ function Page() {
 
           <div className="space-y-4 py-2">
             <div>
-              <Label htmlFor="refund-amount">Suma refundu ({refundFor?.currency || "EUR"})</Label>
+              <Label htmlFor="refund-amount">
+                {t("ui.suma_refundu_x", { EUR: refundFor?.currency || "EUR" })}
+              </Label>
               <Input
                 id="refund-amount"
                 type="number"
@@ -438,7 +447,7 @@ function Page() {
                 onChange={(e) => setRefundAmount(e.target.value)}
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Pre plný refund nechaj celú sumu. Pre čiastočný zadaj menej.
+                {t("ui.pre_plny_refund_nechaj_celu_sumu_pre_ciastoc")}
               </p>
               <div className="flex gap-2 mt-2">
                 <Button
@@ -460,10 +469,10 @@ function Page() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="refund-reason">Dôvod</Label>
+              <Label htmlFor="refund-reason">{t("ui.dovod")}</Label>
               <Select value={reasonCode} onValueChange={setReasonCode}>
                 <SelectTrigger id="refund-reason">
-                  <SelectValue placeholder="Vyber dôvod z číselníka" />
+                  <SelectValue placeholder={t("ui.vyber_dovod_z_ciselnika")} />
                 </SelectTrigger>
                 <SelectContent>
                   {(reasons.data ?? []).map((r) => (
@@ -481,8 +490,8 @@ function Page() {
                 onChange={(e) => setRefundReason(e.target.value)}
                 placeholder={
                   selectedReason?.requires_note
-                    ? "Doplň prosím vysvetlenie — pri tomto dôvode je povinné."
-                    : "Doplňujúca poznámka (voliteľné)"
+                    ? t("ui.dopln_prosim_vysvetlenie_pri_tomto_dovode_je")
+                    : t("ui.doplnujuca_poznamka_volitelne")
                 }
                 rows={2}
               />
@@ -494,14 +503,14 @@ function Page() {
                 onCheckedChange={(v) => setNotifyCustomer(!!v)}
               />
               <Label htmlFor="notify" className="cursor-pointer">
-                Odoslať potvrdenie zákazníkovi emailom
+                {t("ui.odoslat_potvrdenie_zakaznikovi_emailom")}
               </Label>
             </div>
           </div>
 
           <DialogFooter>
             <Button variant="ghost" onClick={() => setRefundFor(null)} disabled={refunding}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={submitRefund}
@@ -513,7 +522,7 @@ function Page() {
               className="gap-1.5"
             >
               {refunding && <Loader2 className="size-4 animate-spin" />}
-              Spracovať refund
+              {t("ui.spracovat_refund")}
             </Button>
           </DialogFooter>
         </DialogContent>

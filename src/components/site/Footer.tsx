@@ -114,7 +114,7 @@ export function Footer() {
                       onClick={() => window.dispatchEvent(new CustomEvent(UDALOST_OTVOR))}
                       className="hover:text-foreground transition-colors text-left"
                     >
-                      Nastavenie cookies
+                      {t("ui.nastavenie_cookies")}
                     </button>
                   </li>
                 )}

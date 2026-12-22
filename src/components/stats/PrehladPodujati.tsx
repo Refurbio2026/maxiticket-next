@@ -258,7 +258,7 @@ export function PrehladPodujati({ organizerId }: { organizerId?: string | null }
               ) : (
                 <FileSpreadsheet className="mr-1.5 h-3.5 w-3.5" />
               )}
-              Excel
+              {t("ui.excel")}
             </Button>
             <Button
               size="sm"
@@ -271,7 +271,7 @@ export function PrehladPodujati({ organizerId }: { organizerId?: string | null }
               ) : (
                 <FileText className="mr-1.5 h-3.5 w-3.5" />
               )}
-              PDF
+              {t("ui.pdf")}
             </Button>
           </div>
         </div>

@@ -68,6 +68,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useI18n } from "@/hooks/use-i18n";
 
 type Item = {
   title: string;
@@ -83,6 +84,7 @@ type Group = { label: string; items: Item[] };
 
 /** Bodka za názvom hovorí, či stránka beží na databáze, alebo len v prehliadači. */
 function StatusDot({ item }: { item: Item }) {
+  const { t } = useI18n();
   return (
     <span
       className={
@@ -92,8 +94,8 @@ function StatusDot({ item }: { item: Item }) {
       }
       title={
         item.local
-          ? "Funguje, ale dáta sa ukladajú len do tohto prehliadača"
-          : "Hotové — beží na databáze"
+          ? t("ui.funguje_ale_data_sa_ukladaju_len_do_tohto_pr")
+          : t("ui.hotove_bezi_na_databaze")
       }
     />
   );
@@ -246,6 +248,7 @@ const groups: Group[] = [
 ];
 
 export function AdminSidebar() {
+  const { t } = useI18n();
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const currentPath = useRouterState({ select: (r) => r.location.pathname });
@@ -279,9 +282,11 @@ export function AdminSidebar() {
           </div>
           {!collapsed && (
             <div className="flex flex-col leading-tight">
-              <span className="font-display text-base font-bold tracking-tight">eticketo.eu</span>
+              <span className="font-display text-base font-bold tracking-tight">
+                {t("ui.eticketo_eu_eb57")}
+              </span>
               <span className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-                Admin Console
+                {t("ui.admin_console")}
               </span>
             </div>
           )}
@@ -332,16 +337,16 @@ export function AdminSidebar() {
             <div className="flex items-center gap-2">
               <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" />
               <span>
-                <span className="font-semibold text-foreground">{liveCount}</span> hotových — bežia
-                na databáze
+                <span className="font-semibold text-foreground">{liveCount}</span>{" "}
+                {t("ui.hotovych_bezia_na_databaze")}
               </span>
             </div>
             {localCount > 0 && (
               <div className="flex items-center gap-2">
                 <span className="size-1.5 shrink-0 rounded-full border border-amber-500" />
                 <span>
-                  <span className="font-semibold text-foreground">{localCount}</span> len v
-                  prehliadači — dáta sa neukladajú na server
+                  <span className="font-semibold text-foreground">{localCount}</span>{" "}
+                  {t("ui.len_v_prehliadaci_data_sa_neukladaju_na_serv")}
                 </span>
               </div>
             )}

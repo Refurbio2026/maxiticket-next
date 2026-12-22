@@ -22,6 +22,7 @@ import { cislo, getPublicStats } from "@/lib/public-stats.functions";
 import { HeroKolaz } from "@/components/site/HeroKolaz";
 import hero from "@/assets/hero-concert.jpg";
 import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
+import { useI18n } from "@/hooks/use-i18n";
 
 /**
  * Od koľkých kupujúcich sa odznak „Práve teraz" vôbec zobrazí.
@@ -32,6 +33,7 @@ import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 const ODZNAK_OD = 5;
 
 export function Hero() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [city, setCity] = useState<string>("");
@@ -126,16 +128,15 @@ export function Hero() {
               riadkovanie, ktoré má byť.
             */}
             <h1 className="font-display text-[clamp(2.75rem,6.2vw,5.5rem)] font-bold leading-[1.06] tracking-[-0.02em]">
-              <span className="inline-block py-[0.045em]">Každý zážitok</span>
+              <span className="inline-block py-[0.045em]">{t("ui.kazdy_zazitok")}</span>
               <br />
               <span className="inline-block py-[0.045em]">
-                má svoj <span className="text-gradient-flame">vstup.</span>
+                {t("ui.ma_svoj")} <span className="text-gradient-flame">{t("ui.vstup_8af6")}</span>
               </span>
             </h1>
 
             <p className="mt-7 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
-              Koncerty, festivaly, šport, divadlo, stand-up — kupuj vstupenky bezpečne, okamžite a
-              bez skrytých poplatkov.
+              {t("ui.koncerty_festivaly_sport_divadlo_stand_up_ku")}
             </p>
 
             {/* vyhľadávanie */}
@@ -151,7 +152,7 @@ export function Hero() {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   onKeyDown={onKey}
-                  placeholder="Hľadaj koncert, festival, klub..."
+                  placeholder={t("ui.hladaj_koncert_festival_klub")}
                   className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                 />
               </div>
@@ -166,7 +167,7 @@ export function Hero() {
                   >
                     <CalIcon className="size-4 text-muted-foreground" />
                     <span className={cn(date ? "text-foreground" : "text-muted-foreground")}>
-                      {date ? format(date, "d. M. yyyy") : "Vyber dátum"}
+                      {date ? format(date, "d. M. yyyy") : t("ui.vyber_datum")}
                     </span>
                     <ChevronDown className="size-3.5 text-muted-foreground" />
                   </button>
@@ -187,7 +188,7 @@ export function Hero() {
                         className="w-full text-xs"
                         onClick={() => setDate(undefined)}
                       >
-                        Vyčistiť
+                        {t("ui.vycistit")}
                       </Button>
                     </div>
                   )}
@@ -198,7 +199,7 @@ export function Hero() {
                 onClick={submit}
                 className="h-12 rounded-xl bg-gradient-flame px-6 text-primary-foreground hover:opacity-90"
               >
-                Nájsť
+                {t("ui.najst")}
                 <ArrowRight className="size-4" />
               </Button>
             </motion.div>
@@ -210,7 +211,7 @@ export function Hero() {
                 <PopoverTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-1.5">
                     <CalIcon className="size-3.5" />
-                    {date ? format(date, "d. M.") : "Dátum"}
+                    {date ? format(date, "d. M.") : t("ui.datum_1d71")}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -231,7 +232,7 @@ export function Hero() {
             */}
             {najblizsie.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                <span className="mr-1 text-muted-foreground">Najbližšie:</span>
+                <span className="mr-1 text-muted-foreground">{t("ui.najblizsie")}</span>
                 {najblizsie.map((e) => (
                   <button
                     key={e.id}
@@ -278,8 +279,10 @@ export function Hero() {
                     <Sparkles className="size-5 text-accent" />
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Práve teraz</div>
-                    <div className="text-sm font-medium">{kupujucich} ľudí kupuje lístky</div>
+                    <div className="text-xs text-muted-foreground">{t("ui.prave_teraz")}</div>
+                    <div className="text-sm font-medium">
+                      {t("ui.x_ludi_kupuje_listky", { kupujucich: kupujucich })}
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -306,6 +309,7 @@ function CityPicker({
   cities: string[];
   mobile?: boolean;
 }) {
+  const { t } = useI18n();
   const triggerDesktop = (
     <button
       type="button"
@@ -313,7 +317,7 @@ function CityPicker({
     >
       <MapPin className="size-4 text-muted-foreground" />
       <span className={cn(city ? "text-foreground" : "text-muted-foreground")}>
-        {city || "Všetky mestá"}
+        {city || t("ui.vsetky_mesta")}
       </span>
       <ChevronDown className="size-3.5 text-muted-foreground" />
     </button>
@@ -321,7 +325,7 @@ function CityPicker({
   const triggerMobile = (
     <Button variant="outline" size="sm" className="gap-1.5">
       <MapPin className="size-3.5" />
-      {city || "Mesto"}
+      {city || t("ui.mesto_3eab")}
     </Button>
   );
   return (
@@ -335,11 +339,11 @@ function CityPicker({
             !city && "bg-accent/50 font-medium",
           )}
         >
-          Všetky mestá
+          {t("ui.vsetky_mesta")}
         </button>
         <div className="max-h-72 overflow-y-auto">
           {cities.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-muted-foreground">Žiadne mestá</div>
+            <div className="px-3 py-2 text-xs text-muted-foreground">{t("ui.ziadne_mesta")}</div>
           ) : (
             cities.map((c) => (
               <button

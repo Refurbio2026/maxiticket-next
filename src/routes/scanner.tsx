@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { useServerFn } from "@tanstack/react-start";
 import { listScannerDevicesForEvent, type ScannerDeviceOption } from "@/lib/devices.functions";
 import { jeZasobaStara, klucKodu, rozhodniOffline, type OfflineZasoba } from "@/lib/offline-scan";
+import { useI18n } from "@/hooks/use-i18n";
 
 type ScanResult = "valid" | "duplicate" | "invalid" | "reentry" | "refunded";
 /**
@@ -135,6 +136,7 @@ export const Route = createFileRoute("/scanner")({
 });
 
 function ScannerPage() {
+  const { t: tr } = useI18n();
   const search = useSearch({ from: "/scanner" });
   const initialToken = (search.t || search.e || "").trim();
   const [eventToken, setEventToken] = useState<string>(initialToken);
@@ -416,9 +418,9 @@ function ScannerPage() {
               <TicketIcon className="size-6 text-primary-foreground" />
             </div>
             <div>
-              <h1 className="text-3xl font-display font-bold">Čítačka QR vstupeniek</h1>
+              <h1 className="text-3xl font-display font-bold">{tr("ui.citacka_qr_vstupeniek")}</h1>
               <p className="text-sm text-muted-foreground">
-                Naskenuj QR kód podujatia alebo zadaj jeho kód pre spustenie čítačky.
+                {tr("ui.naskenuj_qr_kod_podujatia_alebo_zadaj_jeho_k")}
               </p>
             </div>
           </div>
@@ -426,7 +428,7 @@ function ScannerPage() {
           {loadingEvent && eventToken ? (
             <Card className="p-10 text-center">
               <Loader2 className="size-6 animate-spin mx-auto text-muted-foreground" />
-              <p className="text-sm mt-3 text-muted-foreground">Načítavam podujatie…</p>
+              <p className="text-sm mt-3 text-muted-foreground">{tr("ui.nacitavam_podujatie")}</p>
             </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -441,22 +443,21 @@ function ScannerPage() {
                   />
                 </div>
                 <div className="p-3 text-center text-xs text-muted-foreground border-t border-border/40">
-                  Nasmeruj kameru na QR kód podujatia
+                  {tr("ui.nasmeruj_kameru_na_qr_kod_podujatia")}
                 </div>
               </Card>
               <Card className="p-5 space-y-4">
                 <div className="flex items-center gap-2">
                   <QrCode className="size-5 text-primary" />
-                  <h2 className="font-semibold">Zadaj kód podujatia</h2>
+                  <h2 className="font-semibold">{tr("ui.zadaj_kod_podujatia")}</h2>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Kód získaš od organizátora podujatia. Po zadaní sa otvorí čítačka pre dané
-                  podujatie.
+                  {tr("ui.kod_ziskas_od_organizatora_podujatia_po_zada")}
                 </p>
                 <Input
                   value={tokenInput}
                   onChange={(e) => setTokenInput(e.target.value)}
-                  placeholder="napr. K7f-9bX2..."
+                  placeholder={tr("ui.napr_k7f_9bx2")}
                   className="rounded-xl"
                 />
                 <Button
@@ -464,14 +465,14 @@ function ScannerPage() {
                   onClick={() => tokenInput.trim() && setEventToken(tokenInput.trim())}
                   disabled={!tokenInput.trim()}
                 >
-                  Načítať podujatie
+                  {tr("ui.nacitat_podujatie")}
                 </Button>
                 {eventToken && !loadingEvent && (
                   <div className="rounded-lg border border-rose-500/40 bg-rose-500/5 p-3 text-sm text-rose-500 flex items-start gap-2">
                     <AlertTriangle className="size-4 mt-0.5 shrink-0" />
                     <span>
-                      Kód <code className="font-mono">{eventToken}</code> nepatrí žiadnemu
-                      podujatiu.
+                      {tr("ui.kod")} <code className="font-mono">{eventToken}</code>{" "}
+                      {tr("ui.nepatri_ziadnemu_podujatiu")}
                     </span>
                   </div>
                 )}
@@ -518,9 +519,9 @@ function ScannerPage() {
                 value={deviceId}
                 onChange={(e) => setDeviceId(e.target.value)}
                 className="h-9 rounded-xl border border-border/60 bg-card px-3 text-sm"
-                title="Ktorá čítačka toto je"
+                title={tr("ui.ktora_citacka_toto_je")}
               >
-                <option value="">Bez zariadenia</option>
+                <option value="">{tr("ui.bez_zariadenia")}</option>
                 {devices.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
@@ -540,7 +541,7 @@ function ScannerPage() {
                 setLast(null);
               }}
             >
-              Zmeniť podujatie
+              {tr("ui.zmenit_podujatie")}
             </Button>
           </div>
         </div>
@@ -560,7 +561,7 @@ function ScannerPage() {
                 <div className="absolute inset-0 grid place-items-center text-muted-foreground">
                   <div className="text-center space-y-2">
                     <Camera className="size-10 mx-auto" />
-                    <p>Kamera vypnutá</p>
+                    <p>{tr("ui.kamera_vypnuta")}</p>
                   </div>
                 </div>
               )}
@@ -578,7 +579,7 @@ function ScannerPage() {
                   className="rounded-xl"
                   onClick={() => setScanning((v) => !v)}
                 >
-                  <Camera className="size-4 mr-1.5" /> {scanning ? "Stop" : "Štart"}
+                  <Camera className="size-4 mr-1.5" /> {scanning ? tr("ui.stop") : tr("ui.start")}
                 </Button>
                 <Button
                   variant="outline"
@@ -586,7 +587,7 @@ function ScannerPage() {
                   className="rounded-xl"
                   onClick={() => setFacing((f) => (f === "environment" ? "user" : "environment"))}
                 >
-                  <RefreshCcw className="size-4 mr-1.5" /> Kamera
+                  <RefreshCcw className="size-4 mr-1.5" /> {tr("ui.kamera")}
                 </Button>
               </div>
               <Button
@@ -595,13 +596,13 @@ function ScannerPage() {
                 className="rounded-xl"
                 onClick={() => setManualOpen((v) => !v)}
               >
-                <Keyboard className="size-4 mr-1.5" /> Ručne
+                <Keyboard className="size-4 mr-1.5" /> {tr("ui.rucne_8c0d")}
               </Button>
             </div>
             {manualOpen && (
               <div className="p-3 border-t border-border/40 flex gap-2">
                 <Input
-                  placeholder="MT2.xxxxx.yyyyy alebo 703625741380"
+                  placeholder={tr("ui.mt2_xxxxx_yyyyy_alebo_703625741380")}
                   value={manualCode}
                   onChange={(e) => setManualCode(e.target.value)}
                   className="rounded-xl"
@@ -612,7 +613,7 @@ function ScannerPage() {
                     if (manualCode.trim()) submitScan(manualCode.trim());
                   }}
                 >
-                  Overiť
+                  {tr("ui.overit")}
                 </Button>
               </div>
             )}
@@ -620,9 +621,9 @@ function ScannerPage() {
 
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
-              <Stat label="Predané" value={stats.sold} tone="primary" />
-              <Stat label="Použité" value={stats.used} tone="emerald" />
-              <Stat label="Zostáva" value={stats.remaining} tone="amber" />
+              <Stat label={tr("ui.predane")} value={stats.sold} tone="primary" />
+              <Stat label={tr("ui.pouzite")} value={stats.used} tone="emerald" />
+              <Stat label={tr("ui.zostava_c249")} value={stats.remaining} tone="amber" />
             </div>
 
             {/* Obsluha musí vedieť PRED výpadkom, či čítačka offline rozhodne.
@@ -636,17 +637,23 @@ function ScannerPage() {
               <div className="min-w-0 text-xs">
                 <div className="font-medium">
                   {zasoba
-                    ? `Offline pripravené — ${zasoba.pocet ?? zasoba.ids.length + zasoba.kody.length + zasoba.pouzite.length} vstupeniek`
-                    : "Offline NEPRIPRAVENÉ"}
+                    ? tr("ui.offline_pripravene_x_vstupeniek", {
+                        length:
+                          zasoba.pocet ??
+                          zasoba.ids.length + zasoba.kody.length + zasoba.pouzite.length,
+                      })
+                    : tr("ui.offline_nepripravene")}
                 </div>
                 <div className="mt-0.5 text-muted-foreground">
                   {zasobaStav === "stahujem"
-                    ? "Stahujem zoznam…"
+                    ? tr("ui.stahujem_zoznam")
                     : zasoba
                       ? jeZasobaStara(zasoba)
-                        ? "Zoznam je starší než 12 h — obnov ho pred podujatím."
-                        : `Stiahnuté ${new Date(zasoba.stiahnute).toLocaleString("sk-SK")}`
-                      : "Bez siete neprejde žiadna vstupenka. Stiahni zoznam."}
+                        ? tr("ui.zoznam_je_starsi_nez_12_h_obnov_ho_pred_podu")
+                        : tr("ui.stiahnute_x", {
+                            SK: new Date(zasoba.stiahnute).toLocaleString("sk-SK"),
+                          })
+                      : tr("ui.bez_siete_neprejde_ziadna_vstupenka_stiahni_")}
                 </div>
               </div>
               <Button
@@ -655,7 +662,7 @@ function ScannerPage() {
                 disabled={zasobaStav === "stahujem" || !eventToken}
                 onClick={() => void stiahniZasobu(eventToken)}
               >
-                {zasoba ? "Obnoviť" : "Stiahnuť"}
+                {zasoba ? tr("ui.obnovit") : tr("ui.stiahnut")}
               </Button>
             </Card>
 
@@ -699,14 +706,14 @@ function ScannerPage() {
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="text-lg font-bold">
                             {last.result === "valid"
-                              ? "Platná vstupenka"
+                              ? tr("ui.platna_vstupenka")
                               : last.result === "reentry"
-                                ? "Opätovný vstup povolený"
+                                ? tr("ui.opatovny_vstup_povoleny")
                                 : last.result === "duplicate"
-                                  ? "Vstupenka už bola použitá"
+                                  ? tr("ui.vstupenka_uz_bola_pouzita")
                                   : last.result === "refunded"
-                                    ? "Vstupenka bola refundovaná"
-                                    : "Neplatná vstupenka"}
+                                    ? tr("ui.vstupenka_bola_refundovana")
+                                    : tr("ui.neplatna_vstupenka")}
                           </h3>
                           {last.message && <Badge variant="outline">{last.message}</Badge>}
                         </div>
@@ -714,19 +721,19 @@ function ScannerPage() {
                           <dl className="mt-3 grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
                             {last.ticket.seat_label && (
                               <>
-                                <dt className="text-muted-foreground">Sedadlo</dt>
+                                <dt className="text-muted-foreground">{tr("ui.sedadlo")}</dt>
                                 <dd className="font-medium">{last.ticket.seat_label}</dd>
                               </>
                             )}
                             {last.order?.customer_name && (
                               <>
-                                <dt className="text-muted-foreground">Meno</dt>
+                                <dt className="text-muted-foreground">{tr("ui.meno")}</dt>
                                 <dd>{last.order.customer_name}</dd>
                               </>
                             )}
                             {last.order?.id && (
                               <>
-                                <dt className="text-muted-foreground">Objednávka</dt>
+                                <dt className="text-muted-foreground">{tr("ui.objednavka")}</dt>
                                 <dd className="font-mono text-xs">
                                   {String(last.order.id).slice(0, 8).toUpperCase()}
                                 </dd>
@@ -734,7 +741,7 @@ function ScannerPage() {
                             )}
                             {last.event?.event_date && (
                               <>
-                                <dt className="text-muted-foreground">Termín</dt>
+                                <dt className="text-muted-foreground">{tr("ui.termin_0e01")}</dt>
                                 <dd
                                   className={cn(
                                     "font-medium",
@@ -743,19 +750,19 @@ function ScannerPage() {
                                 >
                                   {new Date(last.event.event_date).toLocaleDateString("sk")}
                                   {last.event.event_time ? ` · ${last.event.event_time}` : ""}
-                                  {last.event.event_date !== dnesLokalne() && " — INÝ DEŇ!"}
+                                  {last.event.event_date !== dnesLokalne() && tr("ui.iny_den")}
                                 </dd>
                               </>
                             )}
                             {last.ticket.last_scan_at && (
                               <>
-                                <dt className="text-muted-foreground">Posl. sken</dt>
+                                <dt className="text-muted-foreground">{tr("ui.posl_sken")}</dt>
                                 <dd>{new Date(last.ticket.last_scan_at).toLocaleString("sk")}</dd>
                               </>
                             )}
                             {typeof last.ticket.scan_count === "number" && (
                               <>
-                                <dt className="text-muted-foreground">Skenov</dt>
+                                <dt className="text-muted-foreground">{tr("ui.skenov")}</dt>
                                 <dd>{last.ticket.scan_count}</dd>
                               </>
                             )}
@@ -770,7 +777,7 @@ function ScannerPage() {
                                 submitScan(lastTokenRef.current, { allowReentry: true })
                               }
                             >
-                              Povoliť opätovný vstup
+                              {tr("ui.povolit_opatovny_vstup")}
                             </Button>
                           )}
                           <Button
@@ -779,7 +786,7 @@ function ScannerPage() {
                             className="rounded-xl"
                             onClick={() => setLast(null)}
                           >
-                            Zavrieť
+                            {tr("ui.zavriet")}
                           </Button>
                         </div>
                       </div>
@@ -791,7 +798,7 @@ function ScannerPage() {
 
             <Card className="p-4">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-sm">QR podujatia</h3>
+                <h3 className="font-semibold text-sm">{tr("ui.qr_podujatia")}</h3>
                 <Badge variant="outline" className="font-mono text-[10px]">
                   {event.scanner_token.slice(0, 10)}…
                 </Badge>
@@ -805,20 +812,19 @@ function ScannerPage() {
                   />
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Vytlač a daj obsluhe — naskenovaním tohto QR sa čítačka automaticky napojí na
-                  podujatie.
+                  {tr("ui.vytlac_a_daj_obsluhe_naskenovanim_tohto_qr_s")}
                 </p>
               </div>
             </Card>
 
             <Card className="p-4">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-sm">Posledné skeny</h3>
+                <h3 className="font-semibold text-sm">{tr("ui.posledne_skeny")}</h3>
                 <Badge variant="outline">{stats.recent.length}</Badge>
               </div>
               <ul className="space-y-2 max-h-[220px] overflow-auto pr-1 text-sm">
                 {stats.recent.length === 0 && (
-                  <li className="text-muted-foreground text-xs">Zatiaľ žiadne</li>
+                  <li className="text-muted-foreground text-xs">{tr("ui.zatial_ziadne")}</li>
                 )}
                 {stats.recent.map((s) => (
                   <li

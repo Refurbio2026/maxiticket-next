@@ -48,6 +48,7 @@ import {
 import { POVOLENE_SADZBY, POPIS_SADZIEB } from "@/lib/dph";
 import { cn } from "@/lib/utils";
 import { errorMessage } from "@/lib/error-message";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/system/payments")({
   head: () => ({ meta: [{ title: "Platobné brány · Admin · eticketo.eu" }] }),
@@ -69,6 +70,7 @@ type Form = {
 };
 
 function PaymentGatewaysPage() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchOverview = useServerFn(getPaymentGatewayOverview);
   const save = useServerFn(updatePaymentGatewaySettings);
@@ -103,9 +105,9 @@ function PaymentGatewaysPage() {
     mutationFn: (f: Form) => save({ data: f }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["payment-gateways"] });
-      toast.success("Nastavenia uložené");
+      toast.success(t("ui.nastavenia_ulozene"));
     },
-    onError: (e) => toast.error(errorMessage(e) || "Uloženie zlyhalo"),
+    onError: (e) => toast.error(errorMessage(e) || t("ui.ulozenie_zlyhalo")),
   });
 
   const otestovat = async (id: string) => {
@@ -116,7 +118,7 @@ function PaymentGatewaysPage() {
       if (r.ok) toast.success(r.detail);
       else toast.error(r.detail);
     } catch (e) {
-      toast.error(errorMessage(e) || "Test zlyhal");
+      toast.error(errorMessage(e) || t("ui.test_zlyhal"));
     } finally {
       setTestuje(null);
     }
@@ -147,12 +149,10 @@ function PaymentGatewaysPage() {
     <div className="space-y-5">
       <div>
         <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">
-          Platobné brány
+          {t("ui.platobne_brany")}
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Prístupy sa dajú zadať rovno tu — do databázy sa ukladajú zašifrované a späť do
-          prehliadača sa už nikdy nepošlú. Zákazníkovi sa v checkoute ponúknu len brány, ktoré majú
-          vyplnené prístupy a sú zapnuté.
+          {t("ui.pristupy_sa_daju_zadat_rovno_tu_do_databazy_")}
         </p>
       </div>
 
@@ -161,7 +161,7 @@ function PaymentGatewaysPage() {
           <div className="flex gap-3">
             <AlertTriangle className="size-5 shrink-0 text-destructive" />
             <div className="text-sm">
-              <div className="font-medium">Nie je nastavená adresa webu</div>
+              <div className="font-medium">{t("ui.nie_je_nastavena_adresa_webu")}</div>
               <p className="text-muted-foreground mt-1">{data.adresaWebuChyba}</p>
             </div>
           </div>
@@ -173,10 +173,9 @@ function PaymentGatewaysPage() {
           <div className="flex gap-3">
             <AlertTriangle className="size-5 shrink-0 text-amber-500" />
             <div className="text-sm">
-              <div className="font-medium">Zákazník nemá čím zaplatiť</div>
+              <div className="font-medium">{t("ui.zakaznik_nema_cim_zaplatit")}</div>
               <p className="text-muted-foreground mt-1">
-                Žiadna brána nie je zároveň nastavená aj zapnutá, takže tlačidlo Zaplatiť v
-                checkoute skončí chybou.
+                {t("ui.ziadna_brana_nie_je_zaroven_nastavena_aj_zap")}
               </p>
             </div>
           </div>
@@ -187,17 +186,18 @@ function PaymentGatewaysPage() {
         <div className="flex gap-3 text-sm">
           <Plug className="size-5 shrink-0 text-primary" />
           <div>
-            <div className="font-medium">GP webpay ani tatrapay+ neposielajú notifikáciu</div>
+            <div className="font-medium">
+              {t("ui.gp_webpay_ani_tatrapay_neposielaju_notifikac")}
+            </div>
             <p className="text-muted-foreground mt-1">
-              Výsledok platby príde len návratom zákazníka do prehliadača. Kto po zaplatení zavrie
-              okno, ostal by bez vstupeniek — dotiahne ho až dopytovací sken (
-              <code className="text-xs">reconcilePendingPayments</code>), ktorý patrí do cronu. Pri
-              prevode z účtu to nie je okrajový prípad: v čase návratu býva platba ešte nezúčtovaná.
+              {t("ui.vysledok_platby_pride_len_navratom_zakaznika")}
+              <code className="text-xs">reconcilePendingPayments</code>
+              {t("ui.ktory_patri_do_cronu_pri_prevode_z_uctu_to_n")}
             </p>
             <p className="mt-2">
-              Momentálne čaká na doplatenie{" "}
+              {t("ui.momentalne_caka_na_doplatenie")}{" "}
               <span className="font-semibold">{data.cakajuceObjednavky}</span>{" "}
-              {data.cakajuceObjednavky === 1 ? "objednávka" : "objednávok"}.
+              {data.cakajuceObjednavky === 1 ? t("ui.objednavka_3f62") : t("ui.objednavok")}.
             </p>
           </div>
         </div>
@@ -235,31 +235,29 @@ function PaymentGatewaysPage() {
       </div>
 
       <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">Platba prevodom</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight mt-6">
+          {t("ui.platba_prevodom")}
+        </h2>
         <p className="text-muted-foreground text-sm mt-1">
-          Zákazník dostane variabilný symbol a zaplatí z účtu. Objednávku dokončí až spárovanie
-          bankového výpisu, takže tento kanál dáva zmysel len s naimportovanými pohybmi.
+          {t("ui.zakaznik_dostane_variabilny_symbol_a_zaplati")}
         </p>
       </div>
 
       <TransferCard />
 
       <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">Fakturácia</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight mt-6">{t("ui.fakturacia")}</h2>
         <p className="text-muted-foreground text-sm mt-1">
-          Ktorý systém vystavuje faktúry k objednávkam a k provízii organizátorom. Faktúru vystavuje
-          vždy len jeden — ten, ktorý je označený ako používaný.
+          {t("ui.ktory_system_vystavuje_faktury_k_objednavkam")}
         </p>
       </div>
 
       <Card className="bg-card/60 border-border/50 p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <Label className="text-sm">Predvolená sadzba DPH</Label>
+            <Label className="text-sm">{t("ui.predvolena_sadzba_dph")}</Label>
             <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-              Použije sa, keď podujatie nemá vlastnú sadzbu. Vstup na divadlo, do múzea či na
-              športové podujatie má 5 %, hudobný koncert základnú sadzbu — nastav to na konkrétnom
-              podujatí. Provízia organizátorom je služba a fakturuje sa vždy základnou sadzbou.
+              {t("ui.pouzije_sa_ked_podujatie_nema_vlastnu_sadzbu")}
             </p>
           </div>
           <Select
@@ -298,10 +296,11 @@ function PaymentGatewaysPage() {
       </div>
 
       <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">Register firiem</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight mt-6">
+          {t("ui.register_firiem")}
+        </h2>
         <p className="text-muted-foreground text-sm mt-1">
-          Dopĺňa údaje, keď zákazník kupuje na firmu. Bez tohto napojenia sa hľadá v bezplatnom
-          registri právnických osôb, ktorý nedáva DIČ ani IČ DPH.
+          {t("ui.doplna_udaje_ked_zakaznik_kupuje_na_firmu_be")}
         </p>
       </div>
 
@@ -312,11 +311,11 @@ function PaymentGatewaysPage() {
       </div>
 
       <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">Asistent na webe</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight mt-6">
+          {t("ui.asistent_na_webe")}
+        </h2>
         <p className="text-muted-foreground text-sm mt-1">
-          Bublina s otázkami pre návštevníkov. Bez kľúča odpovedá z vlastnej znalostnej bázy —
-          zvládne bežné otázky (kde mám vstupenku, ako zaplatiť, zrušené podujatie), ale nerozumie
-          voľne položenej otázke.
+          {t("ui.bublina_s_otazkami_pre_navstevnikov_bez_kluc")}
         </p>
       </div>
 
@@ -327,10 +326,11 @@ function PaymentGatewaysPage() {
       </div>
 
       <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">Doručenie poštou</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight mt-6">
+          {t("ui.dorucenie_postou")}
+        </h2>
         <p className="text-muted-foreground text-sm mt-1">
-          ePodací hárok Slovenskej pošty — zásielky, podacie hárky a adresné štítky. Prístup si
-          zapneš v mojezasielky.posta.sk v časti Viac → Notifikácie a API.
+          {t("ui.epodaci_harok_slovenskej_posty_zasielky_poda")}
         </p>
       </div>
 
@@ -342,18 +342,13 @@ function PaymentGatewaysPage() {
 
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight mt-6">
-          Marketing — meracie kódy a newsletter
+          {t("ui.marketing_meracie_kody_a_newsletter")}
         </h2>
         <p className="text-muted-foreground text-sm mt-1">
-          Analytics, Google Ads, Tag Manager, Meta a TikTok Pixel pre celý web. Vkladajú sa až po
-          tom, čo návštevník prijme cookies — bez súhlasu sa nespustí nič, ani meranie návštevnosti.
-          Nákup sa hlási ako konverzia s číslom objednávky, takže obnovenie stránky s potvrdením sa
-          nepočíta druhý raz.
+          {t("ui.analytics_google_ads_tag_manager_meta_a_tikt")}
         </p>
         <p className="text-muted-foreground text-xs mt-2">
-          Pole na vlastný úryvok kódu tu zámerne nie je: kto by sa dostal k jednému adminskému účtu,
-          mal by ľubovoľný JavaScript na celom webe vrátane pokladne. Tvar každého identifikátora sa
-          preto overuje a čo neprejde, na web sa nevloží.
+          {t("ui.pole_na_vlastny_uryvok_kodu_tu_zamerne_nie_j")}
         </p>
       </div>
 
@@ -366,14 +361,16 @@ function PaymentGatewaysPage() {
       <div className="flex items-center justify-between gap-4">
         <p className="text-xs text-muted-foreground">
           {data.predvolenaZPremennej
-            ? `Premenná PAYMENT_PROVIDER je nastavená na „${data.predvolenaZPremennej}"; voľba tu ju prebije.`
-            : "Predvolená brána sa použije, keď si zákazník nevyberie."}
+            ? t("ui.premenna_payment_provider_je_nastavena_na_x_", {
+                predvolenaZPremennej: data.predvolenaZPremennej,
+              })
+            : t("ui.predvolena_brana_sa_pouzije_ked_si_zakaznik_")}
           {data.updated_at &&
-            ` · Naposledy uložené ${new Date(data.updated_at).toLocaleString("sk")}`}
+            t("ui.naposledy_ulozene_x", { sk: new Date(data.updated_at).toLocaleString("sk") })}
         </p>
         <Button onClick={() => ulozit.mutate(form)} disabled={ulozit.isPending}>
           {ulozit.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-          Uložiť zapnutie a predvoľbu
+          {t("ui.ulozit_zapnutie_a_predvolbu")}
         </Button>
       </div>
     </div>
@@ -401,6 +398,7 @@ function BranaKarta({
   onTest: () => void;
   onUlozPristupy: (values: Record<string, string | null>) => Promise<void>;
 }) {
+  const { t } = useI18n();
   // Rozpísané hodnoty. Kľúč, ktorý tu nie je, sa neposiela a teda sa nemení —
   // vďaka tomu netreba heslá opisovať znova pri každom uložení.
   const [zmeny, setZmeny] = useState<Record<string, string | null>>({});
@@ -419,9 +417,9 @@ function BranaKarta({
     try {
       await onUlozPristupy(zmeny);
       setZmeny({});
-      toast.success(`Prístupy k ${brana.label} uložené`);
+      toast.success(t("ui.pristupy_k_x_ulozene", { label: brana.label }));
     } catch (e) {
-      toast.error(errorMessage(e) || "Uloženie prístupov zlyhalo");
+      toast.error(errorMessage(e) || t("ui.ulozenie_pristupov_zlyhalo"));
     } finally {
       setUklada(false);
     }
@@ -437,25 +435,25 @@ function BranaKarta({
               <h2 className="font-display font-semibold">{brana.label}</h2>
               {brana.nakonfigurovana && zapnuta ? (
                 <Badge className="bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/15">
-                  V ponuke
+                  {t("ui.v_ponuke_9b42")}
                 </Badge>
               ) : !brana.nakonfigurovana ? (
                 <Badge variant="outline" className="text-muted-foreground">
-                  Chýbajú prístupy
+                  {t("ui.chybaju_pristupy")}
                 </Badge>
               ) : (
                 <Badge variant="outline" className="text-muted-foreground">
-                  Vypnutá
+                  {t("ui.vypnuta_5125")}
                 </Badge>
               )}
               {brana.rezim === "test" && (
                 <Badge className="bg-amber-500/15 text-amber-500 hover:bg-amber-500/15">
-                  Testovacia prevádzka
+                  {t("ui.testovacia_prevadzka")}
                 </Badge>
               )}
               {predvolena && (
                 <Badge variant="secondary" className="gap-1">
-                  <Star className="size-3" /> Predvolená
+                  <Star className="size-3" /> {t("ui.predvolena_fd01")}
                 </Badge>
               )}
             </div>
@@ -466,7 +464,7 @@ function BranaKarta({
         <div className="flex items-center gap-3">
           {!predvolena && brana.nakonfigurovana && zapnuta && (
             <Button variant="ghost" size="sm" onClick={onPredvolena} className="gap-1.5">
-              <Star className="size-3.5" /> Nastaviť ako predvolenú
+              <Star className="size-3.5" /> {t("ui.nastavit_ako_predvolenu")}
             </Button>
           )}
           <Switch checked={zapnuta} onCheckedChange={onZapnut} />
@@ -478,7 +476,7 @@ function BranaKarta({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="space-y-4">
           <h3 className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">
-            <KeyRound className="size-3.5" /> Prístupy
+            <KeyRound className="size-3.5" /> {t("ui.pristupy")}
           </h3>
 
           {brana.konfiguracia.map((k) => (
@@ -499,11 +497,11 @@ function BranaKarta({
           <div className="flex items-center gap-3">
             <Button size="sm" onClick={uloz} disabled={!zmenene || uklada}>
               {uklada && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť prístupy
+              {t("ui.ulozit_pristupy")}
             </Button>
             {zmenene && (
               <span className="text-xs text-muted-foreground">
-                {Object.keys(zmeny).length} neuložených zmien
+                {t("ui.x_neulozenych_zmien", { length: Object.keys(zmeny).length })}
               </span>
             )}
           </div>
@@ -511,7 +509,9 @@ function BranaKarta({
 
         <div className="space-y-3">
           <div>
-            <h3 className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Adresy</h3>
+            <h3 className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
+              {t("ui.adresy")}
+            </h3>
             <Adresa
               nazov={
                 brana.id === "tatrapayplus"
@@ -524,17 +524,21 @@ function BranaKarta({
               <Adresa nazov="Notifikačná adresa" hodnota={brana.notifikacnaAdresa} />
             ) : (
               <p className="text-xs text-muted-foreground mt-2">
-                Notifikáciu na server táto brána neposiela — stav sa dopytuje.
+                {t("ui.notifikaciu_na_server_tato_brana_neposiela_s")}
               </p>
             )}
             <p className="text-xs text-muted-foreground mt-2">
-              Komunikuje s <code className="text-xs">{brana.endpoint}</code>
+              {t("ui.komunikuje_s")} <code className="text-xs">{brana.endpoint}</code>
             </p>
           </div>
 
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <span>Refund cez API: {brana.vieRefundovat ? "áno" : "nie, len ručne"}</span>
-            <span>Dopyt na stav: {brana.vieDopytStavu ? "áno" : "nie"}</span>
+            <span>
+              {t("ui.refund_cez_api")} {brana.vieRefundovat ? t("ui.ano") : t("ui.nie_len_rucne")}
+            </span>
+            <span>
+              {t("ui.dopyt_na_stav")} {brana.vieDopytStavu ? t("ui.ano") : t("ui.nie")}
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -549,10 +553,12 @@ function BranaKarta({
               ) : (
                 <Plug className="size-4 mr-2" />
               )}
-              Otestovať spojenie
+              {t("ui.otestovat_spojenie")}
             </Button>
             {brana.chybaju.length > 0 && (
-              <span className="text-xs text-destructive">Chýba: {brana.chybaju.join(", ")}</span>
+              <span className="text-xs text-destructive">
+                {t("ui.chyba_x", { join: brana.chybaju.join(", ") })}
+              </span>
             )}
           </div>
 
@@ -589,6 +595,7 @@ function PolePristupu({
   onZmena: (v: string | null) => void;
   onVratit: () => void;
 }) {
+  const { t } = useI18n();
   const naZmazanie = hodnota === null;
   const upravene = hodnota !== undefined;
 
@@ -622,7 +629,7 @@ function PolePristupu({
           </Badge>
         )}
         {!polozka.povinna && !zdrojText && (
-          <span className="text-[10px] text-muted-foreground">voliteľné</span>
+          <span className="text-[10px] text-muted-foreground">{t("ui.volitelne")}</span>
         )}
       </div>
 
@@ -633,10 +640,10 @@ function PolePristupu({
           value={naZmazanie ? "" : (hodnota ?? (polozka.tajna ? "" : (polozka.hodnota ?? "")))}
           placeholder={
             naZmazanie
-              ? "Po uložení sa zmaže"
+              ? t("ui.po_ulozeni_sa_zmaze")
               : polozka.nahlad
-                ? `Uložené: ${polozka.nahlad} — nechaj prázdne, ak sa nemá meniť`
-                : "-----BEGIN …-----"
+                ? t("ui.ulozene_x_nechaj_prazdne_ak_sa_nema_menit", { nahlad: polozka.nahlad })
+                : t("ui.begin")
           }
           onChange={(e) => onZmena(e.target.value)}
         />
@@ -647,12 +654,12 @@ function PolePristupu({
           value={naZmazanie ? "" : (hodnota ?? (polozka.tajna ? "" : (polozka.hodnota ?? "")))}
           placeholder={
             naZmazanie
-              ? "Po uložení sa zmaže"
+              ? t("ui.po_ulozeni_sa_zmaze")
               : polozka.nahlad
-                ? `Uložené: ${polozka.nahlad} — nechaj prázdne, ak sa nemá meniť`
+                ? t("ui.ulozene_x_nechaj_prazdne_ak_sa_nema_menit", { nahlad: polozka.nahlad })
                 : polozka.vyplnena
-                  ? "Vyplnené"
-                  : "Nevyplnené"
+                  ? t("ui.vyplnene")
+                  : t("ui.nevyplnene")
           }
           onChange={(e) => onZmena(e.target.value)}
         />
@@ -660,7 +667,7 @@ function PolePristupu({
 
       <div className="flex items-center gap-3">
         <span className="text-[10px] text-muted-foreground">
-          {polozka.popis} · v <code>.env</code> je to <code>{polozka.premenna}</code>
+          {polozka.popis} · v <code>.env</code> {t("ui.je_to")} <code>{polozka.premenna}</code>
         </span>
         {polozka.zdroj === "admin" && !naZmazanie && (
           <Button
@@ -669,7 +676,7 @@ function PolePristupu({
             className="h-6 px-2 text-[10px] gap-1 text-muted-foreground"
             onClick={() => onZmena(null)}
           >
-            <Trash2 className="size-3" /> Zmazať
+            <Trash2 className="size-3" /> {t("ui.zmazat")}
           </Button>
         )}
         {upravene && (
@@ -679,7 +686,7 @@ function PolePristupu({
             className="h-6 px-2 text-[10px] text-muted-foreground"
             onClick={onVratit}
           >
-            Vrátiť späť
+            {t("ui.vratit_spat")}
           </Button>
         )}
       </div>
@@ -704,6 +711,7 @@ function FakturacnaKarta({
   onTest: () => void;
   onUlozPristupy: (values: Record<string, string | null>) => Promise<void>;
 }) {
+  const { t } = useI18n();
   const [zmeny, setZmeny] = useState<Record<string, string | null>>({});
   const [uklada, setUklada] = useState(false);
 
@@ -716,9 +724,9 @@ function FakturacnaKarta({
     try {
       await onUlozPristupy(zmeny);
       setZmeny({});
-      toast.success(`Prístupy k ${system.label} uložené`);
+      toast.success(t("ui.pristupy_k_x_ulozene", { label: system.label }));
     } catch (e) {
-      toast.error(errorMessage(e) || "Uloženie prístupov zlyhalo");
+      toast.error(errorMessage(e) || t("ui.ulozenie_pristupov_zlyhalo"));
     } finally {
       setUklada(false);
     }
@@ -734,20 +742,20 @@ function FakturacnaKarta({
               <h3 className="font-display font-semibold">{system.label}</h3>
               {pouziva && system.nakonfigurovana ? (
                 <Badge className="bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/15">
-                  Vystavuje faktúry
+                  {t("ui.vystavuje_faktury")}
                 </Badge>
               ) : !system.nakonfigurovana ? (
                 <Badge variant="outline" className="text-muted-foreground">
-                  Chýbajú prístupy
+                  {t("ui.chybaju_pristupy")}
                 </Badge>
               ) : (
                 <Badge variant="outline" className="text-muted-foreground">
-                  Nepoužíva sa
+                  {t("ui.nepouziva_sa")}
                 </Badge>
               )}
               {system.rezim === "test" && (
                 <Badge className="bg-amber-500/15 text-amber-500 hover:bg-amber-500/15">
-                  Testovacia prevádzka
+                  {t("ui.testovacia_prevadzka")}
                 </Badge>
               )}
             </div>
@@ -756,7 +764,7 @@ function FakturacnaKarta({
         </div>
         {!pouziva && system.nakonfigurovana && (
           <Button variant="ghost" size="sm" onClick={onPouzivat} className="gap-1.5">
-            <Star className="size-3.5" /> Používať tento
+            <Star className="size-3.5" /> {t("ui.pouzivat_tento")}
           </Button>
         )}
       </div>
@@ -766,7 +774,7 @@ function FakturacnaKarta({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="space-y-4">
           <h4 className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">
-            <KeyRound className="size-3.5" /> Prístupy
+            <KeyRound className="size-3.5" /> {t("ui.pristupy")}
           </h4>
           {system.konfiguracia.map((k) => (
             <PolePristupu
@@ -784,13 +792,13 @@ function FakturacnaKarta({
           ))}
           <Button size="sm" onClick={uloz} disabled={Object.keys(zmeny).length === 0 || uklada}>
             {uklada && <Loader2 className="size-4 mr-2 animate-spin" />}
-            Uložiť prístupy
+            {t("ui.ulozit_pristupy")}
           </Button>
         </div>
 
         <div className="space-y-3">
           <p className="text-xs text-muted-foreground">
-            Komunikuje s <code className="text-xs">{system.endpoint}</code>
+            {t("ui.komunikuje_s")} <code className="text-xs">{system.endpoint}</code>
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <Button
@@ -804,10 +812,12 @@ function FakturacnaKarta({
               ) : (
                 <Plug className="size-4 mr-2" />
               )}
-              Otestovať spojenie
+              {t("ui.otestovat_spojenie")}
             </Button>
             {system.chybaju.length > 0 && (
-              <span className="text-xs text-destructive">Chýba: {system.chybaju.join(", ")}</span>
+              <span className="text-xs text-destructive">
+                {t("ui.chyba_x", { join: system.chybaju.join(", ") })}
+              </span>
             )}
           </div>
           {test && (
@@ -832,10 +842,11 @@ function FakturacnaKarta({
 }
 
 function Adresa({ nazov, hodnota }: { nazov: string; hodnota: string }) {
+  const { t } = useI18n();
   if (!hodnota) {
     return (
       <div className="mt-2 text-xs text-muted-foreground">
-        {nazov}: nedá sa poskladať, kým nie je nastavená adresa webu.
+        {t("ui.x_neda_sa_poskladat_kym_nie_je_nastavena_adr", { nazov: nazov })}
       </div>
     );
   }
@@ -851,8 +862,8 @@ function Adresa({ nazov, hodnota }: { nazov: string; hodnota: string }) {
           onClick={() => {
             navigator.clipboard
               .writeText(hodnota)
-              .then(() => toast.success("Skopírované"))
-              .catch(() => toast.error("Kopírovanie zlyhalo"));
+              .then(() => toast.success(t("ui.skopirovane")))
+              .catch(() => toast.error(t("ui.kopirovanie_zlyhalo")));
           }}
         >
           <Copy className="size-3.5" />
@@ -870,6 +881,7 @@ function Adresa({ nazov, hodnota }: { nazov: string; hodnota: string }) {
  * previesť.
  */
 function TransferCard() {
+  const { t } = useI18n();
   const nacitaj = useServerFn(getTransferSettings);
   const uloz = useServerFn(updateTransferSettings);
   const qc = useQueryClient();
@@ -897,15 +909,15 @@ function TransferCard() {
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["transfer-settings"] });
-      toast.success("Nastavenie uložené");
+      toast.success(t("ui.nastavenie_ulozene"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   if (!aktualne) {
     return (
       <Card className="bg-card/60 border-border/50 p-5 text-sm text-muted-foreground">
-        Načítavam…
+        {t("ui.nacitavam")}
       </Card>
     );
   }
@@ -916,10 +928,9 @@ function TransferCard() {
     <Card className="bg-card/60 border-border/50 p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Label className="text-sm">Ponúkať platbu prevodom</Label>
+          <Label className="text-sm">{t("ui.ponukat_platbu_prevodom")}</Label>
           <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-            Bez vyplneného IBAN-u sa kanál zapnúť nedá — zákazník by nemal kam poslať peniaze a
-            objednávka by len držala miesta, kým nevyprší.
+            {t("ui.bez_vyplneneho_iban_u_sa_kanal_zapnut_neda_z")}
           </p>
         </div>
         <Switch checked={aktualne.enabled} onCheckedChange={(v) => uprav({ enabled: v })} />
@@ -927,34 +938,34 @@ function TransferCard() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="space-y-1.5">
-          <Label className="text-sm">IBAN účtu</Label>
+          <Label className="text-sm">{t("ui.iban_uctu")}</Label>
           <Input
             value={aktualne.iban ?? ""}
             onChange={(e) => uprav({ iban: e.target.value })}
-            placeholder="SK00 0900 0000 0000 1111 2222"
+            placeholder={t("ui.sk00_0900_0000_0000_1111_2222")}
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-sm">Majiteľ účtu</Label>
+          <Label className="text-sm">{t("ui.majitel_uctu")}</Label>
           <Input
             value={aktualne.holder ?? ""}
             onChange={(e) => uprav({ holder: e.target.value })}
-            placeholder="eticketo s.r.o."
+            placeholder={t("ui.eticketo_s_r_o")}
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-sm">Banka</Label>
+          <Label className="text-sm">{t("ui.banka")}</Label>
           <Input
             value={aktualne.bank_name ?? ""}
             onChange={(e) => uprav({ bank_name: e.target.value })}
-            placeholder="Slovenská sporiteľňa"
+            placeholder={t("ui.slovenska_sporitelna")}
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label className="text-sm">Pripomienka po (pracovných dňoch)</Label>
+          <Label className="text-sm">{t("ui.pripomienka_po_pracovnych_dnoch")}</Label>
           <Input
             type="number"
             min={1}
@@ -964,7 +975,7 @@ function TransferCard() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-sm">Zrušenie po ďalších (pracovných dňoch)</Label>
+          <Label className="text-sm">{t("ui.zrusenie_po_dalsich_pracovnych_dnoch")}</Label>
           <Input
             type="number"
             min={1}
@@ -977,10 +988,9 @@ function TransferCard() {
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Label className="text-sm">Povoliť aj pri výbere sedadiel</Label>
+          <Label className="text-sm">{t("ui.povolit_aj_pri_vybere_sedadiel")}</Label>
           <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-            Objednávka na prevod drží konkrétne sedadlá až do vypršania lehoty, teda niekoľko dní.
-            Pri vypredávaných podujatiach to môže zablokovať predaj — preto je to vypnuté.
+            {t("ui.objednavka_na_prevod_drzi_konkretne_sedadla_")}
           </p>
         </div>
         <Switch
@@ -991,7 +1001,7 @@ function TransferCard() {
 
       <div className="flex justify-end">
         <Button onClick={() => mutacia.mutate(aktualne)} disabled={mutacia.isPending || !form}>
-          Uložiť
+          {t("ui.ulozit")}
         </Button>
       </div>
     </Card>
@@ -1011,6 +1021,7 @@ function RegisterKarta({
   register: PrehladRegistra;
   onUlozPristupy: (values: Record<string, string | null>) => Promise<void>;
 }) {
+  const { t } = useI18n();
   const [zmeny, setZmeny] = useState<Record<string, string | null>>({});
   const [uklada, setUklada] = useState(false);
   const zmenene = Object.keys(zmeny).length > 0;
@@ -1033,7 +1044,7 @@ function RegisterKarta({
           <p className="text-sm text-muted-foreground mt-0.5">{register.hint}</p>
         </div>
         <Badge variant={register.nakonfigurovana ? "default" : "secondary"}>
-          {register.nakonfigurovana ? "napojený" : "nenapojený"}
+          {register.nakonfigurovana ? t("ui.napojeny") : t("ui.nenapojeny")}
         </Badge>
       </div>
 
@@ -1056,7 +1067,7 @@ function RegisterKarta({
         ))}
         <Button size="sm" onClick={uloz} disabled={!zmenene || uklada}>
           {uklada && <Loader2 className="size-4 mr-2 animate-spin" />}
-          Uložiť prístupy
+          {t("ui.ulozit_pristupy")}
         </Button>
       </div>
     </Card>

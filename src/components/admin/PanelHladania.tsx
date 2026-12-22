@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const VSETKO = "__vsetko__";
 
@@ -46,6 +47,7 @@ export function PanelHladania({
   pocet?: number;
   spolu?: number;
 }) {
+  const { t } = useI18n();
   const aktivne =
     !!hladaj || filtre.some((f) => f.hodnota !== VSETKO) || !!datumy?.od || !!datumy?.po;
   const zrus = () => {
@@ -63,7 +65,7 @@ export function PanelHladania({
           onChange={(e) => zmenHladaj(e.target.value)}
           placeholder={placeholder}
           className="pl-8"
-          aria-label="Hľadať"
+          aria-label={t("ui.hladat")}
         />
       </div>
       {filtre.map((f) => (
@@ -72,7 +74,7 @@ export function PanelHladania({
             <SelectValue placeholder={f.nazov} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={VSETKO}>{f.nazov}: všetko</SelectItem>
+            <SelectItem value={VSETKO}>{t("ui.x_vsetko", { nazov: f.nazov })}</SelectItem>
             {f.moznosti.map((m) => (
               <SelectItem key={m.value} value={m.value}>
                 {m.label}
@@ -83,13 +85,13 @@ export function PanelHladania({
       ))}
       {datumy && (
         <div className="flex items-center gap-1 text-sm text-muted-foreground">
-          <span>{datumy.nazov ?? "Dátum"}</span>
+          <span>{datumy.nazov ?? t("ui.datum_1d71")}</span>
           <Input
             type="date"
             value={datumy.od}
             onChange={(e) => datumy.zmenOd(e.target.value)}
             className="w-[150px]"
-            aria-label="Od"
+            aria-label={t("ui.od")}
           />
           <span>–</span>
           <Input
@@ -97,13 +99,13 @@ export function PanelHladania({
             value={datumy.po}
             onChange={(e) => datumy.zmenPo(e.target.value)}
             className="w-[150px]"
-            aria-label="Do"
+            aria-label={t("ui.do")}
           />
         </div>
       )}
       {aktivne && (
         <Button variant="ghost" size="sm" onClick={zrus}>
-          <X className="mr-1 size-4" /> Zrušiť filtre
+          <X className="mr-1 size-4" /> {t("ui.zrusit_filtre")}
         </Button>
       )}
       {pocet !== undefined && (

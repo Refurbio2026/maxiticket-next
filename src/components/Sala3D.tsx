@@ -19,6 +19,7 @@ import {
 import { seatPrice } from "@/lib/cena-sedadla";
 import { volneMiestoPlochy } from "@/lib/miesta-saly";
 import type { CustomerSeat } from "@/components/CustomerSeatingMap";
+import { useI18n } from "@/hooks/use-i18n";
 
 type Props = {
   layout: HallLayout;
@@ -164,6 +165,7 @@ export default function Sala3D({
   popisVybranych = "Vybrané",
   nahlad = false,
 }: Props) {
+  const { t: tr } = useI18n();
   const obal = useRef<HTMLDivElement | null>(null);
   const [chyba, setChyba] = useState<string | null>(null);
   const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
@@ -581,7 +583,7 @@ export default function Sala3D({
         const isVip = s.kind === "vip" || s.priceCategory === "VIP";
         onToggleRef.current({
           seat_id: id,
-          label: s.label || "Plocha",
+          label: s.label || tr("ui.plocha"),
           price: seatPrice(s.priceCategory, isVip, basePrice, vipPrice, zonePrices),
           is_vip: isVip,
         });
@@ -618,7 +620,7 @@ export default function Sala3D({
         setTip({
           x: e.clientX - r.left,
           y: e.clientY - r.top,
-          text: `${v.p.shape.label || "Plocha"} · klik pridá miesto`,
+          text: tr("ui.x_klik_prida_miesto", { Plocha: v.p.shape.label || "Plocha" }),
         });
       }
     };
@@ -728,28 +730,28 @@ export default function Sala3D({
           onClick={onZavriet}
           className="h-8 rounded-md border border-white/20 bg-white/10 px-3 text-xs font-medium text-white hover:bg-white/20"
         >
-          {nahlad ? "← Späť do editora" : "← 2D mapa"}
+          {nahlad ? tr("ui.spat_do_editora") : tr("ui.2d_mapa")}
         </button>
         <button
           type="button"
           onClick={prehlad}
           className="h-8 rounded-md border border-white/20 bg-white/10 px-3 text-xs font-medium text-white hover:bg-white/20"
         >
-          Celá sála
+          {tr("ui.cela_sala")}
         </button>
         <button
           type="button"
           onClick={vyhladZMiesta}
           disabled={posledne == null}
-          title={posledne == null ? "Najprv kliknite na sedadlo" : undefined}
+          title={posledne == null ? tr("ui.najprv_kliknite_na_sedadlo") : undefined}
           className="h-8 rounded-md border border-orange-400 bg-orange-500 px-3 text-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-40"
         >
-          Výhľad z miesta
+          {tr("ui.vyhlad_z_miesta")}
         </button>
       </div>
       {posledneMiesto && (
         <div className="absolute right-3 top-3 z-10 max-w-[60%] rounded-lg border border-white/10 bg-black/60 px-3 py-2 text-xs text-white backdrop-blur">
-          {vyhlad ? "Pohľad z miesta: " : "Naposledy: "}
+          {vyhlad ? tr("ui.pohlad_z_miesta") : tr("ui.naposledy_0c01")}
           <span className="font-semibold">{posledneMiesto.label}</span>
         </div>
       )}
@@ -782,8 +784,8 @@ export default function Sala3D({
         ))}
         <span className="ml-auto text-white/60">
           {nahlad
-            ? "Ťahaním otáčate · koliesko/prsty = priblíženie · klik na sedadlo, potom Výhľad z miesta"
-            : "Ťahaním otáčate · koliesko/prsty = priblíženie · klik = výber"}
+            ? tr("ui.tahanim_otacate_koliesko_prsty_priblizenie_k")
+            : tr("ui.tahanim_otacate_koliesko_prsty_priblizenie_k_10af")}
         </span>
       </div>
     </div>

@@ -81,7 +81,7 @@ function OrganizerEvents() {
         next === "draft" ? t("orgEventsList.toastHidden") : t("orgEventsList.toastPublished"),
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Zmena stavu zlyhala");
+      toast.error(err instanceof Error ? err.message : t("ui.zmena_stavu_zlyhala"));
     }
   };
 
@@ -91,7 +91,7 @@ function OrganizerEvents() {
       await del.mutateAsync(id);
       toast.success(t("orgEventsList.toastDeleted"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Zmazanie zlyhalo");
+      toast.error(err instanceof Error ? err.message : t("ui.zmazanie_zlyhalo"));
     }
   };
 

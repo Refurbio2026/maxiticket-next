@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Building2, CalendarClock, Check, Copy, Landmark } from "lucide-react";
 import { getTransferDetails } from "@/lib/payments.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/checkout/transfer/$orderId")({
   head: () => ({ meta: [{ title: "Platobné údaje · eticketo.eu" }] }),
@@ -30,6 +31,7 @@ function Riadok({
   hodnota: string;
   zvyraznene?: boolean;
 }) {
+  const { t } = useI18n();
   const [skopirovane, setSkopirovane] = useState(false);
 
   const kopiruj = async () => {
@@ -38,7 +40,7 @@ function Riadok({
       setSkopirovane(true);
       setTimeout(() => setSkopirovane(false), 1500);
     } catch {
-      toast.error("Kopírovanie sa nepodarilo, prepíš prosím údaj ručne.");
+      toast.error(t("ui.kopirovanie_sa_nepodarilo_prepis_prosim_udaj"));
     }
   };
 
@@ -49,7 +51,12 @@ function Riadok({
         <span className={zvyraznene ? "font-mono text-base font-semibold" : "font-mono text-sm"}>
           {hodnota}
         </span>
-        <Button size="sm" variant="ghost" onClick={kopiruj} aria-label={`Kopírovať ${label}`}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={kopiruj}
+          aria-label={t("ui.kopirovat_x", { label: label })}
+        >
           {skopirovane ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
         </Button>
       </span>
@@ -58,6 +65,7 @@ function Riadok({
 }
 
 function TransferPage() {
+  const { t } = useI18n();
   const { orderId } = Route.useParams();
   const nacitaj = useServerFn(getTransferDetails);
   const [udaje, setUdaje] = useState<Udaje>(null);
@@ -82,76 +90,80 @@ function TransferPage() {
       <Navbar />
       <main className="container mx-auto max-w-2xl flex-1 px-4 py-10">
         {!loaded ? (
-          <p className="text-muted-foreground">Načítavam…</p>
+          <p className="text-muted-foreground">{t("ui.nacitavam")}</p>
         ) : !udaje ? (
           <Card className="border-dashed bg-card/60 p-12 text-center">
-            Objednávka sa nenašla alebo sa neplatí prevodom.
+            {t("ui.objednavka_sa_nenasla_alebo_sa_neplati_prevo")}
           </Card>
         ) : udaje.status === "paid" ? (
           <Card className="p-8 text-center">
-            <h1 className="mb-2 text-2xl font-semibold">Platba dorazila</h1>
-            <p className="mb-6 text-muted-foreground">Vstupenky sme poslali na váš e-mail.</p>
+            <h1 className="mb-2 text-2xl font-semibold">{t("ui.platba_dorazila")}</h1>
+            <p className="mb-6 text-muted-foreground">
+              {t("ui.vstupenky_sme_poslali_na_vas_e_mail")}
+            </p>
             <Button asChild>
-              <Link to="/account">Moje vstupenky</Link>
+              <Link to="/account">{t("ui.moje_vstupenky")}</Link>
             </Button>
           </Card>
         ) : (
           <div className="space-y-6">
             <div>
-              <h1 className="text-2xl font-semibold">Zaplaťte prevodom</h1>
+              <h1 className="text-2xl font-semibold">{t("ui.zaplatte_prevodom")}</h1>
               <p className="text-sm text-muted-foreground">
-                Vstupenky sme pre vás odložili. Pošlite prosím platbu podľa údajov nižšie — tie isté
-                sme vám poslali aj e-mailom.
+                {t("ui.vstupenky_sme_pre_vas_odlozili_poslite_prosi")}
               </p>
             </div>
 
             <Card className="p-6">
               <div className="mb-4 flex items-center gap-2 text-sm font-medium">
                 <Landmark className="size-4" />
-                Platobné údaje
+                {t("ui.platobne_udaje")}
               </div>
-              {udaje.iban && <Riadok label="IBAN" hodnota={udaje.iban} zvyraznene />}
+              {udaje.iban && <Riadok label={t("ui.iban")} hodnota={udaje.iban} zvyraznene />}
               {udaje.variable_symbol && (
-                <Riadok label="Variabilný symbol" hodnota={udaje.variable_symbol} zvyraznene />
+                <Riadok
+                  label={t("ui.variabilny_symbol")}
+                  hodnota={udaje.variable_symbol}
+                  zvyraznene
+                />
               )}
               <Riadok
-                label="Suma"
+                label={t("ui.suma")}
                 hodnota={`${udaje.amount.toFixed(2)} ${udaje.currency}`}
                 zvyraznene
               />
-              {udaje.holder && <Riadok label="Príjemca" hodnota={udaje.holder} />}
-              {udaje.bank_name && <Riadok label="Banka" hodnota={udaje.bank_name} />}
+              {udaje.holder && <Riadok label={t("ui.prijemca")} hodnota={udaje.holder} />}
+              {udaje.bank_name && <Riadok label={t("ui.banka")} hodnota={udaje.bank_name} />}
             </Card>
 
             <Card className="space-y-3 p-6 text-sm">
               <div className="flex gap-3">
                 <Building2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <p>
-                  <strong>Variabilný symbol nevynechajte.</strong> Podľa neho platbu priradíme k
-                  vašej objednávke. Bez neho ju musíme dohľadávať ručne a vstupenky prídu neskôr.
+                  <strong>{t("ui.variabilny_symbol_nevynechajte")}</strong>{" "}
+                  {t("ui.podla_neho_platbu_priradime_k_vasej_objednav")}
                 </p>
               </div>
               {udaje.due_at && (
                 <div className="flex gap-3">
                   <CalendarClock className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <p>
-                    Platba musí doraziť do{" "}
-                    <strong>{new Date(udaje.due_at).toLocaleDateString("sk-SK")}</strong>. Po tomto
-                    termíne miesta uvoľníme ďalším záujemcom.
+                    {t("ui.platba_musi_dorazit_do")}{" "}
+                    <strong>{new Date(udaje.due_at).toLocaleDateString("sk-SK")}</strong>
+                    {t("ui.po_tomto_termine_miesta_uvolnime_dalsim_zauj")}
                   </p>
                 </div>
               )}
             </Card>
 
             <p className="text-sm text-muted-foreground">
-              Vstupenky vám pošleme hneď, ako peniaze prídu na účet — býva to jeden až dva pracovné
-              dni.
+              {t("ui.vstupenky_vam_posleme_hned_ako_peniaze_pridu")}
             </p>
 
             <Button asChild variant="ghost">
               <Link to="/">
                 <ArrowLeft className="size-4" />
-                Späť na úvod
+                {t("ui.spat_na_uvod")}
               </Link>
             </Button>
           </div>

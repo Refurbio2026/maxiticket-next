@@ -177,7 +177,9 @@ function MarketingCenter() {
         <div>
           <div className="flex items-center gap-2">
             <Megaphone className="h-6 w-6 text-primary" />
-            <h1 className="text-3xl font-display font-bold tracking-tight">Marketing Center</h1>
+            <h1 className="text-3xl font-display font-bold tracking-tight">
+              {t("ui.marketing_center")}
+            </h1>
           </div>
           <p className="mt-1 text-muted-foreground">{t("orgMktList.subtitle")}</p>
         </div>
@@ -189,7 +191,7 @@ function MarketingCenter() {
       {/* KPI */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KPI icon={Euro} label={t("orgMktList.kpiSpend")} value={`€${totals.spend.toFixed(2)}`} />
-        <KPI icon={TrendingUp} label="ROAS" value={`${roas.toFixed(2)}×`} accent />
+        <KPI icon={TrendingUp} label={t("ui.roas")} value={`${roas.toFixed(2)}×`} accent />
         <KPI
           icon={MousePointerClick}
           label={t("orgMktList.kpiClicks")}
@@ -210,9 +212,9 @@ function MarketingCenter() {
           <TabsTrigger value="campaigns">
             {t("orgMktList.tabCampaigns", { count: campaigns.length })}
           </TabsTrigger>
-          <TabsTrigger value="meta">Meta Ads</TabsTrigger>
-          <TabsTrigger value="google">Google Ads</TabsTrigger>
-          <TabsTrigger value="tiktok">TikTok Ads</TabsTrigger>
+          <TabsTrigger value="meta">{t("ui.meta_ads")}</TabsTrigger>
+          <TabsTrigger value="google">{t("ui.google_ads")}</TabsTrigger>
+          <TabsTrigger value="tiktok">{t("ui.tiktok_ads")}</TabsTrigger>
           <TabsTrigger value="podujatia">{t("mktEv.nadpis")}</TabsTrigger>
           <TabsTrigger value="pixels">{t("orgMktList.tabPixels")}</TabsTrigger>
           <TabsTrigger value="automation">{t("autoProp.tab")}</TabsTrigger>
@@ -536,7 +538,7 @@ function CampaignRow({ c, vyber }: { c: Campaign; vyber: Vyber<Campaign> }) {
             </Badge>
             {c.auto_generated && (
               <Badge variant="outline" className="gap-1 text-[10px]">
-                <Sparkles className="h-3 w-3" /> auto
+                <Sparkles className="h-3 w-3" /> {t("ui.auto")}
               </Badge>
             )}
           </div>
@@ -621,15 +623,20 @@ function CampaignRow({ c, vyber }: { c: Campaign; vyber: Vyber<Campaign> }) {
           label={t("orgMktList.metricClicks")}
           value={c.metrics.clicks.toLocaleString()}
         />
-        <Metric label="CPC" value={`€${c.metrics.cpc.toFixed(2)}`} />
-        <Metric label="CTR" value={`${c.metrics.ctr.toFixed(2)}%`} />
+        <Metric label={t("ui.cpc")} value={`€${c.metrics.cpc.toFixed(2)}`} />
+        <Metric label={t("ui.ctr")} value={`${c.metrics.ctr.toFixed(2)}%`} />
         <Metric label={t("orgMktList.metricConv")} value={c.metrics.conversions.toString()} />
         <Metric
           icon={Receipt}
           label={t("orgMktList.metricTickets")}
           value={c.metrics.tickets_sold.toString()}
         />
-        <Metric icon={TrendingUp} label="ROAS" value={`${c.metrics.roas.toFixed(2)}×`} accent />
+        <Metric
+          icon={TrendingUp}
+          label={t("ui.roas")}
+          value={`${c.metrics.roas.toFixed(2)}×`}
+          accent
+        />
       </div>
       <div className="mt-3">
         <KampanSuhrn
@@ -731,31 +738,31 @@ function PixelForm({ initial, organizerId }: { initial: PixelSettings; organizer
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Field
-          label="GA4 Measurement ID"
-          placeholder="G-XXXXXXXXXX"
+          label={t("ui.ga4_measurement_id")}
+          placeholder={t("ui.g_xxxxxxxxxx")}
           value={s.ga4_measurement_id}
           onChange={(v) => upd("ga4_measurement_id", v)}
         />
         <Field
-          label="Google Tag Manager ID"
-          placeholder="GTM-XXXXXXX"
+          label={t("ui.google_tag_manager_id")}
+          placeholder={t("ui.gtm_xxxxxxx")}
           value={s.gtm_id}
           onChange={(v) => upd("gtm_id", v)}
         />
         <Field
-          label="Google Ads Conversion ID"
-          placeholder="AW-123456789"
+          label={t("ui.google_ads_conversion_id")}
+          placeholder={t("ui.aw_123456789")}
           value={s.google_ads_conversion_id}
           onChange={(v) => upd("google_ads_conversion_id", v)}
         />
         <Field
-          label="Google Ads Conversion Label"
-          placeholder="abc123XYZ"
+          label={t("ui.google_ads_conversion_label")}
+          placeholder={t("ui.abc123xyz")}
           value={s.google_ads_conversion_label}
           onChange={(v) => upd("google_ads_conversion_label", v)}
         />
         <Field
-          label="Meta Pixel ID"
+          label={t("ui.meta_pixel_id")}
           placeholder="1234567890"
           value={s.meta_pixel_id}
           onChange={(v) => upd("meta_pixel_id", v)}

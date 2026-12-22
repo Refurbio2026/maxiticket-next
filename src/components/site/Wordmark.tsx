@@ -1,4 +1,4 @@
-// Textová značka v hlavičke a pätičke.
+import { useI18n } from "@/hooks/use-i18n"; // Textová značka v hlavičke a pätičke.
 //
 // Pôvodne tu bol obrázok `assets/logo.png`, ktorý ešte niesol starý názov
 // vipky.sk — pri premenovaní na eticketo.eu sa naň zabudlo, lebo grep po texte
@@ -7,13 +7,14 @@
 // prevracať farby.
 
 export function Wordmark({ className = "" }: { className?: string }) {
+  const { t } = useI18n();
   return (
     <span
       className={`select-none text-2xl font-bold tracking-tight leading-none ${className}`}
-      aria-label="eticketo.eu"
+      aria-label={t("ui.eticketo_eu_eb57")}
     >
-      <span className="text-foreground">eticketo</span>
-      <span className="text-primary">.eu</span>
+      <span className="text-foreground">{t("ui.eticketo")}</span>
+      <span className="text-primary">{t("ui.eu")}</span>
     </span>
   );
 }

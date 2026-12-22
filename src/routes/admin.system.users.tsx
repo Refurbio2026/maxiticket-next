@@ -41,6 +41,7 @@ import {
   VyberRiadok,
   VyberVsetky,
 } from "@/components/admin/HromadneAkcie";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/system/users")({
   head: () => ({ meta: [{ title: "Používatelia · eticketo.eu Admin" }] }),
@@ -67,6 +68,7 @@ const fmtDate = (s: string | null) =>
 const idRiadku = (u: AdminUserRow) => u.id;
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const { user } = useAuth();
   const fetchUsers = useServerFn(listUsers);
@@ -98,10 +100,12 @@ function Page() {
     onSuccess: (_r, v) => {
       qc.invalidateQueries({ queryKey: ["admin-users"] });
       toast.success(
-        v.enabled ? `Rola ${ROLE_LABEL[v.role]} pridelená` : `Rola ${ROLE_LABEL[v.role]} odobraná`,
+        v.enabled
+          ? t("ui.rola_x_pridelena", { role: ROLE_LABEL[v.role] })
+          : t("ui.rola_x_odobrana", { role: ROLE_LABEL[v.role] }),
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmena roly zlyhala"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmena_roly_zlyhala")),
   });
 
   const nastavZam = useServerFn(nastavZamestnanca);
@@ -111,11 +115,11 @@ function Page() {
       qc.invalidateQueries({ queryKey: ["admin-users"] });
       toast.success(
         v.zamestnanec
-          ? "Účet je zamestnanec (admin s plným prístupom)"
-          : "Značka zamestnanca zrušená — rola admin ostáva",
+          ? t("ui.ucet_je_zamestnanec_admin_s_plnym_pristupom")
+          : t("ui.znacka_zamestnanca_zrusena_rola_admin_ostava"),
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmena zlyhala"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmena_zlyhala")),
   });
 
   const zrusMfa = useServerFn(zrusDvojfazove);
@@ -123,20 +127,21 @@ function Page() {
     mutationFn: (user_id: string) => zrusMfa({ data: { user_id } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-users"] });
-      toast.success("Dvojfázové overenie zrušené");
+      toast.success(t("ui.dvojfazove_overenie_zrusene"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zrušenie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zrusenie_zlyhalo")),
   });
 
   const createMutation = useMutation({
     mutationFn: () => createUser({ data: form }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-users"] });
-      toast.success("Účet vytvorený");
+      toast.success(t("ui.ucet_vytvoreny"));
       setCreating(false);
       setForm({ email: "", password: "", full_name: "", role: "organizer" });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Účet sa nepodarilo vytvoriť"),
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : t("ui.ucet_sa_nepodarilo_vytvorit")),
   });
 
   const nacitane = q.data;
@@ -162,16 +167,16 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Používatelia</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.pouzivatelia")}</h1>
           <p className="text-muted-foreground mt-1">
-            Účty a ich role. Rolu organizátora aj admina prideľuje výhradne admin.
+            {t("ui.ucty_a_ich_role_rolu_organizatora_aj_admina_")}
           </p>
         </div>
         <Button
           onClick={() => setCreating(true)}
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
-          <UserPlus className="size-4 mr-2" /> Nový používateľ
+          <UserPlus className="size-4 mr-2" /> {t("ui.novy_pouzivatel")}
         </Button>
       </div>
 
@@ -189,12 +194,12 @@ function Page() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Meno alebo e-mail"
+                placeholder={t("ui.meno_alebo_e_mail")}
                 className="w-full pl-8 sm:w-64"
               />
             </div>
             <Button type="submit" variant="outline">
-              Hľadať
+              {t("ui.hladat")}
             </Button>
           </form>
           <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
@@ -202,30 +207,30 @@ function Page() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Všetky role</SelectItem>
-              <SelectItem value="admin">Admini</SelectItem>
-              <SelectItem value="zamestnanec">Zamestnanci</SelectItem>
-              <SelectItem value="organizer">Organizátori</SelectItem>
-              <SelectItem value="user">Bez zvláštnej roly</SelectItem>
+              <SelectItem value="all">{t("ui.vsetky_role")}</SelectItem>
+              <SelectItem value="admin">{t("ui.admini")}</SelectItem>
+              <SelectItem value="zamestnanec">{t("ui.zamestnanci")}</SelectItem>
+              <SelectItem value="organizer">{t("ui.organizatori")}</SelectItem>
+              <SelectItem value="user">{t("ui.bez_zvlastnej_roly")}</SelectItem>
             </SelectContent>
           </Select>
           <Select value={mfa} onValueChange={(v) => setMfa(v as typeof mfa)}>
-            <SelectTrigger className="w-48" aria-label="Dvojfázové overenie">
+            <SelectTrigger className="w-48" aria-label={t("ui.dvojfazove_overenie")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">2FA: všetko</SelectItem>
-              <SelectItem value="on">2FA zapnuté</SelectItem>
-              <SelectItem value="off">Bez 2FA</SelectItem>
-              <SelectItem value="admin_off">Admini bez 2FA</SelectItem>
+              <SelectItem value="all">{t("ui.2fa_vsetko")}</SelectItem>
+              <SelectItem value="on">{t("ui.2fa_zapnute")}</SelectItem>
+              <SelectItem value="off">{t("ui.bez_2fa")}</SelectItem>
+              <SelectItem value="admin_off">{t("ui.admini_bez_2fa")}</SelectItem>
             </SelectContent>
           </Select>
           <span className="ml-auto text-sm text-muted-foreground">
             {q.isLoading
-              ? "Načítavam…"
+              ? t("ui.nacitavam")
               : users.length !== vsetkyUcty.length
-                ? `${users.length} z ${vsetkyUcty.length} účtov`
-                : `${users.length} účtov`}
+                ? t("ui.x_z_x_uctov", { length: users.length, length1: vsetkyUcty.length })
+                : t("ui.x_uctov", { length: users.length })}
           </span>
         </div>
       </Card>
@@ -238,12 +243,12 @@ function Page() {
                 <th className="w-8 px-4 py-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="px-4 py-3 font-medium">Používateľ</th>
-                <th className="px-4 py-3 font-medium">Role</th>
-                <th className="px-4 py-3 font-medium text-right">Podujatia</th>
-                <th className="px-4 py-3 font-medium">Registrovaný</th>
-                <th className="px-4 py-3 font-medium">Naposledy prihlásený</th>
-                <th className="px-4 py-3 font-medium text-right">Prideliť rolu</th>
+                <th className="px-4 py-3 font-medium">{t("ui.pouzivatel")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.role")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.podujatia")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.registrovany")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.naposledy_prihlaseny")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.pridelit_rolu")}</th>
               </tr>
             </thead>
             <tbody>
@@ -257,7 +262,9 @@ function Page() {
               {!q.isLoading && users.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
-                    {vsetkyUcty.length > 0 ? "Nič sa nenašlo." : "Žiadny účet nezodpovedá filtru."}
+                    {vsetkyUcty.length > 0
+                      ? t("ui.nic_sa_nenaslo")
+                      : t("ui.ziadny_ucet_nezodpoveda_filtru")}
                   </td>
                 </tr>
               )}
@@ -277,7 +284,7 @@ function Page() {
                     </button>
                     {u.blokovany && (
                       <Badge variant="destructive" className="mt-1 text-[10px]">
-                        zablokovaný
+                        {t("ui.zablokovany")}
                       </Badge>
                     )}
                   </td>
@@ -289,15 +296,17 @@ function Page() {
                         </Badge>
                       ))}
                       {u.zamestnanec && (
-                        <Badge className="border-0 bg-sky-500/15 text-sky-700">Zamestnanec</Badge>
+                        <Badge className="border-0 bg-sky-500/15 text-sky-700">
+                          {t("ui.zamestnanec")}
+                        </Badge>
                       )}
                       {u.mfa ? (
                         <Badge
                           variant="outline"
                           className="gap-1 text-[10px]"
-                          title="Dvojfázové overenie zapnuté"
+                          title={t("ui.dvojfazove_overenie_zapnute")}
                         >
-                          2FA
+                          {t("ui.2fa")}
                           {u.id !== user?.id && (
                             <button
                               type="button"
@@ -305,20 +314,22 @@ function Page() {
                               onClick={() => {
                                 if (
                                   confirm(
-                                    `Zrušiť dvojfázové overenie pre ${u.email}? Pri ďalšom vstupe do adminu si ho nastaví znova.`,
+                                    t("ui.zrusit_dvojfazove_overenie_pre_x_pri_dalsom_", {
+                                      email: u.email,
+                                    }),
                                   )
                                 )
                                   zrusitMfa.mutate(u.id);
                               }}
                             >
-                              zrušiť
+                              {t("ui.zrusit_71f7")}
                             </button>
                           )}
                         </Badge>
                       ) : (
                         u.roles.includes("admin") && (
                           <Badge className="border-0 bg-amber-500/15 text-amber-700 text-[10px]">
-                            bez 2FA
+                            {t("ui.bez_2fa_d6e0")}
                           </Badge>
                         )
                       )}
@@ -331,7 +342,7 @@ function Page() {
                     <div className="flex justify-end gap-2">
                       <RoleToggle
                         icon={Store}
-                        label="Organizátor"
+                        label={t("ui.organizator_c9f9")}
                         active={u.roles.includes("organizer")}
                         disabled={roleMutation.isPending}
                         onClick={() =>
@@ -344,7 +355,7 @@ function Page() {
                       />
                       <RoleToggle
                         icon={Clock}
-                        label="Zamestnanec"
+                        label={t("ui.zamestnanec")}
                         active={u.zamestnanec}
                         disabled={zamestnanecMut.isPending}
                         onClick={() =>
@@ -353,7 +364,7 @@ function Page() {
                       />
                       <RoleToggle
                         icon={ShieldCheck}
-                        label="Admin"
+                        label={t("ui.admin")}
                         active={u.roles.includes("admin")}
                         // Vlastnú admin rolu si odobrať nedá — server to odmietne,
                         // tak to ani neponúkame.
@@ -382,22 +393,21 @@ function Page() {
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nový používateľ</DialogTitle>
+            <DialogTitle>{t("ui.novy_pouzivatel")}</DialogTitle>
             <DialogDescription>
-              Účet vznikne rovno s potvrdeným e-mailom, takže sa vie hneď prihlásiť. Heslo mu
-              odovzdaj a nech si ho zmení.
+              {t("ui.ucet_vznikne_rovno_s_potvrdenym_e_mailom_tak")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Meno a priezvisko</Label>
+              <Label>{t("ui.meno_a_priezvisko")}</Label>
               <Input
                 value={form.full_name}
                 onChange={(e) => setForm({ ...form, full_name: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>E-mail</Label>
+              <Label>{t("ui.e_mail")}</Label>
               <Input
                 type="email"
                 value={form.email}
@@ -405,7 +415,7 @@ function Page() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Heslo (aspoň 8 znakov)</Label>
+              <Label>{t("ui.heslo_aspon_8_znakov")}</Label>
               <Input
                 type="text"
                 value={form.password}
@@ -413,7 +423,7 @@ function Page() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Rola</Label>
+              <Label>{t("ui.rola")}</Label>
               <Select
                 value={form.role}
                 onValueChange={(v) => setForm({ ...form, role: v as typeof form.role })}
@@ -422,19 +432,19 @@ function Page() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="organizer">Organizátor</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="organizer">{t("ui.organizator_c9f9")}</SelectItem>
+                  <SelectItem value="admin">{t("ui.admin")}</SelectItem>
                   <SelectItem value="zamestnanec">
-                    Zamestnanec (admin s plným prístupom + dochádzka)
+                    {t("ui.zamestnanec_admin_s_plnym_pristupom_dochadzk")}
                   </SelectItem>
-                  <SelectItem value="user">Bežný používateľ</SelectItem>
+                  <SelectItem value="user">{t("ui.bezny_pouzivatel")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreating(false)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => createMutation.mutate()}
@@ -446,7 +456,7 @@ function Page() {
               }
             >
               {createMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Vytvoriť účet
+              {t("ui.vytvorit_ucet")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -484,13 +494,18 @@ function RoleToggle({
   disabled?: boolean;
   onClick: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Button
       size="sm"
       variant={active ? "default" : "outline"}
       disabled={disabled}
       onClick={onClick}
-      title={active ? `Odobrať rolu ${label}` : `Prideliť rolu ${label}`}
+      title={
+        active
+          ? t("ui.odobrat_rolu_x", { label: label })
+          : t("ui.pridelit_rolu_x", { label: label })
+      }
     >
       <Icon className="size-3.5 mr-1.5" />
       {label}

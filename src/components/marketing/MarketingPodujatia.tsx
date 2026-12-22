@@ -482,11 +482,11 @@ export function MarketingPodujatia({ eventId }: { eventId: string }) {
                         <Download className="size-3 shrink-0" />
                         <span className="truncate">{p.subor.nazov}</span>
                         <span className="shrink-0 text-muted-foreground">
-                          (
-                          {(p.subor.velkost / 1024 / 1024).toLocaleString("sk-SK", {
-                            maximumFractionDigits: 1,
-                          })}{" "}
-                          MB)
+                          {t("ui.x_mb", {
+                            p1: (p.subor.velkost / 1024 / 1024).toLocaleString("sk-SK", {
+                              maximumFractionDigits: 1,
+                            }),
+                          })}
                         </span>
                       </button>
                     )}

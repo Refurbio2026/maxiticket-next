@@ -70,6 +70,7 @@ import {
   Layers,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 
 const CustomerSeatingMap = lazy(() =>
   import("@/components/CustomerSeatingMap").then((m) => ({ default: m.CustomerSeatingMap })),
@@ -192,6 +193,7 @@ function hasSelectableSeats(layout?: HallLayout | null): layout is HallLayout {
  * Podujatie načíta loader routy (SSR), komponent si ho drží cez `useEvent`.
  */
 export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: EventRecord | null }) {
+  const { t: tr } = useI18n();
   const navigate = useNavigate();
   // Podujatie prichádza z databázy; rozloženie sály a obsadenosť sedadiel
   // zatiaľ ostávajú v localStorage (migrujú sa v neskoršej fáze).
@@ -436,12 +438,12 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
         },
       });
       if (!held.includes(s.seat_id)) {
-        toast.error("Sedadlo si práve berie iný kupujúci. Vyber prosím iné.");
+        toast.error(tr("ui.sedadlo_si_prave_berie_iny_kupujuci_vyber_pr"));
         availability.refetch();
         return;
       }
     } catch {
-      toast.error("Sedadlo sa nepodarilo podržať. Skús to prosím znova.");
+      toast.error(tr("ui.sedadlo_sa_nepodarilo_podrzat_skus_to_prosim"));
       return;
     }
     setSelected((prev) => [...prev, s]);
@@ -525,7 +527,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
   const checkout = () => {
     if (!event) return;
     if (!activeDate) {
-      toast.error("Toto podujatie nemá termín v predaji.");
+      toast.error(tr("ui.toto_podujatie_nema_termin_v_predaji"));
       return;
     }
     if (stavMimo) {
@@ -554,11 +556,11 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
               })),
             )
           : Array.from({ length: qty }).map((_, i) => ({
-              label: `Vstupenka ${i + 1}`,
+              label: tr("ui.vstupenka_x_b439", { p0: i + 1 }),
               price: basePrice,
             }));
       if (items.length === 0) {
-        toast.error("Vyber aspoň jednu vstupenku");
+        toast.error(tr("ui.vyber_aspon_jednu_vstupenku"));
         setSubmitting(false);
         return;
       }
@@ -597,13 +599,13 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
           to="/events"
           className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 mb-6"
         >
-          <ArrowLeft className="size-4" /> Späť na podujatia
+          <ArrowLeft className="size-4" /> {tr("ui.spat_na_podujatia")}
         </Link>
         {!loaded ? (
-          <div className="text-muted-foreground">Načítavam…</div>
+          <div className="text-muted-foreground">{tr("ui.nacitavam")}</div>
         ) : !event ? (
           <Card className="p-12 text-center bg-card/60 border-dashed">
-            <div className="font-semibold">Podujatie sa nenašlo</div>
+            <div className="font-semibold">{tr("ui.podujatie_sa_nenaslo")}</div>
           </Card>
         ) : (
           <>
@@ -623,12 +625,12 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   </Badge>
                   {lowAvailability && availableCount > 0 && (
                     <Badge variant="destructive" className="border-0">
-                      Posledné vstupenky
+                      {tr("ui.posledne_vstupenky")}
                     </Badge>
                   )}
                   {vypredane && (
                     <Badge variant="secondary" className="border-0">
-                      Vypredané
+                      {tr("ui.vypredane")}
                     </Badge>
                   )}
                   {stavMimo && stavMimo !== "sold_out" && (
@@ -651,7 +653,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   {sellableDates.length > 1 && (
                     <span className="inline-flex items-center gap-1.5">
                       <Ticket className="size-4" /> {sellableDates.length}{" "}
-                      {sellableDates.length <= 4 ? "termíny" : "termínov"}
+                      {sellableDates.length <= 4 ? tr("ui.terminy_8627") : tr("ui.terminov")}
                     </span>
                   )}
                   <span className="inline-flex items-center gap-1.5">
@@ -664,7 +666,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                       rel="noopener noreferrer nofollow"
                       className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"
                     >
-                      <Facebook className="size-4" /> Udalosť na Facebooku
+                      <Facebook className="size-4" /> {tr("ui.udalost_na_facebooku")}
                     </a>
                   )}
                 </div>
@@ -672,12 +674,12 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
                   <InfoTile
                     icon={<Ticket className="size-4" />}
-                    label="Cena od"
+                    label={tr("ui.cena_od")}
                     value={`€${priceFrom.toFixed(2)}`}
                   />
                   <InfoTile
                     icon={<Info className="size-4" />}
-                    label="Dostupnosť"
+                    label={tr("ui.dostupnost")}
                     value={
                       stavMimo && stavMimo !== "sold_out"
                         ? STAV_TERMINU_TEXT[stavMimo]
@@ -691,12 +693,12 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   />
                   <InfoTile
                     icon={<User className="size-4" />}
-                    label="Organizátor"
+                    label={tr("ui.organizator_c9f9")}
                     value={event.organizer_name || "eticketo.eu partner"}
                   />
                   <InfoTile
                     icon={<MapPin className="size-4" />}
-                    label="Miesto"
+                    label={tr("ui.miesto")}
                     value={event.venue}
                   />
                 </div>
@@ -707,7 +709,9 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
               <div className="min-w-0 space-y-6">
                 {event.description && (
                   <div>
-                    <h2 className="font-display font-semibold text-lg mb-2">O podujatí</h2>
+                    <h2 className="font-display font-semibold text-lg mb-2">
+                      {tr("ui.o_podujati")}
+                    </h2>
                     <p className="text-foreground/80 leading-relaxed whitespace-pre-line">
                       {event.description}
                     </p>
@@ -725,14 +729,14 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                     className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-4 py-2 text-sm hover:border-primary/50 transition-colors"
                   >
                     <Layers className="size-4 text-primary" />
-                    Súčasť série <strong>{event.group_name}</strong>
-                    <span className="text-muted-foreground">— zobraziť celú →</span>
+                    {tr("ui.sucast_serie")} <strong>{event.group_name}</strong>
+                    <span className="text-muted-foreground">{tr("ui.zobrazit_celu")}</span>
                   </Link>
                 )}
 
                 {(performers.data ?? []).length > 0 && (
                   <div>
-                    <h2 className="font-display font-semibold text-lg mb-3">Účinkujú</h2>
+                    <h2 className="font-display font-semibold text-lg mb-3">{tr("ui.ucinkuju")}</h2>
                     <div className="flex flex-wrap gap-3">
                       {(performers.data ?? []).map((p) => (
                         <Link
@@ -765,7 +769,9 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
 
                 {sellableDates.length > 1 && (
                   <div>
-                    <h2 className="font-display font-semibold text-lg mb-3">Vyber termín</h2>
+                    <h2 className="font-display font-semibold text-lg mb-3">
+                      {tr("ui.vyber_termin")}
+                    </h2>
                     <div className="flex flex-wrap gap-2">
                       {sellableDates.map((d) => {
                         const active = d.id === activeDate?.id;
@@ -816,7 +822,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
 
                 {sellableDates.length === 0 && (
                   <Card className="p-6 bg-card/60 border-dashed text-sm text-muted-foreground">
-                    Podujatie momentálne nemá termín v predaji.
+                    {tr("ui.podujatie_momentalne_nema_termin_v_predaji")}
                   </Card>
                 )}
 
@@ -839,7 +845,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 ) : isMap && layout ? (
                   <div className="min-w-0">
                     <h2 className="font-display font-semibold text-lg mb-3">
-                      Vyber sedadlá v hale
+                      {tr("ui.vyber_sedadla_v_hale")}
                     </h2>
                     <Suspense
                       fallback={<div className="h-[520px] rounded-xl bg-muted animate-pulse" />}
@@ -858,12 +864,14 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   </div>
                 ) : (
                   <Card className="p-6 bg-card/60 border-border/50">
-                    <h2 className="font-display font-semibold text-lg mb-3">Vstupenky</h2>
+                    <h2 className="font-display font-semibold text-lg mb-3">
+                      {tr("ui.vstupenky")}
+                    </h2>
                     {maTypy ? (
                       <div className="space-y-3">
                         {typyVPredaji.length === 0 && (
                           <p className="text-sm text-muted-foreground">
-                            Momentálne sa nepredáva žiadna vstupenka.
+                            {tr("ui.momentalne_sa_nepredava_ziadna_vstupenka")}
                           </p>
                         )}
                         {typyVPredaji.map((t) => {
@@ -875,11 +883,11 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                               <div className="min-w-0">
                                 <div className="font-medium">{t.name}</div>
                                 <div className="text-sm text-muted-foreground">
-                                  €{cenaTypu(t, basePrice).toFixed(2)} / ks
+                                  {tr("ui.x_ks_68ae", { p1: cenaTypu(t, basePrice).toFixed(2) })}
                                   {t.sale_to && (
                                     <span className="text-primary">
                                       {" "}
-                                      · táto cena do {casVlny(t.sale_to)}
+                                      {tr("ui.tato_cena_do_x", { sale_to: casVlny(t.sale_to) })}
                                     </span>
                                   )}
                                 </div>
@@ -890,7 +898,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                                   variant="outline"
                                   onClick={() => nastav(n - 1)}
                                   disabled={n === 0}
-                                  aria-label={`Ubrať ${t.name}`}
+                                  aria-label={tr("ui.ubrat_x", { name: t.name })}
                                 >
                                   <Minus className="size-4" />
                                 </Button>
@@ -899,7 +907,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                                   size="icon"
                                   variant="outline"
                                   onClick={() => nastav(n + 1)}
-                                  aria-label={`Pridať ${t.name}`}
+                                  aria-label={tr("ui.pridat_x", { name: t.name })}
                                 >
                                   <Plus className="size-4" />
                                 </Button>
@@ -916,7 +924,10 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                               >
                                 <span>{t.name}</span>
                                 <span>
-                                  €{cenaTypu(t, basePrice).toFixed(2)} od {casVlny(t.sale_from!)}
+                                  {tr("ui.x_od_x", {
+                                    p1: cenaTypu(t, basePrice).toFixed(2),
+                                    sale_from: casVlny(t.sale_from!),
+                                  })}
                                 </span>
                               </div>
                             ))}
@@ -927,10 +938,10 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                       <div className="flex items-center justify-between">
                         <div>
                           <div className="font-medium">
-                            {event.sale_type === "standing" ? "Státie" : "Sedenie"}
+                            {event.sale_type === "standing" ? tr("ui.statie") : tr("ui.sedenie")}
                           </div>
                           <div className="text-sm text-muted-foreground">
-                            €{basePrice.toFixed(2)} / ks
+                            {tr("ui.x_ks_68ae", { p1: basePrice.toFixed(2) })}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -953,10 +964,12 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
 
                 {/* Venue map */}
                 <div>
-                  <h2 className="font-display font-semibold text-lg mb-3">Ako sa tam dostať</h2>
+                  <h2 className="font-display font-semibold text-lg mb-3">
+                    {tr("ui.ako_sa_tam_dostat")}
+                  </h2>
                   <div className="rounded-xl overflow-hidden border border-border/50 aspect-[16/9] bg-muted">
                     <iframe
-                      title="Mapa miesta"
+                      title={tr("ui.mapa_miesta")}
                       width="100%"
                       height="100%"
                       loading="lazy"
@@ -979,7 +992,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 {/* Conditions + FAQ */}
                 <div>
                   <h2 className="font-display font-semibold text-lg mb-3">
-                    Podmienky vstupu a časté otázky
+                    {tr("ui.podmienky_vstupu_a_caste_otazky")}
                   </h2>
                   <Accordion
                     type="single"
@@ -988,42 +1001,36 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   >
                     <AccordionItem value="entry" className="px-4">
                       <AccordionTrigger className="text-sm font-semibold">
-                        Podmienky vstupu
+                        {tr("ui.podmienky_vstupu")}
                       </AccordionTrigger>
                       <AccordionContent className="text-sm text-muted-foreground space-y-1">
-                        <p>
-                          • Vstup je povolený od 16 rokov, deti do 12 rokov v sprievode dospelého.
-                        </p>
-                        <p>• Pri vstupe ukáž QR kód z emailu alebo z tejto stránky.</p>
-                        <p>• Dvere sa otvárajú 60 minút pred začiatkom podujatia.</p>
+                        <p>{tr("ui.vstup_je_povoleny_od_16_rokov_deti_do_12_rok")}</p>
+                        <p>{tr("ui.pri_vstupe_ukaz_qr_kod_z_emailu_alebo_z_tejt")}</p>
+                        <p>{tr("ui.dvere_sa_otvaraju_60_minut_pred_zaciatkom_po")}</p>
                       </AccordionContent>
                     </AccordionItem>
                     <AccordionItem value="ticket" className="px-4">
                       <AccordionTrigger className="text-sm font-semibold">
-                        Musím vstupenku tlačiť?
+                        {tr("ui.musim_vstupenku_tlacit")}
                       </AccordionTrigger>
                       <AccordionContent className="text-sm text-muted-foreground">
-                        Nie. Stačí QR kód na mobile. Ak chceš, vstupenku si vieš stiahnuť aj ako
-                        PDF.
+                        {tr("ui.nie_staci_qr_kod_na_mobile_ak_chces_vstupenk")}
                       </AccordionContent>
                     </AccordionItem>
                     <AccordionItem value="refund" className="px-4">
                       <AccordionTrigger className="text-sm font-semibold">
-                        Môžem vstupenku vrátiť alebo vymeniť?
+                        {tr("ui.mozem_vstupenku_vratit_alebo_vymenit")}
                       </AccordionTrigger>
                       <AccordionContent className="text-sm text-muted-foreground">
-                        Vstupenku na podujatie s pevným termínom nemožno vrátiť ako tovar z e-shopu,
-                        môžeš ju však poslať ďalej. Pri zrušení podujatia ťa e-mailom informujeme o
-                        postupe vrátenia vstupného (obchodné podmienky, bod 3.7).
+                        {tr("ui.vstupenku_na_podujatie_s_pevnym_terminom_nem")}
                       </AccordionContent>
                     </AccordionItem>
                     <AccordionItem value="payment" className="px-4 border-b-0">
                       <AccordionTrigger className="text-sm font-semibold">
-                        Aké spôsoby platby akceptujete?
+                        {tr("ui.ake_sposoby_platby_akceptujete")}
                       </AccordionTrigger>
                       <AccordionContent className="text-sm text-muted-foreground">
-                        Platobnou kartou (Visa, Mastercard) a bankovým prevodom cez platobnú bránu.
-                        Platba prebieha na zabezpečenej stránke brány.
+                        {tr("ui.platobnou_kartou_visa_mastercard_a_bankovym_")}
                       </AccordionContent>
                     </AccordionItem>
                   </Accordion>
@@ -1032,9 +1039,9 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
 
               <Card className="hidden lg:block p-6 bg-card/60 border-border/50 h-fit lg:sticky lg:top-[120px]">
                 <div className="flex items-center justify-between mb-1">
-                  <h2 className="font-display font-semibold text-xl">Košík</h2>
+                  <h2 className="font-display font-semibold text-xl">{tr("ui.kosik")}</h2>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                    {isMap ? selected.length : pocetKusov} ks
+                    {isMap ? selected.length : pocetKusov} {tr("ui.ks_05f3")}
                   </span>
                 </div>
                 <div className="text-xs text-muted-foreground mb-4">
@@ -1049,7 +1056,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 {isMap ? (
                   selected.length === 0 ? (
                     <p className="rounded-lg border border-dashed border-border/60 p-4 text-sm text-muted-foreground">
-                      Vyberte sedadlo z mapy
+                      {tr("ui.vyberte_sedadlo_z_mapy")}
                     </p>
                   ) : (
                     <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -1065,17 +1072,20 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                                 <div className="font-medium truncate">{meta.sector}</div>
                                 <div className="mt-1 text-xs text-muted-foreground">
                                   {jeMiestoPlochy(s.seat_id)
-                                    ? "Miesto bez čísla"
-                                    : `Rad ${meta.row} · Sedadlo ${meta.number}`}
+                                    ? tr("ui.miesto_bez_cisla")
+                                    : tr("ui.rad_x_sedadlo_x", {
+                                        row: meta.row,
+                                        number: meta.number,
+                                      })}
                                 </div>
                                 {s.is_vip && (
                                   <div className="mt-1 text-[10px] font-semibold text-yellow-500">
-                                    VIP
+                                    {tr("ui.vip")}
                                   </div>
                                 )}
                               </div>
                               <button
-                                aria-label="Odstrániť sedadlo"
+                                aria-label={tr("ui.odstranit_sedadlo")}
                                 onClick={() => toggleSeat(s)}
                                 className="size-7 inline-flex shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                               >
@@ -1084,14 +1094,16 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                             </div>
                             {typyPreSedadla.length > 0 && (
                               <select
-                                aria-label="Druh vstupenky"
+                                aria-label={tr("ui.druh_vstupenky")}
                                 className="mt-2 h-8 w-full rounded-md border border-border/60 bg-background px-2 text-sm"
                                 value={typSedadla[s.seat_id] ?? ""}
                                 onChange={(e) =>
                                   setTypSedadla((m) => ({ ...m, [s.seat_id]: e.target.value }))
                                 }
                               >
-                                <option value="">Plné vstupné · €{s.price.toFixed(2)}</option>
+                                <option value="">
+                                  {tr("ui.plne_vstupne_x", { p1: s.price.toFixed(2) })}
+                                </option>
                                 {typyPreSedadla.map((t) => (
                                   <option key={t.id} value={t.id}>
                                     {t.name} · €{cenaTypu(t, s.price).toFixed(2)}
@@ -1102,7 +1114,9 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                             <div className="mt-2 flex items-center justify-between text-sm">
                               <span className="text-muted-foreground">
                                 {typPreSedadlo(s.seat_id)?.name ??
-                                  (jeMiestoPlochy(s.seat_id) ? "Cena" : "Cena sedadla")}
+                                  (jeMiestoPlochy(s.seat_id)
+                                    ? tr("ui.cena")
+                                    : tr("ui.cena_sedadla"))}
                               </span>
                               <span className="font-display font-semibold">
                                 €{cenaSedadla(s).toFixed(2)}
@@ -1116,7 +1130,9 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 ) : (
                   <div className="rounded-md border border-border/40 bg-muted/20 p-3 text-sm">
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Počet vstupeniek</span>
+                      <span className="text-muted-foreground">
+                        {tr("ui.pocet_vstupeniek_7ec0")}
+                      </span>
                       <span className="font-semibold">{pocetKusov}</span>
                     </div>
                     {maTypy ? (
@@ -1134,7 +1150,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                         ))
                     ) : (
                       <div className="mt-2 flex items-center justify-between">
-                        <span className="text-muted-foreground">Cena za kus</span>
+                        <span className="text-muted-foreground">{tr("ui.cena_za_kus")}</span>
                         <span className="font-display font-semibold">€{basePrice.toFixed(2)}</span>
                       </div>
                     )}
@@ -1142,11 +1158,11 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 )}
 
                 <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Celková cena</span>
+                  <span className="text-sm text-muted-foreground">{tr("ui.celkova_cena")}</span>
                   <span className="font-display text-2xl font-bold">€{total.toFixed(2)}</span>
                 </div>
                 <div className="text-[11px] text-muted-foreground text-right mt-0.5">
-                  vrátane DPH · žiadne skryté poplatky
+                  {tr("ui.vratane_dph_ziadne_skryte_poplatky")}
                 </div>
 
                 {stavMimo && stavMimo !== "sold_out" ? (
@@ -1167,22 +1183,22 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                     size="lg"
                   >
                     <Ticket className="size-4 mr-2" />
-                    Kúpiť vstupenky
+                    {tr("ui.kupit_vstupenky")}
                   </Button>
                 )}
 
                 <div className="mt-4 grid grid-cols-3 gap-2 text-[10px] text-muted-foreground">
                   <div className="flex flex-col items-center text-center gap-1 p-1.5 rounded-md border border-border/40">
                     <ShieldCheck className="size-3.5 text-emerald-500" />
-                    Bezpečná platba
+                    {tr("ui.bezpecna_platba")}
                   </div>
                   <div className="flex flex-col items-center text-center gap-1 p-1.5 rounded-md border border-border/40">
                     <QrCode className="size-3.5 text-primary" />
-                    QR vstupenka
+                    {tr("ui.qr_vstupenka")}
                   </div>
                   <div className="flex flex-col items-center text-center gap-1 p-1.5 rounded-md border border-border/40">
                     <Mail className="size-3.5 text-primary" />
-                    Email do 1 min.
+                    {tr("ui.email_do_1_min")}
                   </div>
                 </div>
               </Card>
@@ -1192,7 +1208,9 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
             <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur px-4 py-3 flex items-center gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]">
               <div className="flex-1 min-w-0">
                 <div className="text-[11px] text-muted-foreground">
-                  {isMap ? `${selected.length} sedadiel vybraných` : `${pocetKusov} ks vstupeniek`}
+                  {isMap
+                    ? tr("ui.x_sedadiel_vybranych", { length: selected.length })
+                    : tr("ui.x_ks_vstupeniek", { pocetKusov: pocetKusov })}
                 </div>
                 <div className="font-display text-xl font-bold leading-none">
                   €{total.toFixed(2)}
@@ -1206,7 +1224,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 className="bg-gradient-flame text-primary-foreground shadow-glow"
               >
                 <Ticket className="size-4 mr-2" />
-                Do checkoutu
+                {tr("ui.do_checkoutu")}
               </Button>
             </div>
           </>

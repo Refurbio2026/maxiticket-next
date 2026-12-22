@@ -53,6 +53,7 @@ import {
   type DeviceType,
 } from "@/lib/devices.functions";
 import { useEvents } from "@/hooks/use-events";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/devices")({
   head: () => ({ meta: [{ title: "Zariadenia / čítačky · eticketo.eu Admin" }] }),
@@ -123,6 +124,7 @@ function lastSeen(iso: string | null): string {
 const idRiadku = (d: DeviceRecord) => d.id;
 
 function Page() {
+  const { t: tr } = useI18n();
   const qc = useQueryClient();
   const fetchDevices = useServerFn(listDevices);
   const saveDevice = useServerFn(upsertDevice);
@@ -155,19 +157,19 @@ function Page() {
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["devices"] });
-      toast.success("Zariadenie uložené");
+      toast.success(tr("ui.zariadenie_ulozene"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.ulozenie_zlyhalo")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => removeDevice({ data: { id } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["devices"] });
-      toast.success("Zariadenie zmazané");
+      toast.success(tr("ui.zariadenie_zmazane"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.zmazanie_zlyhalo")),
   });
 
   const vsetky = useMemo(() => devices.data ?? [], [devices.data]);
@@ -210,24 +212,25 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Zariadenia / čítačky</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {tr("ui.zariadenia_citacky")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Čítačky pri dverách, platobné terminály a tlačiarne. Čítačku si skener na tablete
-            vyberie zo zoznamu, takže pri každom skene je vidieť, ktorý vchod vstupenku načítal.
+            {tr("ui.citacky_pri_dverach_platobne_terminaly_a_tla")}
           </p>
         </div>
         <Button
           onClick={() => setEditing({ ...emptyForm })}
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
-          <Plus className="size-4 mr-2" /> Nové zariadenie
+          <Plus className="size-4 mr-2" /> {tr("ui.nove_zariadenie")}
         </Button>
       </div>
 
       <PanelHladania
         hladaj={search}
         zmenHladaj={setSearch}
-        placeholder="Hľadať názov, sériové číslo, umiestnenie, podujatie…"
+        placeholder={tr("ui.hladat_nazov_seriove_cislo_umiestnenie_poduj")}
         filtre={[
           {
             kluc: "typ",
@@ -242,8 +245,8 @@ function Page() {
             hodnota: filterStav,
             zmen: setFilterStav,
             moznosti: [
-              { value: "active", label: "V prevádzke" },
-              { value: "inactive", label: "Odstavené" },
+              { value: "active", label: tr("ui.v_prevadzke") },
+              { value: "inactive", label: tr("ui.odstavene") },
             ],
           },
         ]}
@@ -259,13 +262,13 @@ function Page() {
 
       {!devices.isLoading && vsetky.length === 0 && (
         <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
-          Zatiaľ žiadne zariadenia. Založ prvú čítačku — napríklad „Hlavný vchod".
+          {tr("ui.zatial_ziadne_zariadenia_zaloz_prvu_citacku_")}
         </Card>
       )}
 
       {!devices.isLoading && vsetky.length > 0 && rows.length === 0 && (
         <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
-          Nič sa nenašlo.
+          {tr("ui.nic_sa_nenaslo")}
         </Card>
       )}
 
@@ -278,12 +281,12 @@ function Page() {
                   <th className="w-8 px-4 py-3">
                     <VyberVsetky vyber={vyber} />
                   </th>
-                  <th className="px-4 py-3 font-medium">Zariadenie</th>
-                  <th className="px-4 py-3 font-medium">Typ</th>
-                  <th className="px-4 py-3 font-medium">Podujatie</th>
-                  <th className="px-4 py-3 font-medium text-right">Skeny</th>
-                  <th className="px-4 py-3 font-medium">Naposledy</th>
-                  <th className="px-4 py-3 font-medium">Stav</th>
+                  <th className="px-4 py-3 font-medium">{tr("ui.zariadenie")}</th>
+                  <th className="px-4 py-3 font-medium">{tr("ui.typ")}</th>
+                  <th className="px-4 py-3 font-medium">{tr("ui.podujatie")}</th>
+                  <th className="px-4 py-3 font-medium text-right">{tr("ui.skeny")}</th>
+                  <th className="px-4 py-3 font-medium">{tr("ui.naposledy")}</th>
+                  <th className="px-4 py-3 font-medium">{tr("ui.stav")}</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -308,7 +311,9 @@ function Page() {
                         {TYPE_LABEL[d.device_type]}
                       </td>
                       <td className="px-4 py-3">
-                        {d.event_title ?? <span className="text-muted-foreground">všetky</span>}
+                        {d.event_title ?? (
+                          <span className="text-muted-foreground">{tr("ui.vsetky_e01b")}</span>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">{d.scans_count || "—"}</td>
                       <td className="px-4 py-3 text-xs text-muted-foreground">
@@ -317,25 +322,25 @@ function Page() {
                       <td className="px-4 py-3">
                         {d.status === "active" ? (
                           <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-0 text-[10px]">
-                            v prevádzke
+                            {tr("ui.v_prevadzke_6bc1")}
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="text-[10px]">
-                            odstavené
+                            {tr("ui.odstavene_efa5")}
                           </Badge>
                         )}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end gap-1.5">
                           <Button size="sm" variant="outline" onClick={() => setEditing(toForm(d))}>
-                            <Pencil className="size-3.5 mr-1.5" /> Upraviť
+                            <Pencil className="size-3.5 mr-1.5" /> {tr("ui.upravit")}
                           </Button>
                           <Button
                             size="sm"
                             variant="ghost"
                             className="text-destructive hover:text-destructive"
                             onClick={() => {
-                              if (confirm(`Zmazať zariadenie ${d.name}?`))
+                              if (confirm(tr("ui.zmazat_zariadenie_x", { name: d.name })))
                                 deleteMutation.mutate(d.id);
                             }}
                           >
@@ -403,23 +408,25 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť zariadenie" : "Nové zariadenie"}</DialogTitle>
+            <DialogTitle>
+              {editing?.id ? tr("ui.upravit_zariadenie") : tr("ui.nove_zariadenie")}
+            </DialogTitle>
             <DialogDescription>
-              Názov uvidí obsluha pri výbere čítačky a zapíše sa ku každému skenu.
+              {tr("ui.nazov_uvidi_obsluha_pri_vybere_citacky_a_zap")}
             </DialogDescription>
           </DialogHeader>
           {editing && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label>Názov</Label>
+                <Label>{tr("ui.nazov")}</Label>
                 <Input
-                  placeholder="Hlavný vchod"
+                  placeholder={tr("ui.hlavny_vchod")}
                   value={editing.name}
                   onChange={(e) => setEditing({ ...editing, name: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Typ</Label>
+                <Label>{tr("ui.typ")}</Label>
                 <Select
                   value={editing.device_type}
                   onValueChange={(v) => setEditing({ ...editing, device_type: v as DeviceType })}
@@ -437,7 +444,7 @@ function Page() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Stav</Label>
+                <Label>{tr("ui.stav")}</Label>
                 <Select
                   value={editing.status}
                   onValueChange={(v) => setEditing({ ...editing, status: v as Form["status"] })}
@@ -446,21 +453,21 @@ function Page() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">V prevádzke</SelectItem>
-                    <SelectItem value="inactive">Odstavené</SelectItem>
+                    <SelectItem value="active">{tr("ui.v_prevadzke")}</SelectItem>
+                    <SelectItem value="inactive">{tr("ui.odstavene")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Umiestnenie</Label>
+                <Label>{tr("ui.umiestnenie")}</Label>
                 <Input
-                  placeholder="Foyer, vpravo od pokladne"
+                  placeholder={tr("ui.foyer_vpravo_od_pokladne")}
                   value={editing.location}
                   onChange={(e) => setEditing({ ...editing, location: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Sériové číslo</Label>
+                <Label>{tr("ui.seriove_cislo")}</Label>
                 <Input
                   className="font-mono"
                   value={editing.serial_number}
@@ -468,7 +475,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Používa sa na</Label>
+                <Label>{tr("ui.pouziva_sa_na")}</Label>
                 <Select
                   value={editing.event_id}
                   onValueChange={(v) => setEditing({ ...editing, event_id: v })}
@@ -477,7 +484,7 @@ function Page() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={ALL_EVENTS}>Všetky podujatia</SelectItem>
+                    <SelectItem value={ALL_EVENTS}>{tr("ui.vsetky_podujatia")}</SelectItem>
                     {events.map((e) => (
                       <SelectItem key={e.id} value={e.id}>
                         {e.title}
@@ -487,10 +494,10 @@ function Page() {
                 </Select>
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Poznámka</Label>
+                <Label>{tr("ui.poznamka")}</Label>
                 <Textarea
                   rows={2}
-                  placeholder="napr. požičané od dodávateľa, vrátiť do konca sezóny"
+                  placeholder={tr("ui.napr_pozicane_od_dodavatela_vratit_do_konca_")}
                   value={editing.note}
                   onChange={(e) => setEditing({ ...editing, note: e.target.value })}
                 />
@@ -499,14 +506,14 @@ function Page() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {tr("ui.zrusit")}
             </Button>
             <Button
               onClick={() => editing && saveMutation.mutate(editing)}
               disabled={saveMutation.isPending || !editing?.name.trim()}
             >
               {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {tr("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>

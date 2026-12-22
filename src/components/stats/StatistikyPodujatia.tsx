@@ -27,6 +27,7 @@ import {
   type StatDen,
   type StatistikyPodujatia as Stat,
 } from "@/lib/statistiky-podujatia.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 type Obdobie = "vsetko" | "7" | "30" | "90" | "vlastne";
 
@@ -110,6 +111,7 @@ function Dlazdica({
 
 /** Jeden graf = jedna os. Denný predaj ako stĺpce, kumulatívny ako čiara. */
 function Graf({ dni, druh }: { dni: StatDen[]; druh: "denne" | "kumulativne" }) {
+  const { t } = useI18n();
   const [hover, setHover] = useState<number | null>(null);
   const W = 640;
   const H = 150;
@@ -126,7 +128,7 @@ function Graf({ dni, druh }: { dni: StatDen[]; druh: "denne" | "kumulativne" }) 
   if (!dni.length) {
     return (
       <div className="flex h-[150px] items-center justify-center text-sm text-muted-foreground">
-        V tomto období sa nepredalo nič.
+        {t("ui.v_tomto_obdobi_sa_nepredalo_nic")}
       </div>
     );
   }
@@ -140,7 +142,9 @@ function Graf({ dni, druh }: { dni: StatDen[]; druh: "denne" | "kumulativne" }) 
         viewBox={`0 0 ${W} ${H}`}
         className="h-auto w-full text-primary"
         role="img"
-        aria-label={druh === "denne" ? "Denný predaj vstupeniek" : "Kumulatívny predaj vstupeniek"}
+        aria-label={
+          druh === "denne" ? t("ui.denny_predaj_vstupeniek") : t("ui.kumulativny_predaj_vstupeniek")
+        }
         onMouseLeave={() => setHover(null)}
       >
         {[0, 0.5, 1].map((f) => (
@@ -237,11 +241,11 @@ function Graf({ dni, druh }: { dni: StatDen[]; druh: "denne" | "kumulativne" }) 
           <div className="font-medium">{datum(h.d)}</div>
           {druh === "denne" ? (
             <div className="text-muted-foreground">
-              {cislo(h.v)} ks · {eur(h.t)}
+              {t("ui.x_ks_x", { v: cislo(h.v), t3: eur(h.t) })}
             </div>
           ) : (
             <div className="text-muted-foreground">
-              spolu {cislo(h.kv)} ks · {eur(h.kt)}
+              {t("ui.spolu_x_ks_x", { kv: cislo(h.kv), kt: eur(h.kt) })}
             </div>
           )}
         </div>
@@ -252,6 +256,7 @@ function Graf({ dni, druh }: { dni: StatDen[]; druh: "denne" | "kumulativne" }) 
 
 /** Pomer internet / pokladňa ako jeden delený pruh s popismi. */
 function Kanaly({ p }: { p: Stat["prehlad"] }) {
+  const { t } = useI18n();
   const spolu = p.kanaly.web.vstupenky + p.kanaly.pos.vstupenky;
   const web = spolu ? p.kanaly.web.vstupenky / spolu : 0;
   const riadok = (k: "web" | "pos", farba: string) => (
@@ -261,9 +266,13 @@ function Kanaly({ p }: { p: Stat["prehlad"] }) {
         {KANAL[k]}
       </span>
       <span className="tabular-nums text-muted-foreground">
-        <span className="font-medium text-foreground">{cislo(p.kanaly[k].vstupenky)} ks</span>
-        {" · "}
-        {eur(p.kanaly[k].trzba)} · {cislo(p.kanaly[k].objednavky)} obj.
+        <span className="font-medium text-foreground">
+          {t("ui.x_ks_8c15", { vstupenky: cislo(p.kanaly[k].vstupenky) })}
+        </span>{" "}
+        {t("ui.x_x_obj", {
+          trzba: eur(p.kanaly[k].trzba),
+          objednavky: cislo(p.kanaly[k].objednavky),
+        })}
       </span>
     </div>
   );
@@ -289,34 +298,35 @@ function Kanaly({ p }: { p: Stat["prehlad"] }) {
 // ── Záložky ────────────────────────────────────────────────────────────────
 
 function Prehlad({ s }: { s: Stat }) {
+  const { t } = useI18n();
   const p = s.prehlad;
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Dlazdica label="Predané vstupenky" hodnota={cislo(p.predane)} hlavna />
-        <Dlazdica label="Tržba" hodnota={eur(p.trzba)} hlavna />
+        <Dlazdica label={t("ui.predane_vstupenky")} hodnota={cislo(p.predane)} hlavna />
+        <Dlazdica label={t("ui.trzba")} hodnota={eur(p.trzba)} hlavna />
         <Dlazdica
-          label="Obsadenosť"
+          label={t("ui.obsadenost")}
           hodnota={p.obsadenost === null ? "—" : percento(p.obsadenost)}
           pod={p.kapacita === null ? "kapacita bez limitu" : `z kapacity ${cislo(p.kapacita)}`}
         />
         <Dlazdica
-          label="Voľné vstupenky"
+          label={t("ui.volne_vstupenky")}
           hodnota={p.volne === null ? "bez limitu" : cislo(p.volne)}
           pod={p.kapacita === null ? undefined : `kapacita ${cislo(p.kapacita)}`}
         />
-        <Dlazdica label="Objednávky" hodnota={cislo(p.objednavky)} />
+        <Dlazdica label={t("ui.objednavky")} hodnota={cislo(p.objednavky)} />
         <Dlazdica
-          label="Priemerná objednávka"
+          label={t("ui.priemerna_objednavka")}
           hodnota={p.priemerna_objednavka === null ? "—" : eur(p.priemerna_objednavka)}
         />
         <Dlazdica
-          label="Rezervované"
+          label={t("ui.rezervovane")}
           hodnota={cislo(p.rezervovane)}
           pod="nezaplatené, miesta držané"
         />
         <Dlazdica
-          label="Bezplatné / refundované"
+          label={t("ui.bezplatne_refundovane")}
           hodnota={`${cislo(p.bezplatne)} / ${cislo(p.refundovane)}`}
         />
       </div>
@@ -324,7 +334,7 @@ function Prehlad({ s }: { s: Stat }) {
       {p.obsadenost !== null && (
         <div>
           <div className="mb-1.5 flex justify-between text-xs text-muted-foreground">
-            <span>Obsadenosť celého podujatia</span>
+            <span>{t("ui.obsadenost_celeho_podujatia")}</span>
             <span className="tabular-nums">{percento(p.obsadenost)}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-muted">
@@ -338,28 +348,28 @@ function Prehlad({ s }: { s: Stat }) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-border/50 p-4">
-          <div className="mb-2 text-sm font-medium">Denný predaj vstupeniek</div>
+          <div className="mb-2 text-sm font-medium">{t("ui.denny_predaj_vstupeniek")}</div>
           <Graf dni={s.dni} druh="denne" />
         </div>
         <div className="rounded-xl border border-border/50 p-4">
-          <div className="mb-2 text-sm font-medium">Kumulatívny predaj vstupeniek</div>
+          <div className="mb-2 text-sm font-medium">{t("ui.kumulativny_predaj_vstupeniek")}</div>
           <Graf dni={s.dni} druh="kumulativne" />
         </div>
       </div>
 
       <div className="rounded-xl border border-border/50 p-4">
-        <div className="mb-3 text-sm font-medium">Internet a pokladňa</div>
+        <div className="mb-3 text-sm font-medium">{t("ui.internet_a_pokladna")}</div>
         <Kanaly p={p} />
       </div>
       <p className="text-xs text-muted-foreground">
-        Kapacita, voľné miesta a obsadenosť sú za celé podujatie; ostatné čísla za zvolené obdobie
-        podľa dňa nákupu. Tržba je po odpočítaní refundácií.
+        {t("ui.kapacita_volne_miesta_a_obsadenost_su_za_cel")}
       </p>
     </div>
   );
 }
 
 function PoDnoch({ s }: { s: Stat }) {
+  const { t: tr } = useI18n();
   const [kanal, setKanal] = useState<"" | "web" | "pos">("");
   const riadky = s.po_dnoch.filter((r) => !kanal || r.kanal === kanal);
   // Súčet za deň, aby bolo vidieť celú tržbu dňa aj pri rozpise na kategórie.
@@ -398,20 +408,20 @@ function PoDnoch({ s }: { s: Stat }) {
       </div>
       {riadky.length === 0 ? (
         <div className="py-10 text-center text-sm text-muted-foreground">
-          V tomto období sa nepredalo nič.
+          {tr("ui.v_tomto_obdobi_sa_nepredalo_nic")}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border/50">
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">Deň</th>
-                <th className="px-3 py-2 font-medium">Typ predaja</th>
-                <th className="px-3 py-2 font-medium">Kategória</th>
-                <th className="px-3 py-2 font-medium">Sektor</th>
-                <th className="px-3 py-2 font-medium">Typ / zľava</th>
-                <th className="px-3 py-2 text-right font-medium">Vstupenky</th>
-                <th className="px-3 py-2 text-right font-medium">Tržba</th>
+                <th className="px-3 py-2 font-medium">{tr("ui.den")}</th>
+                <th className="px-3 py-2 font-medium">{tr("ui.typ_predaja")}</th>
+                <th className="px-3 py-2 font-medium">{tr("ui.kategoria_b7e8")}</th>
+                <th className="px-3 py-2 font-medium">{tr("ui.sektor")}</th>
+                <th className="px-3 py-2 font-medium">{tr("ui.typ_zlava")}</th>
+                <th className="px-3 py-2 text-right font-medium">{tr("ui.vstupenky")}</th>
+                <th className="px-3 py-2 text-right font-medium">{tr("ui.trzba")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30">
@@ -425,7 +435,7 @@ function PoDnoch({ s }: { s: Stat }) {
                         <>
                           <div className="font-medium">{datum(r.d)}</div>
                           <div className="text-[11px] text-muted-foreground tabular-nums">
-                            spolu {cislo(sucet.v)} ks · {eur(sucet.t)}
+                            {tr("ui.spolu_x_ks_x_21ca", { v: cislo(sucet.v), t3: eur(sucet.t) })}
                           </div>
                         </>
                       )}
@@ -443,7 +453,7 @@ function PoDnoch({ s }: { s: Stat }) {
             <tfoot className="border-t border-border/60 bg-muted/30 font-medium">
               <tr>
                 <td className="px-3 py-2" colSpan={5}>
-                  Spolu
+                  {tr("ui.spolu_5d0c")}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">{cislo(spoluV)}</td>
                 <td className="px-3 py-2 text-right tabular-nums">{eur(spoluT)}</td>
@@ -457,6 +467,7 @@ function PoDnoch({ s }: { s: Stat }) {
 }
 
 function Nakupy({ s, onDetail }: { s: Stat; onDetail: (id: string) => void }) {
+  const { t } = useI18n();
   const [hladaj, setHladaj] = useState("");
   const [stav, setStav] = useState("");
   const zoznam = (s.nakupy ?? []).filter((n) => {
@@ -477,7 +488,7 @@ function Nakupy({ s, onDetail }: { s: Stat; onDetail: (id: string) => void }) {
           <Input
             value={hladaj}
             onChange={(e) => setHladaj(e.target.value)}
-            placeholder="Meno alebo číslo objednávky"
+            placeholder={t("ui.meno_alebo_cislo_objednavky")}
             className="h-9 w-64 pl-8"
           />
         </div>
@@ -485,33 +496,35 @@ function Nakupy({ s, onDetail }: { s: Stat; onDetail: (id: string) => void }) {
           value={stav}
           onChange={(e) => setStav(e.target.value)}
           className="h-9 rounded-md border border-border/50 bg-background px-2 text-sm"
-          aria-label="Stav platby"
+          aria-label={t("ui.stav_platby")}
         >
-          <option value="">Všetky stavy</option>
-          <option value="paid">Zaplatené</option>
-          <option value="refunded">Vrátené</option>
-          <option value="pending">Čakajú na platbu</option>
-          <option value="expired">Vypršané</option>
-          <option value="cancelled">Zrušené</option>
+          <option value="">{t("ui.vsetky_stavy")}</option>
+          <option value="paid">{t("ui.zaplatene")}</option>
+          <option value="refunded">{t("ui.vratene")}</option>
+          <option value="pending">{t("ui.cakaju_na_platbu")}</option>
+          <option value="expired">{t("ui.vyprsane")}</option>
+          <option value="cancelled">{t("ui.zrusene")}</option>
         </select>
-        <span className="text-xs text-muted-foreground">{cislo(zoznam.length)} nákupov</span>
+        <span className="text-xs text-muted-foreground">
+          {t("ui.x_nakupov", { length: cislo(zoznam.length) })}
+        </span>
       </div>
       {zoznam.length === 0 ? (
         <div className="py-10 text-center text-sm text-muted-foreground">
-          Žiadne nákupy v tomto výbere.
+          {t("ui.ziadne_nakupy_v_tomto_vybere")}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border/50">
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">Čas nákupu</th>
-                <th className="px-3 py-2 font-medium">Objednávka</th>
-                <th className="px-3 py-2 font-medium">Typ predaja</th>
-                <th className="px-3 py-2 font-medium">Zákazník</th>
-                <th className="px-3 py-2 text-right font-medium">Vstupenky</th>
-                <th className="px-3 py-2 text-right font-medium">Suma</th>
-                <th className="px-3 py-2 font-medium">Stav</th>
+                <th className="px-3 py-2 font-medium">{t("ui.cas_nakupu")}</th>
+                <th className="px-3 py-2 font-medium">{t("ui.objednavka")}</th>
+                <th className="px-3 py-2 font-medium">{t("ui.typ_predaja")}</th>
+                <th className="px-3 py-2 font-medium">{t("ui.zakaznik")}</th>
+                <th className="px-3 py-2 text-right font-medium">{t("ui.vstupenky")}</th>
+                <th className="px-3 py-2 text-right font-medium">{t("ui.suma")}</th>
+                <th className="px-3 py-2 font-medium">{t("ui.stav")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30">
@@ -530,7 +543,7 @@ function Nakupy({ s, onDetail }: { s: Stat; onDetail: (id: string) => void }) {
                     {eur(n.suma)}
                     {n.vratene > 0 && (
                       <div className="text-[11px] text-muted-foreground">
-                        vrátené {eur(n.vratene)}
+                        {t("ui.vratene_x_c3eb", { vratene: eur(n.vratene) })}
                       </div>
                     )}
                   </td>
@@ -556,6 +569,7 @@ function Detail({
   orderId: string;
   spat: () => void;
 }) {
+  const { t: tr } = useI18n();
   const nacitaj = useServerFn(detailObjednavkyStatistik);
   const q = useQuery({
     queryKey: ["statistiky-detail", eventId, orderId],
@@ -571,7 +585,7 @@ function Detail({
   return (
     <div className="space-y-4">
       <Button variant="ghost" size="sm" className="-ml-2 gap-1.5" onClick={spat}>
-        <ArrowLeft className="h-4 w-4" /> Späť na nákupy
+        <ArrowLeft className="h-4 w-4" /> {tr("ui.spat_na_nakupy")}
       </Button>
       {q.isLoading ? (
         <div className="flex justify-center py-10">
@@ -582,7 +596,9 @@ function Detail({
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <h3 className="font-display text-lg font-semibold">Objednávka {o.cislo}</h3>
+            <h3 className="font-display text-lg font-semibold">
+              {tr("ui.objednavka_x", { cislo: o.cislo })}
+            </h3>
             <Stav stav={o.stav} />
           </div>
           <div className="grid gap-4 rounded-xl border border-border/50 p-4 sm:grid-cols-3">
@@ -610,7 +626,7 @@ function Detail({
 
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="rounded-xl border border-border/50 p-4">
-              <div className="mb-2 text-sm font-medium">Položky</div>
+              <div className="mb-2 text-sm font-medium">{tr("ui.polozky")}</div>
               <ul className="divide-y divide-border/30 text-sm">
                 {o.polozky.map((p, i) => (
                   <li key={i} className="flex justify-between gap-3 py-1.5">
@@ -623,9 +639,13 @@ function Detail({
               </ul>
             </div>
             <div className="rounded-xl border border-border/50 p-4">
-              <div className="mb-2 text-sm font-medium">Vstupenky ({o.vstupenky.length})</div>
+              <div className="mb-2 text-sm font-medium">
+                {tr("ui.vstupenky_x", { length: o.vstupenky.length })}
+              </div>
               {o.vstupenky.length === 0 ? (
-                <div className="text-sm text-muted-foreground">Vstupenky neboli vydané.</div>
+                <div className="text-sm text-muted-foreground">
+                  {tr("ui.vstupenky_neboli_vydane")}
+                </div>
               ) : (
                 <ul className="divide-y divide-border/30 text-sm">
                   {o.vstupenky.map((t, i) => (
@@ -633,10 +653,10 @@ function Detail({
                       <span>{t.miesto}</span>
                       <span className="text-xs text-muted-foreground">
                         {t.vratena
-                          ? "refundovaná"
+                          ? tr("ui.refundovana")
                           : t.pouzita
-                            ? `použitá ${cas(t.pouzita)}`
-                            : "platná"}
+                            ? tr("ui.pouzita_x", { pouzita: cas(t.pouzita) })
+                            : tr("ui.platna")}
                       </span>
                     </li>
                   ))}
@@ -644,9 +664,9 @@ function Detail({
               )}
             </div>
             <div className="rounded-xl border border-border/50 p-4">
-              <div className="mb-2 text-sm font-medium">Platby</div>
+              <div className="mb-2 text-sm font-medium">{tr("ui.platby")}</div>
               {o.platby.length === 0 ? (
-                <div className="text-sm text-muted-foreground">Žiadna platba.</div>
+                <div className="text-sm text-muted-foreground">{tr("ui.ziadna_platba")}</div>
               ) : (
                 <ul className="divide-y divide-border/30 text-sm">
                   {o.platby.map((p, i) => (
@@ -661,9 +681,9 @@ function Detail({
               )}
             </div>
             <div className="rounded-xl border border-border/50 p-4">
-              <div className="mb-2 text-sm font-medium">Interné poznámky</div>
+              <div className="mb-2 text-sm font-medium">{tr("ui.interne_poznamky")}</div>
               {o.poznamky.length === 0 ? (
-                <div className="text-sm text-muted-foreground">Bez poznámok.</div>
+                <div className="text-sm text-muted-foreground">{tr("ui.bez_poznamok")}</div>
               ) : (
                 <ul className="space-y-2 text-sm">
                   {o.poznamky.map((n, i) => (
@@ -693,6 +713,7 @@ export function StatistikyPodujatiaDialog({
   nazov?: string;
   onClose: () => void;
 }) {
+  const { t: tr } = useI18n();
   const nacitaj = useServerFn(statistikyPodujatia);
   const exportuj = useServerFn(exportStatistikPodujatia);
   const [obdobie, setObdobie] = useState<Obdobie>("vsetko");
@@ -753,10 +774,10 @@ export function StatistikyPodujatiaDialog({
       <DialogContent className="flex max-h-[92vh] w-[96vw] max-w-6xl flex-col gap-0 overflow-hidden p-0">
         <div className="border-b border-border/50 bg-gradient-to-br from-primary/10 via-transparent to-transparent px-6 pb-4 pt-6">
           <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-            Štatistiky podujatia
+            {tr("ui.statistiky_podujatia")}
           </div>
           <DialogTitle className="mt-1 pr-8 font-display text-2xl font-semibold">
-            {s?.podujatie.title ?? nazov ?? "Podujatie"}
+            {s?.podujatie.title ?? nazov ?? tr("ui.podujatie")}
           </DialogTitle>
           <DialogDescription asChild>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -776,13 +797,13 @@ export function StatistikyPodujatiaDialog({
               value={obdobie}
               onChange={(e) => setObdobie(e.target.value as Obdobie)}
               className="h-9 rounded-md border border-border/50 bg-background px-2 text-sm"
-              aria-label="Obdobie"
+              aria-label={tr("ui.obdobie")}
             >
-              <option value="vsetko">Celé obdobie predaja</option>
-              <option value="7">Posledných 7 dní</option>
-              <option value="30">Posledných 30 dní</option>
-              <option value="90">Posledných 90 dní</option>
-              <option value="vlastne">Vlastné obdobie</option>
+              <option value="vsetko">{tr("ui.cele_obdobie_predaja")}</option>
+              <option value="7">{tr("ui.poslednych_7_dni")}</option>
+              <option value="30">{tr("ui.poslednych_30_dni")}</option>
+              <option value="90">{tr("ui.poslednych_90_dni")}</option>
+              <option value="vlastne">{tr("ui.vlastne_obdobie")}</option>
             </select>
             {obdobie === "vlastne" && (
               <div className="flex items-center gap-1.5">
@@ -814,7 +835,7 @@ export function StatistikyPodujatiaDialog({
                 ) : (
                   <FileSpreadsheet className="h-4 w-4" />
                 )}
-                Excel
+                {tr("ui.excel")}
               </Button>
               <Button
                 variant="outline"
@@ -828,7 +849,7 @@ export function StatistikyPodujatiaDialog({
                 ) : (
                   <FileText className="h-4 w-4" />
                 )}
-                PDF
+                {tr("ui.pdf")}
               </Button>
             </div>
           </div>
@@ -837,7 +858,7 @@ export function StatistikyPodujatiaDialog({
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           {!platne ? (
             <div className="py-10 text-center text-sm text-destructive">
-              Začiatok obdobia je po jeho konci.
+              {tr("ui.zaciatok_obdobia_je_po_jeho_konci")}
             </div>
           ) : q.isLoading ? (
             <div className="flex justify-center py-16">
@@ -852,9 +873,9 @@ export function StatistikyPodujatiaDialog({
           ) : (
             <Tabs value={zalozka} onValueChange={setZalozka}>
               <TabsList className="mb-4 h-auto flex-wrap justify-start">
-                <TabsTrigger value="prehlad">Prehľad</TabsTrigger>
-                <TabsTrigger value="dni">Predaj po dňoch</TabsTrigger>
-                {s.nakupy && <TabsTrigger value="nakupy">Jednotlivé nákupy</TabsTrigger>}
+                <TabsTrigger value="prehlad">{tr("ui.prehlad")}</TabsTrigger>
+                <TabsTrigger value="dni">{tr("ui.predaj_po_dnoch")}</TabsTrigger>
+                {s.nakupy && <TabsTrigger value="nakupy">{tr("ui.jednotlive_nakupy")}</TabsTrigger>}
               </TabsList>
               <TabsContent value="prehlad">
                 <Prehlad s={s} />

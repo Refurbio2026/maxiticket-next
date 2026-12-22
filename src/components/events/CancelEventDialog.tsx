@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/select";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { errorMessage } from "@/lib/error-message";
+import { useI18n } from "@/hooks/use-i18n";
 
 type Nahlad = { objednavok: number; suma: number; vstupeniek: number; emailov: number };
 
@@ -41,6 +42,7 @@ export function CancelEventDialog({
   event: EventRecord | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const nacitajNahlad = useServerFn(previewEventCancellation);
   const zrus = useServerFn(cancelEvent);
@@ -91,11 +93,14 @@ export function CancelEventDialog({
       await qc.invalidateQueries({ queryKey: ["events"] });
       toast.success(
         r.zlyhalo.length === 0
-          ? `Zrušené. Vrátených ${r.vratenych} z ${r.objednavok} objednávok.`
-          : `Zrušené, ale ${r.zlyhalo.length} refundov neprešlo.`,
+          ? t("ui.zrusene_vratenych_x_z_x_objednavok", {
+              vratenych: r.vratenych,
+              objednavok: r.objednavok,
+            })
+          : t("ui.zrusene_ale_x_refundov_nepreslo", { length: r.zlyhalo.length }),
       );
     } catch (e) {
-      toast.error(errorMessage(e) || "Zrušenie zlyhalo");
+      toast.error(errorMessage(e) || t("ui.zrusenie_zlyhalo"));
     } finally {
       setBezi(false);
     }
@@ -107,22 +112,22 @@ export function CancelEventDialog({
     <Dialog open={!!event} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Zrušiť podujatie</DialogTitle>
+          <DialogTitle>{t("ui.zrusit_podujatie")}</DialogTitle>
           <DialogDescription>{event?.title}</DialogDescription>
         </DialogHeader>
 
         {vysledok ? (
           <div className="space-y-3 text-sm">
             <p>
-              Zrušené. Vrátených <strong>{vysledok.vratenych}</strong> z{" "}
-              <strong>{vysledok.objednavok}</strong> objednávok, spolu{" "}
-              <strong>{vysledok.vratenaSuma.toFixed(2)} €</strong>. Upovedomených{" "}
-              {vysledok.upovedomenych}.
+              {t("ui.zrusene_vratenych")} <strong>{vysledok.vratenych}</strong> z{" "}
+              <strong>{vysledok.objednavok}</strong> {t("ui.objednavok_spolu")}{" "}
+              <strong>{vysledok.vratenaSuma.toFixed(2)} €</strong>
+              {t("ui.upovedomenych_x", { upovedomenych: vysledok.upovedomenych })}
             </p>
             {vysledok.rucne.length > 0 && (
               <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3">
                 <div className="font-medium text-amber-500">
-                  {vysledok.rucne.length} platieb treba vrátiť ručne
+                  {t("ui.x_platieb_treba_vratit_rucne", { length: vysledok.rucne.length })}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">{vysledok.rucne[0].poznamka}</p>
               </div>
@@ -130,7 +135,7 @@ export function CancelEventDialog({
             {vysledok.zlyhalo.length > 0 && (
               <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3">
                 <div className="font-medium text-destructive">
-                  {vysledok.zlyhalo.length} refundov neprešlo
+                  {t("ui.x_refundov_nepreslo", { length: vysledok.zlyhalo.length })}
                 </div>
                 <ul className="text-xs text-muted-foreground mt-1 space-y-0.5">
                   {vysledok.zlyhalo.slice(0, 5).map((z) => (
@@ -140,7 +145,7 @@ export function CancelEventDialog({
                   ))}
                 </ul>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Spusti zrušenie znovu — už vrátené objednávky sa preskočia.
+                  {t("ui.spusti_zrusenie_znovu_uz_vratene_objednavky_")}
                 </p>
               </div>
             )}
@@ -149,13 +154,15 @@ export function CancelEventDialog({
           <div className="space-y-4">
             {terminy.length > 1 && (
               <div className="space-y-1.5">
-                <Label className="text-sm">Čo sa ruší</Label>
+                <Label className="text-sm">{t("ui.co_sa_rusi")}</Label>
                 <Select value={terminId} onValueChange={setTerminId}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Celé podujatie ({terminy.length} termínov)</SelectItem>
+                    <SelectItem value="all">
+                      {t("ui.cele_podujatie_x_terminov", { length: terminy.length })}
+                    </SelectItem>
                     {terminy.map((d) => (
                       <SelectItem key={d.id} value={d.id}>
                         {new Date(d.event_date).toLocaleDateString("sk")} · {d.event_time}
@@ -172,53 +179,53 @@ export function CancelEventDialog({
                 <div className="text-sm">
                   {nahlad ? (
                     <>
-                      Týka sa to <strong>{nahlad.objednavok}</strong> zaplatených objednávok,{" "}
-                      <strong>{nahlad.vstupeniek}</strong> vstupeniek a{" "}
-                      <strong>{nahlad.suma.toFixed(2)} €</strong>. E-mail dostane {nahlad.emailov}{" "}
-                      ľudí.
+                      {t("ui.tyka_sa_to")} <strong>{nahlad.objednavok}</strong>{" "}
+                      {t("ui.zaplatenych_objednavok")} <strong>{nahlad.vstupeniek}</strong>{" "}
+                      {t("ui.vstupeniek_a")} <strong>{nahlad.suma.toFixed(2)} €</strong>
+                      {t("ui.e_mail_dostane_x_ludi", { emailov: nahlad.emailov })}
                     </>
                   ) : (
-                    "Zisťujem, koho sa to týka…"
+                    t("ui.zistujem_koho_sa_to_tyka")
                   )}
                 </div>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-sm">Dôvod pre zákazníka</Label>
+              <Label className="text-sm">{t("ui.dovod_pre_zakaznika")}</Label>
               <Textarea
                 rows={3}
                 value={dovod}
                 onChange={(e) => setDovod(e.target.value)}
-                placeholder="Napríklad: Koncert sa ruší pre chorobu účinkujúceho."
+                placeholder={t("ui.napriklad_koncert_sa_rusi_pre_chorobu_ucinku")}
               />
               <p className="text-[11px] text-muted-foreground">
-                Tento text príde ľuďom do e-mailu, tak ho píš pre nich.
+                {t("ui.tento_text_pride_ludom_do_e_mailu_tak_ho_pis")}
               </p>
             </div>
 
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={refundovat} onCheckedChange={(v) => setRefundovat(v === true)} />
-              Vrátiť peniaze
+              {t("ui.vratit_peniaze")}
             </label>
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={upovedomit} onCheckedChange={(v) => setUpovedomit(v === true)} />
-              Poslať zákazníkom e-mail
+              {t("ui.poslat_zakaznikom_e_mail")}
             </label>
           </div>
         )}
 
         <DialogFooter>
           {vysledok ? (
-            <Button onClick={() => onOpenChange(false)}>Zavrieť</Button>
+            <Button onClick={() => onOpenChange(false)}>{t("ui.zavriet")}</Button>
           ) : (
             <>
               <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={bezi}>
-                Späť
+                {t("ui.spat")}
               </Button>
               <Button variant="destructive" onClick={potvrd} disabled={bezi || !dovod.trim()}>
                 {bezi && <Loader2 className="size-4 mr-2 animate-spin" />}
-                {refundovat ? "Zrušiť a vrátiť peniaze" : "Zrušiť bez refundu"}
+                {refundovat ? t("ui.zrusit_a_vratit_peniaze") : t("ui.zrusit_bez_refundu")}
               </Button>
             </>
           )}

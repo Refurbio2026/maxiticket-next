@@ -27,6 +27,7 @@ import {
 } from "@/lib/organizer-profile-form";
 import { getMyOnboarding, saveOnboarding } from "@/lib/organizer-onboarding.functions";
 import { ORGANIZER_STATUS_LABEL } from "@/lib/organizer-profile";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/organizer/profile")({
   head: () => ({ meta: [{ title: "Verejný profil · eticketo.eu" }] }),
@@ -43,6 +44,7 @@ const SEKCIE = [
 ] as const;
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchStav = useServerFn(getMyOnboarding);
   const uloz = useServerFn(saveOnboarding);
@@ -61,9 +63,9 @@ function Page() {
     mutationFn: () => uloz({ data: vstupZFormu(form, !!stav.data?.profile.terms_accepted_at) }),
     onSuccess: (novy) => {
       qc.setQueryData(["onboarding"], novy);
-      toast.success("Profil uložený");
+      toast.success(t("ui.profil_ulozeny"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   if (stav.isLoading) {
@@ -81,9 +83,11 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Verejný profil</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.verejny_profil")}
+          </h1>
           <p className="mt-1 text-muted-foreground">
-            Toto o tebe vidia kupujúci. Stav účtu:{" "}
+            {t("ui.toto_o_tebe_vidia_kupujuci_stav_uctu")}{" "}
             <span className="text-foreground">
               {profil ? ORGANIZER_STATUS_LABEL[profil.organizer_status] : "—"}
             </span>
@@ -93,7 +97,7 @@ function Page() {
         {stav.data?.public_url && (
           <Button asChild variant="outline">
             <a href={stav.data.public_url} target="_blank" rel="noreferrer">
-              <ExternalLink className="size-4 mr-1.5" /> Otvoriť profil
+              <ExternalLink className="size-4 mr-1.5" /> {t("ui.otvorit_profil")}
             </a>
           </Button>
         )}
@@ -102,7 +106,7 @@ function Page() {
       {chybaPredajom.length > 0 && (
         <Card className="border-amber-500/30 bg-amber-500/5 p-4">
           <div className="flex items-center gap-2 text-sm font-medium text-amber-600 dark:text-amber-400">
-            <TriangleAlert className="size-4" /> Pred spustením predaja doplň
+            <TriangleAlert className="size-4" /> {t("ui.pred_spustenim_predaja_dopln")}
           </div>
           <ul className="mt-2 list-disc pl-5 text-sm text-muted-foreground">
             {chybaPredajom.map((m) => (
@@ -144,7 +148,7 @@ function Page() {
           ) : (
             <Save className="size-4 mr-2" />
           )}
-          Uložiť profil
+          {t("ui.ulozit_profil")}
         </Button>
       </div>
     </div>

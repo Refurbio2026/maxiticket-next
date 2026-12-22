@@ -47,6 +47,7 @@ import { PLATFORMY, roas, type Platforma } from "@/lib/zdroj/kampan";
 import { useEvents } from "@/hooks/use-events";
 import { sedi } from "@/lib/hladanie";
 import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/marketing")({
   head: () => ({ meta: [{ title: "Reklamné kampane · eticketo.eu Admin" }] }),
@@ -66,6 +67,7 @@ const STATUS_LABEL: Record<CampaignStatus, string> = {
 const idRiadku = (c: CampaignRecord) => c.id;
 
 function Page() {
+  const { t } = useI18n();
   const fetchCampaigns = useServerFn(listCampaigns);
   const fetchAccounts = useServerFn(listAdAccounts);
   const zmenStav = useServerFn(setCampaignStatus);
@@ -121,11 +123,11 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Reklamné kampane</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.reklamne_kampane")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Kampane všetkých organizátorov. Nákupy a tržbu meria eticketo samo podľa odkazu v
-            reklame (UTM). Výdavky, zobrazenia a kliky sa prepisujú z reklamného systému — API
-            Google, Meta ani TikTok sa zatiaľ nevolá.
+            {t("ui.kampane_vsetkych_organizatorov_nakupy_a_trzb")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -134,7 +136,7 @@ function Page() {
             onSaved={refresh}
             tlacidlo={(otvor) => (
               <Button onClick={otvor} className="gap-1.5">
-                <Plus className="size-4" /> Nová kampaň
+                <Plus className="size-4" /> {t("ui.nova_kampan")}
               </Button>
             )}
           />
@@ -143,23 +145,23 @@ function Page() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Všetky stavy</SelectItem>
-              <SelectItem value="active">Bežiace</SelectItem>
-              <SelectItem value="paused">Pozastavené</SelectItem>
-              <SelectItem value="draft">Koncepty</SelectItem>
-              <SelectItem value="ended">Ukončené</SelectItem>
+              <SelectItem value="all">{t("ui.vsetky_stavy")}</SelectItem>
+              <SelectItem value="active">{t("ui.beziace")}</SelectItem>
+              <SelectItem value="paused">{t("ui.pozastavene")}</SelectItem>
+              <SelectItem value="draft">{t("ui.koncepty")}</SelectItem>
+              <SelectItem value="ended">{t("ui.ukoncene")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <Stat label="Kampaní" value={String(rows.length)} />
-        <Stat label="Výdavky" value={eur(spend)} />
-        <Stat label="Nákupy z kampaní" value={String(nakupy)} />
-        <Stat label="Tržby z kampaní" value={eur(revenue)} />
+        <Stat label={t("ui.kampani")} value={String(rows.length)} />
+        <Stat label={t("ui.vydavky")} value={eur(spend)} />
+        <Stat label={t("ui.nakupy_z_kampani")} value={String(nakupy)} />
+        <Stat label={t("ui.trzby_z_kampani")} value={eur(revenue)} />
         <Stat
-          label="Návratnosť (ROAS)"
+          label={t("ui.navratnost_roas")}
           value={celkovyRoas === null ? "—" : `${celkovyRoas.toFixed(2)}×`}
         />
       </div>
@@ -170,13 +172,13 @@ function Page() {
 
       <Card className="p-5 bg-card/60 border-border/50">
         <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground mb-3">
-          <Plug className="size-3.5" /> Pripojené reklamné účty
+          <Plug className="size-3.5" /> {t("ui.pripojene_reklamne_ucty")}
         </div>
         {accounts.isLoading ? (
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
         ) : accountRows.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Žiadny organizátor zatiaľ nepripojil reklamný účet.
+            {t("ui.ziadny_organizator_zatial_nepripojil_reklamn")}
           </p>
         ) : (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -191,14 +193,16 @@ function Page() {
                     variant={a.status === "connected" ? "default" : "outline"}
                     className="text-[10px]"
                   >
-                    {a.status === "connected" ? "pripojený" : "odpojený"}
+                    {a.status === "connected" ? t("ui.pripojeny") : t("ui.odpojeny")}
                   </Badge>
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
                   {a.account_name || a.account_id}
                 </div>
                 <div className="font-mono text-[11px] text-muted-foreground">{a.account_id}</div>
-                <div className="text-xs mt-1">Kredit {eur(a.credit_eur)}</div>
+                <div className="text-xs mt-1">
+                  {t("ui.kredit_x", { credit_eur: eur(a.credit_eur) })}
+                </div>
               </div>
             ))}
           </div>
@@ -208,7 +212,7 @@ function Page() {
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Kampaň, podujatie, organizátor…"
+        placeholder={t("ui.kampan_podujatie_organizator")}
         filtre={[
           {
             kluc: "platforma",
@@ -240,7 +244,9 @@ function Page() {
           </div>
         ) : rows.length === 0 ? (
           <div className="p-10 text-center text-muted-foreground">
-            {vsetkyKampane.length > 0 ? "Nič sa nenašlo." : "Žiadne kampane v tomto výbere."}
+            {vsetkyKampane.length > 0
+              ? t("ui.nic_sa_nenaslo")
+              : t("ui.ziadne_kampane_v_tomto_vybere")}
           </div>
         ) : (
           <table className="w-full text-sm">
@@ -249,16 +255,16 @@ function Page() {
                 <th className="w-8 px-4 py-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="px-4 py-3 font-medium">Kampaň</th>
-                <th className="px-4 py-3 font-medium">Organizátor</th>
-                <th className="px-4 py-3 font-medium">Podujatie</th>
-                <th className="px-4 py-3 font-medium">Platforma</th>
-                <th className="px-4 py-3 font-medium text-right">Výdavky</th>
-                <th className="px-4 py-3 font-medium text-right">Nákupy</th>
-                <th className="px-4 py-3 font-medium text-right">Vstupenky</th>
-                <th className="px-4 py-3 font-medium text-right">Tržba</th>
-                <th className="px-4 py-3 font-medium text-right">ROAS</th>
-                <th className="px-4 py-3 font-medium">Stav</th>
+                <th className="px-4 py-3 font-medium">{t("ui.kampan")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.organizator_c9f9")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.podujatie")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.platforma")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.vydavky")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.nakupy")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.vstupenky")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.trzba")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.roas")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.stav")}</th>
                 <th className="px-4 py-3 font-medium" />
               </tr>
             </thead>
@@ -276,7 +282,7 @@ function Page() {
                       </div>
                       {c.auto_generated && (
                         <div className="text-[11px] text-muted-foreground">
-                          automaticky vytvorená
+                          {t("ui.automaticky_vytvorena")}
                         </div>
                       )}
                     </td>
@@ -322,7 +328,7 @@ function Page() {
                           onSaved={refresh}
                           tlacidlo={(otvor) => (
                             <Button size="sm" variant="outline" onClick={otvor}>
-                              Upraviť
+                              {t("ui.upravit")}
                             </Button>
                           )}
                         />
@@ -431,6 +437,7 @@ function Page() {
  * a nie tlačidlo „odoslať na portál", ktoré by nemalo kam volať.
  */
 function Feedy() {
+  const { t } = useI18n();
   const [skopirovane, setSkopirovane] = useState<string | null>(null);
   const origin = typeof window === "undefined" ? "https://eticketo.eu" : window.location.origin;
 
@@ -456,23 +463,22 @@ function Feedy() {
     try {
       await navigator.clipboard.writeText(adresa);
       setSkopirovane(adresa);
-      toast.success("Adresa skopírovaná");
+      toast.success(t("ui.adresa_skopirovana"));
       setTimeout(() => setSkopirovane((s) => (s === adresa ? null : s)), 2000);
     } catch {
       // Prehliadač bez prístupu k schránke (alebo bez HTTPS) — adresa je
       // na obrazovke aj tak, dá sa označiť rukou.
-      toast.error("Schránka nie je dostupná, adresu označ a skopíruj ručne.");
+      toast.error(t("ui.schranka_nie_je_dostupna_adresu_oznac_a_skop"));
     }
   };
 
   return (
     <Card className="p-4 sm:p-5 bg-card/60 border-border/50">
       <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground mb-1">
-        <Rss className="size-3.5" /> Podujatia pre portály
+        <Rss className="size-3.5" /> {t("ui.podujatia_pre_portaly")}
       </div>
       <p className="text-sm text-muted-foreground mb-4">
-        Všetky zverejnené podujatia a termíny v predaji, v troch formátoch. Zdroj sa obnovuje sám —
-        nové podujatie sa na portáli objaví pri jeho najbližšom načítaní.
+        {t("ui.vsetky_zverejnene_podujatia_a_terminy_v_pred")}
       </p>
 
       <div className="space-y-3">
@@ -507,11 +513,11 @@ function Feedy() {
                   ) : (
                     <Copy className="size-3.5 sm:mr-2" />
                   )}
-                  <span className="sm:inline">Kopírovať</span>
+                  <span className="sm:inline">{t("ui.kopirovat")}</span>
                 </Button>
                 <Button variant="ghost" size="sm" asChild className="flex-1 sm:flex-initial">
                   <a href={z.cesta} target="_blank" rel="noreferrer">
-                    Otvoriť
+                    {t("ui.otvorit")}
                   </a>
                 </Button>
               </div>

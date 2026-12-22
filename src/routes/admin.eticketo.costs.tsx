@@ -45,6 +45,7 @@ import {
   nazovKategorie,
   type KategoriaNakladu,
 } from "@/lib/kategorie-nakladov";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/costs")({
   head: () => ({ meta: [{ title: "Náklady organizátorov · eticketo.eu Admin" }] }),
@@ -87,6 +88,7 @@ const emptyForm = (): Form => ({
 const idRiadku = (c: OrganizerCost) => c.id;
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchCosts = useServerFn(listOrganizerCosts);
   const fetchOrganizers = useServerFn(listOrganizerAccounts);
@@ -144,19 +146,19 @@ function Page() {
       }),
     onSuccess: (_r, f) => {
       invalidate();
-      toast.success(f.id ? "Náklad upravený" : "Náklad pridaný");
+      toast.success(f.id ? t("ui.naklad_upraveny") : t("ui.naklad_pridany"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const remove = useMutation({
     mutationFn: (id: string) => removeCost({ data: { id } }),
     onSuccess: () => {
       invalidate();
-      toast.success("Náklad zmazaný");
+      toast.success(t("ui.naklad_zmazany"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const vsetky = useMemo(() => costs.data?.rows ?? [], [costs.data]);
@@ -200,12 +202,13 @@ function Page() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Náklady organizátorov</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.naklady_organizatorov")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Položky, ktoré sa organizátorovi sťahujú z výplaty — tlač vstupeniek, prenájom čítačiek,
-            dohodnutá reklama. Nevyúčtované sa odpočítajú v najbližšom{" "}
+            {t("ui.polozky_ktore_sa_organizatorovi_stahuju_z_vy")}{" "}
             <Link to="/admin/eticketo/protocols" className="text-primary hover:underline">
-              vyúčtovacom protokole
+              {t("ui.vyuctovacom_protokole")}
             </Link>
             .
           </p>
@@ -214,26 +217,26 @@ function Page() {
           className="bg-gradient-flame text-primary-foreground shadow-glow"
           onClick={() => setEditing(emptyForm())}
         >
-          <Plus className="size-4 mr-1.5" /> Pridať náklad
+          <Plus className="size-4 mr-1.5" /> {t("ui.pridat_naklad")}
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Tile label="Nevyúčtované" value={fmtEur(costs.data?.open_amount ?? 0)} accent />
-        <Tile label="Už vo vyúčtovaní" value={fmtEur(costs.data?.settled_amount ?? 0)} />
-        <Tile label="Položiek" value={String(rows.length)} />
+        <Tile label={t("ui.nevyuctovane")} value={fmtEur(costs.data?.open_amount ?? 0)} accent />
+        <Tile label={t("ui.uz_vo_vyuctovani")} value={fmtEur(costs.data?.settled_amount ?? 0)} />
+        <Tile label={t("ui.poloziek")} value={String(rows.length)} />
       </div>
 
       <Card className="p-4 bg-card/60 border-border/50">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 max-w-3xl">
           <div className="space-y-1.5">
-            <Label className="text-xs">Organizátor</Label>
+            <Label className="text-xs">{t("ui.organizator_c9f9")}</Label>
             <Select value={organizer} onValueChange={setOrganizer}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Všetci organizátori</SelectItem>
+                <SelectItem value="all">{t("ui.vsetci_organizatori")}</SelectItem>
                 {(organizers.data ?? []).map((o) => (
                   <SelectItem key={o.id} value={o.id}>
                     {o.company_name || o.full_name || o.email}
@@ -243,7 +246,7 @@ function Page() {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Stav</Label>
+            <Label className="text-xs">{t("ui.stav")}</Label>
             <Select value={state} onValueChange={setState}>
               <SelectTrigger>
                 <SelectValue />
@@ -258,19 +261,19 @@ function Page() {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Kategória</Label>
+            <Label className="text-xs">{t("ui.kategoria_b7e8")}</Label>
             <Select value={kategoria} onValueChange={setKategoria}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Všetky kategórie</SelectItem>
+                <SelectItem value="all">{t("ui.vsetky_kategorie")}</SelectItem>
                 {Object.entries(KATEGORIE_NAKLADOV).map(([k, n]) => (
                   <SelectItem key={k} value={k}>
                     {n}
                   </SelectItem>
                 ))}
-                <SelectItem value="none">Nezaradené</SelectItem>
+                <SelectItem value="none">{t("ui.nezaradene")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -279,7 +282,7 @@ function Page() {
           <PanelHladania
             hladaj={hladaj}
             zmenHladaj={setHladaj}
-            placeholder="Hľadať položku, poznámku, organizátora, podujatie…"
+            placeholder={t("ui.hladat_polozku_poznamku_organizatora_podujat")}
             datumy={{ od, po, zmenOd: setOd, zmenPo: setPo }}
             pocet={rows.length}
             spolu={vsetky.length}
@@ -314,13 +317,13 @@ function Page() {
         ) : vsetky.length === 0 ? (
           <div className="p-12 text-center">
             <Wallet className="mx-auto size-6 text-muted-foreground mb-2" />
-            <div className="font-semibold">Žiadne náklady</div>
+            <div className="font-semibold">{t("ui.ziadne_naklady")}</div>
             <p className="text-sm text-muted-foreground mt-1">
-              Pridaj položku, ktorá sa má organizátorovi stiahnuť z výplaty.
+              {t("ui.pridaj_polozku_ktora_sa_ma_organizatorovi_st")}
             </p>
           </div>
         ) : rows.length === 0 ? (
-          <div className="p-10 text-center text-muted-foreground">Nič sa nenašlo.</div>
+          <div className="p-10 text-center text-muted-foreground">{t("ui.nic_sa_nenaslo")}</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
@@ -328,14 +331,14 @@ function Page() {
                 <th className="w-8 p-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="text-left p-3">Dátum</th>
-                <th className="text-left p-3">Organizátor</th>
-                <th className="text-left p-3">Položka</th>
-                <th className="text-left p-3">Kategória</th>
-                <th className="text-left p-3">Podujatie</th>
-                <th className="text-right p-3">Suma</th>
-                <th className="text-left p-3">Stav</th>
-                <th className="text-right p-3">Akcie</th>
+                <th className="text-left p-3">{t("ui.datum_1d71")}</th>
+                <th className="text-left p-3">{t("ui.organizator_c9f9")}</th>
+                <th className="text-left p-3">{t("ui.polozka")}</th>
+                <th className="text-left p-3">{t("ui.kategoria_b7e8")}</th>
+                <th className="text-left p-3">{t("ui.podujatie")}</th>
+                <th className="text-right p-3">{t("ui.suma")}</th>
+                <th className="text-left p-3">{t("ui.stav")}</th>
+                <th className="text-right p-3">{t("ui.akcie")}</th>
               </tr>
             </thead>
             <tbody>
@@ -356,11 +359,11 @@ function Page() {
                     {c.category ? (
                       nazovKategorie(c.category)
                     ) : (
-                      <span className="text-muted-foreground">nezaradené</span>
+                      <span className="text-muted-foreground">{t("ui.nezaradene_dd82")}</span>
                     )}
                   </td>
                   <td className="p-3 text-muted-foreground max-w-[200px] truncate">
-                    {c.event_title ?? "— všetky —"}
+                    {c.event_title ?? t("ui.vsetky_84b8")}
                   </td>
                   <td className="p-3 text-right font-semibold tabular-nums whitespace-nowrap">
                     {fmtEur(c.amount)}
@@ -368,11 +371,11 @@ function Page() {
                   <td className="p-3">
                     {c.settled ? (
                       <Badge variant="outline" className="gap-1 text-[10px]">
-                        <Lock className="size-2.5" /> vo vyúčtovaní
+                        <Lock className="size-2.5" /> {t("ui.vo_vyuctovani_7529")}
                       </Badge>
                     ) : (
                       <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px]">
-                        nevyúčtované
+                        {t("ui.nevyuctovane_2580")}
                       </Badge>
                     )}
                   </td>
@@ -383,7 +386,7 @@ function Page() {
                       disabled={c.settled}
                       onClick={() => setEditing(toForm(c))}
                     >
-                      <Pencil className="size-3.5 mr-1" /> Upraviť
+                      <Pencil className="size-3.5 mr-1" /> {t("ui.upravit")}
                     </Button>
                     <Button
                       size="sm"
@@ -391,10 +394,11 @@ function Page() {
                       disabled={c.settled}
                       className="text-destructive hover:text-destructive"
                       onClick={() => {
-                        if (confirm(`Zmazať náklad „${c.title}"?`)) remove.mutate(c.id);
+                        if (confirm(t("ui.zmazat_naklad_x", { title: c.title })))
+                          remove.mutate(c.id);
                       }}
                     >
-                      <Trash2 className="size-3.5 mr-1" /> Zmazať
+                      <Trash2 className="size-3.5 mr-1" /> {t("ui.zmazat")}
                     </Button>
                   </td>
                 </tr>
@@ -439,18 +443,18 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť náklad" : "Nový náklad"}</DialogTitle>
+            <DialogTitle>{editing?.id ? t("ui.upravit_naklad") : t("ui.novy_naklad")}</DialogTitle>
           </DialogHeader>
           {editing && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Organizátor</Label>
+                <Label>{t("ui.organizator_c9f9")}</Label>
                 <Select
                   value={editing.organizer_id}
                   onValueChange={(v) => setEditing({ ...editing, organizer_id: v, event_id: "" })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Vyber organizátora" />
+                    <SelectValue placeholder={t("ui.vyber_organizatora")} />
                   </SelectTrigger>
                   <SelectContent>
                     {(organizers.data ?? []).map((o) => (
@@ -463,17 +467,17 @@ function Page() {
               </div>
 
               <div className="space-y-2">
-                <Label>Položka</Label>
+                <Label>{t("ui.polozka")}</Label>
                 <Input
                   maxLength={200}
-                  placeholder="napr. Tlač vstupeniek — 500 ks"
+                  placeholder={t("ui.napr_tlac_vstupeniek_500_ks")}
                   value={editing.title}
                   onChange={(e) => setEditing({ ...editing, title: e.target.value })}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label>Kategória</Label>
+                <Label>{t("ui.kategoria_b7e8")}</Label>
                 <Select
                   value={editing.category || "none"}
                   onValueChange={(v) => setEditing({ ...editing, category: v === "none" ? "" : v })}
@@ -482,7 +486,7 @@ function Page() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">— nezaradené —</SelectItem>
+                    <SelectItem value="none">{t("ui.nezaradene_aae5")}</SelectItem>
                     {Object.entries(KATEGORIE_NAKLADOV).map(([k, n]) => (
                       <SelectItem key={k} value={k}>
                         {n}
@@ -494,7 +498,7 @@ function Page() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Suma (€)</Label>
+                  <Label>{t("ui.suma_f3a3")}</Label>
                   <Input
                     type="number"
                     step="0.01"
@@ -504,20 +508,20 @@ function Page() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Dátum</Label>
+                  <Label>{t("ui.datum_1d71")}</Label>
                   <Input
                     type="date"
                     value={editing.cost_date}
                     onChange={(e) => setEditing({ ...editing, cost_date: e.target.value })}
                   />
                   <p className="text-[11px] text-muted-foreground">
-                    Podľa neho sa náklad zaradí do obdobia protokolu.
+                    {t("ui.podla_neho_sa_naklad_zaradi_do_obdobia_proto")}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label>Podujatie (nepovinné)</Label>
+                <Label>{t("ui.podujatie_nepovinne")}</Label>
                 <Select
                   value={editing.event_id || "none"}
                   onValueChange={(v) => setEditing({ ...editing, event_id: v === "none" ? "" : v })}
@@ -526,7 +530,7 @@ function Page() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">— nezaradené k podujatiu —</SelectItem>
+                    <SelectItem value="none">{t("ui.nezaradene_k_podujatiu")}</SelectItem>
                     {formEvents.map((e) => (
                       <SelectItem key={e.id} value={e.id}>
                         {e.title} · {e.event_date}
@@ -537,7 +541,7 @@ function Page() {
               </div>
 
               <div className="space-y-2">
-                <Label>Poznámka</Label>
+                <Label>{t("ui.poznamka")}</Label>
                 <Textarea
                   rows={2}
                   maxLength={2000}
@@ -549,7 +553,7 @@ function Page() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => editing && save.mutate(editing)}
@@ -557,7 +561,7 @@ function Page() {
               className="bg-gradient-flame text-primary-foreground shadow-glow"
             >
               {save.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              {editing?.id ? "Uložiť" : "Pridať"}
+              {editing?.id ? t("ui.ulozit") : t("ui.pridat")}
             </Button>
           </DialogFooter>
         </DialogContent>

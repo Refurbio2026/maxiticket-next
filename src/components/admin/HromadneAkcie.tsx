@@ -274,7 +274,7 @@ export function HromadnaLista<T>({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogAction onClick={() => setVysledok(null)}>OK</AlertDialogAction>
+            <AlertDialogAction onClick={() => setVysledok(null)}>{t("ui.ok")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -21,6 +21,7 @@ import {
 import { renderTemplate } from "@/lib/email-templates";
 import { sedi } from "@/lib/hladanie";
 import { PanelHladania, VSETKO } from "@/components/admin/PanelHladania";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/system/email-templates")({
   head: () => ({ meta: [{ title: "Emailové šablóny · eticketo.eu Admin" }] }),
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/admin/system/email-templates")({
 type Draft = { subject: string; html: string; text: string; enabled: boolean };
 
 function Page() {
+  const { t: tr } = useI18n();
   const qc = useQueryClient();
   const fetchTemplates = useServerFn(listEmailTemplates);
   const save = useServerFn(saveEmailTemplate);
@@ -90,18 +92,18 @@ function Page() {
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["email-templates"] });
-      toast.success("Šablóna uložená");
+      toast.success(tr("ui.sablona_ulozena"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.ulozenie_zlyhalo")),
   });
 
   const resetMutation = useMutation({
     mutationFn: () => reset({ data: { key: active!.key } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["email-templates"] });
-      toast.success("Obnovené pôvodné znenie");
+      toast.success(tr("ui.obnovene_povodne_znenie"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Obnovenie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.obnovenie_zlyhalo")),
   });
 
   const testMutation = useMutation({
@@ -111,9 +113,9 @@ function Page() {
       }),
     onSuccess: (r) =>
       r.ok
-        ? toast.success(`Testovací e-mail odoslaný na ${testTo}`)
-        : toast.error(r.message || "Odoslanie zlyhalo"),
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Odoslanie zlyhalo"),
+        ? toast.success(tr("ui.testovaci_e_mail_odoslany_na_x", { testTo: testTo }))
+        : toast.error(r.message || tr("ui.odoslanie_zlyhalo")),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.odoslanie_zlyhalo")),
   });
 
   // Náhľad skladá tá istá funkcia, ktorá e-mail naozaj renderuje — čo vidíš,
@@ -128,10 +130,11 @@ function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Emailové šablóny</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">
+          {tr("ui.emailove_sablony")}
+        </h1>
         <p className="text-muted-foreground mt-1">
-          Znenie e-mailov, ktoré platforma posiela zákazníkom. Kým šablónu neuložíš, používa sa
-          vstavané znenie z aplikácie — odosielanie teda nikdy nezostane bez textu.
+          {tr("ui.znenie_e_mailov_ktore_platforma_posiela_zaka")}
         </p>
       </div>
 
@@ -145,7 +148,7 @@ function Page() {
         <PanelHladania
           hladaj={hladaj}
           zmenHladaj={setHladaj}
-          placeholder="Kľúč, názov alebo predmet…"
+          placeholder={tr("ui.kluc_nazov_alebo_predmet")}
           filtre={[
             {
               kluc: "stav",
@@ -153,9 +156,9 @@ function Page() {
               hodnota: stav,
               zmen: setStav,
               moznosti: [
-                { value: "upravena", label: "Upravené" },
-                { value: "povodna", label: "Pôvodné" },
-                { value: "vypnuta", label: "Vypnuté" },
+                { value: "upravena", label: tr("ui.upravene") },
+                { value: "povodna", label: tr("ui.povodne") },
+                { value: "vypnuta", label: tr("ui.vypnute_b37d") },
               ],
             },
           ]}
@@ -165,7 +168,7 @@ function Page() {
       )}
 
       {list.length > 0 && ponuka.length === 0 && (
-        <p className="text-sm text-muted-foreground">Nič sa nenašlo.</p>
+        <p className="text-sm text-muted-foreground">{tr("ui.nic_sa_nenaslo")}</p>
       )}
 
       {ponuka.length > 0 && (
@@ -184,16 +187,16 @@ function Page() {
                 <Mail className="size-3.5" /> {t.name}
                 {t.customized ? (
                   <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-0 text-[10px]">
-                    upravená
+                    {tr("ui.upravena")}
                   </Badge>
                 ) : (
                   <Badge variant="outline" className="text-[10px]">
-                    pôvodná
+                    {tr("ui.povodna")}
                   </Badge>
                 )}
                 {!t.enabled && (
                   <Badge variant="destructive" className="text-[10px]">
-                    vypnutá
+                    {tr("ui.vypnuta")}
                   </Badge>
                 )}
               </div>
@@ -209,31 +212,33 @@ function Page() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <Card className="bg-card/60 border-border/50 p-5 space-y-4">
             <div className="space-y-2">
-              <Label>Predmet</Label>
+              <Label>{tr("ui.predmet")}</Label>
               <Input
                 value={draft.subject}
                 onChange={(e) => setDraft({ ...draft, subject: e.target.value })}
               />
-              <p className="text-xs text-muted-foreground">Náhľad: {previewSubject}</p>
+              <p className="text-xs text-muted-foreground">
+                {tr("ui.nahlad_x_88e2", { previewSubject: previewSubject })}
+              </p>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label>Telo e-mailu</Label>
+                <Label>{tr("ui.telo_e_mailu")}</Label>
                 <div className="flex gap-1">
                   <Button
                     size="sm"
                     variant={mode === "preview" ? "default" : "outline"}
                     onClick={() => setMode("preview")}
                   >
-                    <Eye className="size-3.5 mr-1.5" /> Náhľad
+                    <Eye className="size-3.5 mr-1.5" /> {tr("ui.nahlad")}
                   </Button>
                   <Button
                     size="sm"
                     variant={mode === "html" ? "default" : "outline"}
                     onClick={() => setMode("html")}
                   >
-                    <Code className="size-3.5 mr-1.5" /> HTML
+                    <Code className="size-3.5 mr-1.5" /> {tr("ui.html")}
                   </Button>
                 </div>
               </div>
@@ -248,7 +253,7 @@ function Page() {
                 // `sandbox=""` vypne v náhľade skripty aj odkazy — šablóna je
                 // cudzie HTML a nemá čo bežať v admine.
                 <iframe
-                  title="Náhľad e-mailu"
+                  title={tr("ui.nahlad_e_mailu")}
                   sandbox=""
                   srcDoc={previewHtml}
                   className="w-full h-[480px] rounded-md border border-border/50 bg-white"
@@ -257,7 +262,7 @@ function Page() {
             </div>
 
             <div className="space-y-2">
-              <Label>Čistý text (pre klientov bez HTML)</Label>
+              <Label>{tr("ui.cisty_text_pre_klientov_bez_html")}</Label>
               <Textarea
                 rows={3}
                 className="font-mono text-xs"
@@ -272,20 +277,21 @@ function Page() {
                   checked={draft.enabled}
                   onCheckedChange={(v) => setDraft({ ...draft, enabled: v })}
                 />
-                Používať túto úpravu
+                {tr("ui.pouzivat_tuto_upravu")}
                 <span className="text-xs text-muted-foreground">
-                  (vypnuté = pošle sa pôvodné znenie)
+                  {tr("ui.vypnute_posle_sa_povodne_znenie")}
                 </span>
               </label>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
                   onClick={() => {
-                    if (confirm("Zahodiť úpravy a vrátiť pôvodné znenie?")) resetMutation.mutate();
+                    if (confirm(tr("ui.zahodit_upravy_a_vratit_povodne_znenie")))
+                      resetMutation.mutate();
                   }}
                   disabled={!active.customized || resetMutation.isPending}
                 >
-                  <RotateCcw className="size-4 mr-2" /> Obnoviť pôvodné
+                  <RotateCcw className="size-4 mr-2" /> {tr("ui.obnovit_povodne")}
                 </Button>
                 <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
                   {saveMutation.isPending ? (
@@ -293,7 +299,7 @@ function Page() {
                   ) : (
                     <Save className="size-4 mr-2" />
                   )}
-                  Uložiť
+                  {tr("ui.ulozit")}
                 </Button>
               </div>
             </div>
@@ -301,10 +307,10 @@ function Page() {
 
           <div className="space-y-4">
             <Card className="bg-card/60 border-border/50 p-5">
-              <h2 className="font-semibold mb-1">Premenné</h2>
+              <h2 className="font-semibold mb-1">{tr("ui.premenne")}</h2>
               <p className="text-xs text-muted-foreground mb-3">
-                Zapíš ich do textu ako <code className="font-mono">{"{{kľúč}}"}</code>. Časť, ktorá
-                sa má skryť, keď je hodnota prázdna, obaľ do{" "}
+                {tr("ui.zapis_ich_do_textu_ako")} <code className="font-mono">{"{{kľúč}}"}</code>
+                {tr("ui.cast_ktora_sa_ma_skryt_ked_je_hodnota_prazdn")}{" "}
                 <code className="font-mono">{"{{#if kľúč}} … {{/if}}"}</code>.
               </p>
               <div className="space-y-2">
@@ -314,13 +320,13 @@ function Page() {
                       className="font-mono text-primary hover:underline"
                       onClick={() => {
                         navigator.clipboard?.writeText(`{{${v.key}}}`);
-                        toast.success(`Skopírované {{${v.key}}}`);
+                        toast.success(tr("ui.skopirovane_x", { key: v.key }));
                       }}
                     >
                       {`{{${v.key}}}`}
                     </button>
                     <div className="text-muted-foreground">
-                      {v.label} — napr. {v.example}
+                      {tr("ui.x_napr_x", { label: v.label, example: v.example })}
                     </div>
                   </div>
                 ))}
@@ -328,10 +334,9 @@ function Page() {
             </Card>
 
             <Card className="bg-card/60 border-border/50 p-5 space-y-3">
-              <h2 className="font-semibold">Skúšobné odoslanie</h2>
+              <h2 className="font-semibold">{tr("ui.skusobne_odoslanie")}</h2>
               <p className="text-xs text-muted-foreground">
-                Pošle práve rozpísané znenie s ukážkovými údajmi, cez toho istého odosielateľa ako
-                ostré e-maily.
+                {tr("ui.posle_prave_rozpisane_znenie_s_ukazkovymi_ud")}
               </p>
               <Input
                 type="email"
@@ -350,7 +355,7 @@ function Page() {
                 ) : (
                   <Send className="size-4 mr-2" />
                 )}
-                Poslať test
+                {tr("ui.poslat_test")}
               </Button>
             </Card>
           </div>

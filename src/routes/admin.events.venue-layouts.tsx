@@ -33,6 +33,7 @@ import {
   VyberVsetky,
 } from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 
 const SeatingEditor = lazy(() =>
   import("@/components/admin/SeatingEditor").then((m) => ({ default: m.SeatingEditor })),
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/admin/events/venue-layouts")({
 const idRiadku = (l: LayoutSpravaSummary) => l.id;
 
 function VenueLayoutsPage() {
+  const { t } = useI18n();
   const [mounted, setMounted] = useState(false);
   const { sala } = Route.useSearch();
   const [activeId, setActiveId] = useState<string | null>(sala ?? null);
@@ -89,9 +91,9 @@ function VenueLayoutsPage() {
       const fresh = emptyLayout(`Nová hala ${layouts.length + 1}`);
       const { id } = await upsert.mutateAsync(toLayoutInput(fresh, { id: undefined }));
       setActiveId(id);
-      toast.success("Vytvorené nové rozloženie");
+      toast.success(t("ui.vytvorene_nove_rozlozenie"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Rozloženie sa nepodarilo vytvoriť");
+      toast.error(err instanceof Error ? err.message : t("ui.rozlozenie_sa_nepodarilo_vytvorit"));
     }
   };
 
@@ -101,9 +103,9 @@ function VenueLayoutsPage() {
       const { id } = await kopiruj.mutateAsync({ id: active.id });
       setLenNaSchvalenie(false);
       setActiveId(id);
-      toast.success("Kópia sály je vytvorená a otvorená v editore");
+      toast.success(t("ui.kopia_saly_je_vytvorena_a_otvorena_v_editore"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Kópiu sa nepodarilo vytvoriť");
+      toast.error(err instanceof Error ? err.message : t("ui.kopiu_sa_nepodarilo_vytvorit"));
     }
   };
 
@@ -112,21 +114,21 @@ function VenueLayoutsPage() {
     try {
       await posud.mutateAsync({ id: active.id, schvalit, poznamka: poznamka || null });
       setPoznamka("");
-      toast.success(schvalit ? "Sála je schválená" : "Sála je vrátená organizátorovi");
+      toast.success(schvalit ? t("ui.sala_je_schvalena") : t("ui.sala_je_vratena_organizatorovi"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Uloženie zlyhalo");
+      toast.error(err instanceof Error ? err.message : t("ui.ulozenie_zlyhalo"));
     }
   };
 
   const deleteActive = async () => {
     if (!active) return;
-    if (!confirm(`Zmazať rozloženie „${active.name}"?`)) return;
+    if (!confirm(t("ui.zmazat_rozlozenie_x", { name: active.name }))) return;
     try {
       await del.mutateAsync(active.id);
       setActiveId(null);
-      toast.success("Rozloženie zmazané");
+      toast.success(t("ui.rozlozenie_zmazane"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Zmazanie zlyhalo");
+      toast.error(err instanceof Error ? err.message : t("ui.zmazanie_zlyhalo"));
     }
   };
 
@@ -139,15 +141,15 @@ function VenueLayoutsPage() {
             <LayoutGrid className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-sm font-bold leading-tight">Editor hál</h1>
+            <h1 className="text-sm font-bold leading-tight">{t("ui.editor_hal")}</h1>
             <nav className="flex items-center gap-1 text-[11px] text-muted-foreground">
               <Link to="/admin" className="hover:text-foreground">
-                Admin
+                {t("ui.admin")}
               </Link>
               <ChevronRight className="h-3 w-3" />
-              <span>Podujatia</span>
+              <span>{t("ui.podujatia")}</span>
               <ChevronRight className="h-3 w-3" />
-              <span className="text-foreground font-medium">Editor hál</span>
+              <span className="text-foreground font-medium">{t("ui.editor_hal")}</span>
             </nav>
           </div>
         </div>
@@ -169,7 +171,7 @@ function VenueLayoutsPage() {
                     .filter(Boolean)
                     .join(" · "),
                 }))}
-                placeholder="Vyber rozloženie"
+                placeholder={t("ui.vyber_rozlozenie")}
                 hladajText="Hľadať sálu…"
                 prazdne="Žiadna sála"
               />
@@ -185,7 +187,7 @@ function VenueLayoutsPage() {
               }}
               className="h-8 gap-1.5 border-amber-500/50 text-amber-600 dark:text-amber-400"
             >
-              Na schválenie ({naSchvalenie.length})
+              {t("ui.na_schvalenie_x", { length: naSchvalenie.length })}
             </Button>
           )}
           {layouts.length > 0 && (
@@ -196,12 +198,12 @@ function VenueLayoutsPage() {
               className="gap-1.5 h-8"
             >
               <List className="h-3.5 w-3.5" />
-              Zoznam ({layouts.length})
+              {t("ui.zoznam_x", { length: layouts.length })}
             </Button>
           )}
           <Button size="sm" variant="outline" onClick={createNew} className="gap-1.5 h-8">
             <Plus className="h-3.5 w-3.5" />
-            Nové rozloženie
+            {t("ui.nove_rozlozenie")}
           </Button>
           {active && (
             <Button
@@ -210,10 +212,10 @@ function VenueLayoutsPage() {
               onClick={kopirujAktivnu}
               disabled={kopiruj.isPending}
               className="gap-1.5 h-8"
-              title="Vytvorí kópiu sály, napr. vlastnú sálu pre jedno podujatie"
+              title={t("ui.vytvori_kopiu_saly_napr_vlastnu_salu_pre_jed")}
             >
               <Copy className="h-3.5 w-3.5" />
-              Kopírovať
+              {t("ui.kopirovat")}
             </Button>
           )}
           {active && (
@@ -233,21 +235,25 @@ function VenueLayoutsPage() {
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-amber-500/30 bg-amber-500/5 px-4 py-2 text-sm">
           <StavSalyStitok stav={aktivnaSprava.status} />
           <span className="text-muted-foreground">
-            {aktivnaSprava.owner_name ? `Organizátor: ${aktivnaSprava.owner_name}` : null}
+            {aktivnaSprava.owner_name
+              ? t("ui.organizator_x", { owner_name: aktivnaSprava.owner_name })
+              : null}
             {aktivnaSprava.submitted_at
-              ? ` · odoslaná ${new Date(aktivnaSprava.submitted_at).toLocaleString("sk-SK")}`
+              ? t("ui.odoslana_x", {
+                  SK: new Date(aktivnaSprava.submitted_at).toLocaleString("sk-SK"),
+                })
               : null}
           </span>
           {aktivnaSprava.review_note && aktivnaSprava.status === "rejected" && (
             <span className="text-xs text-muted-foreground">
-              Poznámka: {aktivnaSprava.review_note}
+              {t("ui.poznamka_x", { review_note: aktivnaSprava.review_note })}
             </span>
           )}
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Input
               value={poznamka}
               onChange={(e) => setPoznamka(e.target.value)}
-              placeholder="Poznámka pre organizátora (pri vrátení povinná)"
+              placeholder={t("ui.poznamka_pre_organizatora_pri_vrateni_povinn")}
               className="h-8 w-72 text-xs"
             />
             <Button
@@ -258,7 +264,7 @@ function VenueLayoutsPage() {
               onClick={() => posudAktivnu(false)}
             >
               <Undo2 className="h-3.5 w-3.5" />
-              Vrátiť na opravu
+              {t("ui.vratit_na_opravu")}
             </Button>
             <Button
               size="sm"
@@ -267,7 +273,7 @@ function VenueLayoutsPage() {
               onClick={() => posudAktivnu(true)}
             >
               <Check className="h-3.5 w-3.5" />
-              Schváliť
+              {t("ui.schvalit")}
             </Button>
           </div>
         </div>
@@ -281,12 +287,12 @@ function VenueLayoutsPage() {
                 <th className="w-8 px-4 py-2">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="px-4 py-2 font-medium">Rozloženie</th>
-                <th className="px-4 py-2 font-medium">Stav</th>
-                <th className="px-4 py-2 font-medium">Vlastník</th>
-                <th className="px-4 py-2 font-medium">Mesto</th>
-                <th className="px-4 py-2 font-medium text-right">Kapacita</th>
-                <th className="px-4 py-2 font-medium">Upravené</th>
+                <th className="px-4 py-2 font-medium">{t("ui.rozlozenie")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.stav")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.vlastnik")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.mesto_3eab")}</th>
+                <th className="px-4 py-2 font-medium text-right">{t("ui.kapacita")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.upravene")}</th>
               </tr>
             </thead>
             <tbody>

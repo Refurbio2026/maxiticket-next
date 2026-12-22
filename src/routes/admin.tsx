@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { DvojfazoveOverenie } from "@/components/admin/DvojfazoveOverenie";
 import { OknoPrichodu } from "@/components/admin/DochadzkaOkna";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminLayout() {
+  const { t } = useI18n();
   const { user, loading, isAdmin } = useAuth();
   const navigate = useNavigate();
 
@@ -34,7 +36,7 @@ function AdminLayout() {
   if (loading || !user || !isAdmin) {
     return (
       <div className="min-h-screen bg-background text-foreground grid place-items-center">
-        <div className="text-sm text-muted-foreground">Overujem prístup…</div>
+        <div className="text-sm text-muted-foreground">{t("ui.overujem_pristup")}</div>
       </div>
     );
   }
@@ -68,6 +70,7 @@ function AdminLayout() {
 
 /** Stránka mimo sekcií obmedzeného admina — namiesto chýb zo servera jasná správa. */
 function StrazSekcie({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const cesta = useRouterState({ select: (r) => r.location.pathname });
   const { sekcie, nacitane } = useAdminSekcie();
   if (!nacitane) return null;
@@ -76,14 +79,14 @@ function StrazSekcie({ children }: { children: React.ReactNode }) {
   const povolene = SEKCIE.filter((s) => sekcie?.includes(s.kluc));
   return (
     <div className="mx-auto max-w-lg py-16 text-center space-y-3">
-      <h1 className="font-display text-2xl font-bold">Sem nemáš prístup</h1>
+      <h1 className="font-display text-2xl font-bold">{t("ui.sem_nemas_pristup")}</h1>
       <p className="text-muted-foreground">
-        Tvoj admin účet má oprávnenie len na vybrané sekcie
-        {povolene.length ? `: ${povolene.map((s) => s.nazov).join(", ")}` : ""}. O ďalšie požiadaj
-        admina so sekciou Systém.
+        {t("ui.tvoj_admin_ucet_ma_opravnenie_len_na_vybrane")}
+        {povolene.length ? `: ${povolene.map((s) => s.nazov).join(", ")}` : ""}
+        {t("ui.o_dalsie_poziadaj_admina_so_sekciou_system")}
       </p>
       <Link to="/admin/manualy" className="text-primary hover:underline">
-        Manuály
+        {t("ui.manualy")}
       </Link>
     </div>
   );

@@ -20,6 +20,7 @@ import {
   Phone,
 } from "lucide-react";
 import { PREVADZKOVATEL } from "@/lib/kontakt";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/support")({
   head: () => ({
@@ -85,6 +86,7 @@ const FAQ = [
 ];
 
 function SupportPage() {
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const list = useMemo(
     () => FAQ.filter((f) => (f.q + f.a).toLowerCase().includes(q.toLowerCase())),
@@ -95,13 +97,14 @@ function SupportPage() {
       eyebrow="Podpora"
       title={
         <>
-          Sme tu, keď nás <span className="text-gradient-flame">potrebujete</span>
+          {t("ui.sme_tu_ked_nas")}{" "}
+          <span className="text-gradient-flame">{t("ui.potrebujete")}</span>
         </>
       }
-      description="Vyhľadajte odpovede v znalostnej báze alebo nás kontaktujte. Pomoc s nákupom, refundáciami aj technickými otázkami."
+      description={t("ui.vyhladajte_odpovede_v_znalostnej_baze_alebo_")}
       cta={
         <Button asChild className="bg-gradient-flame text-primary-foreground shadow-glow">
-          <Link to="/contact">Kontaktovať podporu</Link>
+          <Link to="/contact">{t("ui.kontaktovat_podporu")}</Link>
         </Button>
       }
     >
@@ -109,7 +112,7 @@ function SupportPage() {
         <div className="relative max-w-2xl">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-muted-foreground" />
           <Input
-            placeholder="Vyhľadať v znalostnej báze… (napr. refundácia, QR kód)"
+            placeholder={t("ui.vyhladat_v_znalostnej_baze_napr_refundacia_q")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="h-14 pl-12 text-base bg-card/60 border-border/60"
@@ -141,9 +144,9 @@ function SupportPage() {
       </div>
 
       <Card className="p-6 md:p-8 bg-card/60 border-border/60">
-        <h2 className="font-display text-2xl font-bold mb-4">Často kladené otázky</h2>
+        <h2 className="font-display text-2xl font-bold mb-4">{t("ui.casto_kladene_otazky")}</h2>
         {list.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Žiadne výsledky pre „{q}".</p>
+          <p className="text-sm text-muted-foreground">{t("ui.ziadne_vysledky_pre_x", { q: q })}</p>
         ) : (
           <Accordion type="single" collapsible className="w-full">
             {list.map((f, i) => (
@@ -171,9 +174,9 @@ function SupportPage() {
             <LifeBuoy className="size-5 text-primary-foreground" />
           </div>
           <div>
-            <div className="font-display font-bold">Napíšte nám</div>
+            <div className="font-display font-bold">{t("ui.napiste_nam")}</div>
             <p className="text-sm text-muted-foreground mt-1">
-              Odpovedáme v pracovných dňoch. Priložte prosím e-mail z objednávky.
+              {t("ui.odpovedame_v_pracovnych_dnoch_prilozte_prosi")}
             </p>
             <a
               href={`mailto:${PREVADZKOVATEL.email}`}
@@ -188,9 +191,9 @@ function SupportPage() {
             <Phone className="size-5 text-primary-foreground" />
           </div>
           <div>
-            <div className="font-display font-bold">Zavolajte</div>
+            <div className="font-display font-bold">{t("ui.zavolajte")}</div>
             <p className="text-sm text-muted-foreground mt-1">
-              Keď to potrebujete vyriešiť hneď — napríklad pri vstupe na podujatie.
+              {t("ui.ked_to_potrebujete_vyriesit_hned_napriklad_p")}
             </p>
             <a
               href={`tel:${PREVADZKOVATEL.telefonLink}`}

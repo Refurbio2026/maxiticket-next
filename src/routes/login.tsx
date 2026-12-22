@@ -15,6 +15,7 @@ import {
   Shield,
   ChevronLeft,
 } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 type Section = "user" | "organizer" | "cashier" | "admin";
 
@@ -69,6 +70,7 @@ const SECTIONS: Record<
 };
 
 function LoginPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const search = Route.useSearch();
   const section = search.section as Section | undefined;
@@ -97,10 +99,10 @@ function LoginPage() {
     }
     const cfg = SECTIONS[section];
     if (!cfg.allowedRoles.includes(res.user.role)) {
-      toast.error("Nemáte oprávnenie pre túto sekciu.");
+      toast.error(t("ui.nemate_opravnenie_pre_tuto_sekciu"));
       return;
     }
-    toast.success("Prihlásený");
+    toast.success(t("ui.prihlaseny"));
     navigate({ to: cfg.redirect });
   };
 
@@ -113,7 +115,8 @@ function LoginPage() {
             <Flame className="size-5 text-primary-foreground" />
           </div>
           <span className="font-display text-xl font-bold">
-            eticketo<span className="text-gradient-flame">.eu</span>
+            {t("ui.eticketo")}
+            <span className="text-gradient-flame">{t("ui.eu")}</span>
           </span>
         </Link>
 
@@ -126,18 +129,18 @@ function LoginPage() {
               onClick={() => navigate({ to: "/login" })}
               className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mb-4"
             >
-              <ChevronLeft className="size-3.5" /> Späť na výber sekcie
+              <ChevronLeft className="size-3.5" /> {t("ui.spat_na_vyber_sekcie")}
             </button>
             <div className="mb-6">
               <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1">
-                Prihlásenie · {SECTIONS[section].title}
+                {t("ui.prihlasenie_x", { title: SECTIONS[section].title })}
               </div>
               <h1 className="font-display text-2xl font-bold">{SECTIONS[section].title}</h1>
               <p className="text-sm text-muted-foreground mt-1">{SECTIONS[section].description}</p>
             </div>
             <form onSubmit={submit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("ui.email")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -147,7 +150,7 @@ function LoginPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Heslo</Label>
+                <Label htmlFor="password">{t("ui.heslo")}</Label>
                 <Input
                   id="password"
                   type="password"
@@ -161,13 +164,13 @@ function LoginPage() {
                 disabled={busy}
                 className="w-full bg-gradient-flame text-primary-foreground shadow-glow"
               >
-                {busy ? "Prihlasujem…" : "Prihlásiť sa"}
+                {busy ? t("ui.prihlasujem") : t("ui.prihlasit_sa")}
               </Button>
             </form>
             <div className="mt-6 text-sm text-muted-foreground text-center">
-              Ešte nemáš účet?{" "}
+              {t("ui.este_nemas_ucet")}{" "}
               <Link to="/register" className="text-primary hover:underline">
-                Registruj sa
+                {t("ui.registruj_sa")}
               </Link>
             </div>
           </Card>
@@ -178,14 +181,15 @@ function LoginPage() {
 }
 
 function SectionPicker() {
+  const { t } = useI18n();
   return (
     <div>
       <div className="text-center mb-8">
         <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">
-          Kam sa chceš prihlásiť?
+          {t("ui.kam_sa_chces_prihlasit")}
         </h1>
         <p className="text-sm text-muted-foreground mt-2">
-          Vyber sekciu eticketo.eu, do ktorej patrí tvoj účet.
+          {t("ui.vyber_sekciu_eticketo_eu_do_ktorej_patri_tvo")}
         </p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -215,9 +219,9 @@ function SectionPicker() {
         })}
       </div>
       <div className="mt-8 text-center text-sm text-muted-foreground">
-        Ešte nemáš účet?{" "}
+        {t("ui.este_nemas_ucet")}{" "}
         <Link to="/register" className="text-primary hover:underline">
-          Zaregistrovať sa
+          {t("ui.zaregistrovat_sa")}
         </Link>
       </div>
     </div>

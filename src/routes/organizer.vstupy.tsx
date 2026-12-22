@@ -17,6 +17,7 @@ import { podujatiaPreVstupy, vstupyTerminu } from "@/lib/skener/skener.functions
 import { TEXT_VYSLEDKU, type VysledokSkenu } from "@/lib/skener/protokol";
 import { VyberSHladanim } from "@/components/common/VyberSHladanim";
 import { Badge } from "@/components/ui/badge";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/organizer/vstupy")({
   head: () => ({ meta: [{ title: "Vstupy naživo · eticketo.eu" }] }),
@@ -42,6 +43,7 @@ const casSkenu = (iso: string) =>
   new Date(iso).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava" });
 
 function VstupyNazivo() {
+  const { t: tr } = useI18n();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -86,14 +88,14 @@ function VstupyNazivo() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Vstupy naživo</h1>
+          <h1 className="font-display text-2xl font-bold">{tr("ui.vstupy_nazivo")}</h1>
           <p className="text-sm text-muted-foreground">
-            Skeny z mobilného skenera eTicketo. Obnovuje sa každé 3 sekundy.
+            {tr("ui.skeny_z_mobilneho_skenera_eticketo_obnovuje_")}
           </p>
         </div>
         <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
           <Radio className={`size-3.5 ${isFetching ? "text-emerald-400" : "text-emerald-600"}`} />
-          naživo
+          {tr("ui.nazivo")}
         </span>
       </div>
 
@@ -101,7 +103,7 @@ function VstupyNazivo() {
         <Loader2 className="size-5 animate-spin text-muted-foreground" />
       ) : terminy.length === 0 ? (
         <div className="rounded-xl border border-border/60 bg-card p-6 text-sm text-muted-foreground">
-          Nemáte žiadne podujatie s termínom od včera ďalej.
+          {tr("ui.nemate_ziadne_podujatie_s_terminom_od_vcera_")}
         </div>
       ) : (
         <>
@@ -113,14 +115,14 @@ function VstupyNazivo() {
                 label: `${t.nazov} — ${datum(t.datum, t.cas)}`,
               }))}
               onChange={setTerminId}
-              placeholder="Vyberte termín"
+              placeholder={tr("ui.vyberte_termin")}
             />
             {termin && <p className="mt-1.5 text-xs text-muted-foreground">{termin.miesto}</p>}
           </div>
 
           {error ? (
             <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm">
-              {error instanceof Error ? error.message : "Vstupy sa nepodarilo načítať."}
+              {error instanceof Error ? error.message : tr("ui.vstupy_sa_nepodarilo_nacitat")}
             </div>
           ) : !stav ? (
             <Loader2 className="size-5 animate-spin text-muted-foreground" />
@@ -149,11 +151,11 @@ function VstupyNazivo() {
               <div className="rounded-xl border border-border/60 bg-card">
                 <div className="flex items-center gap-2 border-b border-border/60 px-4 py-3">
                   <DoorOpen className="size-4 text-muted-foreground" />
-                  <h2 className="font-semibold">Posledné skeny</h2>
+                  <h2 className="font-semibold">{tr("ui.posledne_skeny")}</h2>
                 </div>
                 {stav.posledne.length === 0 ? (
                   <p className="p-4 text-sm text-muted-foreground">
-                    Zatiaľ nikto neprešiel. Skenujte mobilnou aplikáciou eTicketo Skener.
+                    {tr("ui.zatial_nikto_nepresiel_skenujte_mobilnou_apl")}
                   </p>
                 ) : (
                   <ul className="divide-y divide-border/40">
@@ -166,9 +168,15 @@ function VstupyNazivo() {
                           {casSkenu(s.cas)}
                         </span>
                         {s.smer === "out" ? (
-                          <ArrowUpRight className="size-4 text-slate-400" aria-label="odchod" />
+                          <ArrowUpRight
+                            className="size-4 text-slate-400"
+                            aria-label={tr("ui.odchod_efbd")}
+                          />
                         ) : (
-                          <ArrowDownLeft className="size-4 text-emerald-400" aria-label="vstup" />
+                          <ArrowDownLeft
+                            className="size-4 text-emerald-400"
+                            aria-label={tr("ui.vstup")}
+                          />
                         )}
                         <Badge variant="outline" className={FARBA[s.vysledok]}>
                           {TEXT_VYSLEDKU[s.vysledok]}
@@ -176,11 +184,11 @@ function VstupyNazivo() {
                         <span className="min-w-0 flex-1 truncate">{s.miesto ?? "—"}</span>
                         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                           {s.offline ? (
-                            <WifiOff className="size-3" aria-label="offline" />
+                            <WifiOff className="size-3" aria-label={tr("ui.offline")} />
                           ) : (
                             <Smartphone className="size-3" />
                           )}
-                          {s.zariadenie ?? "skener"}
+                          {s.zariadenie ?? tr("ui.skener")}
                         </span>
                       </li>
                     ))}

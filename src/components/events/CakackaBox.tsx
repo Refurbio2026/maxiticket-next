@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { BellRing, Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { errorMessage } from "@/lib/error-message";
+import { useI18n } from "@/hooks/use-i18n";
 
 export function CakackaBox({
   eventId,
@@ -21,6 +22,7 @@ export function CakackaBox({
   eventDateId: string | null;
   className?: string;
 }) {
+  const { t } = useI18n();
   const zapis = useServerFn(joinWaitlist);
   const [email, setEmail] = useState("");
   const [pocet, setPocet] = useState("2");
@@ -41,10 +43,12 @@ export function CakackaBox({
       });
       setHotovo(true);
       toast.success(
-        r.uzZapisany ? "Už si na čakačke, počet sme upravili." : "Sme dohodnutí, dáme vedieť.",
+        r.uzZapisany
+          ? t("ui.uz_si_na_cakacke_pocet_sme_upravili")
+          : t("ui.sme_dohodnuti_dame_vediet"),
       );
     } catch (e) {
-      toast.error(errorMessage(e) || "Zápis zlyhal");
+      toast.error(errorMessage(e) || t("ui.zapis_zlyhal"));
     } finally {
       setBezi(false);
     }
@@ -61,10 +65,9 @@ export function CakackaBox({
         <div className="flex gap-2">
           <Check className="size-4 shrink-0 text-emerald-500 mt-0.5" />
           <div>
-            <div className="font-medium">Si na čakačke</div>
+            <div className="font-medium">{t("ui.si_na_cakacke")}</div>
             <p className="text-muted-foreground mt-1">
-              Keď sa vstupenky uvoľnia, napíšeme ti. Píšeme všetkým naraz, takže kto príde prvý, ten
-              kúpi.
+              {t("ui.ked_sa_vstupenky_uvolnia_napiseme_ti_piseme_")}
             </p>
           </div>
         </div>
@@ -77,9 +80,9 @@ export function CakackaBox({
       <div className="flex gap-2 mb-3">
         <BellRing className="size-4 shrink-0 text-primary mt-0.5" />
         <div className="text-sm">
-          <div className="font-medium">Vypredané — dáme ti vedieť</div>
+          <div className="font-medium">{t("ui.vypredane_dame_ti_vediet")}</div>
           <p className="text-muted-foreground mt-1 text-xs">
-            Vstupenky sa uvoľňujú, keď niekto stornuje alebo nedoplatí rezerváciu.
+            {t("ui.vstupenky_sa_uvolnuju_ked_niekto_stornuje_al")}
           </p>
         </div>
       </div>
@@ -98,12 +101,12 @@ export function CakackaBox({
           value={pocet}
           onChange={(e) => setPocet(e.target.value)}
           className="w-20"
-          aria-label="Počet vstupeniek"
+          aria-label={t("ui.pocet_vstupeniek_7ec0")}
         />
       </div>
       <Button onClick={posli} disabled={bezi || !email.trim()} className="w-full mt-3" size="lg">
         {bezi && <Loader2 className="size-4 mr-2 animate-spin" />}
-        Chcem vedieť
+        {t("ui.chcem_vediet")}
       </Button>
     </div>
   );

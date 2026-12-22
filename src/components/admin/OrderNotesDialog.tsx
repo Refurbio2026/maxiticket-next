@@ -23,6 +23,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Loader2, Pin, Trash2, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 
 export type OrderNotesTarget = {
   order_id: string;
@@ -37,6 +38,7 @@ export function OrderNotesDialog({
   target: OrderNotesTarget | null;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchNotes = useServerFn(listOrderNotes);
   const saveNote = useServerFn(upsertOrderNote);
@@ -76,20 +78,20 @@ export function OrderNotesDialog({
       }),
     onSuccess: () => {
       invalidate();
-      toast.success(editingId ? "Poznámka upravená" : "Poznámka pridaná");
+      toast.success(editingId ? t("ui.poznamka_upravena") : t("ui.poznamka_pridana"));
       reset();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const remove = useMutation({
     mutationFn: (id: string) => removeNote({ data: { id } }),
     onSuccess: () => {
       invalidate();
-      toast.success("Poznámka zmazaná");
+      toast.success(t("ui.poznamka_zmazana"));
       reset();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const startEdit = (n: OrderNote) => {
@@ -110,9 +112,9 @@ export function OrderNotesDialog({
     >
       <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Poznámky k objednávke</DialogTitle>
+          <DialogTitle>{t("ui.poznamky_k_objednavke")}</DialogTitle>
           <DialogDescription>
-            {target?.subtitle ?? "Interné — zákazník ich nikdy nevidí."}
+            {target?.subtitle ?? t("ui.interne_zakaznik_ich_nikdy_nevidi")}
           </DialogDescription>
         </DialogHeader>
 
@@ -120,7 +122,7 @@ export function OrderNotesDialog({
           <Textarea
             rows={3}
             maxLength={4000}
-            placeholder="Napr. zákazník volal, chce presunúť na sobotný termín…"
+            placeholder={t("ui.napr_zakaznik_volal_chce_presunut_na_sobotny")}
             value={body}
             onChange={(e) => setBody(e.target.value)}
           />
@@ -128,13 +130,13 @@ export function OrderNotesDialog({
             <div className="flex items-center gap-2">
               <Switch id="note-pinned" checked={pinned} onCheckedChange={setPinned} />
               <Label htmlFor="note-pinned" className="text-sm cursor-pointer">
-                Pripnúť navrch
+                {t("ui.pripnut_navrch")}
               </Label>
             </div>
             <div className="flex gap-2">
               {editingId && (
                 <Button variant="ghost" size="sm" onClick={reset}>
-                  <X className="size-4 mr-1" /> Zrušiť úpravu
+                  <X className="size-4 mr-1" /> {t("ui.zrusit_upravu")}
                 </Button>
               )}
               <Button
@@ -144,7 +146,7 @@ export function OrderNotesDialog({
                 className="bg-gradient-flame text-primary-foreground shadow-glow"
               >
                 {save.isPending && <Loader2 className="size-4 mr-1.5 animate-spin" />}
-                {editingId ? "Uložiť" : "Pridať poznámku"}
+                {editingId ? t("ui.ulozit") : t("ui.pridat_poznamku")}
               </Button>
             </div>
           </div>
@@ -155,7 +157,7 @@ export function OrderNotesDialog({
             <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
           ) : (notes.data ?? []).length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-4">
-              K tejto objednávke zatiaľ nie je žiadna poznámka.
+              {t("ui.k_tejto_objednavke_zatial_nie_je_ziadna_pozn")}
             </p>
           ) : (
             (notes.data ?? []).map((n) => (
@@ -184,13 +186,13 @@ export function OrderNotesDialog({
                 <div className="flex items-center gap-2 mt-2 text-[11px] text-muted-foreground">
                   {n.pinned && (
                     <Badge variant="outline" className="text-[10px] gap-1">
-                      <Pin className="size-2.5" /> pripnuté
+                      <Pin className="size-2.5" /> {t("ui.pripnute")}
                     </Badge>
                   )}
                   <span>{n.author_name || "—"}</span>
                   <span>·</span>
                   <span>{new Date(n.created_at).toLocaleString("sk-SK")}</span>
-                  {n.updated_at !== n.created_at && <span>· upravené</span>}
+                  {n.updated_at !== n.created_at && <span>{t("ui.upravene_431f")}</span>}
                 </div>
               </div>
             ))

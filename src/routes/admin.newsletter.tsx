@@ -49,6 +49,7 @@ import {
   zoznamOdberatelov,
   type KampanRiadok,
 } from "@/lib/newsletter/newsletter-admin.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/newsletter")({
   head: () => ({ meta: [{ title: "Newsletter · Admin" }] }),
@@ -80,6 +81,7 @@ function kedy(iso: string | null) {
 }
 
 function NewsletterPage() {
+  const { t } = useI18n();
   const [zalozka, setZalozka] = useState<"kampane" | "odberatelia">("kampane");
   const nacitaj = useServerFn(prehladNewslettera);
   const { data, isLoading } = useQuery({
@@ -94,10 +96,9 @@ function NewsletterPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Newsletter</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("ui.newsletter")}</h1>
           <p className="text-sm text-muted-foreground">
-            Vlastné rozosielanie odberateľom s potvrdeným súhlasom. Každý e-mail má odhlásenie
-            jedným klikom; nákupy z odkazov sa počítajú podľa UTM.
+            {t("ui.vlastne_rozosielanie_odberatelom_s_potvrdeny")}
           </p>
         </div>
         <div className="flex gap-2">
@@ -105,36 +106,35 @@ function NewsletterPage() {
             variant={zalozka === "kampane" ? "default" : "outline"}
             onClick={() => setZalozka("kampane")}
           >
-            <Mail className="mr-1 size-4" /> Kampane
+            <Mail className="mr-1 size-4" /> {t("ui.kampane")}
           </Button>
           <Button
             variant={zalozka === "odberatelia" ? "default" : "outline"}
             onClick={() => setZalozka("odberatelia")}
           >
-            <Users className="mr-1 size-4" /> Odberatelia
+            <Users className="mr-1 size-4" /> {t("ui.odberatelia")}
           </Button>
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="p-4">
-          <div className="text-sm text-muted-foreground">Aktívni odberatelia</div>
+          <div className="text-sm text-muted-foreground">{t("ui.aktivni_odberatelia")}</div>
           <div className="text-2xl font-semibold">{data?.odberatelia.aktivni ?? "—"}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-sm text-muted-foreground">Čakajú na potvrdenie</div>
+          <div className="text-sm text-muted-foreground">{t("ui.cakaju_na_potvrdenie")}</div>
           <div className="text-2xl font-semibold">{data?.odberatelia.nepotvrdeni ?? "—"}</div>
         </Card>
         <Card className="p-4">
-          <div className="text-sm text-muted-foreground">Odhlásení</div>
+          <div className="text-sm text-muted-foreground">{t("ui.odhlaseni")}</div>
           <div className="text-2xl font-semibold">{data?.odberatelia.odhlaseni ?? "—"}</div>
         </Card>
       </div>
 
       {data && !data.mailNastaveny && (
         <Card className="border-amber-500/50 p-4 text-sm">
-          Odosielanie e-mailov nie je nastavené (chýba RESEND_API_KEY) — kampane sa dajú písať, ale
-          neodídu.
+          {t("ui.odosielanie_e_mailov_nie_je_nastavene_chyba_")}
         </Card>
       )}
 
@@ -181,6 +181,7 @@ function Kampane({
   loading: boolean;
   aktivnych: number;
 }) {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const [form, setForm] = useState<Form | null>(null);
   const [nahlad, setNahlad] = useState<{ predmet: string; html: string } | null>(null);
@@ -191,7 +192,7 @@ function Kampane({
   const spustiFn = useServerFn(spustiRozosielanie);
   const zastavFn = useServerFn(zastavRozosielanie);
   const obnov = () => qc.invalidateQueries({ queryKey: KLUC });
-  const chyba = (e: unknown) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa");
+  const chyba = (e: unknown) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa"));
 
   const akcia = useMutation({
     mutationFn: async (a: {
@@ -204,7 +205,10 @@ function Kampane({
       if (a.co === "nahlad") return setNahlad(await nahladFn({ data: { id: a.k.id } }));
       const r = await spustiFn({ data: { id: a.k.id } });
       toast.success(
-        `Rozosielanie spustené: ${r.prijemcov} adresátov, prvých ${r.odoslanych} už odišlo. Zvyšok po dávkach každých 10 minút.`,
+        t("ui.rozosielanie_spustene_x_adresatov_prvych_x_u", {
+          prijemcov: r.prijemcov,
+          odoslanych: r.odoslanych,
+        }),
       );
       setSpustit(null);
     },
@@ -215,9 +219,9 @@ function Kampane({
   return (
     <Card className="p-0">
       <div className="flex items-center justify-between gap-3 border-b p-4">
-        <h2 className="font-semibold">Kampane</h2>
+        <h2 className="font-semibold">{t("ui.kampane")}</h2>
         <Button onClick={() => setForm({ ...NOVA })}>
-          <Plus className="mr-1 size-4" /> Nová kampaň
+          <Plus className="mr-1 size-4" /> {t("ui.nova_kampan")}
         </Button>
       </div>
       {loading ? (
@@ -225,16 +229,16 @@ function Kampane({
           <Loader2 className="size-5 animate-spin text-muted-foreground" />
         </div>
       ) : !kampane.length ? (
-        <p className="p-5 text-sm text-muted-foreground">Zatiaľ žiadna kampaň.</p>
+        <p className="p-5 text-sm text-muted-foreground">{t("ui.zatial_ziadna_kampan")}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
-                <th className="px-4 py-2 font-medium">Kampaň</th>
-                <th className="px-4 py-2 font-medium">Stav</th>
-                <th className="px-4 py-2 font-medium">Odoslané</th>
-                <th className="px-4 py-2 font-medium">Nákupy</th>
+                <th className="px-4 py-2 font-medium">{t("ui.kampan")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.stav")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.odoslane")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.nakupy")}</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -249,7 +253,7 @@ function Kampane({
                     <Badge variant={STAVY[k.stav].v}>{STAVY[k.stav].text}</Badge>
                     <div className="mt-1 text-xs text-muted-foreground">
                       {k.stav === "koncept"
-                        ? `upravená ${kedy(k.updated_at)}`
+                        ? t("ui.upravena_x", { updated_at: kedy(k.updated_at) })
                         : kedy(k.spustene_at)}
                     </div>
                   </td>
@@ -260,7 +264,9 @@ function Kampane({
                       <>
                         {k.odoslanych} / {k.prijemcov}
                         {k.chyb > 0 && (
-                          <div className="text-xs text-destructive">{k.chyb} chýb</div>
+                          <div className="text-xs text-destructive">
+                            {t("ui.x_chyb", { chyb: k.chyb })}
+                          </div>
                         )}
                       </>
                     )}
@@ -274,7 +280,7 @@ function Kampane({
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label="Náhľad"
+                      aria-label={t("ui.nahlad")}
                       onClick={() => akcia.mutate({ co: "nahlad", k })}
                     >
                       <Eye className="size-4" />
@@ -284,7 +290,7 @@ function Kampane({
                         <Button
                           size="icon"
                           variant="ghost"
-                          aria-label="Upraviť"
+                          aria-label={t("ui.upravit")}
                           onClick={() =>
                             setForm({
                               id: k.id,
@@ -301,14 +307,14 @@ function Kampane({
                           <Pencil className="size-4" />
                         </Button>
                         <Button size="sm" className="mx-1" onClick={() => setSpustit(k)}>
-                          <Send className="mr-1 size-4" /> Odoslať
+                          <Send className="mr-1 size-4" /> {t("ui.odoslat")}
                         </Button>
                         <Button
                           size="icon"
                           variant="ghost"
-                          aria-label="Zmazať"
+                          aria-label={t("ui.zmazat")}
                           onClick={() => {
-                            if (confirm(`Zmazať koncept „${k.nazov}“?`))
+                            if (confirm(t("ui.zmazat_koncept_x", { nazov: k.nazov })))
                               akcia.mutate({ co: "zmaz", k });
                           }}
                         >
@@ -321,22 +327,18 @@ function Kampane({
                         size="sm"
                         variant="outline"
                         onClick={() => {
-                          if (
-                            confirm(
-                              "Zastaviť rozosielanie? Kto ešte e-mail nedostal, už ho nedostane.",
-                            )
-                          )
+                          if (confirm(t("ui.zastavit_rozosielanie_kto_este_e_mail_nedost")))
                             akcia.mutate({ co: "zastav", k });
                         }}
                       >
-                        <Square className="mr-1 size-4" /> Zastaviť
+                        <Square className="mr-1 size-4" /> {t("ui.zastavit")}
                       </Button>
                     )}
                     {k.stav !== "koncept" && (
                       <Button
                         size="icon"
                         variant="ghost"
-                        aria-label="Kopírovať ako nový koncept"
+                        aria-label={t("ui.kopirovat_ako_novy_koncept")}
                         onClick={() => akcia.mutate({ co: "kopia", k })}
                       >
                         <Copy className="size-4" />
@@ -355,14 +357,14 @@ function Kampane({
       <Dialog open={!!nahlad} onOpenChange={(o) => !o && setNahlad(null)}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Náhľad: {nahlad?.predmet}</DialogTitle>
+            <DialogTitle>{t("ui.nahlad_x", { predmet: nahlad?.predmet })}</DialogTitle>
             <DialogDescription>
-              Tak, ako ho dostane odberateľ (s ukážkovým menom Jana).
+              {t("ui.tak_ako_ho_dostane_odberatel_s_ukazkovym_men")}
             </DialogDescription>
           </DialogHeader>
           {nahlad && (
             <iframe
-              title="Náhľad newslettera"
+              title={t("ui.nahlad_newslettera")}
               sandbox=""
               srcDoc={nahlad.html}
               className="h-[65vh] w-full rounded-md border bg-white"
@@ -374,22 +376,22 @@ function Kampane({
       <Dialog open={!!spustit} onOpenChange={(o) => !o && !akcia.isPending && setSpustit(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Odoslať „{spustit?.nazov}“?</DialogTitle>
+            <DialogTitle>{t("ui.odoslat_x", { nazov: spustit?.nazov })}</DialogTitle>
             <DialogDescription>
-              E-mail dostane <b>{aktivnych}</b> odberateľov s potvrdeným súhlasom. Prvá dávka odíde
-              hneď, ďalšie každých 10 minút. Odoslanú kampaň už nejde upraviť.
+              {t("ui.e_mail_dostane")} <b>{aktivnych}</b>{" "}
+              {t("ui.odberatelov_s_potvrdenym_suhlasom_prva_davka")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setSpustit(null)} disabled={akcia.isPending}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               disabled={akcia.isPending || aktivnych === 0}
               onClick={() => spustit && akcia.mutate({ co: "spusti", k: spustit })}
             >
               {akcia.isPending && <Loader2 className="mr-1 size-4 animate-spin" />}
-              Odoslať {aktivnych} odberateľom
+              {t("ui.odoslat_x_odberatelom", { aktivnych: aktivnych })}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -407,6 +409,7 @@ function Editor({
   setForm: (f: Form | null) => void;
   poUlozeni: () => void;
 }) {
+  const { t } = useI18n();
   const { user } = useAuth();
   const ulozFn = useServerFn(ulozKampan);
   const testFn = useServerFn(posliTestKampane);
@@ -468,12 +471,12 @@ function Editor({
       const id = await uloz();
       if (co === "test" && id) {
         await testFn({ data: { id, email: testEmail } });
-        toast.success(`Skúšobný e-mail odišiel na ${testEmail}`);
+        toast.success(t("ui.skusobny_e_mail_odisiel_na_x", { testEmail: testEmail }));
       } else {
-        toast.success("Koncept uložený");
+        toast.success(t("ui.koncept_ulozeny"));
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Nepodarilo sa");
+      toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa"));
     } finally {
       setPracuje("");
     }
@@ -490,39 +493,39 @@ function Editor({
     <Dialog open onOpenChange={(o) => !o && !pracuje && setForm(null)}>
       <DialogContent className="max-w-6xl">
         <DialogHeader>
-          <DialogTitle>{form.id ? "Upraviť kampaň" : "Nová kampaň"}</DialogTitle>
+          <DialogTitle>{form.id ? t("ui.upravit_kampan") : t("ui.nova_kampan")}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="grid content-start gap-3">
             <div className="grid gap-1.5">
-              <Label>Názov kampane (interný)</Label>
+              <Label>{t("ui.nazov_kampane_interny")}</Label>
               <Input
                 maxLength={200}
-                placeholder="napr. Vianočný program 2026"
+                placeholder={t("ui.napr_vianocny_program_2026")}
                 value={form.nazov}
                 onChange={(e) => zmen({ nazov: e.target.value })}
               />
             </div>
             <div className="grid gap-1.5">
-              <Label>Predmet e-mailu</Label>
+              <Label>{t("ui.predmet_e_mailu")}</Label>
               <Input
                 maxLength={200}
-                placeholder="napr. {{meno}}, to najlepšie na sviatky"
+                placeholder={t("ui.napr_x_to_najlepsie_na_sviatky")}
                 value={form.predmet}
                 onChange={(e) => zmen({ predmet: e.target.value })}
               />
             </div>
             <div className="grid gap-1.5">
-              <Label>Úvodná veta v schránke (nepovinné)</Label>
+              <Label>{t("ui.uvodna_veta_v_schranke_nepovinne")}</Label>
               <Input
                 maxLength={200}
-                placeholder="Zobrazí sa za predmetom v zozname e-mailov"
+                placeholder={t("ui.zobrazi_sa_za_predmetom_v_zozname_e_mailov")}
                 value={form.nahlad}
                 onChange={(e) => zmen({ nahlad: e.target.value })}
               />
             </div>
             <div className="grid gap-1.5">
-              <Label>Text</Label>
+              <Label>{t("ui.text")}</Label>
               <Textarea
                 rows={9}
                 maxLength={20000}
@@ -530,13 +533,13 @@ function Editor({
                 onChange={(e) => zmen({ obsah: e.target.value })}
               />
               <p className="text-xs text-muted-foreground">
-                Prázdny riadok = nový odsek · <code>## Nadpis</code> · <code>- odrážka</code> ·{" "}
-                <code>**tučné**</code> · <code>[text](https://…)</code> · <code>{"{{meno}}"}</code>{" "}
-                = krstné meno odberateľa
+                {t("ui.prazdny_riadok_novy_odsek")} <code>## Nadpis</code> · <code>- odrážka</code>{" "}
+                · <code>**tučné**</code> · <code>[text](https://…)</code> ·{" "}
+                <code>{"{{meno}}"}</code> {t("ui.krstne_meno_odberatela")}
               </p>
             </div>
             <div className="grid gap-1.5">
-              <Label>Podujatia v e-maile ({form.podujatia.length}/12)</Label>
+              <Label>{t("ui.podujatia_v_e_maile_x_12", { length: form.podujatia.length })}</Label>
               {zvolene.map((p) => (
                 <div
                   key={p.id}
@@ -554,14 +557,14 @@ function Editor({
                     variant="ghost"
                     onClick={() => zmen({ podujatia: form.podujatia.filter((x) => x !== p.id) })}
                   >
-                    Odobrať
+                    {t("ui.odobrat")}
                   </Button>
                 </div>
               ))}
               {form.podujatia.length < 12 && (
                 <>
                   <Input
-                    placeholder="Hľadať podujatie v predaji…"
+                    placeholder={t("ui.hladat_podujatie_v_predaji")}
                     value={hladaj}
                     onChange={(e) => setHladaj(e.target.value)}
                   />
@@ -585,7 +588,9 @@ function Editor({
                         </button>
                       ))}
                       {!ponuka.length && (
-                        <p className="px-2 py-1.5 text-sm text-muted-foreground">Nič sa nenašlo.</p>
+                        <p className="px-2 py-1.5 text-sm text-muted-foreground">
+                          {t("ui.nic_sa_nenaslo")}
+                        </p>
                       )}
                     </div>
                   )}
@@ -594,7 +599,7 @@ function Editor({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5">
-                <Label>Text tlačidla</Label>
+                <Label>{t("ui.text_tlacidla")}</Label>
                 <Input
                   maxLength={60}
                   value={form.tlacidlo_text}
@@ -602,7 +607,7 @@ function Editor({
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label>Adresa tlačidla</Label>
+                <Label>{t("ui.adresa_tlacidla")}</Label>
                 <Input
                   maxLength={500}
                   value={form.tlacidlo_url}
@@ -612,9 +617,9 @@ function Editor({
             </div>
           </div>
           <div className="grid content-start gap-2">
-            <Label>Náhľad</Label>
+            <Label>{t("ui.nahlad")}</Label>
             <iframe
-              title="Živý náhľad"
+              title={t("ui.zivy_nahlad")}
               sandbox=""
               srcDoc={nahladHtml}
               className="h-[60vh] w-full rounded-md border bg-white"
@@ -626,7 +631,7 @@ function Editor({
             <Input
               className="w-64"
               type="email"
-              placeholder="e-mail na test"
+              placeholder={t("ui.e_mail_na_test")}
               value={testEmail}
               onChange={(e) => setTestEmail(e.target.value)}
             />
@@ -636,16 +641,16 @@ function Editor({
               onClick={() => run("test")}
             >
               {pracuje === "test" && <Loader2 className="mr-1 size-4 animate-spin" />}
-              Poslať test
+              {t("ui.poslat_test")}
             </Button>
           </div>
           <div className="flex gap-2">
             <Button variant="ghost" disabled={!!pracuje} onClick={() => setForm(null)}>
-              Zavrieť
+              {t("ui.zavriet")}
             </Button>
             <Button disabled={!!pracuje} onClick={() => run("uloz")}>
               {pracuje === "uloz" && <Loader2 className="mr-1 size-4 animate-spin" />}
-              Uložiť koncept
+              {t("ui.ulozit_koncept")}
             </Button>
           </div>
         </DialogFooter>
@@ -655,6 +660,7 @@ function Editor({
 }
 
 function Odberatelia() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const [hladaj, setHladaj] = useState("");
   const [stav, setStav] = useState<"aktivni" | "nepotvrdeni" | "odhlaseni" | "vsetci">("aktivni");
@@ -668,11 +674,11 @@ function Odberatelia() {
   const odhlas = useMutation({
     mutationFn: (id: string) => odhlasFn({ data: { id } }),
     onSuccess: () => {
-      toast.success("Odhlásený");
+      toast.success(t("ui.odhlaseny"));
       qc.invalidateQueries({ queryKey: ["newsletter-odberatelia"] });
       qc.invalidateQueries({ queryKey: KLUC });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa")),
   });
 
   return (
@@ -681,7 +687,7 @@ function Odberatelia() {
         <div className="flex flex-wrap gap-2">
           <Input
             className="w-64"
-            placeholder="Hľadať e-mail alebo meno…"
+            placeholder={t("ui.hladat_e_mail_alebo_meno")}
             value={hladaj}
             onChange={(e) => setHladaj(e.target.value)}
           />
@@ -690,14 +696,14 @@ function Odberatelia() {
             value={stav}
             onChange={(e) => setStav(e.target.value as typeof stav)}
           >
-            <option value="aktivni">Aktívni</option>
-            <option value="nepotvrdeni">Čakajú na potvrdenie</option>
-            <option value="odhlaseni">Odhlásení</option>
-            <option value="vsetci">Všetci</option>
+            <option value="aktivni">{t("ui.aktivni")}</option>
+            <option value="nepotvrdeni">{t("ui.cakaju_na_potvrdenie")}</option>
+            <option value="odhlaseni">{t("ui.odhlaseni")}</option>
+            <option value="vsetci">{t("ui.vsetci")}</option>
           </select>
         </div>
         <Button variant="outline" onClick={() => setImportOkno(true)}>
-          <Upload className="mr-1 size-4" /> Importovať kontakty
+          <Upload className="mr-1 size-4" /> {t("ui.importovat_kontakty")}
         </Button>
       </div>
       {isLoading ? (
@@ -705,16 +711,16 @@ function Odberatelia() {
           <Loader2 className="size-5 animate-spin text-muted-foreground" />
         </div>
       ) : !data.length ? (
-        <p className="p-5 text-sm text-muted-foreground">Žiadni odberatelia.</p>
+        <p className="p-5 text-sm text-muted-foreground">{t("ui.ziadni_odberatelia")}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground">
               <tr className="border-b">
-                <th className="px-4 py-2 font-medium">E-mail</th>
-                <th className="px-4 py-2 font-medium">Meno</th>
-                <th className="px-4 py-2 font-medium">Zdroj</th>
-                <th className="px-4 py-2 font-medium">Stav</th>
+                <th className="px-4 py-2 font-medium">{t("ui.e_mail")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.meno")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.zdroj")}</th>
+                <th className="px-4 py-2 font-medium">{t("ui.stav")}</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -728,10 +734,10 @@ function Odberatelia() {
                   </td>
                   <td className="px-4 py-2 text-muted-foreground">
                     {o.odhlaseny
-                      ? `odhlásený ${kedy(o.odhlaseny)}`
+                      ? t("ui.odhlaseny_x", { odhlaseny: kedy(o.odhlaseny) })
                       : o.potvrdeny
-                        ? `potvrdený ${kedy(o.potvrdeny)}`
-                        : "čaká na potvrdenie"}
+                        ? t("ui.potvrdeny_x", { potvrdeny: kedy(o.potvrdeny) })
+                        : t("ui.caka_na_potvrdenie")}
                   </td>
                   <td className="px-4 py-2 text-right">
                     {!o.odhlaseny && (
@@ -739,10 +745,11 @@ function Odberatelia() {
                         size="sm"
                         variant="ghost"
                         onClick={() => {
-                          if (confirm(`Odhlásiť ${o.email} z noviniek?`)) odhlas.mutate(o.id);
+                          if (confirm(t("ui.odhlasit_x_z_noviniek", { email: o.email })))
+                            odhlas.mutate(o.id);
                         }}
                       >
-                        Odhlásiť
+                        {t("ui.odhlasit")}
                       </Button>
                     )}
                   </td>
@@ -752,7 +759,7 @@ function Odberatelia() {
           </table>
           {data.length === 300 && (
             <p className="p-3 text-xs text-muted-foreground">
-              Zobrazených prvých 300 — spresni hľadanie.
+              {t("ui.zobrazenych_prvych_300_spresni_hladanie")}
             </p>
           )}
         </div>
@@ -763,6 +770,7 @@ function Odberatelia() {
 }
 
 function ImportKontaktov({ zavri }: { zavri: () => void }) {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const importFn = useServerFn(importujOdberatelov);
   const [text, setText] = useState("");
@@ -774,24 +782,26 @@ function ImportKontaktov({ zavri }: { zavri: () => void }) {
       importFn({ data: { riadky: kontakty.riadky, suhlas, potvrdzujem: true as const } }),
     onSuccess: (r) => {
       toast.success(
-        `Pridaných ${r.pridanych}, už existovalo ${r.existujucich}${r.neplatnych ? `, neplatných ${r.neplatnych}` : ""}.`,
+        t("ui.pridanych_x_uz_existovalo_xx", {
+          pridanych: r.pridanych,
+          existujucich: r.existujucich,
+          neplatnych: r.neplatnych ? `, neplatných ${r.neplatnych}` : "",
+        }),
       );
       qc.invalidateQueries({ queryKey: ["newsletter-odberatelia"] });
       qc.invalidateQueries({ queryKey: KLUC });
       zavri();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Import sa nepodaril"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.import_sa_nepodaril")),
   });
 
   return (
     <Dialog open onOpenChange={(o) => !o && !run.isPending && zavri()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Importovať kontakty</DialogTitle>
+          <DialogTitle>{t("ui.importovat_kontakty")}</DialogTitle>
           <DialogDescription>
-            Vlož CSV (napr. export kontaktov z Breva) alebo zoznam e-mailov, jeden na riadok. Stĺpce
-            EMAIL, FIRSTNAME / MENO, LASTNAME / PRIEZVISKO sa rozpoznajú samy. Kto sa už odhlásil,
-            znova prihlásený nebude.
+            {t("ui.vloz_csv_napr_export_kontaktov_z_breva_alebo")}
           </DialogDescription>
         </DialogHeader>
         <Input
@@ -805,19 +815,21 @@ function ImportKontaktov({ zavri }: { zavri: () => void }) {
         <Textarea
           rows={8}
           className="font-mono text-xs"
-          placeholder={"EMAIL;FIRSTNAME;LASTNAME\njana@example.sk;Jana;Nováková"}
+          placeholder={t("ui.email_firstname_lastname_jana_example_sk_jan")}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
         <p className="text-sm text-muted-foreground">
-          Rozpoznaných e-mailov: <b>{kontakty.riadky.length}</b>
-          {kontakty.preskocenych ? ` · preskočených riadkov: ${kontakty.preskocenych}` : ""}
+          {t("ui.rozpoznanych_e_mailov")} <b>{kontakty.riadky.length}</b>
+          {kontakty.preskocenych
+            ? t("ui.preskocenych_riadkov_x", { preskocenych: kontakty.preskocenych })
+            : ""}
         </p>
         <div className="grid gap-1.5">
-          <Label>Odkiaľ je súhlas</Label>
+          <Label>{t("ui.odkial_je_suhlas")}</Label>
           <Input
             maxLength={500}
-            placeholder="napr. prihlásenie na newsletter cez Brevo formulár na webe, 2023–2026"
+            placeholder={t("ui.napr_prihlasenie_na_newsletter_cez_brevo_for")}
             value={suhlas}
             onChange={(e) => setSuhlas(e.target.value)}
           />
@@ -828,12 +840,11 @@ function ImportKontaktov({ zavri }: { zavri: () => void }) {
             checked={potvrdzujem}
             onCheckedChange={(v) => setPotvrdzujem(!!v)}
           />
-          Potvrdzujem, že všetky importované kontakty dali súhlas so zasielaním noviniek a vieme ho
-          preukázať.
+          {t("ui.potvrdzujem_ze_vsetky_importovane_kontakty_d")}
         </label>
         <DialogFooter>
           <Button variant="ghost" onClick={zavri} disabled={run.isPending}>
-            Zrušiť
+            {t("ui.zrusit")}
           </Button>
           <Button
             disabled={
@@ -842,7 +853,7 @@ function ImportKontaktov({ zavri }: { zavri: () => void }) {
             onClick={() => run.mutate()}
           >
             {run.isPending && <Loader2 className="mr-1 size-4 animate-spin" />}
-            Importovať {kontakty.riadky.length}
+            {t("ui.importovat_x", { length: kontakty.riadky.length })}
           </Button>
         </DialogFooter>
       </DialogContent>

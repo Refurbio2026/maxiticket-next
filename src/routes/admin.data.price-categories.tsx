@@ -33,6 +33,7 @@ import {
   deletePriceCategory,
   type PriceCategoryRecord,
 } from "@/lib/price-categories.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/data/price-categories")({
   head: () => ({ meta: [{ title: "Cenové kategórie · eticketo.eu Admin" }] }),
@@ -59,6 +60,7 @@ const emptyForm: Form = {
 const idRiadku = (c: PriceCategoryRecord) => c.id;
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchCategories = useServerFn(listPriceCategories);
   const saveCategory = useServerFn(upsertPriceCategory);
@@ -89,10 +91,10 @@ function Page() {
       }),
     onSuccess: (_r, form) => {
       invalidate();
-      toast.success(form.id ? "Zóna upravená" : "Zóna pridaná");
+      toast.success(form.id ? t("ui.zona_upravena") : t("ui.zona_pridana"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const deleteMutation = useMutation({
@@ -101,11 +103,11 @@ function Page() {
       invalidate();
       toast.success(
         res.deactivated
-          ? `Zónu používa ${res.events_count} podujatí — namiesto zmazania je deaktivovaná.`
-          : "Zmazané",
+          ? t("ui.zonu_pouziva_x_podujati_namiesto_zmazania_je", { events_count: res.events_count })
+          : t("ui.zmazane"),
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const vsetky = useMemo(() => categories.data ?? [], [categories.data]);
@@ -148,27 +150,29 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Cenové kategórie</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.cenove_kategorie")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Zóny sály (Regular, VIP, Premium, …). Sedadlám ich priraďuje{" "}
+            {t("ui.zony_saly_regular_vip_premium_sedadlam_ich_p")}{" "}
             <Link to="/admin/events/venue-layouts" className="text-primary hover:underline">
-              Editor hál
+              {t("ui.editor_hal")}
             </Link>
-            , konkrétnu cenu dostávajú až v podujatí.
+            {t("ui.konkretnu_cenu_dostavaju_az_v_podujati")}
           </p>
         </div>
         <Button
           onClick={() => setEditing({ ...emptyForm })}
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
-          <Plus className="size-4 mr-2" /> Nová zóna
+          <Plus className="size-4 mr-2" /> {t("ui.nova_zona")}
         </Button>
       </div>
 
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať názov, slug, popis…"
+        placeholder={t("ui.hladat_nazov_slug_popis")}
         filtre={[
           {
             kluc: "stav",
@@ -176,8 +180,8 @@ function Page() {
             hodnota: stav,
             zmen: setStav,
             moznosti: [
-              { value: "aktivne", label: "Aktívne" },
-              { value: "skryte", label: "Skryté" },
+              { value: "aktivne", label: t("ui.aktivne") },
+              { value: "skryte", label: t("ui.skryte") },
             ],
           },
         ]}
@@ -191,9 +195,9 @@ function Page() {
             <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
           </div>
         ) : rows.length === 0 && vsetky.length > 0 ? (
-          <div className="p-10 text-center text-muted-foreground">Nič sa nenašlo.</div>
+          <div className="p-10 text-center text-muted-foreground">{t("ui.nic_sa_nenaslo")}</div>
         ) : rows.length === 0 ? (
-          <div className="p-10 text-center text-muted-foreground">Žiadne zóny.</div>
+          <div className="p-10 text-center text-muted-foreground">{t("ui.ziadne_zony")}</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
@@ -201,10 +205,10 @@ function Page() {
                 <th className="w-8 px-4 py-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="px-4 py-3 font-medium">Zóna</th>
-                <th className="px-4 py-3 font-medium">Popis</th>
-                <th className="px-4 py-3 font-medium">Farba v mape</th>
-                <th className="px-4 py-3 font-medium text-right">Poradie</th>
+                <th className="px-4 py-3 font-medium">{t("ui.zona")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.popis")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.farba_v_mape")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.poradie")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -223,7 +227,7 @@ function Page() {
                       {c.name}
                       {!c.active && (
                         <Badge variant="outline" className="text-[10px]">
-                          skrytá
+                          {t("ui.skryta")}
                         </Badge>
                       )}
                     </div>
@@ -241,14 +245,15 @@ function Page() {
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
                       <Button size="sm" variant="outline" onClick={() => setEditing(toForm(c))}>
-                        <Pencil className="size-3.5 mr-1.5" /> Upraviť
+                        <Pencil className="size-3.5 mr-1.5" /> {t("ui.upravit")}
                       </Button>
                       <Button
                         size="sm"
                         variant="ghost"
                         className="text-destructive hover:text-destructive"
                         onClick={() => {
-                          if (confirm(`Zmazať zónu „${c.name}"?`)) deleteMutation.mutate(c.id);
+                          if (confirm(t("ui.zmazat_zonu_x", { name: c.name })))
+                            deleteMutation.mutate(c.id);
                         }}
                       >
                         <Trash2 className="size-3.5" />
@@ -310,15 +315,15 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť zónu" : "Nová zóna"}</DialogTitle>
+            <DialogTitle>{editing?.id ? t("ui.upravit_zonu") : t("ui.nova_zona")}</DialogTitle>
             <DialogDescription>
-              Premenovanie zóny neprepíše už uložené rozloženia sál — tie si názov nesú v sebe.
+              {t("ui.premenovanie_zony_neprepise_uz_ulozene_rozlo")}
             </DialogDescription>
           </DialogHeader>
           {editing && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label>Názov</Label>
+                <Label>{t("ui.nazov")}</Label>
                 <Input
                   autoFocus
                   value={editing.name}
@@ -326,7 +331,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Farba v mape</Label>
+                <Label>{t("ui.farba_v_mape")}</Label>
                 <div className="flex gap-2">
                   <Input
                     type="color"
@@ -341,7 +346,7 @@ function Page() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Poradie</Label>
+                <Label>{t("ui.poradie")}</Label>
                 <Input
                   type="number"
                   min={0}
@@ -350,7 +355,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Popis</Label>
+                <Label>{t("ui.popis")}</Label>
                 <Textarea
                   rows={2}
                   value={editing.description}
@@ -358,14 +363,14 @@ function Page() {
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Ponúkať v editore hál</Label>
+                <Label>{t("ui.ponukat_v_editore_hal")}</Label>
                 <div className="flex items-center gap-3">
                   <Switch
                     checked={editing.active}
                     onCheckedChange={(v) => setEditing({ ...editing, active: v })}
                   />
                   <span className="text-xs text-muted-foreground">
-                    Skrytá zóna sa nedá priradiť novým sedadlám, existujúce si ju nechajú.
+                    {t("ui.skryta_zona_sa_neda_priradit_novym_sedadlam_")}
                   </span>
                 </div>
               </div>
@@ -373,14 +378,14 @@ function Page() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => editing && saveMutation.mutate(editing)}
               disabled={saveMutation.isPending || !editing?.name.trim()}
             >
               {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>

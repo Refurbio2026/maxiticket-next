@@ -130,7 +130,7 @@ function WizardPage() {
       toast.success(t("orgMktNew.toastCampaignLaunched"));
       navigate({ to: "/organizer/marketing" });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Kampaň sa nepodarilo uložiť");
+      toast.error(e instanceof Error ? e.message : t("ui.kampan_sa_nepodarilo_ulozit"));
     }
   };
 
@@ -214,19 +214,19 @@ function WizardPage() {
                 <PlatformBtn
                   active={platform === "meta"}
                   onClick={() => setPlatform("meta")}
-                  title="Meta Ads"
+                  title={t("ui.meta_ads")}
                   sub="Facebook, Instagram"
                 />
                 <PlatformBtn
                   active={platform === "google"}
                   onClick={() => setPlatform("google")}
-                  title="Google Ads"
+                  title={t("ui.google_ads")}
                   sub="Vyhľadávanie, YouTube"
                 />
                 <PlatformBtn
                   active={platform === "tiktok"}
                   onClick={() => setPlatform("tiktok")}
-                  title="TikTok Ads"
+                  title={t("ui.tiktok_ads")}
                   sub="TikTok"
                 />
               </div>
@@ -371,7 +371,7 @@ function WizardPage() {
               <div className="space-y-1.5">
                 <Label className="text-xs">{t("orgMktNew.labelCities")}</Label>
                 <Input
-                  placeholder="Bratislava, Košice"
+                  placeholder={t("ui.bratislava_kosice")}
                   value={audience.cities.join(", ")}
                   onChange={(e) =>
                     setAudience({
@@ -502,7 +502,7 @@ function WizardPage() {
                     setCreative({ ...creative, descriptions: e.target.value.split("\n") })
                   }
                 />
-                <Label className="text-xs">CTA</Label>
+                <Label className="text-xs">{t("ui.cta")}</Label>
                 <Input
                   value={creative.cta}
                   onChange={(e) => setCreative({ ...creative, cta: e.target.value })}

@@ -24,6 +24,7 @@ import { useLayout } from "@/hooks/use-layouts";
 import { nacitajBlokovanieMiest, ulozBlokovanieMiest } from "@/lib/event-dates.functions";
 import { kapacitaMapy, skupinyMiest, type SkupinaMiest } from "@/lib/miesta-saly";
 import type { SeatInventoryRow } from "@/lib/ticketing-db";
+import { useI18n } from "@/hooks/use-i18n";
 
 const CustomerSeatingMap = lazy(() =>
   import("@/components/CustomerSeatingMap").then((m) => ({ default: m.CustomerSeatingMap })),
@@ -38,6 +39,7 @@ export function BlokovanieMiestDialog({
   nazov: string;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const nacitaj = useServerFn(nacitajBlokovanieMiest);
   const uloz = useServerFn(ulozBlokovanieMiest);
   const qc = useQueryClient();
@@ -113,17 +115,22 @@ export function BlokovanieMiestDialog({
       });
       if (res.nezablokovane.length) {
         toast.warning(
-          `${res.nezablokovane.length} miest sa nepodarilo zablokovať — medzitým ich niekto kúpil alebo práve drží v košíku.`,
+          t("ui.x_miest_sa_nepodarilo_zablokovat_medzitym_ic", {
+            length: res.nezablokovane.length,
+          }),
         );
       } else {
         toast.success(
-          `Uložené: zablokovaných ${res.zablokovane}, odblokovaných ${res.odblokovane}.`,
+          t("ui.ulozene_zablokovanych_x_odblokovanych_x", {
+            zablokovane: res.zablokovane,
+            odblokovane: res.odblokovane,
+          }),
         );
       }
       await stav.refetch();
       qc.invalidateQueries({ queryKey: ["seat-availability", eventDateId] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo");
+      toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo"));
     } finally {
       setUkladam(false);
     }
@@ -135,22 +142,21 @@ export function BlokovanieMiestDialog({
     <Dialog open={!!eventDateId} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-[min(1200px,96vw)] max-h-[94vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Blokovanie miest</DialogTitle>
+          <DialogTitle>{t("ui.blokovanie_miest")}</DialogTitle>
           <DialogDescription>
-            {nazov}. Zablokované miesto sa na tomto termíne nepredá na webe ani v pokladni. Ostatné
-            termíny sa nemenia.
+            {t("ui.x_zablokovane_miesto_sa_na_tomto_termine_nep", { nazov: nazov })}
           </DialogDescription>
         </DialogHeader>
 
         {nacitava ? (
           <div className="flex items-center gap-2 py-16 justify-center text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Načítavam sálu…
+            <Loader2 className="size-4 animate-spin" /> {t("ui.nacitavam_salu")}
           </div>
         ) : stav.error ? (
           <p className="text-sm text-destructive">{(stav.error as Error).message}</p>
         ) : !layout ? (
           <p className="text-sm text-muted-foreground">
-            Podujatie nemá priradenú sálu s miestami, nie je čo blokovať.
+            {t("ui.podujatie_nema_priradenu_salu_s_miestami_nie")}
           </p>
         ) : (
           <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
@@ -167,27 +173,26 @@ export function BlokovanieMiestDialog({
                 />
               </Suspense>
               <p className="mt-2 text-xs text-muted-foreground">
-                Klik na miesto ho zablokuje alebo uvoľní. Klik na plochu zablokuje jedno jej miesto
-                — počet na ploche nastavíš vpravo.
+                {t("ui.klik_na_miesto_ho_zablokuje_alebo_uvolni_kli")}
               </p>
             </div>
 
             <div className="space-y-3 text-sm">
               <div className="rounded-lg border border-border/60 p-3 space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Miest v sále</span>
+                  <span className="text-muted-foreground">{t("ui.miest_v_sale")}</span>
                   <span className="tabular-nums font-medium">{kapacita}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Zablokované</span>
+                  <span className="text-muted-foreground">{t("ui.zablokovane")}</span>
                   <span className="tabular-nums font-medium">{blok.size}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Predané a rezervované</span>
+                  <span className="text-muted-foreground">{t("ui.predane_a_rezervovane")}</span>
                   <span className="tabular-nums font-medium">{obsadene.size}</span>
                 </div>
                 <div className="flex justify-between border-t border-border/40 pt-1 mt-1">
-                  <span className="font-medium">V predaji</span>
+                  <span className="font-medium">{t("ui.v_predaji")}</span>
                   <span className="tabular-nums font-semibold">
                     {Math.max(0, kapacita - blok.size)} z {kapacita}
                   </span>
@@ -206,7 +211,7 @@ export function BlokovanieMiestDialog({
                     )
                   }
                 >
-                  <Lock className="size-3.5 mr-1" /> Všetko voľné
+                  <Lock className="size-3.5 mr-1" /> {t("ui.vsetko_volne")}
                 </Button>
                 <Button
                   size="sm"
@@ -214,7 +219,7 @@ export function BlokovanieMiestDialog({
                   className="flex-1"
                   onClick={() => setBlok(new Set())}
                 >
-                  <LockOpen className="size-3.5 mr-1" /> Uvoľniť všetko
+                  <LockOpen className="size-3.5 mr-1" /> {t("ui.uvolnit_vsetko")}
                 </Button>
               </div>
 
@@ -227,8 +232,8 @@ export function BlokovanieMiestDialog({
                         <div className="min-w-0">
                           <div className="font-medium truncate">{sk.nazov}</div>
                           <div className="text-xs text-muted-foreground">
-                            zablokované {zabl} z {sk.miesta.length}
-                            {sk.plocha ? " · plocha" : ""}
+                            {t("ui.zablokovane_x_z_x", { zabl: zabl, length: sk.miesta.length })}
+                            {sk.plocha ? t("ui.plocha_e010") : ""}
                           </div>
                         </div>
                         {!sk.plocha && (
@@ -237,7 +242,7 @@ export function BlokovanieMiestDialog({
                               size="icon"
                               variant="ghost"
                               className="size-7"
-                              title="Zablokovať celý blok"
+                              title={t("ui.zablokovat_cely_blok")}
                               onClick={() => nastav(sk.miesta, true)}
                             >
                               <Lock className="size-3.5" />
@@ -246,7 +251,7 @@ export function BlokovanieMiestDialog({
                               size="icon"
                               variant="ghost"
                               className="size-7"
-                              title="Uvoľniť celý blok"
+                              title={t("ui.uvolnit_cely_blok")}
                               onClick={() => nastav(sk.miesta, false)}
                             >
                               <LockOpen className="size-3.5" />
@@ -256,7 +261,7 @@ export function BlokovanieMiestDialog({
                       </div>
                       {sk.plocha && (
                         <div className="mt-2 flex items-center gap-2 text-xs">
-                          <span className="text-muted-foreground">Zablokovať miest</span>
+                          <span className="text-muted-foreground">{t("ui.zablokovat_miest")}</span>
                           <Input
                             type="number"
                             min={0}
@@ -279,7 +284,7 @@ export function BlokovanieMiestDialog({
                                 key={rad.nazov}
                                 type="button"
                                 onClick={() => nastav(rad.miesta, !vsetky)}
-                                title={vsetky ? "Uvoľniť rad" : "Zablokovať rad"}
+                                title={vsetky ? t("ui.uvolnit_rad") : t("ui.zablokovat_rad")}
                                 className={`rounded px-1.5 py-0.5 text-[11px] border ${
                                   vsetky && niektore
                                     ? "bg-primary text-primary-foreground border-primary"
@@ -304,11 +309,12 @@ export function BlokovanieMiestDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Zavrieť
+            {t("ui.zavriet")}
           </Button>
           <Button onClick={ulozit} disabled={ukladam || zmeny === 0 || !layout}>
             {ukladam && <Loader2 className="size-4 mr-2 animate-spin" />}
-            Uložiť{zmeny ? ` (${zmeny} zmien)` : ""}
+            {t("ui.ulozit")}
+            {zmeny ? t("ui.x_zmien", { zmeny: zmeny }) : ""}
           </Button>
         </DialogFooter>
       </DialogContent>

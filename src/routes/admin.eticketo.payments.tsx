@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/select";
 import { Loader2, CreditCard, Download, AlertTriangle, Check } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/payments")({
   head: () => ({ meta: [{ title: "Platby organizátorom · eticketo.eu Admin" }] }),
@@ -45,6 +46,7 @@ const fmtEur = (n: number) =>
   `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchPayouts = useServerFn(listOrganizerPayouts);
   const setStatus = useServerFn(setSettlementStatus);
@@ -71,11 +73,11 @@ function Page() {
       qc.invalidateQueries({ queryKey: ["organizer-payouts"] });
       qc.invalidateQueries({ queryKey: ["settlements"] });
       qc.invalidateQueries({ queryKey: ["organizer-balances"] });
-      toast.success("Označené ako uhradené");
+      toast.success(t("ui.oznacene_ako_uhradene"));
       setPayFor(null);
       setReference("");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmena zlyhala"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmena_zlyhala")),
   });
 
   const rows = useMemo(() => q.data?.rows ?? [], [q.data]);
@@ -124,27 +126,28 @@ function Page() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Platby organizátorom</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.platby_organizatorom")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Schválené{" "}
+            {t("ui.schvalene")}{" "}
             <Link to="/admin/eticketo/protocols" className="text-primary hover:underline">
-              vyúčtovacie protokoly
+              {t("ui.vyuctovacie_protokoly")}
             </Link>{" "}
-            čakajúce na prevod a história vyplatených. Návrh protokolu sem nepatrí — najprv ho treba
-            schváliť.
+            {t("ui.cakajuce_na_prevod_a_historia_vyplatenych_na")}
           </p>
         </div>
         <Button variant="outline" onClick={exportCsv} disabled={(q.data?.due_count ?? 0) === 0}>
-          <Download className="size-4 mr-1.5" /> Podklad pre banku
+          <Download className="size-4 mr-1.5" /> {t("ui.podklad_pre_banku")}
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Na úhradu" value={fmtEur(q.data?.due_amount ?? 0)} accent />
-        <Tile label="Počet výplat" value={String(q.data?.due_count ?? 0)} />
-        <Tile label="Už uhradené" value={fmtEur(q.data?.paid_amount ?? 0)} />
+        <Tile label={t("ui.na_uhradu")} value={fmtEur(q.data?.due_amount ?? 0)} accent />
+        <Tile label={t("ui.pocet_vyplat")} value={String(q.data?.due_count ?? 0)} />
+        <Tile label={t("ui.uz_uhradene")} value={fmtEur(q.data?.paid_amount ?? 0)} />
         <Tile
-          label="Bez IBAN-u"
+          label={t("ui.bez_iban_u_b629")}
           value={String(q.data?.missing_iban ?? 0)}
           warn={(q.data?.missing_iban ?? 0) > 0}
         />
@@ -154,13 +157,15 @@ function Page() {
         <Card className="p-4 bg-amber-500/10 border-amber-500/40 flex items-start gap-3">
           <AlertTriangle className="size-5 text-amber-500 shrink-0 mt-0.5" />
           <div className="text-sm">
-            <div className="font-semibold">Chýba výplatný účet</div>
+            <div className="font-semibold">{t("ui.chyba_vyplatny_ucet")}</div>
             <p className="text-muted-foreground">
-              {q.data!.missing_iban} schválených výplat nemá IBAN. Doplň ho v{" "}
+              {t("ui.x_schvalenych_vyplat_nema_iban_dopln_ho_v", {
+                missing_iban: q.data!.missing_iban,
+              })}{" "}
               <Link to="/admin/eticketo/organizers" className="text-primary hover:underline">
-                Organizátoroch
+                {t("ui.organizatoroch")}
               </Link>
-              , inak sa prevod nedá odoslať.
+              {t("ui.inak_sa_prevod_neda_odoslat")}
             </p>
           </div>
         </Card>
@@ -168,7 +173,7 @@ function Page() {
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-64">
-          <Label className="text-xs">Stav</Label>
+          <Label className="text-xs">{t("ui.stav")}</Label>
           <Select value={state} onValueChange={setState}>
             <SelectTrigger className="mt-1.5">
               <SelectValue />
@@ -186,7 +191,7 @@ function Page() {
           <PanelHladania
             hladaj={hladaj}
             zmenHladaj={setHladaj}
-            placeholder="Hľadať organizátora, referenciu, IBAN…"
+            placeholder={t("ui.hladat_organizatora_referenciu_iban")}
             filtre={[
               {
                 kluc: "organizator",
@@ -211,24 +216,24 @@ function Page() {
         ) : rows.length === 0 ? (
           <div className="p-12 text-center">
             <CreditCard className="mx-auto size-6 text-muted-foreground mb-2" />
-            <div className="font-semibold">Žiadne výplaty</div>
+            <div className="font-semibold">{t("ui.ziadne_vyplaty")}</div>
             <p className="text-sm text-muted-foreground mt-1">
-              Vyúčtovací protokol sa sem dostane po schválení.
+              {t("ui.vyuctovaci_protokol_sa_sem_dostane_po_schval")}
             </p>
           </div>
         ) : filtrovane.length === 0 ? (
-          <div className="p-10 text-center text-muted-foreground">Nič sa nenašlo.</div>
+          <div className="p-10 text-center text-muted-foreground">{t("ui.nic_sa_nenaslo")}</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
-                <th className="text-left p-3">Organizátor</th>
-                <th className="text-left p-3">Obdobie</th>
-                <th className="text-left p-3">IBAN</th>
-                <th className="text-right p-3">Suma</th>
-                <th className="text-left p-3">Stav</th>
-                <th className="text-left p-3">Referencia</th>
-                <th className="text-right p-3">Akcie</th>
+                <th className="text-left p-3">{t("ui.organizator_c9f9")}</th>
+                <th className="text-left p-3">{t("ui.obdobie")}</th>
+                <th className="text-left p-3">{t("ui.iban")}</th>
+                <th className="text-right p-3">{t("ui.suma")}</th>
+                <th className="text-left p-3">{t("ui.stav")}</th>
+                <th className="text-left p-3">{t("ui.referencia")}</th>
+                <th className="text-right p-3">{t("ui.akcie")}</th>
               </tr>
             </thead>
             <tbody>
@@ -242,7 +247,7 @@ function Page() {
                     {r.period_from} – {r.period_to}
                   </td>
                   <td className="p-3 font-mono text-xs">
-                    {r.payout_iban ?? <span className="text-amber-500">chýba</span>}
+                    {r.payout_iban ?? <span className="text-amber-500">{t("ui.chyba_d188")}</span>}
                   </td>
                   <td className="p-3 text-right font-semibold tabular-nums whitespace-nowrap">
                     {fmtEur(r.amount)}
@@ -250,11 +255,11 @@ function Page() {
                   <td className="p-3">
                     {r.status === "paid" ? (
                       <Badge className="bg-emerald-500/15 text-emerald-500 text-[10px] gap-1">
-                        <Check className="size-2.5" /> uhradené
+                        <Check className="size-2.5" /> {t("ui.uhradene")}
                       </Badge>
                     ) : (
                       <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px]">
-                        na úhradu
+                        {t("ui.na_uhradu_9161")}
                       </Badge>
                     )}
                     {r.paid_at && (
@@ -276,7 +281,7 @@ function Page() {
                         }}
                         className="bg-gradient-flame text-primary-foreground shadow-glow"
                       >
-                        Označiť ako uhradené
+                        {t("ui.oznacit_ako_uhradene")}
                       </Button>
                     )}
                   </td>
@@ -290,33 +295,33 @@ function Page() {
       <Dialog open={!!payFor} onOpenChange={(o) => !o && setPayFor(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Označiť výplatu ako uhradenú</DialogTitle>
+            <DialogTitle>{t("ui.oznacit_vyplatu_ako_uhradenu")}</DialogTitle>
             <DialogDescription>
               {payFor &&
                 `${payFor.organizer_name} · ${fmtEur(payFor.amount)} · ${payFor.period_from} – ${payFor.period_to}`}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="payout-ref">Referencia platby</Label>
+            <Label htmlFor="payout-ref">{t("ui.referencia_platby")}</Label>
             <Input
               id="payout-ref"
               maxLength={200}
-              placeholder="variabilný symbol, číslo prevodu…"
+              placeholder={t("ui.variabilny_symbol_cislo_prevodu")}
               value={reference}
               onChange={(e) => setReference(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Podľa nej sa platba spätne dohľadá vo výpise z banky.
+              {t("ui.podla_nej_sa_platba_spatne_dohlada_vo_vypise")}
             </p>
             {payFor && !payFor.payout_iban && (
               <p className="text-xs text-amber-500">
-                Organizátor nemá vyplnený IBAN — over, kam peniaze skutočne odišli.
+                {t("ui.organizator_nema_vyplneny_iban_over_kam_peni")}
               </p>
             )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPayFor(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => markPaid.mutate()}
@@ -324,7 +329,7 @@ function Page() {
               className="bg-gradient-flame text-primary-foreground shadow-glow"
             >
               {markPaid.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Potvrdiť úhradu
+              {t("ui.potvrdit_uhradu")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -4,6 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { useI18n } from "@/hooks/use-i18n";
 
 /**
  * Časté otázky.
@@ -47,14 +48,15 @@ const faqs = [
 ];
 
 export function Faq() {
+  const { t } = useI18n();
   return (
     <section className="py-24">
       <div className="mx-auto max-w-3xl px-4">
         <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-center">
-          Časté <span className="text-gradient-flame">otázky</span>
+          {t("ui.caste")} <span className="text-gradient-flame">{t("ui.otazky")}</span>
         </h2>
         <p className="mt-3 text-center text-muted-foreground">
-          Všetko, čo potrebuješ vedieť pred prvým nákupom.
+          {t("ui.vsetko_co_potrebujes_vediet_pred_prvym_nakup")}
         </p>
 
         <Accordion type="single" collapsible className="mt-12 space-y-3">

@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, Ticket, Download, RotateCcw } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/tickets")({
   head: () => ({ meta: [{ title: "Vstupenky organizátorov · eticketo.eu Admin" }] }),
@@ -28,6 +29,7 @@ const fmtEur = (n: number) =>
   `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 function Page() {
+  const { t: tr } = useI18n();
   const fetchTickets = useServerFn(listOrganizerTickets);
   const fetchOrganizers = useServerFn(listOrganizerAccounts);
 
@@ -93,39 +95,40 @@ function Page() {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight">
-            Vstupenky organizátorov
+            {tr("ui.vstupenky_organizatorov")}
           </h1>
           <p className="text-muted-foreground mt-1">
-            Koľko sa za koho vydalo vstupeniek, koľko ich prešlo dverami a koľko sa vrátilo.
-            Vstupenka vzniká až po zaplatení, takže rozpracovaný nákup sa sem nedostane.
+            {tr("ui.kolko_sa_za_koho_vydalo_vstupeniek_kolko_ich")}
           </p>
         </div>
         <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}>
-          <Download className="size-4 mr-1.5" /> Export CSV
+          <Download className="size-4 mr-1.5" /> {tr("ui.export_csv")}
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Vydané vstupenky" value={String(t?.issued ?? 0)} />
+        <Tile label={tr("ui.vydane_vstupenky")} value={String(t?.issued ?? 0)} />
         <Tile
-          label="Naskenované"
+          label={tr("ui.naskenovane")}
           value={String(t?.scanned ?? 0)}
-          hint={attendance !== null ? `${attendance.toFixed(0)} % z vydaných` : undefined}
+          hint={
+            attendance !== null ? tr("ui.x_z_vydanych", { p0: attendance.toFixed(0) }) : undefined
+          }
         />
-        <Tile label="Refundované" value={String(t?.refunded ?? 0)} />
-        <Tile label="Tržba" value={fmtEur(t?.gross ?? 0)} accent />
+        <Tile label={tr("ui.refundovane")} value={String(t?.refunded ?? 0)} />
+        <Tile label={tr("ui.trzba")} value={fmtEur(t?.gross ?? 0)} accent />
       </div>
 
       <Card className="p-4 bg-card/60 border-border/50">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_repeat(2,minmax(0,180px))_auto] xl:items-end [&>*]:min-w-0">
           <div className="space-y-1.5">
-            <Label className="text-xs">Organizátor</Label>
+            <Label className="text-xs">{tr("ui.organizator_c9f9")}</Label>
             <Select value={organizer} onValueChange={setOrganizer}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Všetci organizátori</SelectItem>
+                <SelectItem value="all">{tr("ui.vsetci_organizatori")}</SelectItem>
                 {(organizers.data ?? []).map((o) => (
                   <SelectItem key={o.id} value={o.id}>
                     {o.company_name || o.full_name || o.email}
@@ -135,11 +138,11 @@ function Page() {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Termín od</Label>
+            <Label className="text-xs">{tr("ui.termin_od")}</Label>
             <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Termín do</Label>
+            <Label className="text-xs">{tr("ui.termin_do")}</Label>
             <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
           <Button
@@ -150,7 +153,7 @@ function Page() {
               setTo("");
             }}
           >
-            <RotateCcw className="size-4 mr-1.5" /> Zrušiť filtre
+            <RotateCcw className="size-4 mr-1.5" /> {tr("ui.zrusit_filtre")}
           </Button>
         </div>
       </Card>
@@ -163,20 +166,22 @@ function Page() {
         ) : rows.length === 0 ? (
           <div className="p-12 text-center">
             <Ticket className="mx-auto size-6 text-muted-foreground mb-2" />
-            <div className="font-semibold">Žiadne podujatia</div>
-            <p className="text-sm text-muted-foreground mt-1">Za zvolený filter sa nič nenašlo.</p>
+            <div className="font-semibold">{tr("ui.ziadne_podujatia")}</div>
+            <p className="text-sm text-muted-foreground mt-1">
+              {tr("ui.za_zvoleny_filter_sa_nic_nenaslo")}
+            </p>
           </div>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
-                <th className="text-left p-3">Podujatie</th>
-                <th className="text-left p-3">Organizátor</th>
-                <th className="text-right p-3">Vydané</th>
-                <th className="text-left p-3">Kanál</th>
-                <th className="text-right p-3">Naskenované</th>
-                <th className="text-right p-3">Refundované</th>
-                <th className="text-right p-3">Tržba</th>
+                <th className="text-left p-3">{tr("ui.podujatie")}</th>
+                <th className="text-left p-3">{tr("ui.organizator_c9f9")}</th>
+                <th className="text-right p-3">{tr("ui.vydane")}</th>
+                <th className="text-left p-3">{tr("ui.kanal")}</th>
+                <th className="text-right p-3">{tr("ui.naskenovane")}</th>
+                <th className="text-right p-3">{tr("ui.refundovane")}</th>
+                <th className="text-right p-3">{tr("ui.trzba")}</th>
               </tr>
             </thead>
             <tbody>
@@ -204,12 +209,12 @@ function Page() {
                       <div className="flex gap-1">
                         {r.channel_web > 0 && (
                           <Badge variant="outline" className="text-[10px]">
-                            web {r.channel_web}
+                            {tr("ui.web_x", { channel_web: r.channel_web })}
                           </Badge>
                         )}
                         {r.channel_pos > 0 && (
                           <Badge variant="outline" className="text-[10px]">
-                            pokladňa {r.channel_pos}
+                            {tr("ui.pokladna_x_aa60", { channel_pos: r.channel_pos })}
                           </Badge>
                         )}
                       </div>

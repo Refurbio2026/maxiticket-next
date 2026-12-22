@@ -7,6 +7,7 @@ import { Footer } from "@/components/site/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, AlertTriangle, RefreshCw } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/checkout/return")({
   head: () => ({ meta: [{ title: "Overujeme platbu · eticketo.eu" }] }),
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/checkout/return")({
 });
 
 function ReturnPage() {
+  const { t: tr } = useI18n();
   const { orderId, t } = Route.useSearch();
   const navigate = useNavigate();
   const settle = useServerFn(settleGoPayOrder);
@@ -75,18 +77,20 @@ function ReturnPage() {
           {state === "checking" && (
             <>
               <Loader2 className="size-10 mx-auto animate-spin text-primary" />
-              <h1 className="font-display text-2xl font-bold mt-4">Overujeme platbu</h1>
+              <h1 className="font-display text-2xl font-bold mt-4">{tr("ui.overujeme_platbu")}</h1>
               <p className="text-muted-foreground mt-2 text-sm">
-                Komunikujeme s GoPay. Toto zaberie pár sekúnd, neopúšťaj stránku.
+                {tr("ui.komunikujeme_s_gopay_toto_zaberie_par_sekund")}
               </p>
             </>
           )}
           {state === "pending" && (
             <>
               <RefreshCw className="size-10 mx-auto text-amber-500" />
-              <h1 className="font-display text-2xl font-bold mt-4">Platbu ešte spracovávame</h1>
+              <h1 className="font-display text-2xl font-bold mt-4">
+                {tr("ui.platbu_este_spracovavame")}
+              </h1>
               <p className="text-muted-foreground mt-2 text-sm">
-                Banka môže potrvať pár minút. Vstupenky a doklad ti pošleme hneď ako platba prejde.
+                {tr("ui.banka_moze_potrvat_par_minut_vstupenky_a_dok")}
               </p>
               <Button
                 onClick={() => {
@@ -95,31 +99,33 @@ function ReturnPage() {
                 }}
                 className="mt-6"
               >
-                Skontrolovať znova
+                {tr("ui.skontrolovat_znova")}
               </Button>
             </>
           )}
           {state === "failed" && (
             <>
               <AlertTriangle className="size-10 mx-auto text-destructive" />
-              <h1 className="font-display text-2xl font-bold mt-4">Platba neprešla</h1>
+              <h1 className="font-display text-2xl font-bold mt-4">{tr("ui.platba_nepresla")}</h1>
               <p className="text-muted-foreground mt-2 text-sm">
-                GoPay platbu zamietol alebo si ju zrušil. Skús to znova.
+                {tr("ui.gopay_platbu_zamietol_alebo_si_ju_zrusil_sku")}
               </p>
               <Button
                 onClick={() => navigate({ to: "/checkout/$orderId", params: { orderId } })}
                 className="mt-6"
               >
-                Skúsiť platbu znova
+                {tr("ui.skusit_platbu_znova")}
               </Button>
             </>
           )}
           {state === "missing" && (
             <>
               <AlertTriangle className="size-10 mx-auto text-destructive" />
-              <h1 className="font-display text-2xl font-bold mt-4">Chýba číslo objednávky</h1>
+              <h1 className="font-display text-2xl font-bold mt-4">
+                {tr("ui.chyba_cislo_objednavky")}
+              </h1>
               <p className="text-muted-foreground mt-2 text-sm">
-                Skontroluj odkaz a skús to znova.
+                {tr("ui.skontroluj_odkaz_a_skus_to_znova")}
               </p>
             </>
           )}

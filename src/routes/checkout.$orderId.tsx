@@ -50,6 +50,7 @@ export const Route = createFileRoute("/checkout/$orderId")({
 });
 
 function CheckoutPage() {
+  const { t: tr } = useI18n();
   const { orderId } = Route.useParams();
   const navigate = useNavigate();
   const [order, setOrder] = useState<Order | undefined>();
@@ -174,13 +175,15 @@ function CheckoutPage() {
       });
       if (!result.ok) {
         setCoupon(null);
-        toast.error(result.message || "Kupón sa nepodarilo uplatniť");
+        toast.error(result.message || tr("ui.kupon_sa_nepodarilo_uplatnit"));
         return;
       }
       setCoupon({ code: result.code, discount: result.discount });
-      toast.success(`Kupón ${result.code} uplatnený: −€${result.discount.toFixed(2)}`);
+      toast.success(
+        tr("ui.kupon_x_uplatneny_x", { code: result.code, p1: result.discount.toFixed(2) }),
+      );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Kupón sa nepodarilo overiť");
+      toast.error(e instanceof Error ? e.message : tr("ui.kupon_sa_nepodarilo_overit"));
     } finally {
       setCheckingCoupon(false);
     }
@@ -203,11 +206,11 @@ function CheckoutPage() {
   const pay = async () => {
     if (!order) return;
     if (!form.first_name || !form.last_name || !form.email) {
-      toast.error("Vyplň meno, priezvisko a email");
+      toast.error(tr("ui.vypln_meno_priezvisko_a_email"));
       return;
     }
     if (!form.consent) {
-      toast.error("Musíš súhlasiť s obchodnými podmienkami");
+      toast.error(tr("ui.musis_suhlasit_s_obchodnymi_podmienkami"));
       return;
     }
     if (dorucenie === "posta") {
@@ -307,7 +310,7 @@ function CheckoutPage() {
       window.location.href = payment_url;
     } catch (e) {
       console.error(e);
-      toast.error(errorMessage(e) || "Vytvorenie platby zlyhalo");
+      toast.error(errorMessage(e) || tr("ui.vytvorenie_platby_zlyhalo"));
       setPaying(false);
     }
   };
@@ -318,20 +321,22 @@ function CheckoutPage() {
     upsertOrder({ ...order, status: "cancelled" });
     // Pred kliknutím na „Zaplatiť" existuje výber len v tomto prehliadači —
     // server nič nerezervoval, takže tu sa ruší len košík.
-    toast.info("Výber zrušený");
+    toast.info(tr("ui.vyber_zruseny"));
     navigate({ to: "/events/$id", params: { id: order.event_id } });
   };
 
   if (!loaded)
     return (
       <Shell>
-        <p className="text-muted-foreground">Načítavam…</p>
+        <p className="text-muted-foreground">{tr("ui.nacitavam")}</p>
       </Shell>
     );
   if (!order)
     return (
       <Shell>
-        <Card className="p-12 text-center bg-card/60 border-dashed">Objednávka sa nenašla</Card>
+        <Card className="p-12 text-center bg-card/60 border-dashed">
+          {tr("ui.objednavka_sa_nenasla")}
+        </Card>
       </Shell>
     );
 
@@ -350,7 +355,7 @@ function CheckoutPage() {
         params={{ id: order.event_id }}
         className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 mb-6"
       >
-        <ArrowLeft className="size-4" /> Späť na podujatie
+        <ArrowLeft className="size-4" /> {tr("ui.spat_na_podujatie")}
       </Link>
 
       <Stepper current={2} />
@@ -358,9 +363,11 @@ function CheckoutPage() {
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 mt-6">
         <div className="space-y-6">
           <div>
-            <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">Pokladňa</h1>
+            <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">
+              {tr("ui.pokladna_c21e")}
+            </h1>
             <p className="text-muted-foreground mt-1">
-              Dokonči svoju objednávku v 3 jednoduchých krokoch.
+              {tr("ui.dokonci_svoju_objednavku_v_3_jednoduchych_kr")}
             </p>
           </div>
 
@@ -369,23 +376,23 @@ function CheckoutPage() {
               <span className="inline-flex items-center justify-center size-6 rounded-full bg-primary/10 text-primary text-xs font-bold mr-2">
                 1
               </span>
-              Kontaktné údaje
+              {tr("ui.kontaktne_udaje")}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Meno">
+              <Field label={tr("ui.meno")}>
                 <Input
                   autoFocus
                   value={form.first_name}
                   onChange={(e) => setForm({ ...form, first_name: e.target.value })}
                 />
               </Field>
-              <Field label="Priezvisko">
+              <Field label={tr("ui.priezvisko")}>
                 <Input
                   value={form.last_name}
                   onChange={(e) => setForm({ ...form, last_name: e.target.value })}
                 />
               </Field>
-              <Field label="Email (sem pošleme vstupenky)" className="sm:col-span-2">
+              <Field label={tr("ui.email_sem_posleme_vstupenky")} className="sm:col-span-2">
                 <Input
                   type="email"
                   placeholder="meno@email.sk"
@@ -393,7 +400,7 @@ function CheckoutPage() {
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                 />
               </Field>
-              <Field label="Telefón (voliteľné)" className="sm:col-span-2">
+              <Field label={tr("ui.telefon_volitelne")} className="sm:col-span-2">
                 <Input
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -402,7 +409,9 @@ function CheckoutPage() {
             </div>
             <label className="flex items-start gap-3 mt-5 text-sm cursor-pointer">
               <Checkbox checked={naFirmu} onCheckedChange={(v) => setNaFirmu(!!v)} />
-              <span className="text-muted-foreground">Kupujem na firmu — chcem faktúru s IČO</span>
+              <span className="text-muted-foreground">
+                {tr("ui.kupujem_na_firmu_chcem_fakturu_s_ico")}
+              </span>
             </label>
 
             {naFirmu && (
@@ -425,43 +434,43 @@ function CheckoutPage() {
 
             {naFirmu && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                <Field label="Názov firmy" className="sm:col-span-2">
+                <Field label={tr("ui.nazov_firmy")} className="sm:col-span-2">
                   <Input
                     value={firma.name}
                     onChange={(e) => setFirma({ ...firma, name: e.target.value })}
                   />
                 </Field>
-                <Field label="IČO">
+                <Field label={tr("ui.ico")}>
                   <Input
                     value={firma.ico}
                     onChange={(e) => setFirma({ ...firma, ico: e.target.value })}
                   />
                 </Field>
-                <Field label="IČ DPH (voliteľné)">
+                <Field label={tr("ui.ic_dph_volitelne")}>
                   <Input
                     value={firma.ic_dph}
                     onChange={(e) => setFirma({ ...firma, ic_dph: e.target.value })}
                   />
                 </Field>
-                <Field label="DIČ (voliteľné)">
+                <Field label={tr("ui.dic_volitelne")}>
                   <Input
                     value={firma.dic}
                     onChange={(e) => setFirma({ ...firma, dic: e.target.value })}
                   />
                 </Field>
-                <Field label="Ulica a číslo">
+                <Field label={tr("ui.ulica_a_cislo")}>
                   <Input
                     value={firma.street}
                     onChange={(e) => setFirma({ ...firma, street: e.target.value })}
                   />
                 </Field>
-                <Field label="Mesto">
+                <Field label={tr("ui.mesto_3eab")}>
                   <Input
                     value={firma.city}
                     onChange={(e) => setFirma({ ...firma, city: e.target.value })}
                   />
                 </Field>
-                <Field label="PSČ">
+                <Field label={tr("ui.psc")}>
                   <Input
                     value={firma.zip}
                     onChange={(e) => setFirma({ ...firma, zip: e.target.value })}
@@ -476,7 +485,7 @@ function CheckoutPage() {
                 onCheckedChange={(v) => setForm({ ...form, consent: !!v })}
               />
               <span className="text-muted-foreground">
-                Súhlasím s obchodnými podmienkami a so spracovaním osobných údajov.
+                {tr("ui.suhlasim_s_obchodnymi_podmienkami_a_so_sprac")}
               </span>
             </label>
             <label className="flex items-start gap-3 mt-3 text-sm cursor-pointer">
@@ -491,7 +500,7 @@ function CheckoutPage() {
                 <span className="inline-flex items-center justify-center size-6 rounded-full bg-primary/10 text-primary text-xs font-bold mr-2">
                   2
                 </span>
-                Doručenie
+                {tr("ui.dorucenie")}
               </h2>
 
               <div className="space-y-2">
@@ -512,9 +521,9 @@ function CheckoutPage() {
                     className="mt-1 accent-primary"
                   />
                   <span>
-                    <span className="block text-sm font-medium">E-mailom — zadarmo</span>
+                    <span className="block text-sm font-medium">{tr("ui.e_mailom_zadarmo")}</span>
                     <span className="block text-xs text-muted-foreground">
-                      Vstupenka s QR kódom príde hneď po zaplatení. Stačí ju mať v telefóne.
+                      {tr("ui.vstupenka_s_qr_kodom_pride_hned_po_zaplateni")}
                     </span>
                   </span>
                 </label>
@@ -537,11 +546,10 @@ function CheckoutPage() {
                   />
                   <span>
                     <span className="block text-sm font-medium">
-                      Poštou na adresu — €{postaCena!.toFixed(2)}
+                      {tr("ui.postou_na_adresu_x", { p1: postaCena!.toFixed(2) })}
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      Vytlačené vstupenky doporučene, doručenie 2–4 pracovné dni. Pre istotu ich
-                      dostaneš aj e-mailom.
+                      {tr("ui.vytlacene_vstupenky_doporucene_dorucenie_2_4")}
                     </span>
                   </span>
                 </label>
@@ -549,26 +557,26 @@ function CheckoutPage() {
 
               {dorucenie === "posta" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                  <Field label="Meno a priezvisko adresáta" className="sm:col-span-2">
+                  <Field label={tr("ui.meno_a_priezvisko_adresata")} className="sm:col-span-2">
                     <Input
                       value={adresa.meno}
                       onChange={(e) => setAdresa({ ...adresa, meno: e.target.value })}
-                      placeholder="Komu obálku doručiť"
+                      placeholder={tr("ui.komu_obalku_dorucit")}
                     />
                   </Field>
-                  <Field label="Ulica a číslo" className="sm:col-span-2">
+                  <Field label={tr("ui.ulica_a_cislo")} className="sm:col-span-2">
                     <Input
                       value={adresa.ulica}
                       onChange={(e) => setAdresa({ ...adresa, ulica: e.target.value })}
                     />
                   </Field>
-                  <Field label="Obec">
+                  <Field label={tr("ui.obec")}>
                     <Input
                       value={adresa.mesto}
                       onChange={(e) => setAdresa({ ...adresa, mesto: e.target.value })}
                     />
                   </Field>
-                  <Field label="PSČ">
+                  <Field label={tr("ui.psc")}>
                     <Input
                       value={adresa.psc}
                       onChange={(e) => setAdresa({ ...adresa, psc: e.target.value })}
@@ -577,8 +585,7 @@ function CheckoutPage() {
                   </Field>
                   <p className="sm:col-span-2 text-xs text-muted-foreground inline-flex items-start gap-2">
                     <Truck className="size-3.5 mt-0.5 shrink-0" />
-                    Posielame len na slovenské adresy. Ak je podujatie do troch dní, radšej si vyber
-                    e-mail — obálka by nemusela doraziť načas.
+                    {tr("ui.posielame_len_na_slovenske_adresy_ak_je_podu")}
                   </p>
                 </div>
               )}
@@ -590,11 +597,12 @@ function CheckoutPage() {
               <span className="inline-flex items-center justify-center size-6 rounded-full bg-primary/10 text-primary text-xs font-bold mr-2">
                 {krokPlatby}
               </span>
-              Platba
+              {tr("ui.platba")}
             </h2>
             <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
               <Lock className="size-3.5" />
-              Šifrované SSL pripojenie{vybrana ? ` · Platbu spracuje ${vybrana.label}` : ""}
+              {tr("ui.sifrovane_ssl_pripojenie")}
+              {vybrana ? tr("ui.platbu_spracuje_x", { label: vybrana.label }) : ""}
             </div>
 
             {(brany.length > 1 || prevodDostupny) && (
@@ -657,24 +665,24 @@ function CheckoutPage() {
             >
               <CreditCard className="size-4 mr-2" />
               {paying
-                ? "Pripravujem platbu…"
+                ? tr("ui.pripravujem_platbu")
                 : expired
-                  ? "Rezervácia vypršala"
-                  : `Zaplatiť €${payable.toFixed(2)}`}
+                  ? tr("ui.rezervacia_vyprsala")
+                  : tr("ui.zaplatit_x", { p0: payable.toFixed(2) })}
             </Button>
 
             <div className="mt-5 grid grid-cols-3 gap-2 text-[11px] text-muted-foreground">
               <div className="flex flex-col items-center text-center gap-1 p-2 rounded-md border border-border/40">
                 <ShieldCheck className="size-4 text-emerald-500" />
-                Bezpečná platba
+                {tr("ui.bezpecna_platba")}
               </div>
               <div className="flex flex-col items-center text-center gap-1 p-2 rounded-md border border-border/40">
                 <QrCode className="size-4 text-primary" />
-                QR vstupenka
+                {tr("ui.qr_vstupenka")}
               </div>
               <div className="flex flex-col items-center text-center gap-1 p-2 rounded-md border border-border/40">
                 <Mail className="size-4 text-primary" />
-                Email potvrdenie
+                {tr("ui.email_potvrdenie")}
               </div>
             </div>
 
@@ -683,14 +691,14 @@ function CheckoutPage() {
                 onClick={cancel}
                 className="block w-full text-center text-xs text-muted-foreground hover:text-foreground mt-4"
               >
-                Zrušiť výber a vrátiť sa k podujatiu
+                {tr("ui.zrusit_vyber_a_vratit_sa_k_podujatiu")}
               </button>
             )}
           </Card>
         </div>
 
         <Card className="p-6 bg-card/60 border-border/50 h-fit lg:sticky lg:top-28">
-          <h2 className="font-display font-semibold text-lg mb-4">Zhrnutie</h2>
+          <h2 className="font-display font-semibold text-lg mb-4">{tr("ui.zhrnutie")}</h2>
           {event && (
             <div className="mb-4 pb-4 border-b border-border/40">
               <div className="font-semibold">{event.title}</div>
@@ -715,7 +723,7 @@ function CheckoutPage() {
 
           <div className="mt-4 pt-4 border-t border-border/40 space-y-2">
             <Label className="text-xs uppercase tracking-wider text-muted-foreground">
-              Zľavový kód
+              {tr("ui.zlavovy_kod")}
             </Label>
             {coupon ? (
               <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm">
@@ -729,7 +737,7 @@ function CheckoutPage() {
                   }}
                   className="text-xs text-muted-foreground hover:text-foreground"
                 >
-                  Odobrať
+                  {tr("ui.odobrat")}
                 </button>
               </div>
             ) : (
@@ -738,7 +746,7 @@ function CheckoutPage() {
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === "Enter" && applyCoupon()}
-                  placeholder="napr. LETO25"
+                  placeholder={tr("ui.napr_leto25")}
                   className="font-mono"
                 />
                 <Button
@@ -746,7 +754,7 @@ function CheckoutPage() {
                   onClick={applyCoupon}
                   disabled={checkingCoupon || !couponInput.trim()}
                 >
-                  {checkingCoupon ? "…" : "Uplatniť"}
+                  {checkingCoupon ? "…" : tr("ui.uplatnit")}
                 </Button>
               </div>
             )}
@@ -756,23 +764,23 @@ function CheckoutPage() {
             {coupon && (
               <>
                 <div className="flex items-center justify-between text-sm text-muted-foreground">
-                  <span>Medzisúčet</span>
+                  <span>{tr("ui.medzisucet")}</span>
                   <span>€{order.total_amount.toFixed(2)}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm text-emerald-600 dark:text-emerald-400">
-                  <span>Zľava {coupon.code}</span>
+                  <span>{tr("ui.zlava_x", { code: coupon.code })}</span>
                   <span>−€{coupon.discount.toFixed(2)}</span>
                 </div>
               </>
             )}
             {poplatokDorucenia > 0 && (
               <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>Poštovné</span>
+                <span>{tr("ui.postovne")}</span>
                 <span>€{poplatokDorucenia.toFixed(2)}</span>
               </div>
             )}
             <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Spolu</span>
+              <span className="text-sm text-muted-foreground">{tr("ui.spolu_5d0c")}</span>
               <span className="font-display text-2xl font-bold">€{payable.toFixed(2)}</span>
             </div>
           </div>
@@ -786,10 +794,10 @@ function CheckoutPage() {
           >
             <Clock className="size-3.5" />
             {expired ? (
-              "Rezervácia vypršala — sedadlá boli uvoľnené."
+              tr("ui.rezervacia_vyprsala_sedadla_boli_uvolnene")
             ) : (
               <>
-                Sedadlá rezervované ešte{" "}
+                {tr("ui.sedadla_rezervovane_este")}{" "}
                 <strong>
                   {mins}:{String(secs).padStart(2, "0")}
                 </strong>

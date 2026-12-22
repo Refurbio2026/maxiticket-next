@@ -11,6 +11,7 @@ import { Loader2, Receipt, ShieldCheck } from "lucide-react";
 import { listFiscalReceipts } from "@/lib/fiscal.functions";
 import { listOrganizers } from "@/lib/events.functions";
 import { FiscalSettingsCard } from "@/components/pos/FiscalSettingsCard";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/pos/fiscal")({
   head: () => ({ meta: [{ title: "ORP / eKasa · Admin" }] }),
@@ -21,6 +22,7 @@ const eur = (n: number) =>
   `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 function AdminFiscalPage() {
+  const { t } = useI18n();
   // Admin vidí doklady všetkých organizátorov a po výbere jedného z nich mu
   // vie zadať aj kódy pre finančnú správu.
   const fetchReceipts = useServerFn(listFiscalReceipts);
@@ -57,10 +59,9 @@ function AdminFiscalPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold">ORP / eKasa</h1>
+        <h1 className="font-display text-3xl font-bold">{t("ui.orp_ekasa")}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Evidencia fiškálnych dokladov z pokladní. Odosielanie do eKasy je zatiaľ simulované —
-          chýba certifikát a poskytovateľ.
+          {t("ui.evidencia_fiskalnych_dokladov_z_pokladni_odo")}
         </p>
       </div>
 
@@ -68,10 +69,9 @@ function AdminFiscalPage() {
         <div className="flex items-start gap-3">
           <ShieldCheck className="size-5 text-amber-500 shrink-0 mt-0.5" />
           <div className="text-sm">
-            <div className="font-medium">eKasa nie je napojená</div>
+            <div className="font-medium">{t("ui.ekasa_nie_je_napojena")}</div>
             <p className="text-muted-foreground mt-1">
-              Doklady sa evidujú v databáze, ale neodosielajú sa na finančnú správu. Na ostrú
-              prevádzku treba certifikát a zmluvu s poskytovateľom ORP.
+              {t("ui.doklady_sa_eviduju_v_databaze_ale_neodosiela")}
             </p>
           </div>
         </div>
@@ -79,14 +79,14 @@ function AdminFiscalPage() {
 
       <Card className="p-5 bg-card/60 border-border/50">
         <Label className="text-xs uppercase tracking-wider text-muted-foreground mb-1.5 block">
-          Organizátor
+          {t("ui.organizator_c9f9")}
         </Label>
         <select
           value={organizerId}
           onChange={(e) => setOrganizerId(e.target.value)}
           className="w-full md:w-96 h-10 rounded-md bg-background border border-border/50 px-3 text-sm"
         >
-          <option value="">— vyber organizátora —</option>
+          <option value="">{t("ui.vyber_organizatora_17a1")}</option>
           {(organizers.data ?? []).map((o) => (
             <option key={o.id} value={o.id}>
               {o.full_name}
@@ -95,8 +95,7 @@ function AdminFiscalPage() {
           ))}
         </select>
         <p className="text-[11px] text-muted-foreground mt-1.5">
-          Bez výberu vidíš doklady všetkých. Kódy pre finančnú správu sa zadávajú jednému
-          organizátorovi — každý má vlastnú registrovanú pokladnicu.
+          {t("ui.bez_vyberu_vidis_doklady_vsetkych_kody_pre_f")}
         </p>
       </Card>
 
@@ -105,16 +104,16 @@ function AdminFiscalPage() {
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať číslo dokladu, objednávku…"
+        placeholder={t("ui.hladat_cislo_dokladu_objednavku")}
         datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Vystavený" }}
         pocet={rows.length}
         spolu={vsetky.length}
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-        <Stat label="Vystavených dokladov" value={String(issued.length)} />
-        <Stat label="Stornovaných" value={String(rows.length - issued.length)} />
-        <Stat label="Suma dokladov" value={eur(total)} />
+        <Stat label={t("ui.vystavenych_dokladov")} value={String(issued.length)} />
+        <Stat label={t("ui.stornovanych")} value={String(rows.length - issued.length)} />
+        <Stat label={t("ui.suma_dokladov")} value={eur(total)} />
       </div>
 
       <Card className="p-5 bg-card/60 border-border/50 overflow-x-auto">
@@ -122,21 +121,21 @@ function AdminFiscalPage() {
           <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
         ) : vsetky.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">
-            Zatiaľ žiadne fiškálne doklady.
+            {t("ui.zatial_ziadne_fiskalne_doklady")}
           </p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">Nič sa nenašlo.</p>
+          <p className="text-sm text-muted-foreground text-center py-6">{t("ui.nic_sa_nenaslo")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs text-muted-foreground border-b border-border/50">
               <tr>
-                <th className="text-left py-2">Doklad</th>
-                <th className="text-left">Objednávka</th>
-                <th className="text-left">Platba</th>
-                <th className="text-right">Suma</th>
-                <th className="text-left">Kód z eKasy</th>
-                <th className="text-left">Vystavený</th>
-                <th className="text-left">Stav</th>
+                <th className="text-left py-2">{t("ui.doklad")}</th>
+                <th className="text-left">{t("ui.objednavka")}</th>
+                <th className="text-left">{t("ui.platba")}</th>
+                <th className="text-right">{t("ui.suma")}</th>
+                <th className="text-left">{t("ui.kod_z_ekasy")}</th>
+                <th className="text-left">{t("ui.vystaveny")}</th>
+                <th className="text-left">{t("ui.stav")}</th>
               </tr>
             </thead>
             <tbody>
@@ -161,11 +160,11 @@ function AdminFiscalPage() {
                   </td>
                   <td>
                     {r.status === "issued" ? (
-                      <Badge>vystavený</Badge>
+                      <Badge>{t("ui.vystaveny_76a4")}</Badge>
                     ) : r.status === "cancelled" ? (
-                      <Badge variant="destructive">stornovaný</Badge>
+                      <Badge variant="destructive">{t("ui.stornovany")}</Badge>
                     ) : (
-                      <Badge variant="outline">chyba</Badge>
+                      <Badge variant="outline">{t("ui.chyba_d863")}</Badge>
                     )}
                   </td>
                 </tr>

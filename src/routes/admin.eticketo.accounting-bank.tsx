@@ -63,6 +63,7 @@ import {
   type ZdrojRecord,
 } from "@/lib/bank-ingest.functions";
 import { refundOrder } from "@/lib/refunds.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/accounting-bank")({
   head: () => ({ meta: [{ title: "Účtovanie · výpisy z banky · eticketo.eu Admin" }] }),
@@ -96,6 +97,7 @@ const idPohybu = (t: BankTransactionRecord) => t.id;
 const idZdroja = (z: ZdrojRecord) => z.id;
 
 function Page() {
+  const { t: tr } = useI18n();
   const qc = useQueryClient();
   const fetchAccounts = useServerFn(listBankAccounts);
   const saveAccount = useServerFn(upsertBankAccount);
@@ -153,18 +155,18 @@ function Page() {
     onSuccess: () => {
       invalidate();
       setEditing(null);
-      toast.success("Účet uložený");
+      toast.success(tr("ui.ucet_ulozeny"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.ulozenie_zlyhalo")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => removeAccount({ data: { id } }),
     onSuccess: () => {
       invalidate();
-      toast.success("Účet zmazaný aj s pohybmi");
+      toast.success(tr("ui.ucet_zmazany_aj_s_pohybmi"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.zmazanie_zlyhalo")),
   });
 
   const matchMutation = useMutation({
@@ -173,7 +175,7 @@ function Page() {
     onSuccess: (r) => {
       invalidate();
       if (r.spracovanych === 0) {
-        toast.info("Žiadne pohyby nečakali na spárovanie.");
+        toast.info(tr("ui.ziadne_pohyby_necakali_na_sparovanie"));
         return;
       }
       const casti = [`spárovaných ${r.sparovanych}`];
@@ -182,18 +184,20 @@ function Page() {
       if (r.naKontrolu > 0) casti.push(`na kontrolu ${r.naKontrolu}`);
       if (r.zalozenychVrateni > 0) casti.push(`na vrátenie ${r.zalozenychVrateni}`);
       if (r.chyb > 0) casti.push(`chýb ${r.chyb}`);
-      toast.success(`Z ${r.spracovanych} pohybov: ${casti.join(", ")}.`);
+      toast.success(
+        tr("ui.z_x_pohybov_x", { spracovanych: r.spracovanych, join: casti.join(", ") }),
+      );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Párovanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.parovanie_zlyhalo")),
   });
 
   const unmatchMutation = useMutation({
     mutationFn: (id: string) => setMatch({ data: { transaction_id: id, order_id: null } }),
     onSuccess: () => {
       invalidate();
-      toast.success("Spárovanie zrušené");
+      toast.success(tr("ui.sparovanie_zrusene"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmena zlyhala"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.zmena_zlyhala")),
   });
 
   const accountRows = accounts.data ?? [];
@@ -226,11 +230,10 @@ function Page() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight">
-            Účtovanie · výpisy z banky
+            {tr("ui.uctovanie_vypisy_z_banky")}
           </h1>
           <p className="text-muted-foreground mt-1">
-            Prijaté platby a ich párovanie s objednávkami. Variabilný symbol je ten istý, ktorý ide
-            do platobnej brány aj na faktúru.
+            {tr("ui.prijate_platby_a_ich_parovanie_s_objednavkam")}
           </p>
         </div>
         <div className="flex gap-2">
@@ -244,13 +247,13 @@ function Page() {
             ) : (
               <Wand2 className="size-4 mr-2" />
             )}
-            Spárovať automaticky
+            {tr("ui.sparovat_automaticky")}
           </Button>
           <Button
             onClick={() => setEditing({ ...emptyAccount })}
             className="bg-gradient-flame text-primary-foreground shadow-glow"
           >
-            <Plus className="size-4 mr-2" /> Pridať účet
+            <Plus className="size-4 mr-2" /> {tr("ui.pridat_ucet")}
           </Button>
         </div>
       </div>
@@ -262,15 +265,19 @@ function Page() {
       <Dialog open={!!refundFor} onOpenChange={(o) => !o && setRefundFor(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Vrátiť peniaze</DialogTitle>
+            <DialogTitle>{tr("ui.vratit_peniaze")}</DialogTitle>
             <DialogDescription>
               {refundFor &&
-                `${refundFor.counterparty_name ?? "Zákazník"} · ${eur(refundFor.amount, refundFor.currency)} · objednávka ${refundFor.matched_order_short ?? ""}`}
+                tr("ui.x_x_objednavka_x", {
+                  k: refundFor.counterparty_name ?? "Zákazník",
+                  currency: eur(refundFor.amount, refundFor.currency),
+                  matched_order_short: refundFor.matched_order_short ?? "",
+                })}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label>Suma (prázdne = celá objednávka)</Label>
+              <Label>{tr("ui.suma_prazdne_cela_objednavka")}</Label>
               <Input
                 inputMode="decimal"
                 placeholder={refundFor ? String(refundFor.amount) : ""}
@@ -279,21 +286,20 @@ function Page() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Dôvod</Label>
+              <Label>{tr("ui.dovod")}</Label>
               <Input
-                placeholder="Napríklad zrušené podujatie"
+                placeholder={tr("ui.napriklad_zrusene_podujatie")}
                 value={refundDovod}
                 onChange={(e) => setRefundDovod(e.target.value)}
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Pri platbe cez bránu pošle peniaze brána a zákazníkovi odíde e-mail. Pri platbe
-              prevodom vznikne úloha na vrátenie — peniaze treba poslať z účtu.
+              {tr("ui.pri_platbe_cez_branu_posle_peniaze_brana_a_z")}
             </p>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setRefundFor(null)}>
-              Zrušiť
+              {tr("ui.zrusit")}
             </Button>
             <Button
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -313,16 +319,16 @@ function Page() {
                   if (r?.manual_action_required) {
                     toast.warning(r.manual_action_required, { duration: 15000 });
                   } else {
-                    toast.success("Peniaze vrátené");
+                    toast.success(tr("ui.peniaze_vratene"));
                   }
                   setRefundFor(null);
                   invalidate();
                 } catch (e) {
-                  toast.error(e instanceof Error ? e.message : "Vrátenie zlyhalo");
+                  toast.error(e instanceof Error ? e.message : tr("ui.vratenie_zlyhalo"));
                 }
               }}
             >
-              Vrátiť peniaze
+              {tr("ui.vratit_peniaze")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -330,7 +336,7 @@ function Page() {
 
       {accountRows.length > 1 && (
         <label className="flex w-fit cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-          <VyberVsetky vyber={vyberUctov} /> Označiť všetky účty
+          <VyberVsetky vyber={vyberUctov} /> {tr("ui.oznacit_vsetky_ucty")}
         </label>
       )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -340,7 +346,7 @@ function Page() {
           </Card>
         ) : accountRows.length === 0 ? (
           <Card className="p-8 bg-card/60 border-dashed sm:col-span-2 lg:col-span-3 text-center text-muted-foreground">
-            Zatiaľ žiadny bankový účet. Pridaj prvý tlačidlom hore.
+            {tr("ui.zatial_ziadny_bankovy_ucet_pridaj_prvy_tlaci")}
           </Card>
         ) : (
           accountRows.map((a: BankAccountRecord) => (
@@ -361,15 +367,17 @@ function Page() {
                   variant={a.connected ? "default" : "outline"}
                   className="shrink-0 text-[10px]"
                 >
-                  {a.connected ? "pripojený" : "ručne"}
+                  {a.connected ? tr("ui.pripojeny") : tr("ui.rucne")}
                 </Badge>
               </div>
               <div className="mt-3 flex items-end justify-between">
                 <div>
                   <div className="font-display text-xl font-bold">{eur(a.balance, a.currency)}</div>
                   <div className="text-[11px] text-muted-foreground">
-                    {a.transactions_count} pohybov
-                    {a.unmatched_count > 0 && ` · ${a.unmatched_count} nespárovaných`}
+                    {tr("ui.x_pohybovx", {
+                      transactions_count: a.transactions_count,
+                      ch: a.unmatched_count > 0 ? ` · ${a.unmatched_count} nespárovaných` : "",
+                    })}
                   </div>
                 </div>
                 <div className="flex gap-1">
@@ -388,14 +396,20 @@ function Page() {
                       })
                     }
                   >
-                    Upraviť
+                    {tr("ui.upravit")}
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
                     className="text-destructive hover:text-destructive"
                     onClick={() => {
-                      if (confirm(`Zmazať účet ${a.iban ?? a.psp_key} aj so všetkými pohybmi?`)) {
+                      if (
+                        confirm(
+                          tr("ui.zmazat_ucet_x_aj_so_vsetkymi_pohybmi", {
+                            psp_key: a.iban ?? a.psp_key,
+                          }),
+                        )
+                      ) {
                         deleteMutation.mutate(a.id);
                       }
                     }}
@@ -412,10 +426,10 @@ function Page() {
       <div className="flex flex-wrap items-center gap-3">
         <Select value={accountFilter} onValueChange={setAccountFilter}>
           <SelectTrigger className="w-64">
-            <SelectValue placeholder="Všetky účty" />
+            <SelectValue placeholder={tr("ui.vsetky_ucty")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Všetky účty</SelectItem>
+            <SelectItem value="all">{tr("ui.vsetky_ucty")}</SelectItem>
             {accountRows.map((a) => (
               <SelectItem key={a.id} value={a.id}>
                 {a.bank_name} · {(a.iban ?? a.psp_key ?? "").slice(-6)}
@@ -431,16 +445,16 @@ function Page() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Všetky pohyby</SelectItem>
-            <SelectItem value="unmatched">Nespárované</SelectItem>
-            <SelectItem value="matched">Spárované</SelectItem>
+            <SelectItem value="all">{tr("ui.vsetky_pohyby")}</SelectItem>
+            <SelectItem value="unmatched">{tr("ui.nesparovane")}</SelectItem>
+            <SelectItem value="matched">{tr("ui.sparovane")}</SelectItem>
           </SelectContent>
         </Select>
         <div className="flex-1">
           <PanelHladania
             hladaj={hladaj}
             zmenHladaj={setHladaj}
-            placeholder="Hľadať VS, protistranu, IBAN, sumu, správu…"
+            placeholder={tr("ui.hladat_vs_protistranu_iban_sumu_spravu")}
             datumy={{ od, po, zmenOd: setOd, zmenPo: setPo, nazov: "Zaúčtované" }}
             pocet={txRows.length}
             spolu={vsetkyPohyby.length}
@@ -455,10 +469,10 @@ function Page() {
           </div>
         ) : vsetkyPohyby.length === 0 ? (
           <div className="p-10 text-center text-muted-foreground">
-            Žiadne pohyby. Naimportuj výpis alebo pripoj účet k banke.
+            {tr("ui.ziadne_pohyby_naimportuj_vypis_alebo_pripoj_")}
           </div>
         ) : txRows.length === 0 ? (
-          <div className="p-10 text-center text-muted-foreground">Nič sa nenašlo.</div>
+          <div className="p-10 text-center text-muted-foreground">{tr("ui.nic_sa_nenaslo")}</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
@@ -466,11 +480,11 @@ function Page() {
                 <th className="w-8 px-4 py-3">
                   <VyberVsetky vyber={vyberPohybov} />
                 </th>
-                <th className="px-4 py-3 font-medium">Dátum</th>
-                <th className="px-4 py-3 font-medium">Protistrana</th>
-                <th className="px-4 py-3 font-medium">VS</th>
-                <th className="px-4 py-3 font-medium text-right">Suma</th>
-                <th className="px-4 py-3 font-medium">Párovanie</th>
+                <th className="px-4 py-3 font-medium">{tr("ui.datum_1d71")}</th>
+                <th className="px-4 py-3 font-medium">{tr("ui.protistrana")}</th>
+                <th className="px-4 py-3 font-medium">{tr("ui.vs")}</th>
+                <th className="px-4 py-3 font-medium text-right">{tr("ui.suma")}</th>
+                <th className="px-4 py-3 font-medium">{tr("ui.parovanie")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -505,7 +519,7 @@ function Page() {
                       </span>
                     ) : (
                       <Badge variant="outline" className="text-[10px]">
-                        nespárované
+                        {tr("ui.nesparovane_f109")}
                       </Badge>
                     )}
                   </td>
@@ -523,7 +537,9 @@ function Page() {
                           variant="outline"
                           className="mr-1 border-violet-500/40 text-violet-600 dark:text-violet-400"
                         >
-                          {t.vratene_cele ? "Refundované" : `Vrátené ${eur(t.vratene, t.currency)}`}
+                          {t.vratene_cele
+                            ? tr("ui.refundovane")
+                            : tr("ui.vratene_x", { currency: eur(t.vratene, t.currency) })}
                         </Badge>
                       )}
                       {t.matched_order_id && (
@@ -532,7 +548,7 @@ function Page() {
                           variant="ghost"
                           className="text-destructive"
                           disabled={!t.refundovatelna}
-                          title={t.refund_dovod ?? "Vrátiť peniaze"}
+                          title={t.refund_dovod ?? tr("ui.vratit_peniaze")}
                           onClick={() => {
                             setRefundFor(t);
                             setRefundSuma("");
@@ -546,7 +562,7 @@ function Page() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          title="Zrušiť spárovanie"
+                          title={tr("ui.zrusit_sparovanie")}
                           onClick={() => unmatchMutation.mutate(t.id)}
                         >
                           <Link2Off className="size-3.5" />
@@ -605,16 +621,17 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť účet" : "Nový bankový účet"}</DialogTitle>
+            <DialogTitle>
+              {editing?.id ? tr("ui.upravit_ucet") : tr("ui.novy_bankovy_ucet")}
+            </DialogTitle>
             <DialogDescription>
-              Pohyby sa dajú importovať z výpisu; automatické sťahovanie z banky zatiaľ nie je
-              napojené.
+              {tr("ui.pohyby_sa_daju_importovat_z_vypisu_automatic")}
             </DialogDescription>
           </DialogHeader>
           {editing && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>Banka</Label>
+                <Label>{tr("ui.banka")}</Label>
                 <Input
                   autoFocus
                   value={editing.bank_name}
@@ -622,21 +639,21 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Názov účtu</Label>
+                <Label>{tr("ui.nazov_uctu")}</Label>
                 <Input
                   value={editing.account_name}
                   onChange={(e) => setEditing({ ...editing, account_name: e.target.value })}
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>IBAN</Label>
+                <Label>{tr("ui.iban")}</Label>
                 <Input
                   value={editing.iban}
                   onChange={(e) => setEditing({ ...editing, iban: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Mena</Label>
+                <Label>{tr("ui.mena")}</Label>
                 <Input
                   maxLength={3}
                   value={editing.currency}
@@ -644,7 +661,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Zostatok</Label>
+                <Label>{tr("ui.zostatok")}</Label>
                 <Input
                   type="number"
                   step={0.01}
@@ -653,14 +670,14 @@ function Page() {
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Napojený na banku</Label>
+                <Label>{tr("ui.napojeny_na_banku")}</Label>
                 <div className="flex items-center gap-3">
                   <Switch
                     checked={editing.connected}
                     onCheckedChange={(v) => setEditing({ ...editing, connected: v })}
                   />
                   <span className="text-xs text-muted-foreground">
-                    Len príznak pre prehľad — sťahovanie pohybov zatiaľ beží ručne.
+                    {tr("ui.len_priznak_pre_prehlad_stahovanie_pohybov_z")}
                   </span>
                 </div>
               </div>
@@ -668,7 +685,7 @@ function Page() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {tr("ui.zrusit")}
             </Button>
             <Button
               onClick={() => editing && saveMutation.mutate(editing)}
@@ -680,7 +697,7 @@ function Page() {
               }
             >
               {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {tr("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -702,6 +719,7 @@ function UploadCard({
   accounts: BankAccountRecord[];
   onHotovo: () => void;
 }) {
+  const { t } = useI18n();
   const nacitajFormaty = useServerFn(listStatementFormats);
   const nahraj = useServerFn(importStatementFile);
   const stiahni = useServerFn(fetchFromSources);
@@ -745,12 +763,14 @@ function UploadCard({
         casti.push(`dokončených objednávok ${r.parovanie.dokoncenychObjednavok}`);
       }
       if (r.parovanie.naKontrolu > 0) casti.push(`na kontrolu ${r.parovanie.naKontrolu}`);
-      toast.success(`Výpis nahratý: ${casti.join(", ")}.`);
+      toast.success(t("ui.vypis_nahraty_x", { join: casti.join(", ") }));
       if (r.chyb > 0) {
-        toast.warning(`${r.chyb} riadkov sa nepodarilo prečítať: ${r.chyby[0] ?? ""}`);
+        toast.warning(
+          t("ui.x_riadkov_sa_nepodarilo_precitat_x", { chyb: r.chyb, p1: r.chyby[0] ?? "" }),
+        );
       }
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nahratie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nahratie_zlyhalo")),
   });
 
   const stiahnutie = useMutation({
@@ -758,7 +778,7 @@ function UploadCard({
     onSuccess: (r) => {
       onHotovo();
       if (r.stiahnute.zdrojov === 0) {
-        toast.info("Nie je nastavený žiadny zdroj so sťahovaním cez API.");
+        toast.info(t("ui.nie_je_nastaveny_ziadny_zdroj_so_stahovanim_"));
         return;
       }
       toast.success(
@@ -766,17 +786,16 @@ function UploadCard({
           (r.stiahnute.chyb > 0 ? `, ${r.stiahnute.chyb} zlyhalo.` : "."),
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Sťahovanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.stahovanie_zlyhalo")),
   });
 
   return (
     <Card className="bg-card/60 border-border/50 p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display font-semibold">Nahrať výpis</h2>
+          <h2 className="font-display font-semibold">{t("ui.nahrat_vypis")}</h2>
           <p className="text-muted-foreground text-xs mt-1">
-            Pohyby sa uložia a rovno sa skúsi párovanie. Ten istý súbor sa dá nahrať opakovane —
-            pohyby sa nezdvoja.
+            {t("ui.pohyby_sa_ulozia_a_rovno_sa_skusi_parovanie_")}
           </p>
         </div>
         <Button
@@ -790,16 +809,16 @@ function UploadCard({
           ) : (
             <Download className="size-4 mr-2" />
           )}
-          Stiahnuť cez API
+          {t("ui.stiahnut_cez_api")}
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
-          <Label className="text-sm">Účet</Label>
+          <Label className="text-sm">{t("ui.ucet")}</Label>
           <Select value={ucet} onValueChange={setUcet}>
             <SelectTrigger>
-              <SelectValue placeholder="Vyber účet" />
+              <SelectValue placeholder={t("ui.vyber_ucet")} />
             </SelectTrigger>
             <SelectContent>
               {accounts.map((a) => (
@@ -811,10 +830,10 @@ function UploadCard({
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label className="text-sm">Formát</Label>
+          <Label className="text-sm">{t("ui.format")}</Label>
           <Select value={format} onValueChange={setFormat}>
             <SelectTrigger>
-              <SelectValue placeholder="Vyber formát" />
+              <SelectValue placeholder={t("ui.vyber_format")} />
             </SelectTrigger>
             <SelectContent>
               {(formaty.data ?? []).map((f) => (
@@ -826,7 +845,7 @@ function UploadCard({
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label className="text-sm">Súbor</Label>
+          <Label className="text-sm">{t("ui.subor")}</Label>
           <Input
             type="file"
             accept=".xml,.csv,.txt"
@@ -838,7 +857,7 @@ function UploadCard({
       <div className="flex justify-end">
         <Button onClick={() => nahratie.mutate()} disabled={nahratie.isPending}>
           {nahratie.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-          Nahrať
+          {t("ui.nahrat")}
         </Button>
       </div>
     </Card>
@@ -885,6 +904,7 @@ function ZdrojeCard({
   accounts: BankAccountRecord[];
   onHotovo: () => void;
 }) {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const nacitaj = useServerFn(listStatementSources);
   const uloz = useServerFn(upsertStatementSource);
@@ -920,18 +940,18 @@ function ZdrojeCard({
     onSuccess: () => {
       setForm(null);
       obnov();
-      toast.success("Zdroj uložený");
+      toast.success(t("ui.zdroj_ulozeny"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const mazanie = useMutation({
     mutationFn: (id: string) => zmaz({ data: { id } }),
     onSuccess: () => {
       obnov();
-      toast.success("Zdroj zmazaný");
+      toast.success(t("ui.zdroj_zmazany"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Mazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.mazanie_zlyhalo")),
   });
 
   const riadky: ZdrojRecord[] = zdroje.data ?? [];
@@ -958,10 +978,11 @@ function ZdrojeCard({
     <Card className="bg-card/60 border-border/50 p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-semibold">Automatické sťahovanie pohybov</h2>
+          <h2 className="font-display text-lg font-semibold">
+            {t("ui.automaticke_stahovanie_pohybov")}
+          </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Pohyby sa sťahujú samé a hneď sa párujú s objednávkami podľa variabilného symbolu.
-            Nahrávanie výpisov zostáva ako záloha.
+            {t("ui.pohyby_sa_stahuju_same_a_hned_sa_paruju_s_ob")}
           </p>
         </div>
         <Button
@@ -979,7 +1000,7 @@ function ZdrojeCard({
           }
           disabled={accounts.length === 0}
         >
-          <Plus className="size-4 mr-2" /> Pridať zdroj
+          <Plus className="size-4 mr-2" /> {t("ui.pridat_zdroj")}
         </Button>
       </div>
 
@@ -987,7 +1008,7 @@ function ZdrojeCard({
         <Loader2 className="size-5 animate-spin text-muted-foreground" />
       ) : riadky.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Zatiaľ nie je nastavený žiadny zdroj — pohyby treba nahrávať ručne zo súboru.
+          {t("ui.zatial_nie_je_nastaveny_ziadny_zdroj_pohyby_")}
         </p>
       ) : (
         <div className="space-y-2">
@@ -1007,24 +1028,31 @@ function ZdrojeCard({
                     </Badge>
                     {!z.enabled && (
                       <Badge variant="outline" className="text-[10px] text-muted-foreground">
-                        vypnuté
+                        {t("ui.vypnute")}
                       </Badge>
                     )}
                   </div>
                   <div className="text-xs text-muted-foreground mt-0.5">
-                    {ucet ? `${ucet.bank_name} · ${ucet.iban}` : "účet sa nenašiel"} · okno{" "}
-                    {z.window_days} dní · kľúč {z.secret_preview ?? "nie je"}
+                    {ucet ? `${ucet.bank_name} · ${ucet.iban}` : t("ui.ucet_sa_nenasiel")}{" "}
+                    {t("ui.okno_x_dni_kluc_x", {
+                      window_days: z.window_days,
+                      je: z.secret_preview ?? "nie je",
+                    })}
                   </div>
                   {z.last_error ? (
                     <div className="text-xs text-destructive mt-0.5">
-                      Naposledy zlyhalo: {z.last_error}
+                      {t("ui.naposledy_zlyhalo_x", { last_error: z.last_error })}
                     </div>
                   ) : z.last_success_at ? (
                     <div className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5">
-                      Naposledy stiahnuté {new Date(z.last_success_at).toLocaleString("sk-SK")}
+                      {t("ui.naposledy_stiahnute_x", {
+                        SK: new Date(z.last_success_at).toLocaleString("sk-SK"),
+                      })}
                     </div>
                   ) : (
-                    <div className="text-xs text-muted-foreground mt-0.5">Ešte nebežalo.</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">
+                      {t("ui.este_nebezalo")}
+                    </div>
                   )}
                 </div>
                 <div className="flex gap-2">
@@ -1044,7 +1072,7 @@ function ZdrojeCard({
                       })
                     }
                   >
-                    Upraviť
+                    {t("ui.upravit")}
                   </Button>
                   <Button
                     variant="ghost"
@@ -1064,7 +1092,7 @@ function ZdrojeCard({
 
       {riadky.length > 1 && (
         <label className="flex w-fit cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-          <VyberVsetky vyber={vyberZdrojov} /> Označiť všetky zdroje
+          <VyberVsetky vyber={vyberZdrojov} /> {t("ui.oznacit_vsetky_zdroje")}
         </label>
       )}
       <HromadnaLista
@@ -1113,13 +1141,13 @@ function ZdrojeCard({
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{form?.id ? "Upraviť zdroj" : "Nový zdroj"}</DialogTitle>
+            <DialogTitle>{form?.id ? t("ui.upravit_zdroj") : t("ui.novy_zdroj")}</DialogTitle>
             <DialogDescription>{vyber?.popis}</DialogDescription>
           </DialogHeader>
           {form && (
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <Label>Poskytovateľ</Label>
+                <Label>{t("ui.poskytovatel")}</Label>
                 <Select
                   value={form.provider}
                   onValueChange={(v) => setForm({ ...form, provider: v })}
@@ -1138,13 +1166,13 @@ function ZdrojeCard({
               </div>
 
               <div className="space-y-1.5">
-                <Label>Náš účet</Label>
+                <Label>{t("ui.nas_ucet")}</Label>
                 <Select
                   value={form.account_id}
                   onValueChange={(v) => setForm({ ...form, account_id: v })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Vyber účet" />
+                    <SelectValue placeholder={t("ui.vyber_ucet")} />
                   </SelectTrigger>
                   <SelectContent>
                     {accounts.map((a) => (
@@ -1158,14 +1186,14 @@ function ZdrojeCard({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label>Názov</Label>
+                  <Label>{t("ui.nazov")}</Label>
                   <Input
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Okno (dní dozadu)</Label>
+                  <Label>{t("ui.okno_dni_dozadu")}</Label>
                   <Input
                     type="number"
                     min={1}
@@ -1174,25 +1202,25 @@ function ZdrojeCard({
                     onChange={(e) => setForm({ ...form, window_days: Number(e.target.value) || 1 })}
                   />
                   <p className="text-[11px] text-muted-foreground">
-                    Okno sa zámerne prekrýva, nech pohyb nevypadne medzi dvoma behmi.
+                    {t("ui.okno_sa_zamerne_prekryva_nech_pohyb_nevypadn")}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label>{form.id ? "Nový kľúč (prázdne = nemeniť)" : "API kľúč"}</Label>
+                <Label>{form.id ? t("ui.novy_kluc_prazdne_nemenit") : t("ui.api_kluc")}</Label>
                 <Input
                   type="password"
                   autoComplete="new-password"
                   value={form.secret}
                   onChange={(e) => setForm({ ...form, secret: e.target.value })}
-                  placeholder={form.id ? "nechaj prázdne, ak sa nemení" : ""}
+                  placeholder={form.id ? t("ui.nechaj_prazdne_ak_sa_nemeni") : ""}
                 />
               </div>
 
               {vyber?.idUctu && (
                 <div className="space-y-1.5">
-                  <Label>Účet u poskytovateľa</Label>
+                  <Label>{t("ui.ucet_u_poskytovatela")}</Label>
                   <Input
                     value={form.bank_account_id}
                     onChange={(e) => setForm({ ...form, bank_account_id: e.target.value })}
@@ -1206,13 +1234,13 @@ function ZdrojeCard({
                   checked={form.enabled}
                   onCheckedChange={(v) => setForm({ ...form, enabled: v })}
                 />
-                <span className="text-sm">Sťahovať automaticky</span>
+                <span className="text-sm">{t("ui.stahovat_automaticky")}</span>
               </div>
             </div>
           )}
           <DialogFooter>
             <Button variant="ghost" onClick={() => setForm(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => form && ulozenie.mutate(form)}
@@ -1224,7 +1252,7 @@ function ZdrojeCard({
               }
             >
               {ulozenie.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>

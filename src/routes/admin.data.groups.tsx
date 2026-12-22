@@ -34,6 +34,7 @@ import {
   VyberVsetky,
 } from "@/components/admin/HromadneAkcie";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/data/groups")({
   head: () => ({ meta: [{ title: "Skupiny podujatí · eticketo.eu Admin" }] }),
@@ -62,6 +63,7 @@ const emptyForm: Form = {
 const idRiadku = (g: EventGroupRecord) => g.id;
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchGroups = useServerFn(listEventGroups);
   const saveGroup = useServerFn(upsertEventGroup);
@@ -96,10 +98,10 @@ function Page() {
       }),
     onSuccess: (_r, f) => {
       invalidate();
-      toast.success(f.id ? "Skupina upravená" : "Skupina pridaná");
+      toast.success(f.id ? t("ui.skupina_upravena") : t("ui.skupina_pridana"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const remove = useMutation({
@@ -108,11 +110,11 @@ function Page() {
       invalidate();
       toast.success(
         res.deactivated
-          ? `Skupina má ${res.events_count} podujatí — namiesto zmazania je skrytá.`
-          : "Zmazané",
+          ? t("ui.skupina_ma_x_podujati_namiesto_zmazania_je_s", { events_count: res.events_count })
+          : t("ui.zmazane"),
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const vsetky = useMemo(() => groups.data ?? [], [groups.data]);
@@ -174,24 +176,25 @@ function Page() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Skupiny podujatí</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.skupiny_podujati")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Série, festivalové ročníky a predplatné cykly. Podujatie patrí najviac do jednej
-            skupiny; v katalógu sa podľa nej dá filtrovať.
+            {t("ui.serie_festivalove_rocniky_a_predplatne_cykly")}
           </p>
         </div>
         <Button
           className="bg-gradient-flame text-primary-foreground shadow-glow"
           onClick={() => setEditing({ ...emptyForm })}
         >
-          <Plus className="size-4 mr-1.5" /> Pridať skupinu
+          <Plus className="size-4 mr-1.5" /> {t("ui.pridat_skupinu")}
         </Button>
       </div>
 
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať názov, slug, popis…"
+        placeholder={t("ui.hladat_nazov_slug_popis")}
         filtre={[
           {
             kluc: "stav",
@@ -199,8 +202,8 @@ function Page() {
             hodnota: stav,
             zmen: setStav,
             moznosti: [
-              { value: "aktivne", label: "Aktívne" },
-              { value: "skryte", label: "Skryté" },
+              { value: "aktivne", label: t("ui.aktivne") },
+              { value: "skryte", label: t("ui.skryte") },
             ],
           },
         ]}
@@ -214,14 +217,14 @@ function Page() {
         </Card>
       ) : rows.length === 0 && vsetky.length > 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed text-muted-foreground">
-          Nič sa nenašlo.
+          {t("ui.nic_sa_nenaslo")}
         </Card>
       ) : rows.length === 0 ? (
         <Card className="p-12 text-center bg-card/60 border-dashed">
           <FolderTree className="mx-auto size-6 text-muted-foreground mb-2" />
-          <div className="font-semibold">Žiadne skupiny</div>
+          <div className="font-semibold">{t("ui.ziadne_skupiny")}</div>
           <p className="text-sm text-muted-foreground mt-1">
-            Vytvor sériu a priraď do nej podujatia, ktoré patria k sebe.
+            {t("ui.vytvor_seriu_a_prirad_do_nej_podujatia_ktore")}
           </p>
         </Card>
       ) : (
@@ -232,11 +235,11 @@ function Page() {
                 <th className="w-8 p-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="text-left p-3">Názov</th>
-                <th className="text-left p-3">Slug</th>
-                <th className="text-left p-3">Podujatia</th>
-                <th className="text-right p-3">Poradie</th>
-                <th className="text-right p-3">Akcie</th>
+                <th className="text-left p-3">{t("ui.nazov")}</th>
+                <th className="text-left p-3">{t("ui.slug")}</th>
+                <th className="text-left p-3">{t("ui.podujatia")}</th>
+                <th className="text-right p-3">{t("ui.poradie")}</th>
+                <th className="text-right p-3">{t("ui.akcie")}</th>
               </tr>
             </thead>
             <tbody>
@@ -249,7 +252,7 @@ function Page() {
                     {g.name}
                     {!g.active && (
                       <Badge variant="outline" className="ml-2 text-[10px]">
-                        skrytá
+                        {t("ui.skryta")}
                       </Badge>
                     )}
                     {g.description && (
@@ -272,7 +275,7 @@ function Page() {
                         ))}
                         {g.events.length > 3 && (
                           <div className="text-xs text-muted-foreground/70">
-                            +{g.events.length - 3} ďalších
+                            {t("ui.x_dalsich", { p1: g.events.length - 3 })}
                           </div>
                         )}
                       </div>
@@ -283,17 +286,18 @@ function Page() {
                   </td>
                   <td className="p-3 text-right whitespace-nowrap space-x-1">
                     <Button size="sm" variant="ghost" onClick={() => setEditing(toForm(g))}>
-                      <Pencil className="size-3.5 mr-1" /> Upraviť
+                      <Pencil className="size-3.5 mr-1" /> {t("ui.upravit")}
                     </Button>
                     <Button
                       size="sm"
                       variant="ghost"
                       className="text-destructive hover:text-destructive"
                       onClick={() => {
-                        if (confirm(`Zmazať skupinu „${g.name}"?`)) remove.mutate(g.id);
+                        if (confirm(t("ui.zmazat_skupinu_x", { name: g.name })))
+                          remove.mutate(g.id);
                       }}
                     >
-                      <Trash2 className="size-3.5 mr-1" /> Zmazať
+                      <Trash2 className="size-3.5 mr-1" /> {t("ui.zmazat")}
                     </Button>
                   </td>
                 </tr>
@@ -349,16 +353,18 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť skupinu" : "Nová skupina"}</DialogTitle>
+            <DialogTitle>
+              {editing?.id ? t("ui.upravit_skupinu") : t("ui.nova_skupina")}
+            </DialogTitle>
           </DialogHeader>
           {editing && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Názov</Label>
+                <Label>{t("ui.nazov")}</Label>
                 <Input
                   autoFocus
                   maxLength={200}
-                  placeholder="napr. Letný Open Air 2026"
+                  placeholder={t("ui.napr_letny_open_air_2026")}
                   value={editing.name}
                   onChange={(e) => setEditing({ ...editing, name: e.target.value })}
                 />
@@ -366,7 +372,7 @@ function Page() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Poradie v ponuke</Label>
+                  <Label>{t("ui.poradie_v_ponuke")}</Label>
                   <Input
                     type="number"
                     min={0}
@@ -375,7 +381,7 @@ function Page() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Zobrazovať</Label>
+                  <Label>{t("ui.zobrazovat")}</Label>
                   <div className="flex h-10 items-center">
                     <Switch
                       checked={editing.active}
@@ -386,7 +392,7 @@ function Page() {
               </div>
 
               <div className="space-y-2">
-                <Label>Obrázok (URL)</Label>
+                <Label>{t("ui.obrazok_url")}</Label>
                 <Input
                   maxLength={1000}
                   placeholder="https://…"
@@ -396,7 +402,7 @@ function Page() {
               </div>
 
               <div className="space-y-2">
-                <Label>Popis</Label>
+                <Label>{t("ui.popis")}</Label>
                 <Textarea
                   rows={3}
                   maxLength={2000}
@@ -406,11 +412,11 @@ function Page() {
               </div>
 
               <div className="space-y-2">
-                <Label>Podujatia v skupine ({editing.event_ids.length})</Label>
+                <Label>{t("ui.podujatia_v_skupine_x", { length: editing.event_ids.length })}</Label>
                 <div className="max-h-56 overflow-y-auto rounded-lg border border-border/50 divide-y divide-border/30">
                   {events.length === 0 && (
                     <div className="p-3 text-sm text-muted-foreground">
-                      Zatiaľ žiadne podujatia.
+                      {t("ui.zatial_ziadne_podujatia")}
                     </div>
                   )}
                   {events.map((e) => {
@@ -428,12 +434,12 @@ function Page() {
                           <div className="text-sm truncate">{e.title}</div>
                           <div className="text-xs text-muted-foreground">
                             {e.event_date} · {e.city}
-                            {e.status !== "published" && " · koncept"}
+                            {e.status !== "published" && t("ui.koncept_592b")}
                           </div>
                         </div>
                         {other && (
                           <Badge variant="outline" className="text-[10px] shrink-0">
-                            v skupine {other.name}
+                            {t("ui.v_skupine_x", { name: other.name })}
                           </Badge>
                         )}
                       </label>
@@ -441,14 +447,14 @@ function Page() {
                   })}
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  Zaškrtnutím prevezmeš podujatie aj z inej skupiny — patriť môže len do jednej.
+                  {t("ui.zaskrtnutim_prevezmes_podujatie_aj_z_inej_sk")}
                 </p>
               </div>
             </div>
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => editing && save.mutate(editing)}
@@ -456,7 +462,7 @@ function Page() {
               className="bg-gradient-flame text-primary-foreground shadow-glow"
             >
               {save.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              {editing?.id ? "Uložiť" : "Vytvoriť"}
+              {editing?.id ? t("ui.ulozit") : t("ui.vytvorit")}
             </Button>
           </DialogFooter>
         </DialogContent>

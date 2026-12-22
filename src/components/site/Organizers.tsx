@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { BarChart3, QrCode, Store, Code2, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/hooks/use-i18n";
 
 const features = [
   {
@@ -30,6 +31,7 @@ const features = [
 ];
 
 export function Organizers() {
+  const { t } = useI18n();
   return (
     <section className="relative py-24 overflow-hidden">
       <div className="absolute inset-0 bg-hero opacity-40" />
@@ -40,14 +42,13 @@ export function Organizers() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
           >
-            <div className="text-accent text-sm font-medium mb-4">Pre organizátorov</div>
+            <div className="text-accent text-sm font-medium mb-4">{t("ui.pre_organizatorov")}</div>
             <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tight">
-              Predaj viac. <br />
-              <span className="text-gradient-flame">Stresuj menej.</span>
+              {t("ui.predaj_viac")} <br />
+              <span className="text-gradient-flame">{t("ui.stresuj_menej")}</span>
             </h2>
             <p className="mt-5 text-muted-foreground text-lg max-w-md">
-              Predaj vstupeniek, pokladňa, check-in a vyúčtovanie na jednom mieste. Bez mesačných
-              poplatkov — platíš 10 % z predanej vstupenky. Pri väčšom objeme sa dohodneme.
+              {t("ui.predaj_vstupeniek_pokladna_check_in_a_vyucto")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button
@@ -55,12 +56,12 @@ export function Organizers() {
                 className="rounded-xl bg-gradient-flame text-primary-foreground hover:opacity-90 h-12 px-6 shadow-glow"
               >
                 <Link to="/onboarding">
-                  Chcem predávať vstupenky
+                  {t("ui.chcem_predavat_vstupenky")}
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
               <Button asChild variant="outline" className="rounded-xl h-12 px-6 border-border">
-                <Link to="/contact">Mám otázku</Link>
+                <Link to="/contact">{t("ui.mam_otazku")}</Link>
               </Button>
             </div>
           </motion.div>

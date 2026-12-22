@@ -10,6 +10,7 @@ import type { SeatInventoryRow } from "@/lib/ticketing-db";
 import { getSeatAvailability } from "@/lib/event-dates.functions";
 import { listEventZonePrices } from "@/lib/price-categories.functions";
 import type { CustomerSeat } from "@/components/CustomerSeatingMap";
+import { useI18n } from "@/hooks/use-i18n";
 
 // Konva je ťažká — načíta sa len pri podujatí, ktoré má sálu.
 const CustomerSeatingMap = lazy(() =>
@@ -58,6 +59,7 @@ export function PosSeatPicker({
   selected: PosSeat[];
   onToggle: (seat: PosSeat) => void;
 }) {
+  const { t: tr } = useI18n();
   const fetchZonePrices = useServerFn(listEventZonePrices);
   const zonePricesQuery = useQuery({
     queryKey: ["event-zone-prices", eventId],
@@ -95,13 +97,13 @@ export function PosSeatPicker({
     <Card className="p-5 bg-card/60 border-border/50">
       <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
         <div className="text-xs uppercase tracking-wider text-muted-foreground">
-          Sála · {layout.name}
+          {tr("ui.sala_x", { name: layout.name })}
         </div>
         <div className="flex gap-2">
           <Badge variant="outline">
-            Voľné {Math.max(0, kapacita - obsadene)} / {kapacita}
+            {tr("ui.volne_x_x", { obsadene: Math.max(0, kapacita - obsadene), kapacita: kapacita })}
           </Badge>
-          {vybrane.size > 0 && <Badge>Vybrané {vybrane.size}</Badge>}
+          {vybrane.size > 0 && <Badge>{tr("ui.vybrane_x", { size: vybrane.size })}</Badge>}
         </div>
       </div>
       <Suspense fallback={<div className="h-[520px] rounded-xl bg-muted animate-pulse" />}>

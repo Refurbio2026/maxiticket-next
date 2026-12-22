@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, CheckCircle2, Loader2, RefreshCw, Activity } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/system/health")({
   head: () => ({ meta: [{ title: "Prevádzka · Admin · eticketo.eu" }] }),
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/admin/system/health")({
 });
 
 function HealthPage() {
+  const { t } = useI18n();
   const fetchHealth = useServerFn(getOperationsHealth);
   const q = useQuery({
     queryKey: ["operations-health"],
@@ -36,13 +38,16 @@ function HealthPage() {
     <div className="space-y-5">
       <div className="flex items-end justify-between">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">Prevádzka</h1>
+          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">
+            {t("ui.prevadzka")}
+          </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Čo sa za posledné tri dni pokazilo a či beží, čo bežať má.
+            {t("ui.co_sa_za_posledne_tri_dni_pokazilo_a_ci_bezi")}
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => q.refetch()} className="gap-1.5">
-          <RefreshCw className={q.isFetching ? "size-4 animate-spin" : "size-4"} /> Obnoviť
+          <RefreshCw className={q.isFetching ? "size-4 animate-spin" : "size-4"} />{" "}
+          {t("ui.obnovit")}
         </Button>
       </div>
 
@@ -51,9 +56,9 @@ function HealthPage() {
           <div className="flex gap-3">
             <CheckCircle2 className="size-5 shrink-0 text-emerald-500" />
             <div className="text-sm">
-              <div className="font-medium">Všetko sedí</div>
+              <div className="font-medium">{t("ui.vsetko_sedi")}</div>
               <p className="text-muted-foreground mt-1">
-                Za posledné tri dni žiadne zlyhania platieb, faktúr ani e-mailov.
+                {t("ui.za_posledne_tri_dni_ziadne_zlyhania_platieb_")}
               </p>
             </div>
           </div>
@@ -70,11 +75,11 @@ function HealthPage() {
         <div className="flex gap-3 text-sm">
           <Activity className="size-5 shrink-0 text-primary" />
           <div>
-            <div className="font-medium">Dopytovací sken</div>
+            <div className="font-medium">{t("ui.dopytovaci_sken")}</div>
             <p className="text-muted-foreground mt-1">
               {skenNaposledy
-                ? `Naposledy zbehol ${new Date(skenNaposledy).toLocaleString("sk")}.`
-                : "Zatiaľ nikdy nezbehol — cron pravdepodobne nie je nastavený."}
+                ? t("ui.naposledy_zbehol_x", { sk: new Date(skenNaposledy).toLocaleString("sk") })
+                : t("ui.zatial_nikdy_nezbehol_cron_pravdepodobne_nie")}
             </p>
           </div>
         </div>
@@ -83,16 +88,17 @@ function HealthPage() {
       {posledneChyby.length > 0 && (
         <Card className="bg-card/60 border-border/50 overflow-hidden">
           <div className="px-4 py-3 border-b border-border/40 text-sm font-medium">
-            Posledné chyby ({chyby.length > 0 ? "najnovšie hore" : "len záznam"})
+            {t("ui.posledne_chyby")}
+            {chyby.length > 0 ? t("ui.najnovsie_hore") : t("ui.len_zaznam")})
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border/40 text-xs uppercase tracking-wider text-muted-foreground">
-                  <th className="text-left p-3 font-medium">Kedy</th>
-                  <th className="text-left p-3 font-medium">Kde</th>
-                  <th className="text-left p-3 font-medium">Objednávka</th>
-                  <th className="text-left p-3 font-medium">Čo sa stalo</th>
+                  <th className="text-left p-3 font-medium">{t("ui.kedy")}</th>
+                  <th className="text-left p-3 font-medium">{t("ui.kde")}</th>
+                  <th className="text-left p-3 font-medium">{t("ui.objednavka")}</th>
+                  <th className="text-left p-3 font-medium">{t("ui.co_sa_stalo")}</th>
                 </tr>
               </thead>
               <tbody>

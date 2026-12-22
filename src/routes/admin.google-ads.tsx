@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { errorMessage } from "@/lib/error-message";
 import { nacitajGoogleAds } from "@/lib/google-ads-api/google-ads.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/google-ads")({
   head: () => ({ meta: [{ title: "Google Ads · eticketo.eu Admin" }] }),
@@ -41,6 +42,7 @@ const STAVY: Record<string, string> = {
 };
 
 function Page() {
+  const { t } = useI18n();
   const [dni, setDni] = useState<number>(30);
   const obdobie = useMemo(() => {
     const doDna = new Date();
@@ -60,13 +62,12 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Google Ads</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.google_ads")}</h1>
           <p className="text-muted-foreground mt-1 max-w-3xl">
-            Výsledky kampaní priamo z Google Ads API — len na čítanie, kampane sa odtiaľto nemenia.
-            Konverzie sú tie, ktoré započítal Google (nákup a registrácia z webu).
+            {t("ui.vysledky_kampani_priamo_z_google_ads_api_len")}
           </p>
         </div>
-        <div className="flex gap-1" role="group" aria-label="Obdobie">
+        <div className="flex gap-1" role="group" aria-label={t("ui.obdobie")}>
           {OBDOBIA.map((o) => (
             <Button
               key={o.dni}
@@ -87,19 +88,25 @@ function Page() {
       ) : d && !d.nastavene ? (
         <Card className="p-5 bg-card/60 space-y-2">
           <div className="flex items-center gap-2">
-            <Badge variant="outline">nenastavené</Badge>
-            <span className="font-medium">Prístup ku Google Ads API ešte nie je nastavený.</span>
+            <Badge variant="outline">{t("ui.nenastavene")}</Badge>
+            <span className="font-medium">
+              {t("ui.pristup_ku_google_ads_api_este_nie_je_nastav")}
+            </span>
           </div>
           <p className="text-sm text-muted-foreground">
-            Na serveri chýbajú premenné: {d.chyba.join(", ")}. Dopĺňajú sa do{" "}
-            <code>/opt/maxiticket/.env</code> (nie do gitu) a po nich reštart aplikácie.
+            {t("ui.na_serveri_chybaju_premenne_x_doplnaju_sa_do", { join: d.chyba.join(", ") })}{" "}
+            <code>/opt/maxiticket/.env</code> {t("ui.nie_do_gitu_a_po_nich_restart_aplikacie")}
           </p>
         </Card>
       ) : d ? (
         <>
           <p className="text-sm text-muted-foreground">
-            Účet {d.ucet.nazov || d.ucet.id} · {d.obdobie.od} – {d.obdobie.do} · od začiatku spolu{" "}
-            {eur(d.cenaCelkom)}
+            {t("ui.ucet_x_x_x_od_zaciatku_spolu_x", {
+              id: d.ucet.nazov || d.ucet.id,
+              od: d.obdobie.od,
+              do: d.obdobie.do,
+              cenaCelkom: eur(d.cenaCelkom),
+            })}
           </p>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Dlazdica nazov="Cena" hodnota={eur(d.sucty.cena)} />
@@ -125,7 +132,7 @@ function Page() {
           </div>
 
           <Card className="p-4 bg-card/60">
-            <h2 className="font-display text-lg font-semibold mb-3">Cena po dňoch</h2>
+            <h2 className="font-display text-lg font-semibold mb-3">{t("ui.cena_po_dnoch")}</h2>
             {d.dni.length ? (
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
@@ -163,29 +170,31 @@ function Page() {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">V tomto období nie sú žiadne údaje.</p>
+              <p className="text-sm text-muted-foreground">
+                {t("ui.v_tomto_obdobi_nie_su_ziadne_udaje")}
+              </p>
             )}
           </Card>
 
           <Card className="p-0 bg-card/60 overflow-x-auto">
-            <h2 className="font-display text-lg font-semibold px-4 pt-4 pb-2">Kampane</h2>
+            <h2 className="font-display text-lg font-semibold px-4 pt-4 pb-2">{t("ui.kampane")}</h2>
             <table className="w-full text-sm">
               <thead className="text-xs uppercase tracking-wider text-muted-foreground">
                 <tr className="border-b border-border/50">
-                  <th className="text-left px-4 py-2 font-medium">Kampaň</th>
-                  <th className="text-left px-3 py-2 font-medium">Stav</th>
-                  <th className="text-right px-3 py-2 font-medium">Denný rozpočet</th>
-                  <th className="text-right px-3 py-2 font-medium">Zobrazenia</th>
-                  <th className="text-right px-3 py-2 font-medium">Kliky</th>
-                  <th className="text-right px-3 py-2 font-medium">Cena</th>
-                  <th className="text-right px-4 py-2 font-medium">Konverzie</th>
+                  <th className="text-left px-4 py-2 font-medium">{t("ui.kampan")}</th>
+                  <th className="text-left px-3 py-2 font-medium">{t("ui.stav")}</th>
+                  <th className="text-right px-3 py-2 font-medium">{t("ui.denny_rozpocet")}</th>
+                  <th className="text-right px-3 py-2 font-medium">{t("ui.zobrazenia")}</th>
+                  <th className="text-right px-3 py-2 font-medium">{t("ui.kliky")}</th>
+                  <th className="text-right px-3 py-2 font-medium">{t("ui.cena")}</th>
+                  <th className="text-right px-4 py-2 font-medium">{t("ui.konverzie")}</th>
                 </tr>
               </thead>
               <tbody>
                 {d.kampane.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">
-                      Účet nemá žiadne kampane.
+                      {t("ui.ucet_nema_ziadne_kampane")}
                     </td>
                   </tr>
                 ) : (
@@ -223,24 +232,24 @@ function Page() {
 
           <Card className="p-0 bg-card/60 overflow-x-auto">
             <h2 className="font-display text-lg font-semibold px-4 pt-4 pb-2">
-              Hľadané výrazy (top 25 podľa klikov)
+              {t("ui.hladane_vyrazy_top_25_podla_klikov")}
             </h2>
             <table className="w-full text-sm">
               <thead className="text-xs uppercase tracking-wider text-muted-foreground">
                 <tr className="border-b border-border/50">
-                  <th className="text-left px-4 py-2 font-medium">Výraz</th>
-                  <th className="text-left px-3 py-2 font-medium">Kampaň</th>
-                  <th className="text-right px-3 py-2 font-medium">Zobrazenia</th>
-                  <th className="text-right px-3 py-2 font-medium">Kliky</th>
-                  <th className="text-right px-3 py-2 font-medium">Cena</th>
-                  <th className="text-right px-4 py-2 font-medium">Konverzie</th>
+                  <th className="text-left px-4 py-2 font-medium">{t("ui.vyraz")}</th>
+                  <th className="text-left px-3 py-2 font-medium">{t("ui.kampan")}</th>
+                  <th className="text-right px-3 py-2 font-medium">{t("ui.zobrazenia")}</th>
+                  <th className="text-right px-3 py-2 font-medium">{t("ui.kliky")}</th>
+                  <th className="text-right px-3 py-2 font-medium">{t("ui.cena")}</th>
+                  <th className="text-right px-4 py-2 font-medium">{t("ui.konverzie")}</th>
                 </tr>
               </thead>
               <tbody>
                 {d.hladaneVyrazy.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
-                      Žiadne hľadané výrazy v tomto období.
+                      {t("ui.ziadne_hladane_vyrazy_v_tomto_obdobi")}
                     </td>
                   </tr>
                 ) : (

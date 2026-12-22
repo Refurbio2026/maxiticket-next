@@ -147,11 +147,11 @@ function AccountPage() {
                 <Store className="mt-0.5 size-6 text-primary" />
                 <div>
                   <div className="font-semibold">
-                    {pozvanie ? "Organizuješ podujatia?" : "Organizátorský účet"}
+                    {pozvanie ? t("ui.organizujes_podujatia") : t("ui.organizatorsky_ucet")}
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {pozvanie
-                      ? "Predávaj vstupenky pod vlastnou adresou. Nastavenie zaberie pár minút."
+                      ? t("ui.predavaj_vstupenky_pod_vlastnou_adresou_nast")
                       : `Stav: ${ORGANIZER_STATUS_LABEL[stav]}.` +
                         (stav === "onboarding"
                           ? " Registrácia je rozpracovaná — môžeš ju dokončiť."
@@ -163,7 +163,7 @@ function AccountPage() {
               </div>
               <Button asChild className="bg-gradient-flame text-primary-foreground shadow-glow">
                 <Link to="/onboarding">
-                  {pozvanie ? "Založiť účet organizátora" : "Otvoriť sprievodcu"}
+                  {pozvanie ? t("ui.zalozit_ucet_organizatora") : t("ui.otvorit_sprievodcu")}
                 </Link>
               </Button>
             </Card>
@@ -313,7 +313,7 @@ function TicketCard({ row }: { row: Row }) {
               disabled={!order_token || busy !== null}
               className="gap-1.5"
             >
-              <Download className="size-3.5" /> PDF
+              <Download className="size-3.5" /> {t("ui.pdf")}
             </Button>
             {customer_email && (
               <Button
@@ -323,7 +323,7 @@ function TicketCard({ row }: { row: Row }) {
                 disabled={!order_token || busy !== null}
                 className="gap-1.5"
               >
-                <Mail className="size-3.5" /> Email
+                <Mail className="size-3.5" /> {t("ui.email")}
               </Button>
             )}
           </div>

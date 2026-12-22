@@ -41,6 +41,7 @@ import {
 import { ORGANIZER_STATUS_LABEL, type OrganizerStatus } from "@/lib/organizer-profile";
 import { PanelHladania } from "@/components/admin/PanelHladania";
 import { sedi } from "@/lib/hladanie";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/organizer-approvals")({
   head: () => ({ meta: [{ title: "Žiadosti organizátorov · eticketo.eu Admin" }] }),
@@ -69,6 +70,7 @@ const datum = (v: string | null) =>
   v ? new Date(v).toLocaleString("sk-SK", { dateStyle: "medium", timeStyle: "short" }) : "—";
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchZiadosti = useServerFn(listOrganizerApplications);
   const rozhodni = useServerFn(decideOrganizerApplication);
@@ -90,11 +92,11 @@ function Page() {
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ["organizer-applications"] });
       qc.invalidateQueries({ queryKey: ["admin-organizers"] });
-      toast.success(`Stav zmenený na „${ORGANIZER_STATUS_LABEL[res.status]}".`);
+      toast.success(t("ui.stav_zmeneny_na_x", { status: ORGANIZER_STATUS_LABEL[res.status] }));
       setDetail(null);
       setPoznamka("");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa")),
   });
 
   const otvor = (z: OrganizerApplication) => {
@@ -126,10 +128,13 @@ function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Žiadosti organizátorov</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">
+          {t("ui.ziadosti_organizatorov")}
+        </h1>
         <p className="mt-1 text-muted-foreground">
-          Schválením sa prideľuje rola <span className="font-mono text-xs">organizer</span>. Kým
-          účet nie je schválený, podujatie sa nedá zverejniť — odmietne to samotná databáza.
+          {t("ui.schvalenim_sa_prideluje_rola")}{" "}
+          <span className="font-mono text-xs">{t("ui.organizer")}</span>
+          {t("ui.kym_ucet_nie_je_schvaleny_podujatie_sa_neda_")}
         </p>
       </div>
 
@@ -146,7 +151,8 @@ function Page() {
         ))}
         {cakajucich > 0 && (
           <Badge className="border-0 bg-amber-500/15 text-amber-500">
-            <Clock className="mr-1 size-3" /> {cakajucich} čaká na rozhodnutie
+            <Clock className="mr-1 size-3" />{" "}
+            {t("ui.x_caka_na_rozhodnutie", { cakajucich: cakajucich })}
           </Badge>
         )}
       </div>
@@ -154,7 +160,7 @@ function Page() {
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať meno, e-mail, firmu, IČO, adresu profilu…"
+        placeholder={t("ui.hladat_meno_e_mail_firmu_ico_adresu_profilu")}
         pocet={riadky.length}
         spolu={vsetky.length}
       />
@@ -164,11 +170,11 @@ function Page() {
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th className="px-4 py-3 font-medium">Organizátor</th>
-                <th className="px-4 py-3 font-medium">Firma</th>
-                <th className="px-4 py-3 font-medium">Adresa profilu</th>
-                <th className="px-4 py-3 font-medium">Stav</th>
-                <th className="px-4 py-3 font-medium">Požiadané</th>
+                <th className="px-4 py-3 font-medium">{t("ui.organizator_c9f9")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.firma")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.adresa_profilu")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.stav")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.poziadane")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -183,14 +189,14 @@ function Page() {
               {!ziadosti.isLoading && vsetky.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
-                    Žiadne žiadosti v tomto výbere.
+                    {t("ui.ziadne_ziadosti_v_tomto_vybere")}
                   </td>
                 </tr>
               )}
               {!ziadosti.isLoading && vsetky.length > 0 && riadky.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
-                    Nič sa nenašlo.
+                    {t("ui.nic_sa_nenaslo")}
                   </td>
                 </tr>
               )}
@@ -202,13 +208,13 @@ function Page() {
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
                     {z.company_name || "—"}
-                    {z.ico ? <div className="text-xs">IČO {z.ico}</div> : null}
+                    {z.ico ? <div className="text-xs">{t("ui.ico_x", { ico: z.ico })}</div> : null}
                   </td>
                   <td className="px-4 py-3">
                     {z.subdomain ? (
                       <span className="font-mono text-xs">/o/{z.subdomain}</span>
                     ) : (
-                      <span className="text-xs text-muted-foreground">nenastavená</span>
+                      <span className="text-xs text-muted-foreground">{t("ui.nenastavena")}</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -217,7 +223,7 @@ function Page() {
                     </Badge>
                     {z.organizer_status === "onboarding" && (
                       <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-                        krok {z.onboarding_step} / 6
+                        {t("ui.krok_x_6", { onboarding_step: z.onboarding_step })}
                       </div>
                     )}
                   </td>
@@ -226,7 +232,7 @@ function Page() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Button size="sm" variant="outline" onClick={() => otvor(z)}>
-                      Posúdiť
+                      {t("ui.posudit")}
                     </Button>
                   </td>
                 </tr>
@@ -249,32 +255,32 @@ function Page() {
           <DialogHeader>
             <DialogTitle>{detail?.display_name || detail?.full_name || detail?.email}</DialogTitle>
             <DialogDescription>
-              {detail ? ORGANIZER_STATUS_LABEL[detail.organizer_status] : ""} · žiadosť{" "}
-              {datum(detail?.organizer_requested_at ?? null)}
+              {detail ? ORGANIZER_STATUS_LABEL[detail.organizer_status] : ""}{" "}
+              {t("ui.ziadost_x", { null: datum(detail?.organizer_requested_at ?? null) })}
             </DialogDescription>
           </DialogHeader>
 
           {detail && (
             <div className="space-y-4 text-sm">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Udaj label="E-mail" hodnota={detail.email} />
-                <Udaj label="Telefón" hodnota={detail.phone} />
-                <Udaj label="Obchodné meno" hodnota={detail.company_name} />
-                <Udaj label="IČO" hodnota={detail.ico} />
-                <Udaj label="DIČ" hodnota={detail.dic} />
+                <Udaj label={t("ui.e_mail")} hodnota={detail.email} />
+                <Udaj label={t("ui.telefon")} hodnota={detail.phone} />
+                <Udaj label={t("ui.obchodne_meno")} hodnota={detail.company_name} />
+                <Udaj label={t("ui.ico")} hodnota={detail.ico} />
+                <Udaj label={t("ui.dic")} hodnota={detail.dic} />
                 <Udaj
-                  label="IČ DPH"
+                  label={t("ui.ic_dph")}
                   hodnota={detail.vat_payer ? detail.ic_dph || "platca, nevyplnené" : "neplatca"}
                 />
-                <Udaj label="Fakturačná adresa" hodnota={detail.billing_address} />
-                <Udaj label="IBAN" hodnota={detail.payout_iban} mono />
-                <Udaj label="Mesto" hodnota={detail.city} />
+                <Udaj label={t("ui.fakturacna_adresa")} hodnota={detail.billing_address} />
+                <Udaj label={t("ui.iban")} hodnota={detail.payout_iban} mono />
+                <Udaj label={t("ui.mesto_3eab")} hodnota={detail.city} />
                 <Udaj
-                  label="V katalógu"
+                  label={t("ui.v_katalogu")}
                   hodnota={detail.listed_in_catalog ? "áno" : "nie (len vlastná adresa)"}
                 />
-                <Udaj label="Podujatí v systéme" hodnota={String(detail.events_count)} />
-                <Udaj label="Kontakt na reklamácie" hodnota={detail.complaint_contact} />
+                <Udaj label={t("ui.podujati_v_systeme")} hodnota={String(detail.events_count)} />
+                <Udaj label={t("ui.kontakt_na_reklamacie")} hodnota={detail.complaint_contact} />
               </div>
 
               {detail.subdomain && (
@@ -291,7 +297,7 @@ function Page() {
               {detail.bio && (
                 <div>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                    Popis
+                    {t("ui.popis")}
                   </div>
                   <p className="mt-1 whitespace-pre-line text-foreground/80">{detail.bio}</p>
                 </div>
@@ -300,7 +306,7 @@ function Page() {
               {detail.cancellation_policy && (
                 <div>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                    Storno podmienky
+                    {t("ui.storno_podmienky")}
                   </div>
                   <p className="mt-1 whitespace-pre-line text-foreground/80">
                     {detail.cancellation_policy}
@@ -311,7 +317,7 @@ function Page() {
               {detail.links.length > 0 && (
                 <div>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                    Sociálne siete
+                    {t("ui.socialne_siete")}
                   </div>
                   <ul className="mt-1 space-y-1">
                     {detail.links.map((l) => (
@@ -331,11 +337,11 @@ function Page() {
               )}
 
               <div className="space-y-2">
-                <Label>Poznámka k rozhodnutiu</Label>
+                <Label>{t("ui.poznamka_k_rozhodnutiu")}</Label>
                 <Textarea
                   rows={3}
                   value={poznamka}
-                  placeholder="Pri zamietnutí a pozastavení povinné — organizátor ju dostane e-mailom."
+                  placeholder={t("ui.pri_zamietnuti_a_pozastaveni_povinne_organiz")}
                   onChange={(e) => setPoznamka(e.target.value)}
                 />
               </div>
@@ -349,7 +355,7 @@ function Page() {
                 disabled={rozhodnutie.isPending}
                 onClick={() => rozhodnutie.mutate({ user_id: detail.id, decision: "approve" })}
               >
-                <BadgeCheck className="mr-1.5 size-4" /> Schváliť
+                <BadgeCheck className="mr-1.5 size-4" /> {t("ui.schvalit")}
               </Button>
             )}
             {detail && detail.organizer_status === "suspended" && (
@@ -358,7 +364,7 @@ function Page() {
                 disabled={rozhodnutie.isPending}
                 onClick={() => rozhodnutie.mutate({ user_id: detail.id, decision: "reinstate" })}
               >
-                <RotateCcw className="mr-1.5 size-4" /> Zrušiť pozastavenie
+                <RotateCcw className="mr-1.5 size-4" /> {t("ui.zrusit_pozastavenie")}
               </Button>
             )}
             {detail && detail.organizer_status === "approved" && (
@@ -368,7 +374,7 @@ function Page() {
                 disabled={rozhodnutie.isPending}
                 onClick={() => rozhodnutie.mutate({ user_id: detail.id, decision: "suspend" })}
               >
-                <PauseCircle className="mr-1.5 size-4" /> Pozastaviť
+                <PauseCircle className="mr-1.5 size-4" /> {t("ui.pozastavit")}
               </Button>
             )}
             {detail && detail.organizer_status !== "approved" && (
@@ -378,11 +384,11 @@ function Page() {
                 disabled={rozhodnutie.isPending}
                 onClick={() => rozhodnutie.mutate({ user_id: detail.id, decision: "reject" })}
               >
-                <XCircle className="mr-1.5 size-4" /> Zamietnuť
+                <XCircle className="mr-1.5 size-4" /> {t("ui.zamietnut")}
               </Button>
             )}
             <Button variant="ghost" onClick={() => setDetail(null)}>
-              <Ban className="mr-1.5 size-4" /> Zavrieť
+              <Ban className="mr-1.5 size-4" /> {t("ui.zavriet")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/use-auth";
 import { casBa, klucOdlozenia } from "@/lib/dochadzka";
 import { mojaDochadzka, zaznamenajOdchod, zaznamenajPrichod } from "@/lib/dochadzka.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const KLUC_DOCHADZKY = ["moja-dochadzka"] as const;
 
@@ -38,6 +39,7 @@ export function useMojaDochadzka() {
 
 /** Okno príchodu — vložené raz v rozložení adminu. */
 export function OknoPrichodu() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const { data } = useMojaDochadzka();
   const qc = useQueryClient();
@@ -58,11 +60,11 @@ export function OknoPrichodu() {
   const zapis = useMutation({
     mutationFn: () => prichod(),
     onSuccess: (z) => {
-      toast.success(`Príchod zaznamenaný o ${casBa(z.prichod_at)}`);
+      toast.success(t("ui.prichod_zaznamenany_o_x", { prichod_at: casBa(z.prichod_at) }));
       setOtvorene(false);
       qc.invalidateQueries({ queryKey: KLUC_DOCHADZKY });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa zapísať"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa_zapisat")),
   });
 
   const neskor = () => {
@@ -80,19 +82,19 @@ export function OknoPrichodu() {
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Clock className="size-5" /> Zaznamenaj si príchod
+            <Clock className="size-5" /> {t("ui.zaznamenaj_si_prichod")}
           </DialogTitle>
           <DialogDescription>
-            Dnes ešte nemáš zapísanú dochádzku. Príchod sa uloží s aktuálnym časom.
+            {t("ui.dnes_este_nemas_zapisanu_dochadzku_prichod_s")}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="ghost" onClick={neskor}>
-            Neskôr
+            {t("ui.neskor")}
           </Button>
           <Button onClick={() => zapis.mutate()} disabled={zapis.isPending}>
             {zapis.isPending && <Loader2 className="mr-1 size-4 animate-spin" />}
-            Zaznamenať príchod
+            {t("ui.zaznamenat_prichod")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -117,6 +119,7 @@ export function OknoOdchodu({
   bezZaznamu?: () => void;
   tlacidlo?: string;
 }) {
+  const { t } = useI18n();
   const { data } = useMojaDochadzka();
   const qc = useQueryClient();
   const odchod = useServerFn(zaznamenajOdchod);
@@ -129,12 +132,12 @@ export function OknoOdchodu({
   const uloz = useMutation({
     mutationFn: () => odchod({ data: { suhrn } }),
     onSuccess: (z) => {
-      toast.success(`Odchod zaznamenaný o ${casBa(z.odchod_at)}`);
+      toast.success(t("ui.odchod_zaznamenany_o_x", { odchod_at: casBa(z.odchod_at) }));
       qc.invalidateQueries({ queryKey: KLUC_DOCHADZKY });
       onOpenChange(false);
       poUlozeni();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa zapísať"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa_zapisat")),
   });
 
   return (
@@ -142,29 +145,27 @@ export function OknoOdchodu({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <LogOut className="size-5" /> Denný súhrn práce
+            <LogOut className="size-5" /> {t("ui.denny_suhrn_prace")}
           </DialogTitle>
           <DialogDescription>
             {data?.dnes?.prichod_at
-              ? `Príchod o ${casBa(data.dnes.prichod_at)}. `
-              : "Dnes nemáš zapísaný príchod — doplní ho admin. "}
-            Napíš stručne, na čom si dnes pracoval. Uloží sa aj čas odchodu.
+              ? t("ui.prichod_o_x", { prichod_at: casBa(data.dnes.prichod_at) })
+              : t("ui.dnes_nemas_zapisany_prichod_doplni_ho_admin")}
+            {t("ui.napis_strucne_na_com_si_dnes_pracoval_ulozi_")}
           </DialogDescription>
         </DialogHeader>
         <Textarea
           autoFocus
           rows={6}
           maxLength={4000}
-          placeholder={
-            "napr.\n- vybavené objednávky z víkendu\n- nastavená sála pre Divadlo X\n- telefonát s organizátorom Y"
-          }
+          placeholder={t("ui.napr_vybavene_objednavky_z_vikendu_nastavena")}
           value={suhrn}
           onChange={(e) => setSuhrn(e.target.value)}
         />
         <DialogFooter className="gap-2 sm:gap-0">
           {bezZaznamu && (
             <Button variant="ghost" onClick={bezZaznamu} disabled={uloz.isPending}>
-              Odhlásiť bez záznamu
+              {t("ui.odhlasit_bez_zaznamu")}
             </Button>
           )}
           <Button onClick={() => uloz.mutate()} disabled={uloz.isPending || !suhrn.trim()}>

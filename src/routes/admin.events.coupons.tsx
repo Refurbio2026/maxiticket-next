@@ -41,6 +41,7 @@ import {
   type CouponRecord,
 } from "@/lib/coupons.functions";
 import { useEvents } from "@/hooks/use-events";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/events/coupons")({
   head: () => ({ meta: [{ title: "Zľavové kupóny · eticketo.eu Admin" }] }),
@@ -133,6 +134,7 @@ const BEZ_PODUJATIA = "__bez_podujatia__";
 const STAVY_KUPONU = ["aktívny", "ešte neplatí", "po platnosti", "vyčerpaný", "pozastavený"];
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchCoupons = useServerFn(listCoupons);
   const saveCoupon = useServerFn(upsertCoupon);
@@ -184,19 +186,19 @@ function Page() {
     mutationFn: ulozFormular,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["coupons"] });
-      toast.success("Kupón uložený");
+      toast.success(t("ui.kupon_ulozeny"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => removeCoupon({ data: { id } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["coupons"] });
-      toast.success("Kupón zmazaný");
+      toast.success(t("ui.kupon_zmazany"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const vsetky = useMemo(() => coupons.data ?? [], [coupons.data]);
@@ -207,7 +209,7 @@ function Page() {
       .map(([value, label]) => ({ value, label }))
       .sort((a, b) => a.label.localeCompare(b.label, "sk"));
     if (vsetky.some((c) => !c.event_id))
-      v.unshift({ value: BEZ_PODUJATIA, label: "Všetky podujatia / celý katalóg" });
+      v.unshift({ value: BEZ_PODUJATIA, label: t("ui.vsetky_podujatia_cely_katalog") });
     return v;
   }, [vsetky]);
   const rows = useMemo(
@@ -235,17 +237,18 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Zľavové kupóny</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.zlavove_kupony")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Kód zadá kupujúci v pokladni webu alebo pokladník na mieste. Zľavu počíta server, takže
-            s ňou v prehliadači nikto nepohne.
+            {t("ui.kod_zada_kupujuci_v_pokladni_webu_alebo_pokl")}
           </p>
         </div>
         <Button
           onClick={() => setEditing({ ...emptyForm })}
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
-          <Plus className="size-4 mr-2" /> Nový kupón
+          <Plus className="size-4 mr-2" /> {t("ui.novy_kupon")}
         </Button>
       </div>
 
@@ -253,7 +256,7 @@ function Page() {
         <PanelHladania
           hladaj={search}
           zmenHladaj={setSearch}
-          placeholder="Hľadať kód, podujatie alebo poznámku…"
+          placeholder={t("ui.hladat_kod_podujatie_alebo_poznamku")}
           filtre={[
             {
               kluc: "podujatie",
@@ -272,8 +275,9 @@ function Page() {
           ]}
         />
         <span className="text-sm text-muted-foreground">
-          {rows.length} {rows.length === 1 ? "kupón" : rows.length < 5 ? "kupóny" : "kupónov"} ·
-          uplatnené {totals.used}× · rozdané €{totals.money.toFixed(2)}
+          {rows.length}{" "}
+          {rows.length === 1 ? t("ui.kupon") : rows.length < 5 ? t("ui.kupony") : t("ui.kuponov")}{" "}
+          {t("ui.uplatnene_x_rozdane_x", { used: totals.used, p3: totals.money.toFixed(2) })}
         </span>
       </div>
 
@@ -285,13 +289,13 @@ function Page() {
 
       {!coupons.isLoading && vsetky.length === 0 && (
         <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
-          Zatiaľ žiadne kupóny. Založ prvý — napríklad 10 % na celý katalóg.
+          {t("ui.zatial_ziadne_kupony_zaloz_prvy_napriklad_10")}
         </Card>
       )}
 
       {!coupons.isLoading && vsetky.length > 0 && rows.length === 0 && (
         <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
-          Nič sa nenašlo.
+          {t("ui.nic_sa_nenaslo")}
         </Card>
       )}
 
@@ -304,13 +308,13 @@ function Page() {
                   <th className="w-8 px-4 py-3">
                     <VyberVsetky vyber={vyber} />
                   </th>
-                  <th className="px-4 py-3 font-medium">Kód</th>
-                  <th className="px-4 py-3 font-medium">Platí na</th>
-                  <th className="px-4 py-3 font-medium text-right">Zľava</th>
-                  <th className="px-4 py-3 font-medium">Platnosť</th>
-                  <th className="px-4 py-3 font-medium text-right">Použité</th>
-                  <th className="px-4 py-3 font-medium text-right">Rozdané</th>
-                  <th className="px-4 py-3 font-medium">Stav</th>
+                  <th className="px-4 py-3 font-medium">{t("ui.kod")}</th>
+                  <th className="px-4 py-3 font-medium">{t("ui.plati_na")}</th>
+                  <th className="px-4 py-3 font-medium text-right">{t("ui.zlava")}</th>
+                  <th className="px-4 py-3 font-medium">{t("ui.platnost")}</th>
+                  <th className="px-4 py-3 font-medium text-right">{t("ui.pouzite")}</th>
+                  <th className="px-4 py-3 font-medium text-right">{t("ui.rozdane")}</th>
+                  <th className="px-4 py-3 font-medium">{t("ui.stav")}</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -334,7 +338,7 @@ function Page() {
                       <td className="px-4 py-3">
                         {c.event_title ?? (
                           <span className="text-muted-foreground">
-                            {c.organizer_id ? "všetky svoje podujatia" : "celý katalóg"}
+                            {c.organizer_id ? t("ui.vsetky_svoje_podujatia") : t("ui.cely_katalog")}
                           </span>
                         )}
                       </td>
@@ -342,14 +346,14 @@ function Page() {
                         {formatValue(c)}
                         {c.min_order_amount > 0 && (
                           <div className="text-[11px] text-muted-foreground">
-                            od €{c.min_order_amount.toFixed(2)}
+                            {t("ui.od_x", { p1: c.min_order_amount.toFixed(2) })}
                           </div>
                         )}
                       </td>
                       <td className="px-4 py-3 text-xs text-muted-foreground">
                         {c.valid_from || c.valid_until
                           ? `${c.valid_from ?? "…"} → ${c.valid_until ?? "…"}`
-                          : "bez obmedzenia"}
+                          : t("ui.bez_obmedzenia")}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">
                         {c.used_count}
@@ -379,19 +383,21 @@ function Page() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            title="Kto kupón použil"
+                            title={t("ui.kto_kupon_pouzil")}
                             onClick={() => setDetail(c)}
                             disabled={c.used_count === 0}
                           >
                             <Users className="size-3.5" />
                           </Button>
                           <Button size="sm" variant="outline" onClick={() => setEditing(toForm(c))}>
-                            <Pencil className="size-3.5 mr-1.5" /> Upraviť
+                            <Pencil className="size-3.5 mr-1.5" /> {t("ui.upravit")}
                           </Button>
                           <Button
                             size="sm"
                             variant="ghost"
-                            title={c.status === "paused" ? "Znovu spustiť" : "Pozastaviť"}
+                            title={
+                              c.status === "paused" ? t("ui.znovu_spustit") : t("ui.pozastavit")
+                            }
                             onClick={() =>
                               saveMutation.mutate({
                                 ...toForm(c),
@@ -410,7 +416,8 @@ function Page() {
                             variant="ghost"
                             className="text-destructive hover:text-destructive"
                             onClick={() => {
-                              if (confirm(`Zmazať kupón ${c.code}?`)) deleteMutation.mutate(c.id);
+                              if (confirm(t("ui.zmazat_kupon_x", { code: c.code })))
+                                deleteMutation.mutate(c.id);
                             }}
                           >
                             <Trash2 className="size-3.5" />
@@ -486,18 +493,18 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť kupón" : "Nový kupón"}</DialogTitle>
+            <DialogTitle>{editing?.id ? t("ui.upravit_kupon") : t("ui.novy_kupon")}</DialogTitle>
             <DialogDescription>
-              Prázdny limit znamená „bez obmedzenia". Kód je jedinečný v celej platforme.
+              {t("ui.prazdny_limit_znamena_bez_obmedzenia_kod_je_")}
             </DialogDescription>
           </DialogHeader>
           {editing && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>Kód</Label>
+                <Label>{t("ui.kod")}</Label>
                 <Input
                   className="font-mono"
-                  placeholder="LETO25"
+                  placeholder={t("ui.leto25")}
                   value={editing.code}
                   onChange={(e) =>
                     setEditing({ ...editing, code: e.target.value.toUpperCase().trim() })
@@ -505,7 +512,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Platí na</Label>
+                <Label>{t("ui.plati_na")}</Label>
                 <Select
                   value={editing.event_id}
                   onValueChange={(v) => setEditing({ ...editing, event_id: v })}
@@ -514,7 +521,7 @@ function Page() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={ALL_EVENTS}>Všetky moje podujatia</SelectItem>
+                    <SelectItem value={ALL_EVENTS}>{t("ui.vsetky_moje_podujatia")}</SelectItem>
                     {events.map((e) => (
                       <SelectItem key={e.id} value={e.id}>
                         {e.title}
@@ -524,7 +531,7 @@ function Page() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Typ zľavy</Label>
+                <Label>{t("ui.typ_zlavy")}</Label>
                 <Select
                   value={editing.discount_type}
                   onValueChange={(v) =>
@@ -535,17 +542,17 @@ function Page() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="percent">Percento z objednávky</SelectItem>
-                    <SelectItem value="amount">Pevná suma v eurách</SelectItem>
+                    <SelectItem value="percent">{t("ui.percento_z_objednavky")}</SelectItem>
+                    <SelectItem value="amount">{t("ui.pevna_suma_v_eurach")}</SelectItem>
                     <SelectItem value="bundle">
-                      Vstupenky zdarma (napr. kúp 3, zaplatíš 2)
+                      {t("ui.vstupenky_zdarma_napr_kup_3_zaplatis_2")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               {editing.discount_type === "bundle" ? (
                 <div className="space-y-2">
-                  <Label>Za každých … vstupeniek je … zdarma</Label>
+                  <Label>{t("ui.za_kazdych_vstupeniek_je_zdarma")}</Label>
                   <div className="flex items-center gap-2">
                     <Input
                       type="number"
@@ -553,28 +560,31 @@ function Page() {
                       max={50}
                       value={editing.bundle_size}
                       onChange={(e) => setEditing({ ...editing, bundle_size: e.target.value })}
-                      aria-label="Počet vstupeniek v balíku"
+                      aria-label={t("ui.pocet_vstupeniek_v_baliku")}
                     />
-                    <span className="shrink-0 text-sm text-muted-foreground">ks →</span>
+                    <span className="shrink-0 text-sm text-muted-foreground">{t("ui.ks")}</span>
                     <Input
                       type="number"
                       min={1}
                       max={49}
                       value={editing.bundle_free}
                       onChange={(e) => setEditing({ ...editing, bundle_free: e.target.value })}
-                      aria-label="Počet vstupeniek zdarma"
+                      aria-label={t("ui.pocet_vstupeniek_zdarma")}
                     />
-                    <span className="shrink-0 text-sm text-muted-foreground">zdarma</span>
+                    <span className="shrink-0 text-sm text-muted-foreground">{t("ui.zdarma")}</span>
                   </div>
                   <p className="text-[11px] text-muted-foreground">
-                    Zdarma sú vždy najlacnejšie vstupenky v objednávke. Pri{" "}
-                    {editing.bundle_size || "N"} kusoch je zdarma {editing.bundle_free || "M"}, pri
-                    dvojnásobku dvojnásobok.
+                    {t("ui.zdarma_su_vzdy_najlacnejsie_vstupenky_v_obje", {
+                      N: editing.bundle_size || "N",
+                      M: editing.bundle_free || "M",
+                    })}
                   </p>
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <Label>{editing.discount_type === "percent" ? "Zľava v %" : "Zľava v €"}</Label>
+                  <Label>
+                    {editing.discount_type === "percent" ? t("ui.zlava_v") : t("ui.zlava_v_af71")}
+                  </Label>
                   <Input
                     type="number"
                     min={0}
@@ -585,38 +595,38 @@ function Page() {
                 </div>
               )}
               <div className="space-y-2">
-                <Label>Celkový počet použití</Label>
+                <Label>{t("ui.celkovy_pocet_pouziti")}</Label>
                 <Input
                   type="number"
                   min={0}
-                  placeholder="bez limitu"
+                  placeholder={t("ui.bez_limitu")}
                   value={editing.max_uses}
                   onChange={(e) => setEditing({ ...editing, max_uses: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Použití na jeden e-mail</Label>
+                <Label>{t("ui.pouziti_na_jeden_e_mail")}</Label>
                 <Input
                   type="number"
                   min={0}
-                  placeholder="bez limitu"
+                  placeholder={t("ui.bez_limitu")}
                   value={editing.max_uses_per_email}
                   onChange={(e) => setEditing({ ...editing, max_uses_per_email: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Minimálna suma objednávky</Label>
+                <Label>{t("ui.minimalna_suma_objednavky")}</Label>
                 <Input
                   type="number"
                   min={0}
                   step="0.01"
-                  placeholder="bez minima"
+                  placeholder={t("ui.bez_minima")}
                   value={editing.min_order_amount}
                   onChange={(e) => setEditing({ ...editing, min_order_amount: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Stav</Label>
+                <Label>{t("ui.stav")}</Label>
                 <Select
                   value={editing.status}
                   onValueChange={(v) => setEditing({ ...editing, status: v as Form["status"] })}
@@ -625,13 +635,13 @@ function Page() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">Aktívny</SelectItem>
-                    <SelectItem value="paused">Pozastavený</SelectItem>
+                    <SelectItem value="active">{t("ui.aktivny_df70")}</SelectItem>
+                    <SelectItem value="paused">{t("ui.pozastaveny_e18f")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Platí od</Label>
+                <Label>{t("ui.plati_od")}</Label>
                 <Input
                   type="date"
                   value={editing.valid_from}
@@ -639,7 +649,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Platí do</Label>
+                <Label>{t("ui.plati_do")}</Label>
                 <Input
                   type="date"
                   value={editing.valid_until}
@@ -647,10 +657,10 @@ function Page() {
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Poznámka</Label>
+                <Label>{t("ui.poznamka")}</Label>
                 <Textarea
                   rows={2}
-                  placeholder="napr. kampaň na Facebooku, jún 2026"
+                  placeholder={t("ui.napr_kampan_na_facebooku_jun_2026")}
                   value={editing.note}
                   onChange={(e) => setEditing({ ...editing, note: e.target.value })}
                 />
@@ -659,7 +669,7 @@ function Page() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => editing && saveMutation.mutate(editing)}
@@ -675,7 +685,7 @@ function Page() {
               }
             >
               {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -684,26 +694,26 @@ function Page() {
       <Dialog open={!!detail} onOpenChange={(v) => !v && setDetail(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Použitie kupónu {detail?.code}</DialogTitle>
+            <DialogTitle>{t("ui.pouzitie_kuponu_x", { code: detail?.code })}</DialogTitle>
             <DialogDescription>
-              Každý riadok je jedna objednávka, na ktorú sa kupón uplatnil.
+              {t("ui.kazdy_riadok_je_jedna_objednavka_na_ktoru_sa")}
             </DialogDescription>
           </DialogHeader>
           {redemptions.isLoading ? (
             <Loader2 className="mx-auto size-5 animate-spin my-6" />
           ) : (redemptions.data ?? []).length === 0 ? (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              Kupón zatiaľ nikto nepoužil.
+              {t("ui.kupon_zatial_nikto_nepouzil")}
             </p>
           ) : (
             <div className="max-h-96 overflow-auto">
               <table className="w-full text-sm">
                 <thead className="text-left text-xs uppercase tracking-wider text-muted-foreground">
                   <tr>
-                    <th className="py-2 font-medium">Kedy</th>
-                    <th className="py-2 font-medium">E-mail</th>
-                    <th className="py-2 font-medium text-right">Zľava</th>
-                    <th className="py-2 font-medium text-right">Objednávka</th>
+                    <th className="py-2 font-medium">{t("ui.kedy")}</th>
+                    <th className="py-2 font-medium">{t("ui.e_mail")}</th>
+                    <th className="py-2 font-medium text-right">{t("ui.zlava")}</th>
+                    <th className="py-2 font-medium text-right">{t("ui.objednavka")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -718,7 +728,7 @@ function Page() {
                         {r.order_total !== null ? `€${r.order_total.toFixed(2)}` : "—"}
                         {r.order_status === "refunded" && (
                           <Badge variant="outline" className="ml-2 text-[10px]">
-                            refund
+                            {t("ui.refund")}
                           </Badge>
                         )}
                       </td>

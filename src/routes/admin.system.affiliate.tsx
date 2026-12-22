@@ -7,6 +7,7 @@ import { AlertCircle, CheckCircle2, CircleDashed, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getAffiliatePrehlad, type AffiliateProviderStav } from "@/lib/affiliate-admin.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/system/affiliate")({
   head: () => ({ meta: [{ title: "Affiliate partneri · Admin · eticketo.eu" }] }),
@@ -25,7 +26,8 @@ function cas(iso: string | null | undefined) {
 }
 
 function Beh({ b }: { b: AffiliateProviderStav["poslednyBeh"] }) {
-  if (!b) return <span className="text-muted-foreground">nebežal</span>;
+  const { t } = useI18n();
+  if (!b) return <span className="text-muted-foreground">{t("ui.nebezal")}</span>;
   const s = (b.stats ?? {}) as Record<string, number>;
   return (
     <div className="space-y-0.5">
@@ -39,8 +41,12 @@ function Beh({ b }: { b: AffiliateProviderStav["poslednyBeh"] }) {
       </div>
       {b.status === "ok" ? (
         <div className="text-xs text-muted-foreground">
-          načítané {s.nacitane ?? 0} · nové {s.nove ?? 0} · aktual. {s.aktualizovane ?? 0} ·
-          preskoč. {s.preskocene ?? 0}
+          {t("ui.nacitane_x_nove_x_aktual_x_preskoc_x", {
+            p1: s.nacitane ?? 0,
+            p3: s.nove ?? 0,
+            p5: s.aktualizovane ?? 0,
+            p7: s.preskocene ?? 0,
+          })}
         </div>
       ) : (
         <div className="text-xs text-destructive break-all">{b.error}</div>
@@ -50,6 +56,7 @@ function Beh({ b }: { b: AffiliateProviderStav["poslednyBeh"] }) {
 }
 
 function AffiliatePage() {
+  const { t } = useI18n();
   const nacitaj = useServerFn(getAffiliatePrehlad);
   const q = useQuery({
     queryKey: ["affiliate-prehlad"],
@@ -59,7 +66,7 @@ function AffiliatePage() {
   if (q.isLoading) {
     return (
       <div className="p-8 flex items-center gap-2 text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" /> Načítavam…
+        <Loader2 className="size-4 animate-spin" /> {t("ui.nacitavam")}
       </div>
     );
   }
@@ -71,25 +78,24 @@ function AffiliatePage() {
   return (
     <div className="p-6 space-y-6 max-w-6xl">
       <div>
-        <h1 className="text-2xl font-bold">Affiliate partneri</h1>
+        <h1 className="text-2xl font-bold">{t("ui.affiliate_partneri")}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Zahraničné podujatia (/zahranicie) a zážitky (/zazitky) od partnerov. Len prehľad —
-          prístupy sa zadávajú do <code>/opt/maxiticket/.env</code>, sync beží z cronu každých 6
-          hodín.
+          {t("ui.zahranicne_podujatia_zahranicie_a_zazitky_za")} <code>/opt/maxiticket/.env</code>
+          {t("ui.sync_bezi_z_cronu_kazdych_6_hodin")}
         </p>
       </div>
 
       <Card className="p-4 flex flex-wrap gap-6 text-sm">
         <div>
-          Sekcia na webe:{" "}
+          {t("ui.sekcia_na_webe")}{" "}
           {d.sekciaZapnuta ? (
-            <Badge className="bg-emerald-600">zapnutá</Badge>
+            <Badge className="bg-emerald-600">{t("ui.zapnuta")}</Badge>
           ) : (
-            <Badge variant="secondary">vypnutá (EXTERNAL_EVENTS_ENABLED)</Badge>
+            <Badge variant="secondary">{t("ui.vypnuta_external_events_enabled")}</Badge>
           )}
         </div>
         <div>
-          Priorita pri duplicitách:{" "}
+          {t("ui.priorita_pri_duplicitach")}{" "}
           <span className="font-mono text-xs">{d.priorita.join(" → ") || "—"}</span>
         </div>
       </Card>
@@ -97,7 +103,7 @@ function AffiliatePage() {
       {d.chybyKonfiguracie.length > 0 && (
         <Card className="p-4 border-destructive/50 text-sm space-y-1">
           <div className="font-medium flex items-center gap-1.5">
-            <AlertCircle className="size-4 text-destructive" /> Chyby v konfigurácii
+            <AlertCircle className="size-4 text-destructive" /> {t("ui.chyby_v_konfiguracii")}
           </div>
           {d.chybyKonfiguracie.map((c) => (
             <div key={c} className="text-muted-foreground">
@@ -111,14 +117,14 @@ function AffiliatePage() {
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-muted-foreground border-b">
             <tr>
-              <th className="p-3">Provider</th>
-              <th className="p-3">Druh</th>
-              <th className="p-3">Odkazy</th>
-              <th className="p-3">Import</th>
-              <th className="p-3 text-right">Záznamov</th>
-              <th className="p-3 text-right">Kliky 7 d</th>
-              <th className="p-3 text-right">Kliky 30 d</th>
-              <th className="p-3">Posledný sync</th>
+              <th className="p-3">{t("ui.provider")}</th>
+              <th className="p-3">{t("ui.druh")}</th>
+              <th className="p-3">{t("ui.odkazy")}</th>
+              <th className="p-3">{t("ui.import")}</th>
+              <th className="p-3 text-right">{t("ui.zaznamov")}</th>
+              <th className="p-3 text-right">{t("ui.kliky_7_d")}</th>
+              <th className="p-3 text-right">{t("ui.kliky_30_d")}</th>
+              <th className="p-3">{t("ui.posledny_sync")}</th>
             </tr>
           </thead>
           <tbody>
@@ -161,8 +167,7 @@ function AffiliatePage() {
         </table>
       </Card>
       <p className="text-xs text-muted-foreground">
-        Prázdny krúžok = provider nemá vyplnené prístupy a na webe sa neukazuje. AWIN merchanti sa
-        pridávajú cez <code>AWIN_MERCHANTS</code>.
+        {t("ui.prazdny_kruzok_provider_nema_vyplnene_pristu")} <code>AWIN_MERCHANTS</code>.
       </p>
     </div>
   );

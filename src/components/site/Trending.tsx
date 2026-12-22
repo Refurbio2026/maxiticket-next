@@ -15,6 +15,7 @@ import { Calendar, MapPin, Flame } from "lucide-react";
 import { useEvents, type EventRecord } from "@/hooks/use-events";
 import { odznakKategorie } from "@/lib/kategorie";
 import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
+import { useI18n } from "@/hooks/use-i18n";
 
 const MotionLink = motion(Link);
 
@@ -41,6 +42,7 @@ function cena(od: number | null | undefined): string | null {
 }
 
 export function Trending({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
+  const { t } = useI18n();
   const { data: podujatia = [] } = useEvents({ pociatocne });
 
   const karty = useMemo(() => {
@@ -64,17 +66,17 @@ export function Trending({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
         <div className="flex items-end justify-between mb-10">
           <div>
             <div className="inline-flex items-center gap-2 text-accent text-sm font-medium mb-3">
-              <Flame className="size-4" /> V predaji
+              <Flame className="size-4" /> {t("ui.v_predaji")}
             </div>
             <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tight">
-              Najbližšie podujatia
+              {t("ui.najblizsie_podujatia")}
             </h2>
           </div>
           <Link
             to="/events"
             className="text-sm text-muted-foreground hover:text-foreground hidden sm:inline"
           >
-            Všetky podujatia →
+            {t("ui.vsetky_podujatia_bb59")}
           </Link>
         </div>
 

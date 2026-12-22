@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Loader2, ShieldCheck, AlertTriangle, RefreshCw } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/control")({
   head: () => ({ meta: [{ title: "Kontrola zostavy · eticketo.eu Admin" }] }),
@@ -21,6 +22,7 @@ const fmtEur = (n: number) =>
   `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 function Page() {
+  const { t } = useI18n();
   const fetchChecks = useServerFn(checkSettlements);
   const [onlyBad, setOnlyBad] = useState(false);
 
@@ -53,14 +55,15 @@ function Page() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Kontrola zostavy</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.kontrola_zostavy")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Porovnáva čísla zmrazené vo{" "}
+            {t("ui.porovnava_cisla_zmrazene_vo")}{" "}
             <Link to="/admin/eticketo/protocols" className="text-primary hover:underline">
-              vyúčtovacích protokoloch
+              {t("ui.vyuctovacich_protokoloch")}
             </Link>{" "}
-            s tým, čo by vyšlo dnes. Rozdiel nie je chyba — najčastejšie je to refundácia, ktorá
-            prišla až po vystavení protokolu. Zmyslom je vedieť o nej skôr než účtovníčka.
+            {t("ui.s_tym_co_by_vyslo_dnes_rozdiel_nie_je_chyba_")}
           </p>
         </div>
         <Button variant="outline" onClick={() => q.refetch()} disabled={q.isFetching}>
@@ -69,7 +72,7 @@ function Page() {
           ) : (
             <RefreshCw className="size-4 mr-1.5" />
           )}
-          Prepočítať
+          {t("ui.prepocitat")}
         </Button>
       </div>
 
@@ -78,11 +81,12 @@ function Page() {
           <AlertTriangle className="size-5 text-amber-500 shrink-0 mt-0.5" />
           <div className="text-sm">
             <div className="font-semibold">
-              {bad.length} {bad.length === 1 ? "protokol sa rozchádza" : "protokolov sa rozchádza"}{" "}
-              so súčasnými dátami
+              {bad.length}{" "}
+              {bad.length === 1 ? t("ui.protokol_sa_rozchadza") : t("ui.protokolov_sa_rozchadza")}{" "}
+              {t("ui.so_sucasnymi_datami")}
             </div>
             <p className="text-muted-foreground">
-              Vyplatený protokol sa už neopravuje — rozdiel sa zvyčajne rieši v ďalšom období.
+              {t("ui.vyplateny_protokol_sa_uz_neopravuje_rozdiel_")}
             </p>
           </div>
         </Card>
@@ -91,7 +95,7 @@ function Page() {
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať organizátora…"
+        placeholder={t("ui.hladat_organizatora")}
         filtre={[
           {
             kluc: "organizator",
@@ -106,9 +110,9 @@ function Page() {
             hodnota: stav,
             zmen: setStav,
             moznosti: [
-              { value: "draft", label: "Návrh" },
-              { value: "approved", label: "Schválené" },
-              { value: "paid", label: "Vyplatené" },
+              { value: "draft", label: t("ui.navrh") },
+              { value: "approved", label: t("ui.schvalene") },
+              { value: "paid", label: t("ui.vyplatene") },
             ],
           },
         ]}
@@ -120,7 +124,7 @@ function Page() {
       <div className="flex items-center gap-2">
         <Switch id="only-bad" checked={onlyBad} onCheckedChange={setOnlyBad} />
         <Label htmlFor="only-bad" className="text-sm cursor-pointer">
-          Ukázať len rozdiely
+          {t("ui.ukazat_len_rozdiely")}
         </Label>
       </div>
 
@@ -132,17 +136,17 @@ function Page() {
         <Card className="p-12 text-center bg-card/60 border-dashed">
           <ShieldCheck className="mx-auto size-6 text-muted-foreground mb-2" />
           <div className="font-semibold">
-            {onlyBad ? "Všetko sedí" : "Žiadne protokoly na kontrolu"}
+            {onlyBad ? t("ui.vsetko_sedi") : t("ui.ziadne_protokoly_na_kontrolu")}
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             {onlyBad
-              ? "Žiadny protokol sa nerozchádza so súčasnými dátami."
-              : "Kontrola porovnáva vystavené vyúčtovacie protokoly."}
+              ? t("ui.ziadny_protokol_sa_nerozchadza_so_sucasnymi_")
+              : t("ui.kontrola_porovnava_vystavene_vyuctovacie_pro")}
           </p>
         </Card>
       ) : filtrovane.length === 0 ? (
         <Card className="p-8 text-center text-sm text-muted-foreground bg-card/60">
-          Nič sa nenašlo.
+          {t("ui.nic_sa_nenaslo")}
         </Card>
       ) : (
         <div className="space-y-4">
@@ -156,6 +160,7 @@ function Page() {
 }
 
 function CheckCard({ check: r }: { check: SettlementCheck }) {
+  const { t } = useI18n();
   return (
     <Card className={`p-5 bg-card/60 ${r.ok ? "border-border/50" : "border-amber-500/50"}`}>
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
@@ -167,13 +172,17 @@ function CheckCard({ check: r }: { check: SettlementCheck }) {
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="text-[10px]">
-            {r.status === "paid" ? "vyplatené" : r.status === "approved" ? "schválené" : "návrh"}
+            {r.status === "paid"
+              ? t("ui.vyplatene_34cf")
+              : r.status === "approved"
+                ? t("ui.schvalene_ebf1")
+                : t("ui.navrh_15f9")}
           </Badge>
           {r.ok ? (
-            <Badge className="bg-emerald-500/15 text-emerald-500 text-[10px]">sedí</Badge>
+            <Badge className="bg-emerald-500/15 text-emerald-500 text-[10px]">{t("ui.sedi")}</Badge>
           ) : (
             <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px]">
-              rozdiel {r.net_diff > 0 ? "+" : ""}
+              {t("ui.rozdiel_610f")} {r.net_diff > 0 ? "+" : ""}
               {fmtEur(r.net_diff)}
             </Badge>
           )}
@@ -185,34 +194,51 @@ function CheckCard({ check: r }: { check: SettlementCheck }) {
           <thead className="text-xs uppercase tracking-wider text-muted-foreground">
             <tr className="border-b border-border/40">
               <th className="text-left py-2" />
-              <th className="text-right py-2">V protokole</th>
-              <th className="text-right py-2">Dnes</th>
-              <th className="text-right py-2">Rozdiel</th>
+              <th className="text-right py-2">{t("ui.v_protokole")}</th>
+              <th className="text-right py-2">{t("ui.dnes_ef35")}</th>
+              <th className="text-right py-2">{t("ui.rozdiel")}</th>
             </tr>
           </thead>
           <tbody>
-            <CompareRow label="Vstupenky" frozen={r.frozen.tickets} current={r.current.tickets} />
-            <CompareRow label="Hrubá tržba" frozen={r.frozen.gross} current={r.current.gross} eur />
             <CompareRow
-              label="Refundácie"
+              label={t("ui.vstupenky")}
+              frozen={r.frozen.tickets}
+              current={r.current.tickets}
+            />
+            <CompareRow
+              label={t("ui.hruba_trzba")}
+              frozen={r.frozen.gross}
+              current={r.current.gross}
+              eur
+            />
+            <CompareRow
+              label={t("ui.refundacie")}
               frozen={r.frozen.refunded}
               current={r.current.refunded}
               eur
             />
             <CompareRow
-              label="Provízia"
+              label={t("ui.provizia")}
               frozen={r.frozen.commission}
               current={r.current.commission}
               eur
             />
-            <CompareRow label="Na výplatu" frozen={r.frozen.net} current={r.current.net} eur bold />
+            <CompareRow
+              label={t("ui.na_vyplatu")}
+              frozen={r.frozen.net}
+              current={r.current.net}
+              eur
+              bold
+            />
           </tbody>
         </table>
       </div>
 
       {r.attached_costs > 0 && (
         <p className="text-xs text-muted-foreground mt-3">
-          Protokol má pripnuté náklady {fmtEur(r.attached_costs)} — do porovnania sú započítané.
+          {t("ui.protokol_ma_pripnute_naklady_x_do_porovnania", {
+            attached_costs: fmtEur(r.attached_costs),
+          })}
         </p>
       )}
     </Card>

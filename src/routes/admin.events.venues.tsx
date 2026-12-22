@@ -34,6 +34,7 @@ import {
 import { Loader2, MapPin, Pencil, Plus, Trash2, LayoutGrid } from "lucide-react";
 import { listVenues, upsertVenue, deleteVenue, type VenueRecord } from "@/lib/venues.functions";
 import { useLayouts } from "@/hooks/use-layouts";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/events/venues")({
   head: () => ({ meta: [{ title: "Miesta konania · eticketo.eu Admin" }] }),
@@ -62,6 +63,7 @@ const emptyForm: Form = {
 const idRiadku = (v: VenueRecord) => v.id;
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchVenues = useServerFn(listVenues);
   const saveVenue = useServerFn(upsertVenue);
@@ -93,19 +95,19 @@ function Page() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["venues"] });
       qc.invalidateQueries({ queryKey: ["events"] });
-      toast.success("Miesto uložené");
+      toast.success(t("ui.miesto_ulozene"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => removeVenue({ data: { id } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["venues"] });
-      toast.success("Miesto zmazané");
+      toast.success(t("ui.miesto_zmazane"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const vsetky = useMemo(() => venues.data ?? [], [venues.data]);
@@ -125,23 +127,25 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Miesta konania</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.miesta_konania")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Haly, štadióny a kultúrne miesta. Podujatie si z miesta vezme adresu aj predvolenú sálu.
+            {t("ui.haly_stadiony_a_kulturne_miesta_podujatie_si")}
           </p>
         </div>
         <Button
           onClick={() => setEditing({ ...emptyForm })}
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
-          <Plus className="size-4 mr-2" /> Nové miesto
+          <Plus className="size-4 mr-2" /> {t("ui.nove_miesto")}
         </Button>
       </div>
 
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať názov, mesto, adresu…"
+        placeholder={t("ui.hladat_nazov_mesto_adresu")}
         filtre={[
           { kluc: "mesto", nazov: "Mesto", hodnota: mesto, zmen: setMesto, moznosti: mesta },
         ]}
@@ -157,10 +161,10 @@ function Page() {
                 <th className="w-8 px-4 py-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="px-4 py-3 font-medium">Miesto</th>
-                <th className="px-4 py-3 font-medium">Adresa</th>
-                <th className="px-4 py-3 font-medium">Predvolená sála</th>
-                <th className="px-4 py-3 font-medium text-right">Podujatia</th>
+                <th className="px-4 py-3 font-medium">{t("ui.miesto")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.adresa")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.predvolena_sala")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.podujatia")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -175,14 +179,14 @@ function Page() {
               {!venues.isLoading && vsetky.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
-                    Zatiaľ žiadne miesto. Pridaj prvé tlačidlom hore.
+                    {t("ui.zatial_ziadne_miesto_pridaj_prve_tlacidlom_h")}
                   </td>
                 </tr>
               )}
               {!venues.isLoading && vsetky.length > 0 && rows.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
-                    Nič sa nenašlo.
+                    {t("ui.nic_sa_nenaslo")}
                   </td>
                 </tr>
               )}
@@ -230,14 +234,15 @@ function Page() {
                           })
                         }
                       >
-                        <Pencil className="size-3.5 mr-1.5" /> Upraviť
+                        <Pencil className="size-3.5 mr-1.5" /> {t("ui.upravit")}
                       </Button>
                       <Button
                         size="sm"
                         variant="ghost"
                         className="text-destructive hover:text-destructive"
                         onClick={() => {
-                          if (confirm(`Zmazať miesto „${v.name}"?`)) deleteMutation.mutate(v.id);
+                          if (confirm(t("ui.zmazat_miesto_x", { name: v.name })))
+                            deleteMutation.mutate(v.id);
                         }}
                       >
                         <Trash2 className="size-3.5" />
@@ -284,15 +289,15 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť miesto" : "Nové miesto"}</DialogTitle>
+            <DialogTitle>{editing?.id ? t("ui.upravit_miesto") : t("ui.nove_miesto")}</DialogTitle>
             <DialogDescription>
-              Premenovanie sa prepíše aj do podujatí, ktoré sa tu konajú.
+              {t("ui.premenovanie_sa_prepise_aj_do_podujati_ktore_7719")}
             </DialogDescription>
           </DialogHeader>
           {editing && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label>Názov</Label>
+                <Label>{t("ui.nazov")}</Label>
                 <Input
                   autoFocus
                   value={editing.name}
@@ -300,21 +305,21 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Mesto</Label>
+                <Label>{t("ui.mesto_3eab")}</Label>
                 <Input
                   value={editing.city}
                   onChange={(e) => setEditing({ ...editing, city: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Adresa</Label>
+                <Label>{t("ui.adresa")}</Label>
                 <Input
                   value={editing.address}
                   onChange={(e) => setEditing({ ...editing, address: e.target.value })}
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Predvolená sála</Label>
+                <Label>{t("ui.predvolena_sala")}</Label>
                 <Select
                   value={editing.default_layout_id}
                   onValueChange={(v) => setEditing({ ...editing, default_layout_id: v })}
@@ -323,7 +328,7 @@ function Page() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NO_LAYOUT}>Bez sály (státie)</SelectItem>
+                    <SelectItem value={NO_LAYOUT}>{t("ui.bez_saly_statie")}</SelectItem>
                     {layouts.map((l) => (
                       <SelectItem key={l.id} value={l.id}>
                         {l.name}
@@ -332,11 +337,11 @@ function Page() {
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                  Nové podujatie na tomto mieste ju dostane predvyplnenú.
+                  {t("ui.nove_podujatie_na_tomto_mieste_ju_dostane_pr")}
                 </p>
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Poznámka</Label>
+                <Label>{t("ui.poznamka")}</Label>
                 <Textarea
                   rows={2}
                   value={editing.note}
@@ -347,14 +352,14 @@ function Page() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => saveMutation.mutate()}
               disabled={saveMutation.isPending || !editing?.name || !editing?.city}
             >
               {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>

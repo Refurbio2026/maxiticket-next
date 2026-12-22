@@ -85,6 +85,7 @@ function polozkaPreServer(id: string): { ticket_type_id?: string; kategoria_id?:
 type PaymentMethod = "cash" | "card" | "transfer" | "free";
 
 function PosPage() {
+  const { t: tr } = useI18n();
   const { t } = useI18n();
   const { user } = useAuth();
   const { data: events = [] } = useEvents({ scope: "mine" });
@@ -444,7 +445,7 @@ function PosPage() {
       });
       toast.success(t("orgPos.saleVoided"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Storno zlyhalo");
+      toast.error(e instanceof Error ? e.message : tr("ui.storno_zlyhalo"));
     }
   };
 
@@ -604,7 +605,7 @@ function PosPage() {
             {sellableDates.length > 1 && (
               <div className="mt-4">
                 <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
-                  Termín
+                  {tr("ui.termin_0e01")}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {sellableDates.map((d) => (
@@ -670,9 +671,11 @@ function PosPage() {
                       <div className="text-2xl font-bold mt-2">€{cenaListka(tk).toFixed(2)}</div>
                       <div className="text-[11px] text-muted-foreground mt-1">
                         {tk.id.startsWith(KAT)
-                          ? `zľava ${Number(tk.discount_pct ?? 0).toLocaleString("sk-SK")} %`
+                          ? tr("ui.zlava_x_e4d8", {
+                              SK: Number(tk.discount_pct ?? 0).toLocaleString("sk-SK"),
+                            })
                           : tk.id === ZAKLAD
-                            ? "základná cena podujatia"
+                            ? tr("ui.zakladna_cena_podujatia")
                             : t("orgPos.capacity", { count: tk.quantity })}
                       </div>
                       <div className="mt-3 text-xs text-primary opacity-0 group-hover:opacity-100 transition">
@@ -698,14 +701,16 @@ function PosPage() {
                   <div className="text-sm font-medium truncate">{x.label}</div>
                   {typyPreSedadla.length + typyKategorii.length > 0 && (
                     <select
-                      aria-label="Druh vstupenky"
+                      aria-label={tr("ui.druh_vstupenky")}
                       className="mt-1 h-7 w-full rounded-md border border-border/60 bg-background px-1.5 text-xs"
                       value={typSedadla[x.seat_id] ?? ""}
                       onChange={(e) =>
                         setTypSedadla((m) => ({ ...m, [x.seat_id]: e.target.value }))
                       }
                     >
-                      <option value="">Plné vstupné · €{x.price.toFixed(2)}</option>
+                      <option value="">
+                        {tr("ui.plne_vstupne_x", { p1: x.price.toFixed(2) })}
+                      </option>
                       {[...typyPreSedadla, ...typyKategorii].map((tk) => (
                         <option key={tk.id} value={tk.id}>
                           {tk.name} · €{cenaTypu(tk, x.price).toFixed(2)}
@@ -1005,7 +1010,7 @@ function PosPage() {
                       disabled={receiptBusy}
                       onClick={() => stiahniDoklad(lastSale.id)}
                     >
-                      <Receipt className="size-4 mr-1.5" /> Doklad (PDF)
+                      <Receipt className="size-4 mr-1.5" /> {tr("ui.doklad_pdf")}
                     </Button>
                   </DialogFooter>
                 </div>
@@ -1080,11 +1085,11 @@ function OrpStatusCard() {
           />
           <div>
             <div className="font-display font-semibold">
-              {eticketo ? "Pokladňa eTicketo" : "ORP / eKasa"}
+              {eticketo ? t("ui.pokladna_eticketo") : t("ui.orp_ekasa")}
             </div>
             <div className="text-xs text-muted-foreground">
               {eticketo ? (
-                "Doklady s vlastným číselným radom, bez napojenia na finančnú správu."
+                t("ui.doklady_s_vlastnym_ciselnym_radom_bez_napoje")
               ) : (
                 <>
                   {t("orgPos.orpStatusLabel")}{" "}

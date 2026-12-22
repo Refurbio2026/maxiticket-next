@@ -22,6 +22,7 @@ import {
 import type { SeatInventoryRow } from "@/lib/ticketing-db";
 import { jePredajnaPlocha, popisyRadov, volneMiestoPlochy } from "@/lib/miesta-saly";
 import { seatLabel, seatPrice } from "@/lib/cena-sedadla";
+import { useI18n } from "@/hooks/use-i18n";
 
 // three.js sa načíta až po kliknutí na „3D pohľad“ — stránka bez neho nečaká.
 const Sala3D = lazy(() => import("@/components/Sala3D"));
@@ -79,6 +80,7 @@ export function CustomerSeatingMap({
   customerSeatMapMode = true,
   popisVybranych = "Vybrané",
 }: Props) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 800, h: 520 });
   const [scale, setScale] = useState(1);
@@ -233,7 +235,7 @@ export function CustomerSeatingMap({
         <Suspense
           fallback={
             <div className="grid h-full place-items-center text-sm text-white/70">
-              Načítavam 3D sálu…
+              {t("ui.nacitavam_3d_salu")}
             </div>
           }
         >
@@ -266,7 +268,7 @@ export function CustomerSeatingMap({
           onClick={fitView}
           className="h-8 rounded-md border border-border/60 bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
         >
-          Reset zobrazenia
+          {t("ui.reset_zobrazenia")}
         </button>
         <button
           type="button"
@@ -277,14 +279,14 @@ export function CustomerSeatingMap({
               : "border-border/60 bg-background text-foreground hover:bg-muted"
           }`}
         >
-          Presun mapy
+          {t("ui.presun_mapy")}
         </button>
         <button
           type="button"
           onClick={() => setPohlad3d(true)}
           className="h-8 rounded-md border border-orange-500 bg-orange-500 px-3 text-xs font-semibold text-white hover:bg-orange-600"
         >
-          3D pohľad
+          {t("ui.3d_pohlad")}
         </button>
       </div>
       <Stage
@@ -528,7 +530,7 @@ export function CustomerSeatingMap({
                 if (!id) return;
                 onToggle({
                   seat_id: id,
-                  label: s.label || "Plocha",
+                  label: s.label || t("ui.plocha"),
                   price: unitPrice,
                   is_vip: isVip,
                 });
@@ -637,13 +639,13 @@ export function CustomerSeatingMap({
 
       {/* Legend overlay */}
       <div className="absolute bottom-2 left-2 right-2 flex flex-wrap gap-3 rounded-lg bg-background/90 backdrop-blur px-3 py-2 text-[11px] border border-border/40">
-        <LegendDot color={COLORS.available} label="Voľné" />
+        <LegendDot color={COLORS.available} label={t("ui.volne")} />
         <LegendDot color={COLORS.selected} label={popisVybranych} />
-        <LegendDot color={COLORS.reserved} label="Rezervované" />
-        <LegendDot color={COLORS.sold} label="Predané" />
-        <LegendDot color={COLORS.vipAvailable} label="VIP" />
+        <LegendDot color={COLORS.reserved} label={t("ui.rezervovane")} />
+        <LegendDot color={COLORS.sold} label={t("ui.predane")} />
+        <LegendDot color={COLORS.vipAvailable} label={t("ui.vip")} />
         <span className="ml-auto text-muted-foreground">
-          Scroll = zoom · posun len cez „Presun mapy“ alebo Space
+          {t("ui.scroll_zoom_posun_len_cez_presun_mapy_alebo_")}
         </span>
       </div>
     </div>

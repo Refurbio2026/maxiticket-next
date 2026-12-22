@@ -19,6 +19,7 @@ import {
   Image as ImageIcon,
   Loader2,
 } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/artists")({
   loader: async () => ({ origin: await verejnaAdresa().catch(() => "") }),
@@ -61,6 +62,7 @@ function gradientFor(slug: string): string {
 }
 
 function ArtistsPage() {
+  const { t } = useI18n();
   const fetchPerformers = useServerFn(listPerformers);
   const performers = useQuery({
     queryKey: ["performers", "public"],
@@ -94,13 +96,14 @@ function ArtistsPage() {
       eyebrow="Umelci"
       title={
         <>
-          Hviezdy, ktoré <span className="text-gradient-flame">tvoria scénu</span>
+          {t("ui.hviezdy_ktore")}{" "}
+          <span className="text-gradient-flame">{t("ui.tvoria_scenu")}</span>
         </>
       }
-      description="Objavte interpretov, kapely a umelcov vystupujúcich na podujatiach eticketo.eu. Profily, galéria a nadchádzajúce vystúpenia na jednom mieste."
+      description={t("ui.objavte_interpretov_kapely_a_umelcov_vystupu")}
       cta={
         <Button asChild className="bg-gradient-flame text-primary-foreground shadow-glow">
-          <Link to="/events">Pozrieť všetky podujatia</Link>
+          <Link to="/events">{t("ui.pozriet_vsetky_podujatia")}</Link>
         </Button>
       }
     >
@@ -109,7 +112,7 @@ function ArtistsPage() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
-              placeholder="Hľadať umelca…"
+              placeholder={t("ui.hladat_umelca")}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               className="pl-9 h-11 bg-card/60 border-border/60"
@@ -117,29 +120,30 @@ function ArtistsPage() {
           </div>
           {genres.length > 0 && (
             <div className="flex gap-2 flex-wrap">
-              {[{ id: "all", label: "Všetci" }, ...genres.map((g) => ({ id: g, label: g }))].map(
-                (c) => {
-                  const active = genre === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      onClick={() => setGenre(c.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold border transition-colors ${
-                        active
-                          ? "bg-primary text-primary-foreground border-primary shadow-glow"
-                          : "bg-card/60 text-muted-foreground border-border/60 hover:text-foreground"
-                      }`}
-                    >
-                      {c.id === "all" ? (
-                        <Star className="size-3.5" />
-                      ) : (
-                        <Music className="size-3.5" />
-                      )}
-                      {c.label}
-                    </button>
-                  );
-                },
-              )}
+              {[
+                { id: "all", label: t("ui.vsetci") },
+                ...genres.map((g) => ({ id: g, label: g })),
+              ].map((c) => {
+                const active = genre === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setGenre(c.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold border transition-colors ${
+                      active
+                        ? "bg-primary text-primary-foreground border-primary shadow-glow"
+                        : "bg-card/60 text-muted-foreground border-border/60 hover:text-foreground"
+                    }`}
+                  >
+                    {c.id === "all" ? (
+                      <Star className="size-3.5" />
+                    ) : (
+                      <Music className="size-3.5" />
+                    )}
+                    {c.label}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -151,13 +155,14 @@ function ArtistsPage() {
         ) : all.length === 0 ? (
           <Card className="p-16 text-center bg-card/60 border-dashed border-border/60">
             <Music className="mx-auto size-7 text-muted-foreground mb-3" />
-            <div className="font-display text-xl font-bold">Zoznam umelcov sa pripravuje</div>
+            <div className="font-display text-xl font-bold">
+              {t("ui.zoznam_umelcov_sa_pripravuje")}
+            </div>
             <p className="text-sm text-muted-foreground mt-2 max-w-md mx-auto">
-              Zatiaľ tu nikoho nemáme. Pozrite si medzitým podujatia — účinkujúci sú uvedení pri
-              každom z nich.
+              {t("ui.zatial_tu_nikoho_nemame_pozrite_si_medzitym_")}
             </p>
             <Button asChild className="mt-5 bg-gradient-flame text-primary-foreground shadow-glow">
-              <Link to="/events">Pozrieť podujatia</Link>
+              <Link to="/events">{t("ui.pozriet_podujatia")}</Link>
             </Button>
           </Card>
         ) : (
@@ -167,7 +172,7 @@ function ArtistsPage() {
             ))}
             {list.length === 0 && (
               <div className="col-span-full text-center py-16 text-muted-foreground text-sm">
-                Žiadni umelci nezodpovedajú filtru.
+                {t("ui.ziadni_umelci_nezodpovedaju_filtru")}
               </div>
             )}
           </div>
@@ -177,7 +182,7 @@ function ArtistsPage() {
           <Card className="p-8 bg-card/60 border-border/60">
             <div className="flex items-center gap-3 mb-4">
               <ImageIcon className="size-5 text-primary" />
-              <h2 className="font-display text-2xl font-bold">Galéria</h2>
+              <h2 className="font-display text-2xl font-bold">{t("ui.galeria")}</h2>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
               {withPhoto.map((p) => (
@@ -198,6 +203,7 @@ function ArtistsPage() {
 }
 
 function ArtistCard({ artist }: { artist: PerformerRecord }) {
+  const { t } = useI18n();
   // Najbližšie vystúpenie, na ktoré sa dá kúpiť vstupenka.
   const next = artist.events.find((e) => e.upcoming);
 
@@ -236,7 +242,7 @@ function ArtistCard({ artist }: { artist: PerformerRecord }) {
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
           <CalendarDays className="size-3.5 shrink-0" />
           <span className="truncate">
-            {next ? `${next.event_date} · ${next.city}` : "Zatiaľ bez termínu"}
+            {next ? `${next.event_date} · ${next.city}` : t("ui.zatial_bez_terminu")}
           </span>
         </div>
         {next && (
@@ -245,7 +251,7 @@ function ArtistCard({ artist }: { artist: PerformerRecord }) {
             params={{ id: next.id }}
             className="text-xs font-semibold text-primary hover:underline shrink-0"
           >
-            Zobraziť →
+            {t("ui.zobrazit")}
           </Link>
         )}
       </div>

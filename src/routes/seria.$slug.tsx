@@ -22,6 +22,7 @@ import { den, hodina, rozsah } from "@/lib/terminy-popis";
 import { pocetMiest } from "@/lib/serie";
 import { cn } from "@/lib/utils";
 import { cestaPodujatia, odkazNaPodujatie } from "@/lib/adresa-podujatia";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/seria/$slug")({
   // Séria ide v HTML zo servera: predtým mala všeobecný titulok bez popisu
@@ -103,6 +104,7 @@ const eur = (n: number) =>
   `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 function SeriaPage() {
+  const { t } = useI18n();
   const { slug } = Route.useParams();
   const nacitaj = useServerFn(serieBySlug);
   const { data, isLoading } = useQuery({
@@ -124,12 +126,12 @@ function SeriaPage() {
     return (
       <Obal>
         <Card className="p-12 text-center bg-card/60 border-dashed">
-          <p className="text-muted-foreground">Takúto sériu nemáme.</p>
+          <p className="text-muted-foreground">{t("ui.takuto_seriu_nemame")}</p>
           <Link
             to="/events"
             className={cn(buttonVariants({ variant: "outline" }), "mt-5 inline-flex")}
           >
-            Prejsť na katalóg
+            {t("ui.prejst_na_katalog")}
           </Link>
         </Card>
       </Obal>
@@ -172,7 +174,7 @@ function SeriaPage() {
             )}
             {cenaOd !== null && (
               <span className="inline-flex items-center gap-2">
-                <Ticket className="size-4 shrink-0" /> od {eur(cenaOd)}
+                <Ticket className="size-4 shrink-0" /> {t("ui.od_x_6e80", { cenaOd: eur(cenaOd) })}
               </span>
             )}
           </div>
@@ -184,23 +186,22 @@ function SeriaPage() {
       </section>
 
       <main className="mx-auto max-w-5xl px-4 py-12">
-        <h2 className="font-display text-xl font-bold mb-1">Vstupenky</h2>
+        <h2 className="font-display text-xl font-bold mb-1">{t("ui.vstupenky")}</h2>
         <p className="text-sm text-muted-foreground mb-5">
           {p.length > 0
-            ? `${
-                p.length === 1
-                  ? "Jedno predstavenie"
-                  : `${p.length} ${p.length < 5 ? "predstavenia" : "predstavení"}`
-              }${
-                // „v 3 mestách“ — šiesty pád; pocetMiest() dáva prvý („3 mestá“).
-                mesta.length > 1 ? ` v ${mesta.length} mestách` : ""
-              }. Vyber si to svoje.`
-            : "Termíny zverejníme."}
+            ? t("ui.xx_vyber_si_to_svoje", {
+                predstaven:
+                  p.length === 1
+                    ? "Jedno predstavenie"
+                    : `${p.length} ${p.length < 5 ? "predstavenia" : "predstavení"}`,
+                ch: mesta.length > 1 ? ` v ${mesta.length} mestách` : "",
+              })
+            : t("ui.terminy_zverejnime")}
         </p>
 
         {p.length === 0 ? (
           <Card className="p-10 text-center bg-card/60 border-dashed text-muted-foreground">
-            Pre túto sériu zatiaľ nie je v predaji žiadne predstavenie.
+            {t("ui.pre_tuto_seriu_zatial_nie_je_v_predaji_ziadn")}
           </Card>
         ) : (
           <Card className="bg-card/60 border-border/50 divide-y divide-border/40 overflow-hidden">
@@ -221,6 +222,7 @@ function SeriaPage() {
  * šírku), od tabletu v jednom riadku.
  */
 function Riadok({ p }: { p: PredstavenieSerie }) {
+  const { t } = useI18n();
   const cas = hodina(p.cas);
   return (
     <div className="p-4 sm:p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
@@ -244,7 +246,7 @@ function Riadok({ p }: { p: PredstavenieSerie }) {
       <div className="flex items-center justify-between gap-3 sm:justify-end">
         {p.cenaOd !== null && (
           <div className="text-sm">
-            <span className="text-muted-foreground">od </span>
+            <span className="text-muted-foreground">{t("ui.od_afc7")} </span>
             <span className="font-display font-bold">{eur(p.cenaOd)}</span>
           </div>
         )}
@@ -256,12 +258,12 @@ function Riadok({ p }: { p: PredstavenieSerie }) {
               "bg-gradient-flame text-primary-foreground shadow-glow shrink-0",
             )}
           >
-            Kúpiť
+            {t("ui.kupit")}
           </Link>
         ) : (
           // Predstavenie bez otvoreného predaja zo zoznamu nemizne — človek
           // má vidieť celé turné. Len sa z neho nedá kúpiť.
-          <span className="text-xs text-muted-foreground shrink-0">nie je v predaji</span>
+          <span className="text-xs text-muted-foreground shrink-0">{t("ui.nie_je_v_predaji")}</span>
         )}
       </div>
     </div>

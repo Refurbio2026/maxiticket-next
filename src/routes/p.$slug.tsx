@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getSitePage } from "@/lib/site-pages.functions";
 import { PageShell } from "@/components/site/PageShell";
 import { Card } from "@/components/ui/card";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/p/$slug")({
   // Obsah ťahá loader, nie dopyt v prehliadači. Dve veci sa tým získali:
@@ -64,6 +65,7 @@ function renderBody(body: string) {
 }
 
 function Page() {
+  const { t } = useI18n();
   const { page } = Route.useLoaderData();
 
   return (
@@ -71,7 +73,9 @@ function Page() {
       <Card className="p-6 sm:p-10 bg-card/60 border-border/60 max-w-3xl">
         <div className="text-[15px]">{renderBody(page.body)}</div>
         <p className="text-xs text-muted-foreground mt-10 pt-4 border-t border-border/40">
-          Naposledy upravené {new Date(page.updated_at).toLocaleDateString("sk-SK")}
+          {t("ui.naposledy_upravene_x", {
+            SK: new Date(page.updated_at).toLocaleDateString("sk-SK"),
+          })}
         </p>
       </Card>
     </PageShell>

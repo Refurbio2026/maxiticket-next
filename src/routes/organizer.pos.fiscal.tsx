@@ -38,7 +38,7 @@ function FiscalPage() {
       toast.success(t("orgPosFiscal.toastReceiptCancelled"));
       qc.invalidateQueries({ queryKey: ["fiscal-receipts"] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Storno zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.storno_zlyhalo")),
   });
 
   const rows = receipts.data ?? [];

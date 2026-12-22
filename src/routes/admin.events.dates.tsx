@@ -54,6 +54,7 @@ import {
 import { useEvents } from "@/hooks/use-events";
 import { vRozsahuDatumov } from "@/lib/hladanie";
 import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/events/dates")({
   head: () => ({ meta: [{ title: "Termíny · eticketo.eu Admin" }] }),
@@ -119,12 +120,13 @@ const idRiadku = (d: EventDateWithEvent) => d.id;
 
 /** Zaškrtávacie pole v hlavičke tabuľky jedného podujatia — označí len jeho termíny. */
 function VyberSkupiny({ vyber, ids }: { vyber: Vyber<EventDateWithEvent>; ids: string[] }) {
+  const { t } = useI18n();
   const oznacenych = ids.filter((id) => vyber.jeOznaceny(id)).length;
   const vsetky = ids.length > 0 && oznacenych === ids.length;
   return (
     <Checkbox
       checked={vsetky ? true : oznacenych > 0 ? "indeterminate" : false}
-      aria-label="Označiť termíny podujatia"
+      aria-label={t("ui.oznacit_terminy_podujatia")}
       onCheckedChange={() => {
         for (const id of ids) if (vsetky || !vyber.jeOznaceny(id)) vyber.prepni(id);
       }}
@@ -133,6 +135,7 @@ function VyberSkupiny({ vyber, ids }: { vyber: Vyber<EventDateWithEvent>; ids: s
 }
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchDates = useServerFn(listAllEventDates);
   const saveDate = useServerFn(upsertEventDate);
@@ -174,10 +177,10 @@ function Page() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["event-dates"] });
       qc.invalidateQueries({ queryKey: ["events"] });
-      toast.success("Termín uložený");
+      toast.success(t("ui.termin_ulozeny"));
       setEditing(null);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const deleteMutation = useMutation({
@@ -185,9 +188,9 @@ function Page() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["event-dates"] });
       qc.invalidateQueries({ queryKey: ["events"] });
-      toast.success("Termín zmazaný");
+      toast.success(t("ui.termin_zmazany"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const vsetkyTerminy = useMemo(() => dates.data ?? [], [dates.data]);
@@ -223,10 +226,9 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Termíny</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.terminy")}</h1>
           <p className="text-muted-foreground mt-1">
-            Jedno podujatie môže mať viac dátumov. Kupujúci si termín vyberie a sedadlá sa držia
-            zvlášť pre každý z nich.
+            {t("ui.jedno_podujatie_moze_mat_viac_datumov_kupuju")}
           </p>
         </div>
         <Button
@@ -234,7 +236,7 @@ function Page() {
           disabled={events.length === 0}
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
-          <Plus className="size-4 mr-2" /> Nový termín
+          <Plus className="size-4 mr-2" /> {t("ui.novy_termin")}
         </Button>
       </div>
 
@@ -244,25 +246,25 @@ function Page() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="upcoming">Nadchádzajúce</SelectItem>
-            <SelectItem value="past">Odohrané</SelectItem>
-            <SelectItem value="all">Všetky</SelectItem>
+            <SelectItem value="upcoming">{t("ui.nadchadzajuce")}</SelectItem>
+            <SelectItem value="past">{t("ui.odohrane")}</SelectItem>
+            <SelectItem value="all">{t("ui.vsetky")}</SelectItem>
           </SelectContent>
         </Select>
         <span className="text-sm text-muted-foreground">
           {rows.length !== vsetkyTerminy.length && `${rows.length} z `}
           {vsetkyTerminy.length}{" "}
           {vsetkyTerminy.length === 1
-            ? "termín"
+            ? t("ui.termin")
             : vsetkyTerminy.length < 5
-              ? "termíny"
-              : "termínov"}
+              ? t("ui.terminy_8627")
+              : t("ui.terminov")}
         </span>
       </div>
       <PanelHladania
         hladaj={search}
         zmenHladaj={setSearch}
-        placeholder="Hľadať podujatie, miesto alebo mesto…"
+        placeholder={t("ui.hladat_podujatie_miesto_alebo_mesto")}
         filtre={[
           {
             kluc: "miesto",
@@ -301,13 +303,15 @@ function Page() {
 
       {!dates.isLoading && grouped.length === 0 && (
         <Card className="bg-card/60 border-dashed p-10 text-center text-muted-foreground">
-          {vsetkyTerminy.length > 0 ? "Nič sa nenašlo." : "Žiadne termíny v tomto výbere."}
+          {vsetkyTerminy.length > 0
+            ? t("ui.nic_sa_nenaslo")
+            : t("ui.ziadne_terminy_v_tomto_vybere")}
         </Card>
       )}
 
       {rows.length > 0 && (
         <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-          <VyberVsetky vyber={vyber} /> Označiť všetky termíny vo výbere
+          <VyberVsetky vyber={vyber} /> {t("ui.oznacit_vsetky_terminy_vo_vybere")}
         </label>
       )}
 
@@ -319,7 +323,7 @@ function Page() {
                 {list[0].event_title}
                 {list[0].event_status === "draft" && (
                   <Badge variant="outline" className="ml-2 text-[10px]">
-                    koncept
+                    {t("ui.koncept_e18c")}
                   </Badge>
                 )}
               </div>
@@ -329,7 +333,7 @@ function Page() {
               </div>
             </div>
             <Button size="sm" variant="outline" onClick={() => openNew(eventId)}>
-              <Plus className="size-3.5 mr-1.5" /> Pridať termín
+              <Plus className="size-3.5 mr-1.5" /> {t("ui.pridat_termin")}
             </Button>
           </div>
           <div className="overflow-x-auto">
@@ -339,12 +343,12 @@ function Page() {
                   <th className="w-8 px-4 py-3">
                     <VyberSkupiny vyber={vyber} ids={list.map((d) => d.id)} />
                   </th>
-                  <th className="px-4 py-3 font-medium">Termín</th>
-                  <th className="px-4 py-3 font-medium">Stav</th>
-                  <th className="px-4 py-3 font-medium text-right">Kapacita</th>
-                  <th className="px-4 py-3 font-medium text-right">Predané</th>
-                  <th className="px-4 py-3 font-medium text-right">Držané</th>
-                  <th className="px-4 py-3 font-medium text-right">Tržba</th>
+                  <th className="px-4 py-3 font-medium">{t("ui.termin_0e01")}</th>
+                  <th className="px-4 py-3 font-medium">{t("ui.stav")}</th>
+                  <th className="px-4 py-3 font-medium text-right">{t("ui.kapacita")}</th>
+                  <th className="px-4 py-3 font-medium text-right">{t("ui.predane")}</th>
+                  <th className="px-4 py-3 font-medium text-right">{t("ui.drzane")}</th>
+                  <th className="px-4 py-3 font-medium text-right">{t("ui.trzba")}</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -380,13 +384,13 @@ function Page() {
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1.5">
                         <Button size="sm" variant="outline" onClick={() => setEditing(toForm(d))}>
-                          <Pencil className="size-3.5 mr-1.5" /> Upraviť
+                          <Pencil className="size-3.5 mr-1.5" /> {t("ui.upravit")}
                         </Button>
                         {d.sale_type === "seating_map" && (
                           <Button
                             size="sm"
                             variant="ghost"
-                            title="Blokovať miesta na tento termín"
+                            title={t("ui.blokovat_miesta_na_tento_termin")}
                             onClick={() =>
                               setBlokovanie({
                                 id: d.id,
@@ -400,7 +404,7 @@ function Page() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          title="Duplikovať o týždeň neskôr"
+                          title={t("ui.duplikovat_o_tyzden_neskor")}
                           onClick={() => {
                             const next = new Date(`${d.event_date}T00:00:00`);
                             next.setDate(next.getDate() + 7);
@@ -417,7 +421,11 @@ function Page() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          title={d.status === "cancelled" ? "Vrátiť do predaja" : "Zrušiť termín"}
+                          title={
+                            d.status === "cancelled"
+                              ? t("ui.vratit_do_predaja")
+                              : t("ui.zrusit_termin")
+                          }
                           onClick={() =>
                             saveMutation.mutate({
                               ...toForm(d),
@@ -436,7 +444,11 @@ function Page() {
                           variant="ghost"
                           className="text-destructive hover:text-destructive"
                           onClick={() => {
-                            if (confirm(`Zmazať termín ${formatDate(d.event_date)}?`)) {
+                            if (
+                              confirm(
+                                t("ui.zmazat_termin_x", { event_date: formatDate(d.event_date) }),
+                              )
+                            ) {
                               deleteMutation.mutate(d.id);
                             }
                           }}
@@ -506,22 +518,22 @@ function Page() {
       <Dialog open={!!editing} onOpenChange={(v) => !v && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing?.id ? "Upraviť termín" : "Nový termín"}</DialogTitle>
+            <DialogTitle>{editing?.id ? t("ui.upravit_termin") : t("ui.novy_termin")}</DialogTitle>
             <DialogDescription>
-              Obsadenosť sedadiel aj kapacita sa počítajú zvlášť pre každý termín.
+              {t("ui.obsadenost_sedadiel_aj_kapacita_sa_pocitaju_")}
             </DialogDescription>
           </DialogHeader>
           {editing && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label>Podujatie</Label>
+                <Label>{t("ui.podujatie")}</Label>
                 <Select
                   value={editing.event_id}
                   onValueChange={(v) => setEditing({ ...editing, event_id: v })}
                   disabled={!!editing.id}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Vyber podujatie" />
+                    <SelectValue placeholder={t("ui.vyber_podujatie")} />
                   </SelectTrigger>
                   <SelectContent>
                     {events.map((e) => (
@@ -533,7 +545,7 @@ function Page() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Dátum</Label>
+                <Label>{t("ui.datum_1d71")}</Label>
                 <Input
                   type="date"
                   value={editing.event_date}
@@ -541,7 +553,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Čas</Label>
+                <Label>{t("ui.cas_bd4e")}</Label>
                 <Input
                   type="time"
                   value={editing.event_time}
@@ -549,20 +561,20 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Kapacita termínu</Label>
+                <Label>{t("ui.kapacita_terminu")}</Label>
                 <Input
                   type="number"
                   min={0}
-                  placeholder="ako podujatie"
+                  placeholder={t("ui.ako_podujatie")}
                   value={editing.total_tickets}
                   onChange={(e) => setEditing({ ...editing, total_tickets: e.target.value })}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Prázdne = použije sa kapacita podujatia.
+                  {t("ui.prazdne_pouzije_sa_kapacita_podujatia")}
                 </p>
               </div>
               <div className="space-y-2">
-                <Label>Stav</Label>
+                <Label>{t("ui.stav")}</Label>
                 <Select
                   value={editing.status}
                   onValueChange={(v) => setEditing({ ...editing, status: v as Form["status"] })}
@@ -580,10 +592,10 @@ function Page() {
                 </Select>
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Poznámka</Label>
+                <Label>{t("ui.poznamka")}</Label>
                 <Textarea
                   rows={2}
-                  placeholder="napr. matiné alebo predstavenie s tlmočením do posunkovej reči"
+                  placeholder={t("ui.napr_matine_alebo_predstavenie_s_tlmocenim_d")}
                   value={editing.note}
                   onChange={(e) => setEditing({ ...editing, note: e.target.value })}
                 />
@@ -592,7 +604,7 @@ function Page() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => editing && saveMutation.mutate(editing)}
@@ -604,7 +616,7 @@ function Page() {
               }
             >
               {saveMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>

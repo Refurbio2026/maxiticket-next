@@ -33,6 +33,7 @@ import {
   type LinkPlatform,
 } from "@/lib/organizer-profile";
 import { chybaSubdomeny, navrhSubdomeny } from "@/lib/subdomena";
+import { useI18n } from "@/hooks/use-i18n";
 
 /** Musí sedieť s bucketom `event-images` a s `pripravNahratieObrazka`. */
 const POVOLENE_TYPY = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
@@ -75,6 +76,7 @@ function NahratObrazok({
   popis: string;
   vyska: string;
 }) {
+  const { t } = useI18n();
   const [nahravam, setNahravam] = useState(false);
   const vstup = useRef<HTMLInputElement>(null);
   const priprav = useServerFn(pripravNahratieObrazka);
@@ -83,13 +85,13 @@ function NahratObrazok({
   const vyber = async (file: File | undefined) => {
     if (!file) return;
     if (!POVOLENE_TYPY.includes(file.type))
-      return toast.error("Podporujeme JPG, PNG, WEBP a AVIF.");
-    if (file.size > MAX_BAJTOV) return toast.error("Obrázok má viac ako 5 MB.");
+      return toast.error(t("ui.podporujeme_jpg_png_webp_a_avif"));
+    if (file.size > MAX_BAJTOV) return toast.error(t("ui.obrazok_ma_viac_ako_5_mb"));
     setNahravam(true);
     try {
       onZmena(await nahrajObrazok(priprav, file));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Nahrávanie zlyhalo.");
+      toast.error(e instanceof Error ? e.message : t("ui.nahravanie_zlyhalo"));
     } finally {
       setNahravam(false);
       if (vstup.current) vstup.current.value = "";
@@ -129,11 +131,11 @@ function NahratObrazok({
           ) : (
             <ImagePlus className="size-3.5 mr-1.5" />
           )}
-          {hodnota ? "Vymeniť" : "Nahrať"}
+          {hodnota ? t("ui.vymenit") : t("ui.nahrat")}
         </Button>
         {hodnota && (
           <Button type="button" size="sm" variant="ghost" onClick={() => onZmena("")}>
-            <X className="size-3.5 mr-1.5" /> Odobrať
+            <X className="size-3.5 mr-1.5" /> {t("ui.odobrat")}
           </Button>
         )}
       </div>
@@ -142,16 +144,17 @@ function NahratObrazok({
 }
 
 export function StepIdentita({ form, setForm }: Props) {
+  const { t } = useI18n();
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       <Pole
-        label="Verejný názov"
-        hint="Pod týmto ťa uvidia kupujúci. Môže sa líšiť od obchodného mena vo faktúre."
+        label={t("ui.verejny_nazov")}
+        hint={t("ui.pod_tymto_ta_uvidia_kupujuci_moze_sa_lisit_o")}
         wide
       >
         <Input
           value={form.display_name}
-          placeholder="Amfiteáter Zvolen"
+          placeholder={t("ui.amfiteater_zvolen")}
           onChange={(e) => {
             const display_name = e.target.value;
             setForm((f) => ({
@@ -167,29 +170,29 @@ export function StepIdentita({ form, setForm }: Props) {
         />
       </Pole>
 
-      <Pole label="Logo" hint="Štvorcové vyjde najlepšie. Zobrazuje sa na profile a v e-maile.">
+      <Pole label={t("ui.logo")} hint={t("ui.stvorcove_vyjde_najlepsie_zobrazuje_sa_na_pr")}>
         <NahratObrazok
           hodnota={form.logo_url}
           onZmena={(logo_url) => setForm((f) => ({ ...f, logo_url }))}
-          popis="Bez loga"
+          popis={t("ui.bez_loga")}
           vyska="h-32 w-32"
         />
       </Pole>
 
       <Pole
-        label="Farba na vstupenkách"
-        hint="Pás v hlavičke PDF vstupenky. Bez nej sa použije farba eTicketa."
+        label={t("ui.farba_na_vstupenkach")}
+        hint={t("ui.pas_v_hlavicke_pdf_vstupenky_bez_nej_sa_pouz")}
       >
         <div className="flex items-center gap-2">
           <input
             type="color"
-            aria-label="Farba na vstupenkách"
+            aria-label={t("ui.farba_na_vstupenkach")}
             className="h-9 w-12 cursor-pointer rounded border border-border bg-transparent p-0.5"
             value={form.accent_color || "#F26419"}
             onChange={(e) => setForm((f) => ({ ...f, accent_color: e.target.value.toUpperCase() }))}
           />
           <span className="font-mono text-sm text-muted-foreground">
-            {form.accent_color || "farba eTicketa"}
+            {form.accent_color || t("ui.farba_eticketa")}
           </span>
           {form.accent_color ? (
             <Button
@@ -198,38 +201,38 @@ export function StepIdentita({ form, setForm }: Props) {
               size="sm"
               onClick={() => setForm((f) => ({ ...f, accent_color: "" }))}
             >
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
           ) : null}
         </div>
       </Pole>
 
-      <Pole label="Titulný obrázok" hint="Široký pás v hlavičke profilu. Nepovinný.">
+      <Pole label={t("ui.titulny_obrazok")} hint={t("ui.siroky_pas_v_hlavicke_profilu_nepovinny")}>
         <NahratObrazok
           hodnota={form.cover_url}
           onZmena={(cover_url) => setForm((f) => ({ ...f, cover_url }))}
-          popis="Bez titulného obrázka"
+          popis={t("ui.bez_titulneho_obrazka")}
           vyska="h-32 w-full"
         />
       </Pole>
 
-      <Pole label="Mesto" hint="Odkiaľ organizuješ. Pomáha v katalógu.">
+      <Pole label={t("ui.mesto_3eab")} hint={t("ui.odkial_organizujes_pomaha_v_katalogu")}>
         <Input
           value={form.city}
-          placeholder="Zvolen"
+          placeholder={t("ui.zvolen")}
           onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
         />
       </Pole>
 
-      <Pole label="Web">
+      <Pole label={t("ui.web")}>
         <Input
           value={form.website}
-          placeholder="amfiteater.sk"
+          placeholder={t("ui.amfiteater_sk")}
           onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))}
         />
       </Pole>
 
-      <Pole label="Krátky popis" hint="Dva–tri riadky o tom, čo robíš." wide>
+      <Pole label={t("ui.kratky_popis")} hint={t("ui.dva_tri_riadky_o_tom_co_robis")} wide>
         <Textarea
           rows={4}
           value={form.bio}
@@ -241,6 +244,7 @@ export function StepIdentita({ form, setForm }: Props) {
 }
 
 export function StepAdresa({ form, setForm }: Props) {
+  const { t } = useI18n();
   const over = useServerFn(checkSubdomain);
   const adresa = form.subdomain.trim().toLowerCase();
   const chybaFormatu = adresa === "" ? null : chybaSubdomeny(adresa);
@@ -260,15 +264,15 @@ export function StepAdresa({ form, setForm }: Props) {
   return (
     <div className="space-y-5">
       <Pole
-        label="Adresa profilu"
-        hint="Malé písmená bez diakritiky, číslice a spojovník, 3–32 znakov. Zmeniť sa dá aj neskôr, ale rozposlané odkazy prestanú fungovať."
+        label={t("ui.adresa_profilu")}
+        hint={t("ui.male_pismena_bez_diakritiky_cislice_a_spojov")}
       >
         <div className="flex items-center gap-0 rounded-xl border border-border/60 bg-muted/20 px-3 py-1">
-          <span className="shrink-0 text-sm text-muted-foreground">eticketo.eu/o/</span>
+          <span className="shrink-0 text-sm text-muted-foreground">{t("ui.eticketo_eu_o")}</span>
           <Input
             className="border-0 bg-transparent px-1 shadow-none focus-visible:ring-0"
             value={form.subdomain}
-            placeholder="amfiteater-zvolen"
+            placeholder={t("ui.amfiteater_zvolen_81de")}
             onChange={(e) =>
               setForm((f) => ({
                 ...f,
@@ -296,30 +300,32 @@ export function StepAdresa({ form, setForm }: Props) {
 
       <div className="rounded-xl border border-border/50 bg-muted/10 p-4 text-sm">
         <div className="flex items-center gap-2 font-medium">
-          <Globe className="size-4 text-primary" /> Jedna adresa, dve cesty
+          <Globe className="size-4 text-primary" /> {t("ui.jedna_adresa_dve_cesty")}
         </div>
         <p className="mt-2 text-muted-foreground">
-          Všetky tvoje podujatia na jednej stránke, ktorú môžeš dať do bia na Instagrame:{" "}
+          {t("ui.vsetky_tvoje_podujatia_na_jednej_stranke_kto")}{" "}
           <span className="font-mono text-foreground">
-            eticketo.eu/o/{adresa || "tvoja-adresa"}
+            {t("ui.eticketo_eu_o_x_0d98", { adresa: adresa || "tvoja-adresa" })}
           </span>
-          . Tá istá hodnota poslúži aj ako vlastná subdoména{" "}
-          <span className="font-mono text-foreground">{adresa || "tvoja-adresa"}.eticketo.eu</span>,
-          takže odkazy, ktoré rozpošleš dnes, ostanú v platnosti.
+          {t("ui.ta_ista_hodnota_posluzi_aj_ako_vlastna_subdo")}{" "}
+          <span className="font-mono text-foreground">
+            {t("ui.x_eticketo_eu_cd5b", { adresa: adresa || "tvoja-adresa" })}
+          </span>
+          {t("ui.takze_odkazy_ktore_rozposles_dnes_ostanu_v_p")}
         </p>
         {volna && !kontrola.data?.https_ok && (
           <p className="mt-2 text-xs text-muted-foreground">
-            Subdoména zatiaľ neodpovedá — chýba k nej DNS záznam a certifikát. Adresa{" "}
-            <span className="font-mono">/o/{adresa}</span> funguje bez nich.
+            {t("ui.subdomena_zatial_neodpoveda_chyba_k_nej_dns_")}{" "}
+            <span className="font-mono">/o/{adresa}</span> {t("ui.funguje_bez_nich")}
           </p>
         )}
       </div>
 
       <div className="flex items-start justify-between gap-4 rounded-xl border border-border/50 p-4">
         <div>
-          <div className="text-sm font-medium">Zobrazovať ma v katalógu eticketo</div>
+          <div className="text-sm font-medium">{t("ui.zobrazovat_ma_v_katalogu_eticketo")}</div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Keď vypneš, podujatia sa budú predávať len cez tvoju adresu a odkazy, ktoré rozpošleš.
+            {t("ui.ked_vypnes_podujatia_sa_budu_predavat_len_ce")}
           </p>
         </div>
         <Switch
@@ -332,11 +338,11 @@ export function StepAdresa({ form, setForm }: Props) {
 }
 
 export function StepSiete({ form, setForm }: Props) {
+  const { t } = useI18n();
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Odkazy sa zobrazia na tvojom profile a v pätičke e-mailu so vstupenkou. Vyplň len tie, ktoré
-        naozaj používaš — prázdne polia sa neuložia.
+        {t("ui.odkazy_sa_zobrazia_na_tvojom_profile_a_v_pat")}
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {LINK_PLATFORMS.map((p) => (
@@ -359,33 +365,34 @@ export function StepSiete({ form, setForm }: Props) {
 }
 
 export function StepFirma({ form, setForm }: Props) {
+  const { t } = useI18n();
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-      <Pole label="Obchodné meno" hint="Presne ako v registri — ide na faktúru." wide>
+      <Pole label={t("ui.obchodne_meno")} hint={t("ui.presne_ako_v_registri_ide_na_fakturu")} wide>
         <Input
           value={form.company_name}
-          placeholder="Amfiteáter, s. r. o."
+          placeholder={t("ui.amfiteater_s_r_o")}
           onChange={(e) => setForm((f) => ({ ...f, company_name: e.target.value }))}
         />
       </Pole>
-      <Pole label="IČO">
+      <Pole label={t("ui.ico")}>
         <Input
           value={form.ico}
           inputMode="numeric"
           onChange={(e) => setForm((f) => ({ ...f, ico: e.target.value }))}
         />
       </Pole>
-      <Pole label="DIČ">
+      <Pole label={t("ui.dic")}>
         <Input value={form.dic} onChange={(e) => setForm((f) => ({ ...f, dic: e.target.value }))} />
       </Pole>
-      <Pole label="Fakturačná adresa" wide>
+      <Pole label={t("ui.fakturacna_adresa")} wide>
         <Input
           value={form.billing_address}
-          placeholder="Námestie 1, 960 01 Zvolen"
+          placeholder={t("ui.namestie_1_960_01_zvolen")}
           onChange={(e) => setForm((f) => ({ ...f, billing_address: e.target.value }))}
         />
       </Pole>
-      <Pole label="Telefón" hint="Kontakt pre nás aj pre kupujúceho, keď nastane problém.">
+      <Pole label={t("ui.telefon")} hint={t("ui.kontakt_pre_nas_aj_pre_kupujuceho_ked_nastan")}>
         <Input
           value={form.phone}
           placeholder="+421 900 000 000"
@@ -395,9 +402,9 @@ export function StepFirma({ form, setForm }: Props) {
       <div className="space-y-3 sm:col-span-2">
         <div className="flex items-start justify-between gap-4 rounded-xl border border-border/50 p-4">
           <div>
-            <div className="text-sm font-medium">Som platca DPH</div>
+            <div className="text-sm font-medium">{t("ui.som_platca_dph")}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Rozhoduje o tom, ako sa počíta cena vstupenky a čo bude na faktúre.
+              {t("ui.rozhoduje_o_tom_ako_sa_pocita_cena_vstupenky")}
             </p>
           </div>
           <Switch
@@ -406,10 +413,10 @@ export function StepFirma({ form, setForm }: Props) {
           />
         </div>
         {form.vat_payer && (
-          <Pole label="IČ DPH">
+          <Pole label={t("ui.ic_dph")}>
             <Input
               value={form.ic_dph}
-              placeholder="SK2020000000"
+              placeholder={t("ui.sk2020000000")}
               onChange={(e) => setForm((f) => ({ ...f, ic_dph: e.target.value }))}
             />
           </Pole>
@@ -420,21 +427,21 @@ export function StepFirma({ form, setForm }: Props) {
 }
 
 export function StepVyplaty({ form, setForm }: Props) {
+  const { t } = useI18n();
   const iban = form.payout_iban.replace(/\s/g, "");
   const zlyIban = iban !== "" && !platnyIban(iban);
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
-        Peniaze od kupujúcich prichádzajú na účet eticketa a po vyúčtovaní ti ich posielame ďalej.
-        Bez IBAN-u sa predávať dá, vyplatiť nie — doplň ho najneskôr pred prvým predajom.
+        {t("ui.peniaze_od_kupujucich_prichadzaju_na_ucet_et")}
       </p>
-      <Pole label="IBAN na výplatu tržby">
+      <Pole label={t("ui.iban_na_vyplatu_trzby")}>
         <div className="relative">
           <Landmark className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-9 font-mono"
             value={form.payout_iban}
-            placeholder="SK00 0000 0000 0000 0000 0000"
+            placeholder={t("ui.sk00_0000_0000_0000_0000_0000")}
             onChange={(e) => setForm((f) => ({ ...f, payout_iban: e.target.value }))}
             onBlur={() =>
               setForm((f) => ({
@@ -447,10 +454,10 @@ export function StepVyplaty({ form, setForm }: Props) {
       </Pole>
       {zlyIban && (
         <p className="text-sm text-destructive">
-          Toto číslo neprešlo kontrolou. Skontroluj, či si neprehodil číslice.
+          {t("ui.toto_cislo_nepreslo_kontrolou_skontroluj_ci_")}
         </p>
       )}
-      <Pole label="Ako často chceš výplatu">
+      <Pole label={t("ui.ako_casto_chces_vyplatu")}>
         <Select
           value={form.payout_frequency || "per_event"}
           onValueChange={(v) =>
@@ -461,8 +468,8 @@ export function StepVyplaty({ form, setForm }: Props) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="per_event">Po každom podujatí</SelectItem>
-            <SelectItem value="monthly">Raz za mesiac</SelectItem>
+            <SelectItem value="per_event">{t("ui.po_kazdom_podujati")}</SelectItem>
+            <SelectItem value="monthly">{t("ui.raz_za_mesiac")}</SelectItem>
           </SelectContent>
         </Select>
       </Pole>
@@ -471,20 +478,24 @@ export function StepVyplaty({ form, setForm }: Props) {
 }
 
 export function StepPodmienky({ form, setForm, uzOdklikane }: Props & { uzOdklikane: boolean }) {
+  const { t } = useI18n();
   return (
     <div className="space-y-5">
       <Pole
-        label="Storno podmienky"
-        hint="Kupujúci to musí vidieť pred nákupom — zobrazí sa na tvojom profile a pri podujatí."
+        label={t("ui.storno_podmienky")}
+        hint={t("ui.kupujuci_to_musi_vidiet_pred_nakupom_zobrazi")}
       >
         <Textarea
           rows={5}
           value={form.cancellation_policy}
-          placeholder="Vstupenku je možné vrátiť najneskôr 7 dní pred podujatím…"
+          placeholder={t("ui.vstupenku_je_mozne_vratit_najneskor_7_dni_pr")}
           onChange={(e) => setForm((f) => ({ ...f, cancellation_policy: e.target.value }))}
         />
       </Pole>
-      <Pole label="Kontakt na reklamácie" hint="E-mail alebo telefón, kam sa kupujúci obráti.">
+      <Pole
+        label={t("ui.kontakt_na_reklamacie")}
+        hint={t("ui.e_mail_alebo_telefon_kam_sa_kupujuci_obrati")}
+      >
         <Input
           value={form.complaint_contact}
           placeholder="reklamacie@amfiteater.sk"
@@ -499,11 +510,10 @@ export function StepPodmienky({ form, setForm, uzOdklikane }: Props & { uzOdklik
           onCheckedChange={(v) => setForm((f) => ({ ...f, accept_terms: v === true }))}
         />
         <span className="text-sm">
-          Súhlasím s podmienkami pre organizátorov a beriem na vedomie, že údaje kupujúcich
-          spracúvam ako prevádzkovateľ.
+          {t("ui.suhlasim_s_podmienkami_pre_organizatorov_a_b")}
           {uzOdklikane && (
             <span className="block text-xs text-muted-foreground mt-1">
-              Súhlas je už zaznamenaný.
+              {t("ui.suhlas_je_uz_zaznamenany")}
             </span>
           )}
         </span>

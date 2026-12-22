@@ -38,6 +38,7 @@ import {
   type ManualChapter,
 } from "@/lib/manual-markdown";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/hooks/use-i18n";
 
 const IKONY: Record<string, LucideIcon> = {
   "uvod-a-prihlasenie": LogIn,
@@ -239,6 +240,7 @@ export function ManualView({
   /** Stiahne PDF manuálu; bez neho sa tlačidlo neukáže. */
   stiahniPdf?: () => Promise<void>;
 }) {
+  const { t: tr } = useI18n();
   const [pdfBezi, setPdfBezi] = useState(false);
   const [hladam, setHladam] = useState("");
   const q = normalize(hladam.trim());
@@ -318,16 +320,16 @@ export function ManualView({
       <Input
         value={hladam}
         onChange={(e) => setHladam(e.target.value)}
-        placeholder="Hľadať v manuáli…"
+        placeholder={tr("ui.hladat_v_manuali")}
         className="h-10 rounded-xl bg-card pl-9 pr-9"
-        aria-label="Hľadať v manuáli"
+        aria-label={tr("ui.hladat_v_manuali_91cf")}
       />
       {hladam && (
         <button
           type="button"
           onClick={() => setHladam("")}
           className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-          aria-label="Vymazať hľadanie"
+          aria-label={tr("ui.vymazat_hladanie")}
         >
           <X className="size-3.5" />
         </button>
@@ -369,7 +371,7 @@ export function ManualView({
                   ) : (
                     <Download className="size-3.5" />
                   )}
-                  {pdfBezi ? "Pripravujem PDF…" : "Stiahnuť PDF"}
+                  {pdfBezi ? tr("ui.pripravujem_pdf") : tr("ui.stiahnut_pdf")}
                 </Button>
               )}
               {[
@@ -394,7 +396,7 @@ export function ManualView({
 
       {/* Prehľad kapitol */}
       {!q && (
-        <nav aria-label="Kapitoly" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <nav aria-label={tr("ui.kapitoly")} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {chapters.map((c, i) => {
             const Ik = ikona(c.id);
             return (
@@ -428,7 +430,9 @@ export function ManualView({
           {hladanie}
           {q && (
             <p className="mt-2 px-1 text-xs text-muted-foreground">
-              {viditelne.length ? `Nájdené v ${pocetNajdenych} sekciách` : "Nič sa nenašlo"}
+              {viditelne.length
+                ? tr("ui.najdene_v_x_sekciach", { pocetNajdenych: pocetNajdenych })
+                : tr("ui.nic_sa_nenaslo_2a01")}
             </p>
           )}
           <ol className="mt-5 hidden space-y-0.5 lg:block">
@@ -489,9 +493,11 @@ export function ManualView({
           {viditelne.length === 0 && (
             <div className="rounded-2xl border border-dashed border-border p-10 text-center">
               <Search className="mx-auto size-6 text-muted-foreground" />
-              <p className="mt-3 font-medium">Pre „{hladam}“ sa nič nenašlo</p>
+              <p className="mt-3 font-medium">
+                {tr("ui.pre_x_sa_nic_nenaslo", { hladam: hladam })}
+              </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Skús iné slovo, napríklad refund, pokladňa alebo protokol.
+                {tr("ui.skus_ine_slovo_napriklad_refund_pokladna_ale")}
               </p>
             </div>
           )}
@@ -507,7 +513,7 @@ export function ManualView({
                   </span>
                   <div>
                     <div className="font-display text-xs font-bold tracking-widest text-primary">
-                      KAPITOLA {dvojmiestne(cislo)}
+                      {tr("ui.kapitola_x", { cislo: dvojmiestne(cislo) })}
                     </div>
                     <h2
                       id={`${c.id}-h`}
@@ -539,8 +545,8 @@ export function ManualView({
                             void navigator.clipboard?.writeText(window.location.href);
                           }}
                           className="rounded p-0.5 text-muted-foreground opacity-0 transition hover:text-primary group-hover/s:opacity-100"
-                          aria-label={`Odkaz na sekciu ${s.title}`}
-                          title="Skopírovať odkaz na sekciu"
+                          aria-label={tr("ui.odkaz_na_sekciu_x", { title: s.title })}
+                          title={tr("ui.skopirovat_odkaz_na_sekciu")}
                         >
                           <Hash className="size-4" />
                         </a>
@@ -564,7 +570,7 @@ export function ManualView({
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="fixed bottom-6 right-6 z-40 grid size-11 place-items-center rounded-full border border-border/60 bg-card/90 text-foreground shadow-lg backdrop-blur transition hover:border-primary/50 hover:text-primary"
-          aria-label="Späť hore"
+          aria-label={tr("ui.spat_hore")}
         >
           <ArrowUp className="size-5" />
         </button>

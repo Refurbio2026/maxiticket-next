@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getPublicStats } from "@/lib/public-stats.functions";
 import { Link } from "@tanstack/react-router";
 import { Music, Mic2, Trophy, Theater, Drama, Users, Lightbulb, Disc3 } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 /**
  * Ako sa kategória z databázy zobrazí. Počty **nie sú** tu — berú sa
@@ -29,6 +30,7 @@ const NAHRADNY = { icon: Drama, hue: "from-slate-500/20 to-slate-500/5" };
 const MotionLink = motion(Link);
 
 export function Categories() {
+  const { t } = useI18n();
   const fetchStats = useServerFn(getPublicStats);
   const { data } = useQuery({
     queryKey: ["public-stats"],
@@ -55,10 +57,10 @@ export function Categories() {
       <div className="mx-auto max-w-7xl px-4">
         <div className="max-w-2xl mb-12">
           <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tight">
-            Vyber si <span className="text-gradient-flame">vibe</span>
+            {t("ui.vyber_si")} <span className="text-gradient-flame">{t("ui.vibe")}</span>
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Koncerty, divadlo, festivaly aj kultúra v tvojom okolí — na jednom mieste.
+            {t("ui.koncerty_divadlo_festivaly_aj_kultura_v_tvoj")}
           </p>
         </div>
 

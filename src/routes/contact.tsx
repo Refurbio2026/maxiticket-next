@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { posliKontaktnuSpravu } from "@/lib/kontakt.functions";
 import { PREVADZKOVATEL, mapaUrl } from "@/lib/kontakt";
 import { getCartSessionId } from "@/lib/ticketing-db";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ meno: "", email: "", tema: "", sprava: "", web: "" });
   const posli = useServerFn(posliKontaktnuSpravu);
@@ -45,15 +47,15 @@ function ContactPage() {
       const v = await posli({ data: { ...form, session: sid ?? undefined } });
       if (v.ok) {
         setForm({ meno: "", email: "", tema: "", sprava: "", web: "" });
-        toast.success("Správa odoslaná. Ozveme sa do 24 hodín.");
+        toast.success(t("ui.sprava_odoslana_ozveme_sa_do_24_hodin"));
       } else {
         // Radšej nech zákazník vie, že má napísať priamo, ako aby čakal na ticho.
         toast.error(
-          `Formulár je momentálne mimo prevádzky. Napíšte nám prosím na ${PREVADZKOVATEL.email}.`,
+          t("ui.formular_je_momentalne_mimo_prevadzky_napist", { email: PREVADZKOVATEL.email }),
         );
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Správu sa nepodarilo odoslať.");
+      toast.error(err instanceof Error ? err.message : t("ui.spravu_sa_nepodarilo_odoslat"));
     } finally {
       setBusy(false);
     }
@@ -64,21 +66,22 @@ function ContactPage() {
       eyebrow="Kontakt"
       title={
         <>
-          Povedzte nám, ako <span className="text-gradient-flame">vám pomôcť</span>
+          {t("ui.povedzte_nam_ako")}{" "}
+          <span className="text-gradient-flame">{t("ui.vam_pomoct")}</span>
         </>
       }
-      description="Sme tu pre kupujúcich, organizátorov aj partnerov. Napíšte nám a ozveme sa."
+      description={t("ui.sme_tu_pre_kupujucich_organizatorov_aj_partn")}
     >
       <Toaster />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2 p-6 md:p-8 bg-card/60 border-border/60">
-          <h2 className="font-display text-2xl font-bold mb-1">Kontaktný formulár</h2>
+          <h2 className="font-display text-2xl font-bold mb-1">{t("ui.kontaktny_formular")}</h2>
           <p className="text-sm text-muted-foreground mb-6">
-            Odpovedáme do 24 hodín v pracovných dňoch.
+            {t("ui.odpovedame_do_24_hodin_v_pracovnych_dnoch")}
           </p>
           <form onSubmit={submit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Meno</Label>
+              <Label htmlFor="name">{t("ui.meno")}</Label>
               <Input
                 id="name"
                 required
@@ -88,7 +91,7 @@ function ContactPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">E-mail</Label>
+              <Label htmlFor="email">{t("ui.e_mail")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -98,18 +101,18 @@ function ContactPage() {
               />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="topic">Téma</Label>
+              <Label htmlFor="topic">{t("ui.tema")}</Label>
               <Input
                 id="topic"
                 required
                 minLength={2}
-                placeholder="napr. Refundácia objednávky #12345"
+                placeholder={t("ui.napr_refundacia_objednavky_12345")}
                 value={form.tema}
                 onChange={(e) => setForm({ ...form, tema: e.target.value })}
               />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="message">Správa</Label>
+              <Label htmlFor="message">{t("ui.sprava")}</Label>
               <Textarea
                 id="message"
                 required
@@ -123,7 +126,7 @@ function ContactPage() {
                 na ten si časť robotov dáva pozor. Človek sa k nej nedostane
                 ani tabulátorom, takže ju nevyplní. */}
             <div className="absolute left-[-9999px] top-auto size-px overflow-hidden" aria-hidden>
-              <label htmlFor="web">Webová stránka</label>
+              <label htmlFor="web">{t("ui.webova_stranka")}</label>
               <input
                 id="web"
                 name="web"
@@ -141,7 +144,7 @@ function ContactPage() {
                 disabled={busy}
                 className="bg-gradient-flame text-primary-foreground shadow-glow"
               >
-                <Send className="size-4 mr-2" /> {busy ? "Odosielam…" : "Odoslať správu"}
+                <Send className="size-4 mr-2" /> {busy ? t("ui.odosielam") : t("ui.odoslat_spravu")}
               </Button>
             </div>
           </form>
@@ -153,7 +156,7 @@ function ContactPage() {
               <div className="flex items-start gap-3">
                 <Mail className="size-5 text-primary mt-0.5" />
                 <div>
-                  <div className="font-display font-bold">E-mail</div>
+                  <div className="font-display font-bold">{t("ui.e_mail")}</div>
                   <a
                     href={`mailto:${PREVADZKOVATEL.email}`}
                     className="text-muted-foreground hover:text-foreground"
@@ -165,7 +168,7 @@ function ContactPage() {
               <div className="flex items-start gap-3">
                 <Phone className="size-5 text-primary mt-0.5" />
                 <div>
-                  <div className="font-display font-bold">Telefón</div>
+                  <div className="font-display font-bold">{t("ui.telefon")}</div>
                   <a
                     href={`tel:${PREVADZKOVATEL.telefonLink}`}
                     className="text-muted-foreground hover:text-foreground"
@@ -177,7 +180,7 @@ function ContactPage() {
               <div className="flex items-start gap-3">
                 <MapPin className="size-5 text-primary mt-0.5" />
                 <div>
-                  <div className="font-display font-bold">Adresa</div>
+                  <div className="font-display font-bold">{t("ui.adresa")}</div>
                   <div className="text-muted-foreground">
                     {PREVADZKOVATEL.nazov}
                     <br />
@@ -190,9 +193,9 @@ function ContactPage() {
               <div className="flex items-start gap-3">
                 <Building2 className="size-5 text-primary mt-0.5" />
                 <div>
-                  <div className="font-display font-bold">Prevádzkovateľ</div>
+                  <div className="font-display font-bold">{t("ui.prevadzkovatel")}</div>
                   <div className="text-muted-foreground">
-                    IČO {PREVADZKOVATEL.ico}
+                    {t("ui.ico_x", { ico: PREVADZKOVATEL.ico })}
                     <br />
                     {PREVADZKOVATEL.registracia}
                   </div>
@@ -203,7 +206,7 @@ function ContactPage() {
 
           <Card className="overflow-hidden bg-card/60 border-border/60">
             <iframe
-              title={`${PREVADZKOVATEL.nazov} – sídlo`}
+              title={t("ui.x_sidlo", { nazov: PREVADZKOVATEL.nazov })}
               src={mapaUrl()}
               className="w-full h-56 border-0"
               loading="lazy"

@@ -1704,12 +1704,13 @@ const hu: Dict = {
 // Page-level translations produced by the batch i18n conversion live in a
 // separate generated file and are merged on top of the base dictionary above.
 import { generated } from "./i18n.generated";
+import { uiPreklady } from "./i18n.ui.generated";
 
 export const translations: Record<Lang, Dict> = {
-  sk: { ...sk, ...generated.sk },
-  en: { ...en, ...generated.en },
-  de: { ...de, ...generated.de },
-  hu: { ...hu, ...generated.hu },
+  sk: { ...sk, ...generated.sk, ...uiPreklady.sk },
+  en: { ...en, ...generated.en, ...uiPreklady.en },
+  de: { ...de, ...generated.de, ...uiPreklady.de },
+  hu: { ...hu, ...generated.hu, ...uiPreklady.hu },
 };
 
 // Premenné smú byť aj null/undefined — volajúci často posiela hodnotu z

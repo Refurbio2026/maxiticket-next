@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { predajNaPokladni } from "@/lib/stav-terminu";
 import type { EventRecord } from "@/lib/events.functions";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/hooks/use-i18n";
 
 type Skupina = "dnes" | "tyzden" | "neskor";
 
@@ -71,6 +72,7 @@ export function VyberPodujatiaPokladne({
   /** V otvorenej pokladni: nižšia výška, posúva sa. */
   kompaktne?: boolean;
 }) {
+  const { t } = useI18n();
   const [hladaj, setHladaj] = useState("");
   const dnes = dnesBa();
   const zoznam = useMemo(() => zoradPreKasu(events, dnes), [events, dnes]);
@@ -106,7 +108,7 @@ export function VyberPodujatiaPokladne({
         <Input
           value={hladaj}
           onChange={(e) => setHladaj(e.target.value)}
-          placeholder="Hľadať podujatie, miesto, mesto…"
+          placeholder={t("ui.hladat_podujatie_miesto_mesto")}
           className="pl-9 h-10"
         />
       </div>
@@ -115,8 +117,8 @@ export function VyberPodujatiaPokladne({
         {poSkupinach.length === 0 && (
           <p className="text-sm text-muted-foreground py-4 text-center">
             {zoznam.length === 0
-              ? "Žiadne podujatie nemá termín, ktorý sa dá predať v pokladni."
-              : "Nič sa nenašlo."}
+              ? t("ui.ziadne_podujatie_nema_termin_ktory_sa_da_pre")
+              : t("ui.nic_sa_nenaslo")}
           </p>
         )}
         {poSkupinach.map(({ s, polozky }) => (
@@ -148,7 +150,7 @@ export function VyberPodujatiaPokladne({
                       <span className="truncate">{e.title}</span>
                       {e.status === "draft" && (
                         <Badge variant="outline" className="text-[10px] shrink-0">
-                          koncept
+                          {t("ui.koncept_e18c")}
                         </Badge>
                       )}
                     </div>
@@ -159,7 +161,8 @@ export function VyberPodujatiaPokladne({
                       </span>
                       {terminov > 1 && (
                         <span className="shrink-0 flex items-center gap-1 ml-1">
-                          <Calendar className="size-3" /> {terminov} termíny
+                          <Calendar className="size-3" />{" "}
+                          {t("ui.x_terminy", { terminov: terminov })}
                         </span>
                       )}
                     </div>
@@ -172,7 +175,7 @@ export function VyberPodujatiaPokladne({
       </div>
       {skryte > 0 && (
         <p className="text-[11px] text-muted-foreground">
-          Skryté: {skryte} podujatí bez termínu na predaj (odohrané, vypredané alebo zrušené).
+          {t("ui.skryte_x_podujati_bez_terminu_na_predaj_odoh", { skryte: skryte })}
         </p>
       )}
     </div>

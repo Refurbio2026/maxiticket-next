@@ -18,6 +18,7 @@ import { Loader2, UserPlus, Globe, Mail, Check, AlertTriangle, Copy, Inbox } fro
 import { createOrganizer, checkSubdomain, type StavSubdomeny } from "@/lib/organizers.functions";
 import { getPlatformSettings } from "@/lib/settlements.functions";
 import { chybaSubdomeny, navrhSubdomeny } from "@/lib/subdomena";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/organizer-new")({
   head: () => ({ meta: [{ title: "Nový organizátor · eticketo.eu Admin" }] }),
@@ -57,6 +58,7 @@ const prazdny: Form = {
 };
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const [form, setForm] = useState<Form>(prazdny);
   const [hotovo, setHotovo] = useState<{ email: string; odkaz: string | null } | null>(null);
@@ -109,10 +111,10 @@ function Page() {
         },
       }),
     onSuccess: (v) => {
-      if (v.pozvanka === "odoslana") toast.success("Organizátor založený, pozvánka odoslaná");
+      if (v.pozvanka === "odoslana") toast.success(t("ui.organizator_zalozeny_pozvanka_odoslana"));
       else if (v.pozvanka === "mail_nenastaveny")
-        toast.warning("Organizátor založený, ale odosielanie e-mailov nie je nastavené");
-      else toast.warning("Organizátor založený, pozvánka neodišla — podaj odkaz ručne");
+        toast.warning(t("ui.organizator_zalozeny_ale_odosielanie_e_mailo"));
+      else toast.warning(t("ui.organizator_zalozeny_pozvanka_neodisla_podaj"));
       setHotovo({ email: v.email, odkaz: v.odkaz_na_heslo });
       setForm(prazdny);
       setStavSubdomeny(null);
@@ -136,10 +138,9 @@ function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Nový organizátor</h1>
+        <h1 className="text-2xl font-semibold">{t("ui.novy_organizator")}</h1>
         <p className="text-muted-foreground text-sm">
-          Konto, fakturačné údaje, provízia a adresa predaja na jeden raz. Heslo si organizátor
-          nastaví sám z pozvánky — ty ho nikdy nevidíš.
+          {t("ui.konto_fakturacne_udaje_provizia_a_adresa_pre")}
         </p>
       </div>
 
@@ -148,11 +149,13 @@ function Page() {
           <div className="flex items-start gap-3">
             <Check className="h-5 w-5 text-primary mt-0.5" />
             <div className="space-y-2 text-sm flex-1">
-              <div className="font-medium">Konto pre {hotovo.email} je založené.</div>
+              <div className="font-medium">
+                {t("ui.konto_pre_x_je_zalozene", { email: hotovo.email })}
+              </div>
               {hotovo.odkaz && (
                 <div className="space-y-1">
                   <div className="text-muted-foreground">
-                    Jednorazový odkaz na nastavenie hesla (keby e-mail nedorazil):
+                    {t("ui.jednorazovy_odkaz_na_nastavenie_hesla_keby_e")}
                   </div>
                   <div className="flex gap-2">
                     <Input readOnly value={hotovo.odkaz} className="font-mono text-xs" />
@@ -162,7 +165,7 @@ function Page() {
                       size="icon"
                       onClick={() => {
                         navigator.clipboard.writeText(hotovo.odkaz ?? "");
-                        toast.success("Odkaz skopírovaný");
+                        toast.success(t("ui.odkaz_skopirovany"));
                       }}
                     >
                       <Copy className="h-4 w-4" />
@@ -171,7 +174,7 @@ function Page() {
                 </div>
               )}
               <Button type="button" variant="ghost" size="sm" onClick={() => setHotovo(null)}>
-                Zavrieť
+                {t("ui.zavriet")}
               </Button>
             </div>
           </div>
@@ -181,11 +184,11 @@ function Page() {
       <Card className="p-6 space-y-6">
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-sm font-semibold">
-            <UserPlus className="h-4 w-4" /> 1 · Konto
+            <UserPlus className="h-4 w-4" /> {t("ui.1_konto")}
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>E-mail *</Label>
+              <Label>{t("ui.e_mail_fd90")}</Label>
               <Input
                 type="email"
                 value={form.email}
@@ -194,69 +197,68 @@ function Page() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Názov organizátora *</Label>
+              <Label>{t("ui.nazov_organizatora")}</Label>
               <Input
                 value={form.full_name}
                 onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                placeholder="Bratislavské bábkové divadlo"
+                placeholder={t("ui.bratislavske_babkove_divadlo")}
               />
             </div>
           </div>
         </section>
 
         <section className="space-y-4 border-t border-border/50 pt-6">
-          <div className="text-sm font-semibold">2 · Fakturácia a provízia</div>
+          <div className="text-sm font-semibold">{t("ui.2_fakturacia_a_provizia")}</div>
           <p className="text-xs text-muted-foreground">
-            Bez výplatného IBAN-u nemá vyúčtovanie kam poslať peniaze. Dnes ho nemá ani jeden
-            organizátor, preto to patrí sem a nie na inú stránku.
+            {t("ui.bez_vyplatneho_iban_u_nema_vyuctovanie_kam_p")}
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Firma</Label>
+              <Label>{t("ui.firma")}</Label>
               <Input
                 value={form.company_name}
                 onChange={(e) => setForm({ ...form, company_name: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>IČO</Label>
+              <Label>{t("ui.ico")}</Label>
               <Input value={form.ico} onChange={(e) => setForm({ ...form, ico: e.target.value })} />
             </div>
             <div className="space-y-2">
-              <Label>DIČ</Label>
+              <Label>{t("ui.dic")}</Label>
               <Input value={form.dic} onChange={(e) => setForm({ ...form, dic: e.target.value })} />
             </div>
             <div className="space-y-2">
-              <Label>IČ DPH</Label>
+              <Label>{t("ui.ic_dph")}</Label>
               <Input
                 value={form.ic_dph}
                 onChange={(e) => setForm({ ...form, ic_dph: e.target.value })}
               />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label>Fakturačná adresa</Label>
+              <Label>{t("ui.fakturacna_adresa")}</Label>
               <Input
                 value={form.billing_address}
                 onChange={(e) => setForm({ ...form, billing_address: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Telefón</Label>
+              <Label>{t("ui.telefon")}</Label>
               <Input
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Výplatný IBAN</Label>
+              <Label>{t("ui.vyplatny_iban")}</Label>
               <Input
                 value={form.payout_iban}
                 onChange={(e) => setForm({ ...form, payout_iban: e.target.value })}
-                placeholder="SK00 0000 0000 0000 0000 0000"
+                placeholder={t("ui.sk00_0000_0000_0000_0000_0000")}
               />
             </div>
             <div className="space-y-2">
-              <Label>Provízia (%)</Label>
+              <Label>{t("ui.provizia_96b0")}</Label>
               <Input
                 type="number"
                 step="0.5"
@@ -266,14 +268,16 @@ function Page() {
                 onChange={(e) => setForm({ ...form, commission_rate: e.target.value })}
                 placeholder={String(nastavenia.data?.default_commission_rate ?? 10)}
               />
-              <p className="text-xs text-muted-foreground">Použije sa: {provizia}</p>
+              <p className="text-xs text-muted-foreground">
+                {t("ui.pouzije_sa_x", { provizia: provizia })}
+              </p>
             </div>
           </div>
         </section>
 
         <section className="space-y-4 border-t border-border/50 pt-6">
           <div className="flex items-center gap-2 text-sm font-semibold">
-            <Globe className="h-4 w-4" /> 3 · Vlastná adresa predaja
+            <Globe className="h-4 w-4" /> {t("ui.3_vlastna_adresa_predaja")}
           </div>
           <label className="flex items-start gap-3 cursor-pointer">
             <Checkbox
@@ -285,10 +289,9 @@ function Page() {
               }}
             />
             <span className="text-sm">
-              Dať organizátorovi vlastnú subdoménu
+              {t("ui.dat_organizatorovi_vlastnu_subdomenu")}
               <span className="block text-xs text-muted-foreground">
-                Na tej adrese sa otvorí ten istý obchod, zúžený na jeho podujatia. Zakliknutie ju
-                rovno vytvorí — žiadne ďalšie kroky v DNS ani v nginxe netreba.
+                {t("ui.na_tej_adrese_sa_otvori_ten_isty_obchod_zuze")}
               </span>
             </span>
           </label>
@@ -297,7 +300,7 @@ function Page() {
             <div className="space-y-3 pl-7">
               <div className="flex items-end gap-2">
                 <div className="space-y-2 flex-1">
-                  <Label>Subdoména</Label>
+                  <Label>{t("ui.subdomena")}</Label>
                   <div className="flex items-center gap-2">
                     <Input
                       value={form.subdomain}
@@ -306,10 +309,10 @@ function Page() {
                         setStavSubdomeny(null);
                         setForm({ ...form, subdomain: e.target.value.toLowerCase().trim() });
                       }}
-                      placeholder="bbd"
+                      placeholder={t("ui.bbd")}
                       className="max-w-[220px]"
                     />
-                    <span className="text-sm text-muted-foreground">.eticketo.eu</span>
+                    <span className="text-sm text-muted-foreground">{t("ui.eticketo_eu")}</span>
                   </div>
                 </div>
                 <Button
@@ -321,7 +324,7 @@ function Page() {
                   {overSubdomenu.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    "Overiť adresu"
+                    t("ui.overit_adresu")
                   )}
                 </Button>
               </div>
@@ -355,7 +358,7 @@ function Page() {
 
         <section className="space-y-3 border-t border-border/50 pt-6">
           <div className="flex items-center gap-2 text-sm font-semibold">
-            <Mail className="h-4 w-4" /> 4 · Pozvánka
+            <Mail className="h-4 w-4" /> {t("ui.4_pozvanka")}
           </div>
           <label className="flex items-start gap-3 cursor-pointer">
             <Checkbox
@@ -363,10 +366,9 @@ function Page() {
               onCheckedChange={(v) => setForm({ ...form, poslat_pozvanku: v === true })}
             />
             <span className="text-sm">
-              Poslať pozvánku e-mailom
+              {t("ui.poslat_pozvanku_e_mailom")}
               <span className="block text-xs text-muted-foreground">
-                Obsahuje jednorazový odkaz, na ktorom si organizátor nastaví vlastné heslo. Odkaz
-                dostaneš aj na obrazovku, keby e-mail nedorazil.
+                {t("ui.obsahuje_jednorazovy_odkaz_na_ktorom_si_orga")}
               </span>
             </span>
           </label>
@@ -374,11 +376,11 @@ function Page() {
 
         <div className="flex justify-end gap-2 border-t border-border/50 pt-6">
           <Button type="button" variant="ghost" onClick={() => setForm(prazdny)}>
-            Vyčistiť
+            {t("ui.vycistit")}
           </Button>
           <Button type="button" onClick={() => zalozenie.mutate()} disabled={!mozeUlozit}>
             {zalozenie.isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-            Založiť organizátora
+            {t("ui.zalozit_organizatora")}
           </Button>
         </div>
       </Card>
@@ -390,15 +392,16 @@ function Page() {
         <div className="flex items-start gap-2">
           <Inbox className="mt-0.5 h-4 w-4 text-muted-foreground" />
           <div>
-            <div className="text-sm font-semibold">Žiadosti z registrácie</div>
+            <div className="text-sm font-semibold">{t("ui.ziadosti_z_registracie")}</div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Kto sa prihlásil sám na <span className="font-mono">/register</span> a prešiel
-              sprievodcom. Rolu dostane až schválením — samoregistráciou si ju nikto nepridelí.
+              {t("ui.kto_sa_prihlasil_sam_na")}{" "}
+              <span className="font-mono">{t("ui.register")}</span>{" "}
+              {t("ui.a_presiel_sprievodcom_rolu_dostane_az_schval")}
             </p>
           </div>
         </div>
         <Button asChild variant="outline" size="sm">
-          <Link to="/admin/eticketo/organizer-approvals">Otvoriť frontu žiadostí</Link>
+          <Link to="/admin/eticketo/organizer-approvals">{t("ui.otvorit_frontu_ziadosti")}</Link>
         </Button>
       </Card>
     </div>

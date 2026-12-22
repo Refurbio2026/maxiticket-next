@@ -18,6 +18,7 @@ import { emptyLayout } from "@/lib/layout-types";
 import { Button } from "@/components/ui/button";
 import { VyberSHladanim } from "@/components/common/VyberSHladanim";
 import { StavSalyStitok } from "@/components/common/StavSaly";
+import { useI18n } from "@/hooks/use-i18n";
 
 const SeatingEditor = lazy(() =>
   import("@/components/admin/SeatingEditor").then((m) => ({ default: m.SeatingEditor })),
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/organizer/saly")({
 });
 
 function MojeSalyPage() {
+  const { t } = useI18n();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -53,9 +55,9 @@ function MojeSalyPage() {
       const fresh = emptyLayout(`Moja sála ${moje.length + 1}`);
       const { id } = await upsert.mutateAsync(toLayoutInput(fresh, { id: undefined }));
       setActiveId(id);
-      toast.success("Sála je založená, môžete kresliť");
+      toast.success(t("ui.sala_je_zalozena_mozete_kreslit"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Sálu sa nepodarilo založiť");
+      toast.error(err instanceof Error ? err.message : t("ui.salu_sa_nepodarilo_zalozit"));
     }
   };
 
@@ -64,9 +66,9 @@ function MojeSalyPage() {
       const { id: nova } = await kopiruj.mutateAsync({ id });
       setZdrojKopie("");
       setActiveId(nova);
-      toast.success("Kópia je pripravená na úpravy");
+      toast.success(t("ui.kopia_je_pripravena_na_upravy"));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Kópiu sa nepodarilo vytvoriť");
+      toast.error(err instanceof Error ? err.message : t("ui.kopiu_sa_nepodarilo_vytvorit"));
     }
   };
 
@@ -74,9 +76,11 @@ function MojeSalyPage() {
     if (!aktivna) return;
     try {
       await odosli.mutateAsync({ id: aktivna.id, spat });
-      toast.success(spat ? "Sála je späť v úpravách" : "Sála je odoslaná na schválenie");
+      toast.success(
+        spat ? t("ui.sala_je_spat_v_upravach") : t("ui.sala_je_odoslana_na_schvalenie"),
+      );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Nepodarilo sa");
+      toast.error(err instanceof Error ? err.message : t("ui.nepodarilo_sa"));
     }
   };
 
@@ -88,10 +92,9 @@ function MojeSalyPage() {
             <LayoutGrid className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-base font-bold leading-tight">Moje sály</h1>
+            <h1 className="text-base font-bold leading-tight">{t("ui.moje_saly")}</h1>
             <p className="text-xs text-muted-foreground">
-              Nakreslite sálu od nuly alebo z kópie existujúcej. Po schválení adminom ju vyberiete v
-              podujatí.
+              {t("ui.nakreslite_salu_od_nuly_alebo_z_kopie_existu")}
             </p>
           </div>
         </div>
@@ -107,7 +110,7 @@ function MojeSalyPage() {
                   .filter(Boolean)
                   .join(" · "),
               }))}
-              placeholder="Vyberte sálu na skopírovanie"
+              placeholder={t("ui.vyberte_salu_na_skopirovanie")}
               hladajText="Hľadať sálu…"
               prazdne="Žiadna sála"
             />
@@ -120,11 +123,11 @@ function MojeSalyPage() {
             onClick={() => skopiruj(zdrojKopie)}
           >
             <Copy className="h-3.5 w-3.5" />
-            Kopírovať
+            {t("ui.kopirovat")}
           </Button>
           <Button size="sm" className="h-9 gap-1.5" onClick={novaSala} disabled={upsert.isPending}>
             <Plus className="h-3.5 w-3.5" />
-            Nová sála
+            {t("ui.nova_sala")}
           </Button>
         </div>
       </header>
@@ -137,7 +140,7 @@ function MojeSalyPage() {
             </div>
           ) : moje.length === 0 ? (
             <p className="p-4 text-sm text-muted-foreground">
-              Zatiaľ nemáte vlastnú sálu. Skopírujte existujúcu alebo začnite novou.
+              {t("ui.zatial_nemate_vlastnu_salu_skopirujte_existu")}
             </p>
           ) : (
             <ul className="p-2">
@@ -153,7 +156,7 @@ function MojeSalyPage() {
                     <div className="truncate text-sm font-medium">{l.name}</div>
                     <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
                       <StavSalyStitok stav={l.status} />
-                      {l.capacity ? <span>{l.capacity} miest</span> : null}
+                      {l.capacity ? <span>{t("ui.x_miest", { capacity: l.capacity })}</span> : null}
                     </div>
                   </button>
                 </li>
@@ -167,13 +170,13 @@ function MojeSalyPage() {
             <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border/40 px-4 py-2 text-sm">
               <StavSalyStitok stav={aktivna.status} />
               <span className="text-muted-foreground">
-                {aktivna.status === "draft" &&
-                  "Zmeny sa ukladajú priebežne. Keď je sála hotová, odošlite ju na schválenie."}
+                {aktivna.status === "draft" && t("ui.zmeny_sa_ukladaju_priebezne_ked_je_sala_hoto")}
                 {aktivna.status === "rejected" &&
-                  `Admin sálu vrátil: ${aktivna.review_note ?? "bez poznámky"}`}
-                {aktivna.status === "pending" && "Sálu kontroluje admin. Kým čaká, nedá sa meniť."}
+                  t("ui.admin_salu_vratil_x", { mky: aktivna.review_note ?? "bez poznámky" })}
+                {aktivna.status === "pending" &&
+                  t("ui.salu_kontroluje_admin_kym_caka_neda_sa_menit")}
                 {aktivna.status === "approved" &&
-                  "Sála je schválená a dá sa vybrať v podujatí. Na zmeny si vytvorte kópiu."}
+                  t("ui.sala_je_schvalena_a_da_sa_vybrat_v_podujati_")}
               </span>
               <div className="ml-auto flex gap-2">
                 {upravitelna && (
@@ -184,7 +187,7 @@ function MojeSalyPage() {
                     onClick={() => posli(false)}
                   >
                     <Send className="h-3.5 w-3.5" />
-                    Odoslať na schválenie
+                    {t("ui.odoslat_na_schvalenie")}
                   </Button>
                 )}
                 {aktivna.status === "pending" && (
@@ -196,7 +199,7 @@ function MojeSalyPage() {
                     onClick={() => posli(true)}
                   >
                     <Undo2 className="h-3.5 w-3.5" />
-                    Stiahnuť späť na úpravy
+                    {t("ui.stiahnut_spat_na_upravy")}
                   </Button>
                 )}
                 {aktivna.status === "approved" && (
@@ -208,7 +211,7 @@ function MojeSalyPage() {
                     onClick={() => skopiruj(aktivna.id)}
                   >
                     <Copy className="h-3.5 w-3.5" />
-                    Vytvoriť kópiu
+                    {t("ui.vytvorit_kopiu")}
                   </Button>
                 )}
               </div>
@@ -218,7 +221,7 @@ function MojeSalyPage() {
           <div className="min-h-0 flex-1">
             {!aktivna ? (
               <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-                Vyberte sálu vľavo, alebo založte novú.
+                {t("ui.vyberte_salu_vlavo_alebo_zalozte_novu")}
               </div>
             ) : upravitelna ? (
               mounted && active ? (
@@ -233,10 +236,10 @@ function MojeSalyPage() {
                 <LayoutGrid className="h-8 w-8 opacity-40" />
                 <p className="font-medium text-foreground">{aktivna.name}</p>
                 <p>
-                  {aktivna.capacity ? `${aktivna.capacity} miest · ` : ""}
+                  {aktivna.capacity ? t("ui.x_miest_4bae", { capacity: aktivna.capacity }) : ""}
                   {aktivna.status === "pending"
-                    ? "Editor sa otvorí, keď sálu stiahnete späť na úpravy."
-                    : "Schválená sála sa nemení — podujatia na nej môžu mať predané sedadlá."}
+                    ? t("ui.editor_sa_otvori_ked_salu_stiahnete_spat_na_")
+                    : t("ui.schvalena_sala_sa_nemeni_podujatia_na_nej_mo")}
                 </p>
               </div>
             )}

@@ -8,6 +8,7 @@ import { Omrvinky } from "@/components/landing/Omrvinky";
 import { landingPrehlad } from "@/lib/landing.functions";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { strukturovaneOmrvinky } from "@/lib/landing";
+import { useI18n } from "@/hooks/use-i18n";
 
 const TITULOK = "Vstupenky podľa miest a kategórií | eticketo.eu";
 const POPIS =
@@ -73,6 +74,7 @@ function Zoznam({
 }
 
 function Rozcestnik() {
+  const { t } = useI18n();
   const { p } = Route.useLoaderData();
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -80,13 +82,13 @@ function Rozcestnik() {
       <main className="mx-auto max-w-7xl px-4 pt-32 pb-20">
         <Omrvinky polozky={OMRVINKY} />
         <h1 className="mt-4 font-display text-4xl font-bold tracking-tight md:text-5xl">
-          Vstupenky podľa miest a kategórií
+          {t("ui.vstupenky_podla_miest_a_kategorii")}
         </h1>
         <p className="mt-4 max-w-3xl text-muted-foreground">
-          {p.spolu} podujatí v predaji. Vyberte mesto, druh podujatia alebo miesto konania.
+          {t("ui.x_podujati_v_predaji_vyberte_mesto_druh_podu", { spolu: p.spolu })}
         </p>
         <Zoznam
-          nadpis="Mestá"
+          nadpis={t("ui.mesta")}
           polozky={p.mesta.map((m) => ({
             nazov: m.nazov,
             cesta: `/vstupenky/${m.kluc}`,
@@ -94,7 +96,7 @@ function Rozcestnik() {
           }))}
         />
         <Zoznam
-          nadpis="Kategórie"
+          nadpis={t("ui.kategorie")}
           polozky={p.kategorie.map((k) => ({
             nazov: k.nazov,
             cesta: `/kategoria/${k.kluc}`,
@@ -102,7 +104,7 @@ function Rozcestnik() {
           }))}
         />
         <Zoznam
-          nadpis="Kategórie v mestách"
+          nadpis={t("ui.kategorie_v_mestach")}
           polozky={p.mestoKategoria.map((x) => ({
             nazov: x.nazov,
             cesta: `/vstupenky/${x.mesto}/${x.kategoria}`,
@@ -110,7 +112,7 @@ function Rozcestnik() {
           }))}
         />
         <Zoznam
-          nadpis="Miesta konania"
+          nadpis={t("ui.miesta_konania")}
           polozky={p.miesta.map((m) => ({
             nazov: m.nazov,
             doplnok: m.mesto,

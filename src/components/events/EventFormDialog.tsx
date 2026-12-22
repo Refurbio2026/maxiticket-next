@@ -237,6 +237,7 @@ export function EventFormDialog({
   mode,
   onSaved,
 }: EventFormDialogProps) {
+  const { t: tr } = useI18n();
   const { t } = useI18n();
   const isAdmin = mode === "admin";
   const upsert = useUpsertEvent();
@@ -479,7 +480,7 @@ export function EventFormDialog({
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Sadzba DPH">
+          <Field label={tr("ui.sadzba_dph")}>
             <Select
               value={form.vat_rate === "" ? "default" : form.vat_rate}
               onValueChange={(v) => setForm({ ...form, vat_rate: v === "default" ? "" : v })}
@@ -488,7 +489,7 @@ export function EventFormDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="default">Predvolená sadzba platformy</SelectItem>
+                <SelectItem value="default">{tr("ui.predvolena_sadzba_platformy")}</SelectItem>
                 {POVOLENE_SADZBY.map((s) => (
                   <SelectItem key={s} value={String(s)}>
                     {s} % — {POPIS_SADZIEB[s]}
@@ -497,22 +498,19 @@ export function EventFormDialog({
               </SelectContent>
             </Select>
             <p className="text-[11px] text-muted-foreground mt-1">
-              Vstup na divadlo, do múzea či na športové podujatie má 5 %, hudobný koncert základnú
-              sadzbu. Zaradenie konkrétneho podujatia potvrď s účtovníčkou.
+              {tr("ui.vstup_na_divadlo_do_muzea_ci_na_sportove_pod")}
             </p>
           </Field>
-          <Field label="Limit vstupeniek na osobu">
+          <Field label={tr("ui.limit_vstupeniek_na_osobu")}>
             <Input
               type="number"
               min={1}
               value={form.max_per_person}
               onChange={(e) => setForm({ ...form, max_per_person: e.target.value })}
-              placeholder="bez vlastného stropu"
+              placeholder={tr("ui.bez_vlastneho_stropu")}
             />
             <p className="text-[11px] text-muted-foreground mt-1">
-              Koľko vstupeniek smie jedna e-mailová adresa kúpiť na toto podujatie dokopy, nielen v
-              jednej objednávke. Pri vypredaných podujatiach to je hlavná brzda prekupníkov.
-              Naprázdno platí len bežný strop 20 kusov na objednávku.
+              {tr("ui.kolko_vstupeniek_smie_jedna_e_mailova_adresa")}
             </p>
           </Field>
           <Field label={t("eventForm.facebookEvent")}>
@@ -526,10 +524,10 @@ export function EventFormDialog({
               {t("eventForm.facebookEventHint")}
             </p>
           </Field>
-          <Field label="Adresa podujatia (URL)" className="sm:col-span-2">
+          <Field label={tr("ui.adresa_podujatia_url")} className="sm:col-span-2">
             <div className="flex items-stretch overflow-hidden rounded-md border border-input focus-within:ring-2 focus-within:ring-ring">
               <span className="flex items-center bg-muted px-3 text-xs text-muted-foreground whitespace-nowrap">
-                eticketo.eu/podujatia/
+                {tr("ui.eticketo_eu_podujatia")}
               </span>
               <input
                 className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none"
@@ -537,18 +535,19 @@ export function EventFormDialog({
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
                 onBlur={() => form.slug.trim() && setForm({ ...form, slug: slugZTextu(form.slug) })}
                 placeholder={
-                  slugZTextu(`${form.title} ${form.city}`) || "vytvorí sa automaticky z názvu"
+                  slugZTextu(`${form.title} ${form.city}`) ||
+                  tr("ui.vytvori_sa_automaticky_z_nazvu")
                 }
                 aria-invalid={!!form.slug.trim() && !SLUG_PODUJATIA.test(form.slug.trim())}
               />
             </div>
             <p className="text-[11px] text-muted-foreground mt-1">
               {editing
-                ? "Zmena adresy je bezpečná — stará adresa presmeruje na novú, odkazy v e-mailoch a reklamách fungujú ďalej."
-                : "Nechaj prázdne a adresa sa vytvorí sama z názvu, mesta a roka. Neskôr sa už nemení, ani keď pridáš termín."}
+                ? tr("ui.zmena_adresy_je_bezpecna_stara_adresa_presme")
+                : tr("ui.nechaj_prazdne_a_adresa_sa_vytvori_sama_z_na")}
             </p>
           </Field>
-          <Field label="Video a odkazy" className="sm:col-span-2">
+          <Field label={tr("ui.video_a_odkazy")} className="sm:col-span-2">
             <OdkazyEditor
               odkazy={form.media_links}
               onChange={(media_links) => setForm({ ...form, media_links })}
@@ -1036,7 +1035,9 @@ export function EventFormDialog({
                     </div>
                     <div className="flex flex-wrap items-end gap-2">
                       <div className="min-w-0 flex-1 space-y-1">
-                        <Label className="text-[10px] text-muted-foreground">Predaj od</Label>
+                        <Label className="text-[10px] text-muted-foreground">
+                          {tr("ui.predaj_od")}
+                        </Label>
                         <Input
                           type="datetime-local"
                           value={x.sale_from ?? ""}
@@ -1044,7 +1045,9 @@ export function EventFormDialog({
                         />
                       </div>
                       <div className="min-w-0 flex-1 space-y-1">
-                        <Label className="text-[10px] text-muted-foreground">Predaj do</Label>
+                        <Label className="text-[10px] text-muted-foreground">
+                          {tr("ui.predaj_do")}
+                        </Label>
                         <Input
                           type="datetime-local"
                           value={x.sale_to ?? ""}
@@ -1075,7 +1078,7 @@ export function EventFormDialog({
                       )}
                     {x.sale_from && x.sale_to && x.sale_from >= x.sale_to && (
                       <p className="text-[11px] text-destructive">
-                        Začiatok predaja musí byť pred jeho koncom.
+                        {tr("ui.zaciatok_predaja_musi_byt_pred_jeho_koncom")}
                       </p>
                     )}
                   </div>

@@ -12,6 +12,7 @@ import { getEventBySlug, type PodujatiePodlaAdresy } from "@/lib/events.function
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { SLUG_PODUJATIA } from "@/lib/adresa-podujatia";
 import { dnesSk, hlavickaPodujatia } from "@/lib/seo-podujatia";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/podujatia/$slug")({
   loader: async ({ params, location }) => {
@@ -64,16 +65,19 @@ function StrankaPodujatia() {
 
 /** Server práve nevie podujatie načítať — nie je to „neexistuje". */
 function Nedostupne() {
+  const { t } = useI18n();
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <main className="mx-auto max-w-xl px-4 pt-40 pb-24 text-center">
-        <h1 className="font-display text-2xl font-semibold">Podujatie sa nepodarilo načítať</h1>
+        <h1 className="font-display text-2xl font-semibold">
+          {t("ui.podujatie_sa_nepodarilo_nacitat")}
+        </h1>
         <p className="mt-3 text-muted-foreground">
-          Skús to o chvíľu znova. Ak problém pretrváva, napíš nám na podpora@eticketo.eu.
+          {t("ui.skus_to_o_chvilu_znova_ak_problem_pretrvava_")}
         </p>
         <Button className="mt-6" onClick={() => window.location.reload()}>
-          Načítať znova
+          {t("ui.nacitat_znova")}
         </Button>
       </main>
       <Footer />

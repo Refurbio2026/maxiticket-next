@@ -40,6 +40,7 @@ import { toast } from "sonner";
 import { AppleWalletButton, GoogleWalletButton } from "@/components/wallet/WalletButtons";
 import { renderOrderTicketsPdf } from "@/lib/ticket-pdf.functions";
 import { downloadBase64 } from "@/lib/download";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/checkout/success/$orderId")({
   head: () => ({ meta: [{ title: "Ďakujeme za nákup · eticketo.eu" }] }),
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/checkout/success/$orderId")({
 });
 
 function SuccessPage() {
+  const { t: tr } = useI18n();
   const { orderId } = Route.useParams();
   const { t: tZAdresy } = Route.useSearch();
   const t = tokenObjednavky(orderId, tZAdresy);
@@ -136,11 +138,11 @@ function SuccessPage() {
 
   const download = async () => {
     if (!order || tickets.length === 0) {
-      toast.error("Vstupenky nie sú pripravené");
+      toast.error(tr("ui.vstupenky_nie_su_pripravene"));
       return;
     }
     if (!t) {
-      toast.error("Na stiahnutie PDF otvor odkaz z potvrdzovacieho e-mailu.");
+      toast.error(tr("ui.na_stiahnutie_pdf_otvor_odkaz_z_potvrdzovaci"));
       return;
     }
     setGenerating(true);
@@ -149,10 +151,10 @@ function SuccessPage() {
       // vloženým fontom, takže diakritika v názvoch sedí.
       const res = await renderPdf({ data: { order_id: order.id, access_token: t } });
       downloadBase64(res.filename, res.base64);
-      toast.success("PDF vstupenka stiahnutá");
+      toast.success(tr("ui.pdf_vstupenka_stiahnuta"));
     } catch (e) {
       console.error(e);
-      toast.error(e instanceof Error ? e.message : "Generovanie PDF zlyhalo");
+      toast.error(e instanceof Error ? e.message : tr("ui.generovanie_pdf_zlyhalo"));
     } finally {
       setGenerating(false);
     }
@@ -161,25 +163,28 @@ function SuccessPage() {
   const posliZnova = useServerFn(znovaPoslatVstupenky);
   const sendEmail = async () => {
     if (!order?.customer_email) {
-      toast.error("Pri objednávke nebol uvedený email");
+      toast.error(tr("ui.pri_objednavke_nebol_uvedeny_email"));
       return;
     }
     if (!t) {
-      toast.error("Na opätovné odoslanie otvor odkaz z potvrdenia objednávky.");
+      toast.error(tr("ui.na_opatovne_odoslanie_otvor_odkaz_z_potvrden"));
       return;
     }
     setSending(true);
     try {
       const r = await posliZnova({ data: { order_id: orderId, access_token: t } });
       if (r.ok) {
-        toast.success(`${r.sprava} Adresa: ${order.customer_email}`, {
-          description: "Skontroluj si aj priečinok spam.",
-        });
+        toast.success(
+          tr("ui.x_adresa_x", { sprava: r.sprava, customer_email: order.customer_email }),
+          {
+            description: tr("ui.skontroluj_si_aj_priecinok_spam"),
+          },
+        );
       } else {
         toast.error(r.sprava);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "E-mail sa nepodarilo odoslať");
+      toast.error(e instanceof Error ? e.message : tr("ui.e_mail_sa_nepodarilo_odoslat"));
     } finally {
       setSending(false);
     }
@@ -209,27 +214,29 @@ function SuccessPage() {
       <Navbar />
       <main className="mx-auto max-w-3xl px-4 pt-28 pb-20">
         {!loaded ? (
-          <p className="text-muted-foreground">Načítavam…</p>
+          <p className="text-muted-foreground">{tr("ui.nacitavam")}</p>
         ) : loadError ? (
           <Card className="p-12 text-center bg-card/60 border-dashed space-y-2">
-            <p className="font-medium">Stav objednávky sa teraz nepodarilo načítať.</p>
+            <p className="font-medium">{tr("ui.stav_objednavky_sa_teraz_nepodarilo_nacitat")}</p>
             <p className="text-sm text-muted-foreground">
-              Ak si platbu dokončil, vstupenky ti prídu e-mailom. Skús stránku o chvíľu obnoviť.
+              {tr("ui.ak_si_platbu_dokoncil_vstupenky_ti_pridu_e_m")}
             </p>
           </Card>
         ) : !order ? (
-          <Card className="p-12 text-center bg-card/60 border-dashed">Objednávka sa nenašla</Card>
+          <Card className="p-12 text-center bg-card/60 border-dashed">
+            {tr("ui.objednavka_sa_nenasla")}
+          </Card>
         ) : order.status !== "paid" ? (
           <Card className="p-12 text-center bg-card/60 border-dashed space-y-2">
             <p className="font-medium">
               {order.status === "pending" || order.status === "awaiting_payment"
-                ? "Platbu ešte nemáme potvrdenú."
-                : "Objednávka nie je zaplatená."}
+                ? tr("ui.platbu_este_nemame_potvrdenu")
+                : tr("ui.objednavka_nie_je_zaplatena")}
             </p>
             <p className="text-sm text-muted-foreground">
               {order.status === "pending" || order.status === "awaiting_payment"
-                ? "Keď banka platbu potvrdí, vstupenky ti pošleme e-mailom. Stránku môžeš o chvíľu obnoviť."
-                : "Ak si platil a peniaze ti odišli, napíš nám — vrátime ich alebo objednávku dokončíme."}
+                ? tr("ui.ked_banka_platbu_potvrdi_vstupenky_ti_poslem")
+                : tr("ui.ak_si_platil_a_peniaze_ti_odisli_napis_nam_v")}
             </p>
           </Card>
         ) : (
@@ -239,17 +246,17 @@ function SuccessPage() {
                 <CheckCircle2 className="size-8" />
               </div>
               <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight">
-                Ďakujeme za nákup
+                {tr("ui.dakujeme_za_nakup")}
               </h1>
               <p className="text-muted-foreground mt-2">
-                Tvoje vstupenky boli vytvorené. Číslo objednávky:{" "}
+                {tr("ui.tvoje_vstupenky_boli_vytvorene_cislo_objedna")}{" "}
                 <span className="font-mono font-semibold text-foreground">
                   {order.id.slice(0, 8).toUpperCase()}
                 </span>
               </p>
               {order.customer_email && (
                 <p className="text-sm text-muted-foreground mt-3 inline-flex items-center gap-1.5">
-                  <Mail className="size-4" /> Potvrdenie sme poslali na{" "}
+                  <Mail className="size-4" /> {tr("ui.potvrdenie_sme_poslali_na")}{" "}
                   <span className="font-medium text-foreground">{order.customer_email}</span>
                 </p>
               )}
@@ -277,11 +284,10 @@ function SuccessPage() {
                 </div>
                 <div className="flex-1">
                   <div className="font-display text-lg font-semibold">
-                    Pridajte si vstupenku do mobilu
+                    {tr("ui.pridajte_si_vstupenku_do_mobilu")}
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Netreba tlačiť. Ulož si vstupenku do Apple Wallet alebo Google Wallet a pri
-                    vstupe ukáž QR kód z telefónu.
+                    {tr("ui.netreba_tlacit_uloz_si_vstupenku_do_apple_wa")}
                   </p>
                 </div>
               </div>
@@ -299,7 +305,7 @@ function SuccessPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                        Vstupenka #{i + 1}
+                        {tr("ui.vstupenka_x", { p1: i + 1 })}
                       </div>
                       <div className="font-display text-lg font-semibold mt-0.5">
                         {t.seat_label}
@@ -340,36 +346,38 @@ function SuccessPage() {
                 className="gap-1.5 bg-gradient-flame text-primary-foreground shadow-glow"
               >
                 <Download className="size-4" />{" "}
-                {generating ? "Generujem PDF…" : "Stiahnuť PDF vstupenku"}
+                {generating ? tr("ui.generujem_pdf") : tr("ui.stiahnut_pdf_vstupenku")}
               </Button>
               <Button onClick={sendEmail} variant="outline" disabled={sending} className="gap-1.5">
-                <Mail className="size-4" /> {sending ? "Posielam…" : "Poslať na email"}
+                <Mail className="size-4" /> {sending ? tr("ui.posielam") : tr("ui.poslat_na_email")}
               </Button>
               {invoiceUrl && (
                 <a href={invoiceUrl} target="_blank" rel="noopener noreferrer">
                   <Button variant="outline" className="gap-1.5">
                     <FileText className="size-4" />
-                    {invoiceNumber ? `Doklad ${invoiceNumber}` : "Stiahnuť doklad"}
+                    {invoiceNumber
+                      ? tr("ui.doklad_x", { invoiceNumber: invoiceNumber })
+                      : tr("ui.stiahnut_doklad")}
                     <ExternalLink className="size-3.5 opacity-60" />
                   </Button>
                 </a>
               )}
               <Link to="/events">
                 <Button variant="ghost" className="gap-1.5">
-                  <ArrowLeft className="size-4" /> Späť na podujatia
+                  <ArrowLeft className="size-4" /> {tr("ui.spat_na_podujatia")}
                 </Button>
               </Link>
             </div>
 
             <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 print:hidden">
-              <TrustItem icon={<QrCode className="size-4" />} label="QR vstupenka">
-                Ukáž QR kód pri vstupe – netreba tlačiť.
+              <TrustItem icon={<QrCode className="size-4" />} label={tr("ui.qr_vstupenka")}>
+                {tr("ui.ukaz_qr_kod_pri_vstupe_netreba_tlacit")}
               </TrustItem>
-              <TrustItem icon={<Mail className="size-4" />} label="Email potvrdenie">
-                Vstupenky máš aj v doručenej pošte.
+              <TrustItem icon={<Mail className="size-4" />} label={tr("ui.email_potvrdenie")}>
+                {tr("ui.vstupenky_mas_aj_v_dorucenej_poste")}
               </TrustItem>
-              <TrustItem icon={<ShieldCheck className="size-4" />} label="Bezpečná platba">
-                Tvoje údaje sú chránené šifrovaním.
+              <TrustItem icon={<ShieldCheck className="size-4" />} label={tr("ui.bezpecna_platba")}>
+                {tr("ui.tvoje_udaje_su_chranene_sifrovanim")}
               </TrustItem>
             </div>
           </>

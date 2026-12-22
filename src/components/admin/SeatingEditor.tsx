@@ -58,6 +58,7 @@ import {
   Box,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useI18n } from "@/hooks/use-i18n";
 
 // three.js je samostatný balík — načíta sa až po kliknutí na 3D náhľad.
 const Sala3D = lazy(() => import("@/components/Sala3D"));
@@ -268,6 +269,7 @@ export function SeatingEditor({
   initial: HallLayout;
   onChange?: (l: HallLayout) => void;
 }) {
+  const { t: tr } = useI18n();
   // ---------- state ----------
   const normalizedInitial = useMemo(() => normalizeLayout(initial), [initial]);
   const [layout, setLayout] = useState<HallLayout>(normalizedInitial);
@@ -357,7 +359,7 @@ export function SeatingEditor({
       saveRef
         .current(toLayoutInput(next))
         .then(() => onChange?.(next))
-        .catch((e) => toast.error(e instanceof Error ? e.message : "Uloženie sály zlyhalo"));
+        .catch((e) => toast.error(e instanceof Error ? e.message : tr("ui.ulozenie_saly_zlyhalo")));
     }, 400);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -474,17 +476,17 @@ export function SeatingEditor({
       color: SHAPE_COLOR[kind],
       label:
         kind === "sector"
-          ? "Sektor"
+          ? tr("ui.sektor")
           : kind === "vip"
-            ? "VIP"
+            ? tr("ui.vip")
             : kind === "standing"
-              ? "Státie"
+              ? tr("ui.statie")
               : kind === "stage"
-                ? "PÓDIUM"
+                ? tr("ui.podium")
                 : kind === "entrance"
-                  ? "Vstup"
+                  ? tr("ui.vstup_33fd")
                   : kind === "label"
-                    ? "Text"
+                    ? tr("ui.text")
                     : "",
       priceCategory: kind === "vip" ? "VIP" : "Regular",
       capacity: kind === "standing" ? 200 : kind === "vip" ? 40 : undefined,
@@ -811,43 +813,43 @@ export function SeatingEditor({
       {/* LEFT TOOLBAR */}
       <aside className="flex w-56 shrink-0 flex-col gap-1 border-r border-border/40 bg-card/50 p-2 overflow-y-auto">
         <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-          Nástroje
+          {tr("ui.nastroje")}
         </div>
         <ToolBtn icon={MousePointer2} active={tool === "select"} onClick={() => setTool("select")}>
-          Vybrať
+          {tr("ui.vybrat")}
         </ToolBtn>
         <ToolBtn icon={Square} active={tool === "sector"} onClick={() => setTool("sector")}>
-          Sektor
+          {tr("ui.sektor")}
         </ToolBtn>
         <ToolBtn icon={Star} active={tool === "vip"} onClick={() => setTool("vip")}>
-          VIP sektor
+          {tr("ui.vip_sektor")}
         </ToolBtn>
         <ToolBtn icon={Users} active={tool === "standing"} onClick={() => setTool("standing")}>
-          Státie
+          {tr("ui.statie")}
         </ToolBtn>
         <ToolBtn icon={Mic2} active={tool === "stage"} onClick={() => setTool("stage")}>
-          Pódium
+          {tr("ui.podium_aaaa")}
         </ToolBtn>
         <ToolBtn icon={DoorOpen} active={tool === "entrance"} onClick={() => setTool("entrance")}>
-          Vstup
+          {tr("ui.vstup_33fd")}
         </ToolBtn>
         <ToolBtn icon={TypeIcon} active={tool === "label"} onClick={() => setTool("label")}>
-          Text
+          {tr("ui.text")}
         </ToolBtn>
         <ToolBtn icon={CircleIcon} active={tool === "seat"} onClick={() => setTool("seat")}>
-          Sedadlo
+          {tr("ui.sedadlo")}
         </ToolBtn>
         <ToolBtn icon={Grid3x3} active={false} onClick={() => setSeatsDialog(true)}>
-          Rad sedadiel…
+          {tr("ui.rad_sedadiel")}
         </ToolBtn>
         <ToolBtn icon={CircleIcon} active={false} onClick={() => setCurvedDialog(true)}>
-          Zakrivený rad sedadiel…
+          {tr("ui.zakriveny_rad_sedadiel")}
         </ToolBtn>
 
         <div className="my-2 border-t border-border/40" />
 
         <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-          Úpravy
+          {tr("ui.upravy")}
         </div>
         <ToolBtn
           icon={Copy}
@@ -855,7 +857,7 @@ export function SeatingEditor({
           onClick={duplicateSelected}
           disabled={!selectedIds.length}
         >
-          Duplikovať
+          {tr("ui.duplikovat")}
         </ToolBtn>
         <ToolBtn
           icon={Trash2}
@@ -863,7 +865,7 @@ export function SeatingEditor({
           onClick={deleteSelected}
           disabled={!selectedIds.length}
         >
-          Zmazať
+          {tr("ui.zmazat")}
         </ToolBtn>
         <div className="grid grid-cols-2 gap-1 px-1">
           <Button
@@ -873,7 +875,7 @@ export function SeatingEditor({
             disabled={hIdx <= 0}
             className="gap-1.5"
           >
-            <Undo2 className="h-3.5 w-3.5" /> Späť
+            <Undo2 className="h-3.5 w-3.5" /> {tr("ui.spat")}
           </Button>
           <Button
             size="sm"
@@ -882,13 +884,13 @@ export function SeatingEditor({
             disabled={hIdx >= history.length - 1}
             className="gap-1.5"
           >
-            <Redo2 className="h-3.5 w-3.5" /> Vpred
+            <Redo2 className="h-3.5 w-3.5" /> {tr("ui.vpred")}
           </Button>
         </div>
 
         <div className="my-2 border-t border-border/40" />
         <div className="px-2 text-[10px] text-muted-foreground">
-          Tip: koliesko = zoom, ťahaním plátna = pan, Shift+klik = multi-select.
+          {tr("ui.tip_koliesko_zoom_tahanim_platna_pan_shift_k")}
         </div>
       </aside>
 
@@ -922,14 +924,16 @@ export function SeatingEditor({
             onClick={() => setNahlad3d(true)}
             disabled={!layout.shapes.length}
             title={
-              layout.shapes.length ? "Náhľad sály v 3D (aj neuložené zmeny)" : "Sála je prázdna"
+              layout.shapes.length
+                ? tr("ui.nahlad_saly_v_3d_aj_neulozene_zmeny")
+                : tr("ui.sala_je_prazdna")
             }
             className="h-7 gap-1.5 bg-orange-500 px-3 text-xs font-semibold text-white hover:bg-orange-600"
           >
-            <Box className="h-3.5 w-3.5" /> 3D náhľad
+            <Box className="h-3.5 w-3.5" /> {tr("ui.3d_nahlad")}
           </Button>
           <div className="rounded-md border border-border/40 bg-card/80 backdrop-blur px-3 py-1 text-xs shadow-sm">
-            <span className="text-muted-foreground">Kapacita: </span>
+            <span className="text-muted-foreground">{tr("ui.kapacita_be0d")} </span>
             <span className="font-semibold tabular-nums">{capacity}</span>
           </div>
         </div>
@@ -937,13 +941,13 @@ export function SeatingEditor({
           <div
             className="fixed inset-0 z-[100] bg-black/80 p-3 sm:p-6"
             role="dialog"
-            aria-label="3D náhľad sály"
+            aria-label={tr("ui.3d_nahlad_saly")}
           >
             <div className="relative h-full w-full overflow-hidden rounded-xl border border-white/10">
               <Suspense
                 fallback={
                   <div className="grid h-full place-items-center text-sm text-white/70">
-                    Načítavam 3D…
+                    {tr("ui.nacitavam_3d")}
                   </div>
                 }
               >
@@ -1088,13 +1092,13 @@ export function SeatingEditor({
       {/* RIGHT PROPERTIES */}
       <aside className="flex w-72 shrink-0 flex-col gap-3 border-l border-border/40 bg-card/50 p-3 overflow-y-auto">
         <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-          Vlastnosti
+          {tr("ui.vlastnosti")}
         </div>
         {!selectedShape && !selectedCurveGroup && (
           <p className="text-sm text-muted-foreground">
             {selectedIds.length > 1
-              ? `${selectedIds.length} objektov označených`
-              : "Vyber objekt na plátne pre úpravu jeho vlastností."}
+              ? tr("ui.x_objektov_oznacenych", { length: selectedIds.length })
+              : tr("ui.vyber_objekt_na_platne_pre_upravu_jeho_vlast")}
           </p>
         )}
         {selectedShape && (
@@ -1117,13 +1121,13 @@ export function SeatingEditor({
         )}
 
         <div className="mt-auto pt-3 border-t border-border/40 space-y-2">
-          <Label className="text-xs">Názov haly</Label>
+          <Label className="text-xs">{tr("ui.nazov_haly")}</Label>
           <Input
             value={layout.name}
             onChange={(e) => setLayout({ ...layout, name: e.target.value })}
             onBlur={commitChange}
           />
-          <Label className="text-xs">Poznámka</Label>
+          <Label className="text-xs">{tr("ui.poznamka")}</Label>
           <Textarea
             rows={2}
             value={layout.note ?? ""}
@@ -1138,14 +1142,14 @@ export function SeatingEditor({
                 await upsert.mutateAsync(
                   toLayoutInput({ ...layout, capacity: computeCapacity(layout.shapes) }),
                 );
-                toast.success("Rozloženie uložené");
+                toast.success(tr("ui.rozlozenie_ulozene"));
               } catch (e) {
-                toast.error(e instanceof Error ? e.message : "Uloženie sály zlyhalo");
+                toast.error(e instanceof Error ? e.message : tr("ui.ulozenie_saly_zlyhalo"));
               }
             }}
           >
             <Save className="h-4 w-4" />
-            Uložiť rozloženie
+            {tr("ui.ulozit_rozlozenie")}
           </Button>
         </div>
       </aside>
@@ -1154,11 +1158,11 @@ export function SeatingEditor({
       <Dialog open={seatsDialog} onOpenChange={setSeatsDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Pridať rad sedadiel</DialogTitle>
+            <DialogTitle>{tr("ui.pridat_rad_sedadiel")}</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3 py-2">
             <div className="space-y-1.5">
-              <Label>Počet radov</Label>
+              <Label>{tr("ui.pocet_radov")}</Label>
               <Input
                 type="number"
                 min={1}
@@ -1169,7 +1173,7 @@ export function SeatingEditor({
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Miest v rade</Label>
+              <Label>{tr("ui.miest_v_rade")}</Label>
               <Input
                 type="number"
                 min={1}
@@ -1180,7 +1184,7 @@ export function SeatingEditor({
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Označenie radov</Label>
+              <Label>{tr("ui.oznacenie_radov")}</Label>
               <Select
                 value={seatsForm.rowLabelMode}
                 onValueChange={(v) =>
@@ -1191,13 +1195,13 @@ export function SeatingEditor({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ABC">A, B, C…</SelectItem>
+                  <SelectItem value="ABC">{tr("ui.a_b_c")}</SelectItem>
                   <SelectItem value="123">1, 2, 3…</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Počiatočné č. sedadla</Label>
+              <Label>{tr("ui.pociatocne_c_sedadla")}</Label>
               <Input
                 type="number"
                 min={1}
@@ -1208,7 +1212,7 @@ export function SeatingEditor({
               />
             </div>
             <div className="space-y-1.5 col-span-2">
-              <Label>Prvý rad bloku</Label>
+              <Label>{tr("ui.prvy_rad_bloku")}</Label>
               <Input
                 type="number"
                 min={1}
@@ -1218,21 +1222,26 @@ export function SeatingEditor({
                 }
               />
               <p className="text-[11px] text-muted-foreground">
-                1 = {formatRowLabel(0, seatsForm.rowLabelMode, 1)}. Druhý blok, ktorý má nadväzovať,
-                začni tam, kde prvý skončil — teraz by mal rady{" "}
-                {formatRowLabel(0, seatsForm.rowLabelMode, seatsForm.startRow)}–
-                {formatRowLabel(seatsForm.rows - 1, seatsForm.rowLabelMode, seatsForm.startRow)}.
+                {tr("ui.1_x_druhy_blok_ktory_ma_nadvazovat_zacni_tam", {
+                  p1: formatRowLabel(0, seatsForm.rowLabelMode, 1),
+                  startRow: formatRowLabel(0, seatsForm.rowLabelMode, seatsForm.startRow),
+                  startRow7: formatRowLabel(
+                    seatsForm.rows - 1,
+                    seatsForm.rowLabelMode,
+                    seatsForm.startRow,
+                  ),
+                })}
               </p>
             </div>
             <div className="space-y-1.5 col-span-2">
-              <Label>Názov sektora</Label>
+              <Label>{tr("ui.nazov_sektora")}</Label>
               <Input
                 value={seatsForm.sectorName}
                 onChange={(e) => setSeatsForm({ ...seatsForm, sectorName: e.target.value })}
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Cenová kategória</Label>
+              <Label>{tr("ui.cenova_kategoria")}</Label>
               <Select
                 value={seatsForm.priceCategory}
                 onValueChange={(v) => setSeatsForm({ ...seatsForm, priceCategory: v })}
@@ -1250,7 +1259,7 @@ export function SeatingEditor({
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Veľkosť sedadla</Label>
+              <Label>{tr("ui.velkost_sedadla")}</Label>
               <Input
                 type="number"
                 min={10}
@@ -1262,7 +1271,7 @@ export function SeatingEditor({
               />
             </div>
             <div className="space-y-1.5 col-span-2">
-              <Label>Farba</Label>
+              <Label>{tr("ui.farba")}</Label>
               <input
                 type="color"
                 value={seatsForm.color}
@@ -1273,17 +1282,19 @@ export function SeatingEditor({
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setSeatsDialog(false)}>
-              Zrušiť
+              {tr("ui.zrusit")}
             </Button>
             <Button
               onClick={() => {
                 const center = getVisibleCenter();
                 addSeatGrid(center.x, center.y);
                 setSeatsDialog(false);
-                toast.success(`Pridaných ${seatsForm.rows * seatsForm.cols} sedadiel`);
+                toast.success(
+                  tr("ui.pridanych_x_sedadiel", { cols: seatsForm.rows * seatsForm.cols }),
+                );
               }}
             >
-              Vygenerovať
+              {tr("ui.vygenerovat")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1293,10 +1304,10 @@ export function SeatingEditor({
       <Dialog open={curvedDialog} onOpenChange={setCurvedDialog}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Pridať zakrivený rad sedadiel</DialogTitle>
+            <DialogTitle>{tr("ui.pridat_zakriveny_rad_sedadiel")}</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3 py-2 sm:grid-cols-3">
-            <Field label="Počet radov">
+            <Field label={tr("ui.pocet_radov")}>
               <Input
                 type="number"
                 min={1}
@@ -1306,7 +1317,7 @@ export function SeatingEditor({
                 }
               />
             </Field>
-            <Field label="Miest v rade">
+            <Field label={tr("ui.miest_v_rade")}>
               <Input
                 type="number"
                 min={1}
@@ -1316,7 +1327,7 @@ export function SeatingEditor({
                 }
               />
             </Field>
-            <Field label="Počiatočné č. sedadla">
+            <Field label={tr("ui.pociatocne_c_sedadla")}>
               <Input
                 type="number"
                 min={1}
@@ -1326,7 +1337,7 @@ export function SeatingEditor({
                 }
               />
             </Field>
-            <Field label="Označenie radov">
+            <Field label={tr("ui.oznacenie_radov")}>
               <Select
                 value={curvedForm.rowLabelMode}
                 onValueChange={(v) =>
@@ -1337,12 +1348,12 @@ export function SeatingEditor({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ABC">A, B, C…</SelectItem>
+                  <SelectItem value="ABC">{tr("ui.a_b_c")}</SelectItem>
                   <SelectItem value="123">1, 2, 3…</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Polomer (px)">
+            <Field label={tr("ui.polomer_px")}>
               <Input
                 type="number"
                 min={50}
@@ -1352,7 +1363,7 @@ export function SeatingEditor({
                 }
               />
             </Field>
-            <Field label="Vzdialenosť radov">
+            <Field label={tr("ui.vzdialenost_radov")}>
               <Input
                 type="number"
                 min={10}
@@ -1362,7 +1373,7 @@ export function SeatingEditor({
                 }
               />
             </Field>
-            <Field label="Vzdialenosť sedadiel">
+            <Field label={tr("ui.vzdialenost_sedadiel")}>
               <Input
                 type="number"
                 min={10}
@@ -1372,21 +1383,21 @@ export function SeatingEditor({
                 }
               />
             </Field>
-            <Field label="Uhol začiatku (°)">
+            <Field label={tr("ui.uhol_zaciatku")}>
               <Input
                 type="number"
                 value={curvedForm.startAngle}
                 onChange={(e) => setCurvedForm({ ...curvedForm, startAngle: +e.target.value || 0 })}
               />
             </Field>
-            <Field label="Uhol konca (°)">
+            <Field label={tr("ui.uhol_konca")}>
               <Input
                 type="number"
                 value={curvedForm.endAngle}
                 onChange={(e) => setCurvedForm({ ...curvedForm, endAngle: +e.target.value || 0 })}
               />
             </Field>
-            <Field label="Veľkosť sedadla">
+            <Field label={tr("ui.velkost_sedadla")}>
               <Input
                 type="number"
                 min={10}
@@ -1397,7 +1408,7 @@ export function SeatingEditor({
                 }
               />
             </Field>
-            <Field label="Smer číslovania">
+            <Field label={tr("ui.smer_cislovania")}>
               <Select
                 value={curvedForm.direction}
                 onValueChange={(v) =>
@@ -1408,12 +1419,12 @@ export function SeatingEditor({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ltr">Zľava doprava</SelectItem>
-                  <SelectItem value="rtl">Sprava doľava</SelectItem>
+                  <SelectItem value="ltr">{tr("ui.zlava_doprava")}</SelectItem>
+                  <SelectItem value="rtl">{tr("ui.sprava_dolava")}</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Natočiť k pódiu">
+            <Field label={tr("ui.natocit_k_podiu")}>
               <Select
                 value={curvedForm.faceStage ? "yes" : "no"}
                 onValueChange={(v) => setCurvedForm({ ...curvedForm, faceStage: v === "yes" })}
@@ -1422,18 +1433,18 @@ export function SeatingEditor({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="yes">Áno</SelectItem>
-                  <SelectItem value="no">Nie</SelectItem>
+                  <SelectItem value="yes">{tr("ui.ano_1e1b")}</SelectItem>
+                  <SelectItem value="no">{tr("ui.nie_b1af")}</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Sektor" className="col-span-2">
+            <Field label={tr("ui.sektor")} className="col-span-2">
               <Input
                 value={curvedForm.sectorName}
                 onChange={(e) => setCurvedForm({ ...curvedForm, sectorName: e.target.value })}
               />
             </Field>
-            <Field label="Cenová kategória">
+            <Field label={tr("ui.cenova_kategoria")}>
               <Select
                 value={curvedForm.priceCategory}
                 onValueChange={(v) => setCurvedForm({ ...curvedForm, priceCategory: v })}
@@ -1450,7 +1461,7 @@ export function SeatingEditor({
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Farba" className="col-span-3">
+            <Field label={tr("ui.farba")} className="col-span-3">
               <input
                 type="color"
                 value={curvedForm.color}
@@ -1460,12 +1471,11 @@ export function SeatingEditor({
             </Field>
           </div>
           <p className="text-xs text-muted-foreground">
-            Tip: pre polkruh nastav uhly 180° → 360°, pre arénové rozloženie 0° → 360°. Stred oblúka
-            (pódium) je v strede aktuálneho pohľadu.
+            {tr("ui.tip_pre_polkruh_nastav_uhly_180_360_pre_aren")}
           </p>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setCurvedDialog(false)}>
-              Zrušiť
+              {tr("ui.zrusit")}
             </Button>
             <Button
               onClick={() => {
@@ -1473,11 +1483,13 @@ export function SeatingEditor({
                 addCurvedRows(center.x, center.y);
                 setCurvedDialog(false);
                 toast.success(
-                  `Pridaných ${curvedForm.rows * curvedForm.cols} zakrivených sedadiel`,
+                  tr("ui.pridanych_x_zakrivenych_sedadiel", {
+                    cols: curvedForm.rows * curvedForm.cols,
+                  }),
                 );
               }}
             >
-              Vygenerovať
+              {tr("ui.vygenerovat")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1665,6 +1677,7 @@ function ShapeNode({
   onChange: (patch: Partial<Shape>) => void;
   onCommit: () => void;
 }) {
+  const { t } = useI18n();
   const groupRef = useRef<Konva.Group | null>(null);
 
   const handleTransformEnd = () => {
@@ -1800,7 +1813,7 @@ function ShapeNode({
         <KText
           width={shape.width}
           height={shape.height}
-          text={shape.label || "Text"}
+          text={shape.label || t("ui.text")}
           fontSize={16}
           fontStyle="bold"
           fill="#0f172a"
@@ -1850,6 +1863,7 @@ function CurveGroupPropertiesPanel({
   onChange: (patch: Partial<CurveGroup>) => void;
   onCommit: () => void;
 }) {
+  const { t } = useI18n();
   const priceCategories = usePriceCategoryNames([...zoneNames, group.priceCategoryId]);
   const numberPatch =
     (key: keyof CurveGroup, min?: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1863,11 +1877,11 @@ function CurveGroupPropertiesPanel({
   return (
     <div className="space-y-3">
       <div className="rounded-md bg-primary/10 px-2 py-1.5 text-xs text-primary">
-        <span className="text-muted-foreground">Typ: </span>
-        <span className="font-medium uppercase">curve group</span>
+        <span className="text-muted-foreground">{t("ui.typ_dbc5")} </span>
+        <span className="font-medium uppercase">{t("ui.curve_group")}</span>
       </div>
 
-      <Field label="Názov skupiny">
+      <Field label={t("ui.nazov_skupiny")}>
         <Input
           value={group.name}
           onChange={(e) => onChange({ name: e.target.value })}
@@ -1876,7 +1890,7 @@ function CurveGroupPropertiesPanel({
       </Field>
 
       <div className="grid grid-cols-2 gap-2">
-        <Field label="centerX">
+        <Field label={t("ui.centerx")}>
           <Input
             type="number"
             value={Math.round(group.centerX)}
@@ -1884,7 +1898,7 @@ function CurveGroupPropertiesPanel({
             onBlur={onCommit}
           />
         </Field>
-        <Field label="centerY">
+        <Field label={t("ui.centery")}>
           <Input
             type="number"
             value={Math.round(group.centerY)}
@@ -1892,7 +1906,7 @@ function CurveGroupPropertiesPanel({
             onBlur={onCommit}
           />
         </Field>
-        <Field label="radius">
+        <Field label={t("ui.radius")}>
           <Input
             type="number"
             min={20}
@@ -1901,7 +1915,7 @@ function CurveGroupPropertiesPanel({
             onBlur={onCommit}
           />
         </Field>
-        <Field label="rotation">
+        <Field label={t("ui.rotation")}>
           <Input
             type="number"
             value={Math.round(group.rotation)}
@@ -1909,7 +1923,7 @@ function CurveGroupPropertiesPanel({
             onBlur={onCommit}
           />
         </Field>
-        <Field label="startAngle">
+        <Field label={t("ui.startangle")}>
           <Input
             type="number"
             value={Math.round(group.startAngle)}
@@ -1917,7 +1931,7 @@ function CurveGroupPropertiesPanel({
             onBlur={onCommit}
           />
         </Field>
-        <Field label="endAngle">
+        <Field label={t("ui.endangle")}>
           <Input
             type="number"
             value={Math.round(group.endAngle)}
@@ -1925,7 +1939,7 @@ function CurveGroupPropertiesPanel({
             onBlur={onCommit}
           />
         </Field>
-        <Field label="Počet radov">
+        <Field label={t("ui.pocet_radov")}>
           <Input
             type="number"
             min={1}
@@ -1934,7 +1948,7 @@ function CurveGroupPropertiesPanel({
             onBlur={onCommit}
           />
         </Field>
-        <Field label="Sedadiel v rade">
+        <Field label={t("ui.sedadiel_v_rade")}>
           <Input
             type="number"
             min={1}
@@ -1943,7 +1957,7 @@ function CurveGroupPropertiesPanel({
             onBlur={onCommit}
           />
         </Field>
-        <Field label="rowSpacing">
+        <Field label={t("ui.rowspacing")}>
           <Input
             type="number"
             min={1}
@@ -1952,7 +1966,7 @@ function CurveGroupPropertiesPanel({
             onBlur={onCommit}
           />
         </Field>
-        <Field label="seatSpacing">
+        <Field label={t("ui.seatspacing")}>
           <Input
             type="number"
             min={1}
@@ -1963,7 +1977,7 @@ function CurveGroupPropertiesPanel({
         </Field>
       </div>
 
-      <Field label="Sektor">
+      <Field label={t("ui.sektor")}>
         <Input
           value={group.sectorId ?? ""}
           onChange={(e) => onChange({ sectorId: e.target.value })}
@@ -1971,7 +1985,7 @@ function CurveGroupPropertiesPanel({
         />
       </Field>
 
-      <Field label="Cenová kategória">
+      <Field label={t("ui.cenova_kategoria")}>
         <Select
           value={group.priceCategoryId ?? "Regular"}
           onValueChange={(v) => onChange({ priceCategoryId: v })}
@@ -1989,7 +2003,7 @@ function CurveGroupPropertiesPanel({
         </Select>
       </Field>
 
-      <Field label="Farba">
+      <Field label={t("ui.farba")}>
         <input
           type="color"
           value={group.color}
@@ -2028,16 +2042,17 @@ function PropertiesPanel({
   onChange: (patch: Partial<Shape>) => void;
   onCommit: () => void;
 }) {
+  const { t } = useI18n();
   const priceCategories = usePriceCategoryNames([...zoneNames, shape.priceCategory]);
   return (
     <div className="space-y-3">
       <div className="rounded-md bg-muted/40 px-2 py-1.5 text-xs">
-        <span className="text-muted-foreground">Typ: </span>
+        <span className="text-muted-foreground">{t("ui.typ_dbc5")} </span>
         <span className="font-medium uppercase">{shape.kind}</span>
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs">Názov / popis</Label>
+        <Label className="text-xs">{t("ui.nazov_popis")}</Label>
         <Input
           value={shape.label ?? ""}
           onChange={(e) => onChange({ label: e.target.value })}
@@ -2046,7 +2061,7 @@ function PropertiesPanel({
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs">Farba</Label>
+        <Label className="text-xs">{t("ui.farba")}</Label>
         <input
           type="color"
           value={shape.color ?? "#3b82f6"}
@@ -2076,7 +2091,7 @@ function PropertiesPanel({
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">Šírka</Label>
+          <Label className="text-xs">{t("ui.sirka")}</Label>
           <Input
             type="number"
             value={Math.round(shape.width)}
@@ -2085,7 +2100,7 @@ function PropertiesPanel({
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">Výška</Label>
+          <Label className="text-xs">{t("ui.vyska")}</Label>
           <Input
             type="number"
             value={Math.round(shape.height)}
@@ -2094,7 +2109,7 @@ function PropertiesPanel({
           />
         </div>
         <div className="space-y-1.5 col-span-2">
-          <Label className="text-xs">Rotácia (°)</Label>
+          <Label className="text-xs">{t("ui.rotacia")}</Label>
           <Input
             type="number"
             value={Math.round(shape.rotation ?? 0)}
@@ -2110,7 +2125,7 @@ function PropertiesPanel({
         shape.kind === "seats") && (
         <>
           <div className="space-y-1.5">
-            <Label className="text-xs">Cenová kategória</Label>
+            <Label className="text-xs">{t("ui.cenova_kategoria")}</Label>
             <Select
               value={shape.priceCategory ?? "Regular"}
               onValueChange={(v) => {
@@ -2133,7 +2148,7 @@ function PropertiesPanel({
 
           {(shape.kind === "standing" || shape.kind === "vip" || shape.kind === "sector") && (
             <div className="space-y-1.5">
-              <Label className="text-xs">Kapacita</Label>
+              <Label className="text-xs">{t("ui.kapacita")}</Label>
               <Input
                 type="number"
                 value={shape.capacity ?? 0}
@@ -2149,8 +2164,9 @@ function PropertiesPanel({
                     onChange={(e) => onChange({ predajNaMape: e.target.checked })}
                   />
                   <span>
-                    Predávať na mape — zákazník klikne na plochu a kúpi jedno z{" "}
-                    {shape.capacity ?? 0} miest bez čísla (voľné sedenie, státie, stôl).
+                    {t("ui.predavat_na_mape_zakaznik_klikne_na_plochu_a", {
+                      p3: shape.capacity ?? 0,
+                    })}
                   </span>
                 </label>
               )}
@@ -2161,7 +2177,7 @@ function PropertiesPanel({
             <>
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Radov</Label>
+                  <Label className="text-xs">{t("ui.radov")}</Label>
                   <Input
                     type="number"
                     min={1}
@@ -2171,7 +2187,7 @@ function PropertiesPanel({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Miest v rade</Label>
+                  <Label className="text-xs">{t("ui.miest_v_rade")}</Label>
                   <Input
                     type="number"
                     min={1}
@@ -2181,7 +2197,7 @@ function PropertiesPanel({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Veľkosť sedadla</Label>
+                  <Label className="text-xs">{t("ui.velkost_sedadla")}</Label>
                   <Input
                     type="number"
                     min={8}
@@ -2193,7 +2209,7 @@ function PropertiesPanel({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Prvý rad</Label>
+                  <Label className="text-xs">{t("ui.prvy_rad")}</Label>
                   <Input
                     type="number"
                     min={1}
@@ -2203,7 +2219,7 @@ function PropertiesPanel({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Prvé sedadlo</Label>
+                  <Label className="text-xs">{t("ui.prve_sedadlo")}</Label>
                   <Input
                     type="number"
                     min={1}
@@ -2213,7 +2229,7 @@ function PropertiesPanel({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Označenie radov</Label>
+                  <Label className="text-xs">{t("ui.oznacenie_radov")}</Label>
                   <Select
                     value={shape.rowLabelMode ?? "ABC"}
                     onValueChange={(v) => {
@@ -2225,14 +2241,14 @@ function PropertiesPanel({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="ABC">A, B, C…</SelectItem>
+                      <SelectItem value="ABC">{t("ui.a_b_c")}</SelectItem>
                       <SelectItem value="123">1, 2, 3…</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Rady{" "}
+                {t("ui.rady")}{" "}
                 <span className="font-medium text-foreground">
                   {formatRowLabel(0, shape.rowLabelMode ?? "ABC", shape.startRow ?? 1)}–
                   {formatRowLabel(
@@ -2241,8 +2257,10 @@ function PropertiesPanel({
                     shape.startRow ?? 1,
                   )}
                 </span>
-                , sedadlá {shape.startSeat ?? 1}–{(shape.startSeat ?? 1) + (shape.cols ?? 1) - 1}.
-                Presne toto uvidí zákazník aj kontrola pri vstupe.
+                {t("ui.sedadla_x_x_presne_toto_uvidi_zakaznik_aj_ko", {
+                  p1: shape.startSeat ?? 1,
+                  p3: (shape.startSeat ?? 1) + (shape.cols ?? 1) - 1,
+                })}
               </p>
             </>
           )}

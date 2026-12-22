@@ -14,6 +14,7 @@ import { PageShell } from "@/components/site/PageShell";
 import { Card } from "@/components/ui/card";
 import { CreditCard, Mail, Receipt, ShieldCheck, Clock, Banknote } from "lucide-react";
 import { PREVADZKOVATEL } from "@/lib/kontakt";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/doprava-a-platba")({
   head: () => ({
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/doprava-a-platba")({
 });
 
 function DopravaAPlatbaPage() {
+  const { t } = useI18n();
   // Text o doručení musí sedieť so skutočnosťou. Doručovanie poštou sa dá
   // zapnúť a vypnúť v nastavení, preto sa tu nepíše nastálo — pýtame sa
   // servera, čo pokladňa práve ponúka.
@@ -54,19 +56,20 @@ function DopravaAPlatbaPage() {
       eyebrow="Dodanie a platba"
       title={
         <>
-          Ako sa platí a ako <span className="text-gradient-flame">dostaneš vstupenku</span>
+          {t("ui.ako_sa_plati_a_ako")}{" "}
+          <span className="text-gradient-flame">{t("ui.dostanes_vstupenku")}</span>
         </>
       }
       description={
         posta
-          ? "Vstupenky predávame elektronicky. Zaplatíš kartou alebo prevodom a vstupenku dostaneš e-mailom. Kto chce vstupenky vytlačené na papieri, môže si ich nechať poslať poštou."
-          : "Vstupenky predávame elektronicky. Zaplatíš kartou alebo prevodom a vstupenku dostaneš e-mailom — žiadne poštovné, žiadne čakanie na kuriéra."
+          ? t("ui.vstupenky_predavame_elektronicky_zaplatis_ka")
+          : t("ui.vstupenky_predavame_elektronicky_zaplatis_ka_4437")
       }
     >
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Blok
           ikona={CreditCard}
-          nadpis="Spôsoby platby"
+          nadpis={t("ui.sposoby_platby")}
           body={[
             "Platobnou kartou — Visa a Mastercard. Platbu spracúva platobná brána, číslo karty sa k nám nedostane.",
             "Bankovým prevodom — dostaneš údaje aj variabilný symbol. Vstupenku vydáme po pripísaní platby na účet.",
@@ -76,7 +79,7 @@ function DopravaAPlatbaPage() {
 
         <Blok
           ikona={Mail}
-          nadpis="Doručenie"
+          nadpis={t("ui.dorucenie")}
           body={[
             "Vstupenka s QR kódom príde e-mailom na adresu z objednávky, pri platbe kartou do niekoľkých sekúnd.",
             "Nájdeš ju aj po prihlásení v sekcii Moje vstupenky, odkiaľ sa dá kedykoľvek stiahnuť alebo poslať znova.",
@@ -88,7 +91,7 @@ function DopravaAPlatbaPage() {
 
         <Blok
           ikona={Clock}
-          nadpis="Lehoty"
+          nadpis={t("ui.lehoty")}
           body={[
             "Platba kartou: vstupenka okamžite po úspešnej platbe.",
             "Platba prevodom: do 24 hodín od pripísania sumy na účet; podľa banky to býva jeden až dva pracovné dni.",
@@ -103,7 +106,7 @@ function DopravaAPlatbaPage() {
 
         <Blok
           ikona={Receipt}
-          nadpis="Ceny a doklad"
+          nadpis={t("ui.ceny_a_doklad")}
           body={[
             posta
               ? `Uvedená cena vstupenky je konečná vrátane DPH. Nepripočítavame k nej servisný ani iný poplatok — jediná položka navyše je poštovné ${cenaPosty} €, a to len keď si doručenie poštou vyberieš.`
@@ -115,7 +118,7 @@ function DopravaAPlatbaPage() {
 
         <Blok
           ikona={Banknote}
-          nadpis="Vrátenie vstupného"
+          nadpis={t("ui.vratenie_vstupneho")}
           body={[
             "Nákup vstupenky na podujatie nie je možné stornovať ako bežný tovar z e-shopu; pri službách viazaných na dohodnutý termín zákon odstúpenie od zmluvy nedáva (§ 7 ods. 6 zákona č. 102/2014 Z. z.).",
             "Pri zrušení podujatia ťa budeme informovať e-mailom a zverejníme postup vrátenia vstupného vrátane kontaktu, cez ktorý bude prebiehať.",
@@ -125,7 +128,7 @@ function DopravaAPlatbaPage() {
 
         <Blok
           ikona={ShieldCheck}
-          nadpis="Bezpečnosť"
+          nadpis={t("ui.bezpecnost")}
           body={[
             "Celý web beží cez šifrované spojenie (HTTPS).",
             "Platobné údaje zadávaš priamo na stránke platobnej brány, nie u nás.",
@@ -135,36 +138,34 @@ function DopravaAPlatbaPage() {
       </div>
 
       <Card className="p-6 md:p-8 bg-card/60 border-border/60">
-        <h2 className="font-display text-xl font-bold">Prevádzkovateľ</h2>
+        <h2 className="font-display text-xl font-bold">{t("ui.prevadzkovatel")}</h2>
         <div className="mt-3 text-sm text-muted-foreground space-y-1">
           <p className="text-foreground font-medium">{PREVADZKOVATEL.nazov}</p>
           <p>
             {PREVADZKOVATEL.ulica}, {PREVADZKOVATEL.psc} {PREVADZKOVATEL.mesto},{" "}
             {PREVADZKOVATEL.stat}
           </p>
-          <p>IČO {PREVADZKOVATEL.ico}</p>
+          <p>{t("ui.ico_x", { ico: PREVADZKOVATEL.ico })}</p>
           <p>{PREVADZKOVATEL.registracia}</p>
           <p>
-            E-mail:{" "}
+            {t("ui.e_mail_df15")}{" "}
             <a className="text-primary hover:underline" href={`mailto:${PREVADZKOVATEL.email}`}>
               {PREVADZKOVATEL.email}
             </a>{" "}
-            · Telefón:{" "}
+            {t("ui.telefon_c367")}{" "}
             <a className="text-primary hover:underline" href={`tel:${PREVADZKOVATEL.telefonLink}`}>
               {PREVADZKOVATEL.telefon}
             </a>
           </p>
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          Zmluvný vzťah pri kúpe vstupenky vzniká medzi tebou a usporiadateľom podujatia;{" "}
-          {PREVADZKOVATEL.nazov} prevádzkuje predajný systém a sprostredkúva platbu. Podrobne to
-          popisujú{" "}
+          {t("ui.zmluvny_vztah_pri_kupe_vstupenky_vznika_medz", { nazov: PREVADZKOVATEL.nazov })}{" "}
           <Link
             className="text-primary hover:underline"
             to="/p/$slug"
             params={{ slug: "obchodne-podmienky" }}
           >
-            obchodné podmienky
+            {t("ui.obchodne_podmienky_8086")}
           </Link>
           .
         </p>

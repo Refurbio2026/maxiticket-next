@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { errorMessage } from "@/lib/error-message";
 import { sedi, vRozsahuDatumov } from "@/lib/hladanie";
 import { PanelHladania, VSETKO, moznostiZ } from "@/components/admin/PanelHladania";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/finance/payments")({
   head: () => ({ meta: [{ title: "Platby (GoPay) · eticketo.eu Admin" }] }),
@@ -40,6 +41,7 @@ type Row = {
 };
 
 function Page() {
+  const { t } = useI18n();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -93,10 +95,10 @@ function Page() {
     setBusy(id);
     try {
       const r = await settle({ data: { order_id: id } });
-      toast.success(`Stav: ${r.status}`);
+      toast.success(t("ui.stav_x", { status: r.status }));
       await load();
     } catch (e) {
-      toast.error(errorMessage(e) || "Overenie zlyhalo");
+      toast.error(errorMessage(e) || t("ui.overenie_zlyhalo"));
     } finally {
       setBusy(null);
     }
@@ -114,17 +116,19 @@ function Page() {
         // Druhá faktúra je duplicitný doklad — len po stornovaní pôvodnej.
         if (
           !confirm(
-            `${msg.replace("FAKTURA_EXISTUJE: ", "")}\n\nPôvodnú faktúru si už stornoval? Vystaviť novú?`,
+            t("ui.x_povodnu_fakturu_si_uz_stornoval_vystavit_n", {
+              FAKTURA_EXISTUJE: msg.replace("FAKTURA_EXISTUJE: ", ""),
+            }),
           )
         ) {
           return;
         }
         r = await reissue({ data: { order_id: id, povodna_stornovana: true } });
       }
-      toast.success(`Faktúra ${r.invoice_number} vystavená`);
+      toast.success(t("ui.faktura_x_vystavena_a1f3", { invoice_number: r.invoice_number }));
       await load();
     } catch (e) {
-      toast.error(errorMessage(e) || "Vystavenie faktúry zlyhalo");
+      toast.error(errorMessage(e) || t("ui.vystavenie_faktury_zlyhalo"));
     } finally {
       setBusy(null);
     }
@@ -135,21 +139,21 @@ function Page() {
       <div className="flex items-end justify-between">
         <div>
           <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">
-            Online platby
+            {t("ui.online_platby")}
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Platby zo všetkých brán a vystavené doklady v SuperFaktúre.
+            {t("ui.platby_zo_vsetkych_bran_a_vystavene_doklady_")}
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={load} className="gap-1.5">
-          <RefreshCw className="size-4" /> Obnoviť
+          <RefreshCw className="size-4" /> {t("ui.obnovit")}
         </Button>
       </div>
 
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Objednávka, e-mail, meno, VS…"
+        placeholder={t("ui.objednavka_e_mail_meno_vs")}
         filtre={[
           {
             kluc: "stav",
@@ -184,33 +188,33 @@ function Page() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border/40 text-xs uppercase tracking-wider text-muted-foreground">
-                <th className="text-left p-3 font-medium">Objednávka</th>
-                <th className="text-left p-3 font-medium">Zákazník</th>
-                <th className="text-right p-3 font-medium">Suma</th>
-                <th className="text-left p-3 font-medium">Brána</th>
-                <th className="text-left p-3 font-medium">Stav</th>
-                <th className="text-left p-3 font-medium">Faktúra</th>
-                <th className="text-left p-3 font-medium">Dátum</th>
-                <th className="text-right p-3 font-medium">Akcie</th>
+                <th className="text-left p-3 font-medium">{t("ui.objednavka")}</th>
+                <th className="text-left p-3 font-medium">{t("ui.zakaznik")}</th>
+                <th className="text-right p-3 font-medium">{t("ui.suma")}</th>
+                <th className="text-left p-3 font-medium">{t("ui.brana")}</th>
+                <th className="text-left p-3 font-medium">{t("ui.stav")}</th>
+                <th className="text-left p-3 font-medium">{t("ui.faktura")}</th>
+                <th className="text-left p-3 font-medium">{t("ui.datum_1d71")}</th>
+                <th className="text-right p-3 font-medium">{t("ui.akcie")}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
                   <td colSpan={8} className="p-10 text-center text-muted-foreground">
-                    <Loader2 className="size-5 inline animate-spin mr-2" /> Načítavam…
+                    <Loader2 className="size-5 inline animate-spin mr-2" /> {t("ui.nacitavam")}
                   </td>
                 </tr>
               ) : rows.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="p-10 text-center text-muted-foreground">
-                    Zatiaľ žiadne online platby.
+                    {t("ui.zatial_ziadne_online_platby")}
                   </td>
                 </tr>
               ) : vyfiltrovane.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="p-10 text-center text-muted-foreground">
-                    Nič sa nenašlo.
+                    {t("ui.nic_sa_nenaslo")}
                   </td>
                 </tr>
               ) : (
@@ -227,7 +231,9 @@ function Page() {
                     <td className="p-3">
                       <div>{NAZVY_BRAN[r.payment_provider ?? ""] ?? r.payment_provider ?? "—"}</div>
                       {r.payment_vs ? (
-                        <div className="text-xs text-muted-foreground">VS {r.payment_vs}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {t("ui.vs_x_004d", { payment_vs: r.payment_vs })}
+                        </div>
                       ) : null}
                     </td>
                     <td className="p-3">
@@ -264,7 +270,7 @@ function Page() {
                         onClick={() => verify(r.id)}
                         className="gap-1"
                       >
-                        <RefreshCw className="size-3.5" /> Overiť
+                        <RefreshCw className="size-3.5" /> {t("ui.overit")}
                       </Button>
                       {r.status === "paid" && (
                         <Button
@@ -274,7 +280,7 @@ function Page() {
                           onClick={() => issue(r.id)}
                           className="gap-1"
                         >
-                          <FileText className="size-3.5" /> Faktúra
+                          <FileText className="size-3.5" /> {t("ui.faktura")}
                         </Button>
                       )}
                     </td>

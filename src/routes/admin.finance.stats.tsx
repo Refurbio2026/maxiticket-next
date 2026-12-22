@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { getFinanceStats } from "@/lib/admin-stats.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/finance/stats")({
   head: () => ({ meta: [{ title: "Finančné štatistiky · eticketo.eu Admin" }] }),
@@ -24,6 +25,7 @@ const fmtEur = (n: number) =>
 const fmtNum = (n: number) => n.toLocaleString("sk-SK");
 
 function Page() {
+  const { t } = useI18n();
   const fetchStats = useServerFn(getFinanceStats);
   const q = useQuery({
     queryKey: ["finance-stats"],
@@ -35,28 +37,28 @@ function Page() {
 
   const kpi = [
     {
-      label: "Zaplatené (suma)",
+      label: t("ui.zaplatene_suma"),
       value: d ? fmtEur(d.total_paid_amount) : "—",
       sub: d ? `${fmtNum(d.total_paid_orders)} objednávok` : "",
       icon: Wallet,
       tone: "primary",
     },
     {
-      label: "Čaká na platbu",
+      label: t("ui.caka_na_platbu"),
       value: d ? fmtEur(d.total_pending_amount) : "—",
       sub: d ? `${fmtNum(d.total_pending_orders)} objednávok` : "",
       icon: Clock,
       tone: "accent",
     },
     {
-      label: "Refundované",
+      label: t("ui.refundovane"),
       value: d ? fmtEur(d.total_refunded_amount) : "—",
       sub: d ? `${fmtNum(d.total_refunded_orders)} objednávok` : "",
       icon: RotateCcw,
       tone: "destructive",
     },
     {
-      label: "Vystavené faktúry",
+      label: t("ui.vystavene_faktury"),
       value: d ? fmtNum(d.invoices_issued) : "—",
       sub: d && d.invoices_failed ? `${d.invoices_failed} zlyhalo` : "OK",
       icon: FileCheck2,
@@ -75,10 +77,10 @@ function Page() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">
-          Finančné štatistiky
+          {t("ui.financne_statistiky")}
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Agregované finančné ukazovatele zo systému.
+          {t("ui.agregovane_financne_ukazovatele_zo_systemu")}
         </p>
       </div>
 
@@ -121,7 +123,8 @@ function Page() {
         <Card className="border-border/50 bg-card lg:col-span-2">
           <CardHeader>
             <CardTitle className="font-display text-lg inline-flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-primary" /> Tržby za posledných 6 mesiacov
+              <TrendingUp className="h-4 w-4 text-primary" />{" "}
+              {t("ui.trzby_za_poslednych_6_mesiacov")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -161,11 +164,13 @@ function Page() {
 
         <Card className="border-border/50 bg-card">
           <CardHeader>
-            <CardTitle className="font-display text-lg">Podľa poskytovateľa</CardTitle>
+            <CardTitle className="font-display text-lg">{t("ui.podla_poskytovatela")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {(d?.by_provider || []).length === 0 ? (
-              <div className="py-6 text-center text-xs text-muted-foreground">Žiadne platby.</div>
+              <div className="py-6 text-center text-xs text-muted-foreground">
+                {t("ui.ziadne_platby")}
+              </div>
             ) : (
               d!.by_provider.map((p) => (
                 <div
@@ -175,7 +180,7 @@ function Page() {
                   <div>
                     <div className="font-medium uppercase text-sm">{p.provider}</div>
                     <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                      {fmtNum(p.count)} transakcií
+                      {t("ui.x_transakcii", { count: fmtNum(p.count) })}
                     </div>
                   </div>
                   <div className="font-display font-bold">{fmtEur(p.amount)}</div>
@@ -185,7 +190,9 @@ function Page() {
             {d && d.invoices_failed > 0 && (
               <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive mt-3">
                 <FileWarning className="h-4 w-4" />
-                {fmtNum(d.invoices_failed)} pokusov o vystavenie faktúry zlyhalo.
+                {t("ui.x_pokusov_o_vystavenie_faktury_zlyhalo", {
+                  invoices_failed: fmtNum(d.invoices_failed),
+                })}
               </div>
             )}
           </CardContent>

@@ -14,6 +14,7 @@ import { PageShell, FeatureGrid } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Building2, Code2, Store, QrCode, Handshake, ArrowRight } from "lucide-react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/partners")({
   head: () => ({
@@ -32,24 +33,26 @@ export const Route = createFileRoute("/partners")({
 });
 
 function PartnersPage() {
+  const { t } = useI18n();
   return (
     <PageShell
       eyebrow="Spolupráca"
       title={
         <>
-          Predávajte vstupenky <span className="text-gradient-flame">s nami</span>
+          {t("ui.predavajte_vstupenky")}{" "}
+          <span className="text-gradient-flame">{t("ui.s_nami")}</span>
         </>
       }
-      description="Sme slovenská platforma na predaj vstupeniek. Organizátorom dáme predaj online aj na mieste, check-in pri vchode a vyúčtovanie po podujatí."
+      description={t("ui.sme_slovenska_platforma_na_predaj_vstupeniek")}
       cta={
         <>
           <Button asChild className="bg-gradient-flame text-primary-foreground shadow-glow">
             <Link to="/onboarding">
-              Chcem predávať vstupenky <ArrowRight className="size-4 ml-1.5" />
+              {t("ui.chcem_predavat_vstupenky")} <ArrowRight className="size-4 ml-1.5" />
             </Link>
           </Button>
           <Button asChild variant="outline" className="border-border/60">
-            <Link to="/contact">Napísať nám</Link>
+            <Link to="/contact">{t("ui.napisat_nam")}</Link>
           </Button>
         </>
       }
@@ -58,27 +61,23 @@ function PartnersPage() {
         items={[
           {
             icon: Building2,
-            title: "Predaj online",
-            description:
-              "Podujatie, cenové kategórie aj rozsadenie si nastavíš sám. Vstupenka s QR kódom odchádza kupujúcemu okamžite po zaplatení.",
+            title: t("ui.predaj_online"),
+            description: t("ui.podujatie_cenove_kategorie_aj_rozsadenie_si_"),
           },
           {
             icon: Store,
-            title: "Pokladňa na mieste",
-            description:
-              "Predaj pri vchode aj v hotovosti, s pokladníkmi, prehľadom predaja a uzávierkou zmeny.",
+            title: t("ui.pokladna_na_mieste"),
+            description: t("ui.predaj_pri_vchode_aj_v_hotovosti_s_pokladnik"),
           },
           {
             icon: QrCode,
-            title: "Check-in pri vchode",
-            description:
-              "Vstupenky overíš skenom v telefóne, aj keď na mieste vypadne signál. Dvojité použitie kódu systém nepustí.",
+            title: t("ui.check_in_pri_vchode"),
+            description: t("ui.vstupenky_overis_skenom_v_telefone_aj_ked_na"),
           },
           {
             icon: Code2,
-            title: "Predaj na vlastnom webe",
-            description:
-              "Vlož na svoju stránku jeden riadok kódu a predávaj priamo tam. Okrem toho dostaneš vlastnú verejnú stránku so všetkými svojimi podujatiami.",
+            title: t("ui.predaj_na_vlastnom_webe"),
+            description: t("ui.vloz_na_svoju_stranku_jeden_riadok_kodu_a_pr"),
           },
         ]}
       />
@@ -89,14 +88,12 @@ function PartnersPage() {
             <Handshake className="size-5 text-primary-foreground" />
           </div>
           <div>
-            <h2 className="font-display text-2xl font-bold">Máte iný návrh?</h2>
+            <h2 className="font-display text-2xl font-bold">{t("ui.mate_iny_navrh")}</h2>
             <p className="text-muted-foreground max-w-2xl mt-2">
-              Zastupujete kultúrne centrum, sieť podujatí alebo chcete vstupenky prepojiť s vlastným
-              systémom? Napíšte nám, čo potrebujete — ozveme sa a povieme priamo, čo z toho vieme
-              dnes a čo nie.
+              {t("ui.zastupujete_kulturne_centrum_siet_podujati_a")}
             </p>
             <Button asChild className="mt-5 bg-gradient-flame text-primary-foreground shadow-glow">
-              <Link to="/contact">Napísať nám</Link>
+              <Link to="/contact">{t("ui.napisat_nam")}</Link>
             </Button>
           </div>
         </div>

@@ -42,6 +42,7 @@ import {
   listOrganizerAccounts,
   type SettlementRow,
 } from "@/lib/settlements.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/protocols")({
   head: () => ({ meta: [{ title: "Vyúčtovacie protokoly · eticketo.eu Admin" }] }),
@@ -76,6 +77,7 @@ const STAV: Record<SettlementRow["status"], string> = {
 };
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchSettlements = useServerFn(listSettlements);
   const fetchOrganizers = useServerFn(listOrganizerAccounts);
@@ -132,10 +134,10 @@ function Page() {
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["settlements"] });
-      toast.success("Protokol vytvorený");
+      toast.success(t("ui.protokol_vytvoreny"));
       setCreating(false);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Vytvorenie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.vytvorenie_zlyhalo")),
   });
 
   const statusMutation = useMutation({
@@ -149,18 +151,18 @@ function Page() {
       qc.invalidateQueries({ queryKey: ["admin-organizers"] });
       setPayFor(null);
       setPayRef("");
-      toast.success("Stav protokolu zmenený");
+      toast.success(t("ui.stav_protokolu_zmeneny"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmena stavu zlyhala"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmena_stavu_zlyhala")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => doDelete({ data: { id } }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["settlements"] });
-      toast.success("Protokol zmazaný");
+      toast.success(t("ui.protokol_zmazany"));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmazanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.zmazanie_zlyhalo")),
   });
 
   const vsetky = useMemo(() => settlements.data ?? [], [settlements.data]);
@@ -205,16 +207,18 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Vyúčtovacie protokoly</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.vyuctovacie_protokoly_18b2")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Koľko organizátorovi patrí z predaja za obdobie — po odpočítaní provízie a refundácií.
+            {t("ui.kolko_organizatorovi_patri_z_predaja_za_obdo")}
           </p>
         </div>
         <Button
           onClick={() => setCreating(true)}
           className="bg-gradient-flame text-primary-foreground shadow-glow"
         >
-          <Plus className="size-4 mr-2" /> Nový protokol
+          <Plus className="size-4 mr-2" /> {t("ui.novy_protokol")}
         </Button>
       </div>
 
@@ -225,17 +229,17 @@ function Page() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Všetky stavy</SelectItem>
-              <SelectItem value="draft">Návrhy</SelectItem>
-              <SelectItem value="approved">Schválené</SelectItem>
-              <SelectItem value="paid">Vyplatené</SelectItem>
+              <SelectItem value="all">{t("ui.vsetky_stavy")}</SelectItem>
+              <SelectItem value="draft">{t("ui.navrhy")}</SelectItem>
+              <SelectItem value="approved">{t("ui.schvalene")}</SelectItem>
+              <SelectItem value="paid">{t("ui.vyplatene")}</SelectItem>
             </SelectContent>
           </Select>
           <div className="flex-1">
             <PanelHladania
               hladaj={hladaj}
               zmenHladaj={setHladaj}
-              placeholder="Hľadať organizátora, podujatie, faktúru…"
+              placeholder={t("ui.hladat_organizatora_podujatie_fakturu")}
               filtre={[
                 {
                   kluc: "organizator",
@@ -261,15 +265,15 @@ function Page() {
                 <th className="w-8 px-4 py-3">
                   <VyberVsetky vyber={vyber} />
                 </th>
-                <th className="px-4 py-3 font-medium">Organizátor</th>
-                <th className="px-4 py-3 font-medium">Obdobie</th>
-                <th className="px-4 py-3 font-medium text-right">Vstupenky</th>
-                <th className="px-4 py-3 font-medium text-right">Hrubá tržba</th>
-                <th className="px-4 py-3 font-medium text-right">Refundácie</th>
-                <th className="px-4 py-3 font-medium text-right">Provízia</th>
-                <th className="px-4 py-3 font-medium text-right">Náklady</th>
-                <th className="px-4 py-3 font-medium text-right">Na výplatu</th>
-                <th className="px-4 py-3 font-medium">Stav</th>
+                <th className="px-4 py-3 font-medium">{t("ui.organizator_c9f9")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.obdobie")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.vstupenky")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.hruba_trzba")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.refundacie")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.provizia")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.naklady")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.na_vyplatu")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.stav")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -284,14 +288,14 @@ function Page() {
               {!settlements.isLoading && vsetky.length === 0 && (
                 <tr>
                   <td colSpan={11} className="px-4 py-10 text-center text-muted-foreground">
-                    Zatiaľ žiadny protokol. Vytvor prvý tlačidlom hore.
+                    {t("ui.zatial_ziadny_protokol_vytvor_prvy_tlacidlom")}
                   </td>
                 </tr>
               )}
               {!settlements.isLoading && vsetky.length > 0 && rows.length === 0 && (
                 <tr>
                   <td colSpan={11} className="px-4 py-10 text-center text-muted-foreground">
-                    Nič sa nenašlo.
+                    {t("ui.nic_sa_nenaslo")}
                   </td>
                 </tr>
               )}
@@ -320,7 +324,9 @@ function Page() {
                   <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
                     {s.costs_amount ? `− ${fmtEur(s.costs_amount)}` : "—"}
                     {s.cash_amount > 0 && (
-                      <div className="text-[10px]">hotovosť − {fmtEur(s.cash_amount)}</div>
+                      <div className="text-[10px]">
+                        {t("ui.hotovost_x", { cash_amount: fmtEur(s.cash_amount) })}
+                      </div>
                     )}
                     <div className="text-[10px] text-muted-foreground">{s.commission_rate} %</div>
                   </td>
@@ -346,12 +352,12 @@ function Page() {
                           variant="outline"
                           onClick={() => statusMutation.mutate({ id: s.id, status: "approved" })}
                         >
-                          <Check className="size-3.5 mr-1.5" /> Schváliť
+                          <Check className="size-3.5 mr-1.5" /> {t("ui.schvalit")}
                         </Button>
                       )}
                       {s.status === "approved" && (
                         <Button size="sm" onClick={() => setPayFor(s)}>
-                          <Banknote className="size-3.5 mr-1.5" /> Označiť vyplatené
+                          <Banknote className="size-3.5 mr-1.5" /> {t("ui.oznacit_vyplatene")}
                         </Button>
                       )}
                       {s.status !== "paid" && (
@@ -360,7 +366,7 @@ function Page() {
                           variant="ghost"
                           className="text-destructive hover:text-destructive"
                           onClick={() => {
-                            if (confirm("Zmazať protokol?")) deleteMutation.mutate(s.id);
+                            if (confirm(t("ui.zmazat_protokol"))) deleteMutation.mutate(s.id);
                           }}
                         >
                           <Trash2 className="size-3.5" />
@@ -433,21 +439,21 @@ function Page() {
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Nový vyúčtovací protokol</DialogTitle>
+            <DialogTitle>{t("ui.novy_vyuctovaci_protokol")}</DialogTitle>
             <DialogDescription>
-              Čísla sa v protokole zmrazia. Neskoršia refundácia už sumu spätne nezmení.
+              {t("ui.cisla_sa_v_protokole_zmrazia_neskorsia_refun")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-2 sm:col-span-3">
-              <Label>Organizátor</Label>
+              <Label>{t("ui.organizator_c9f9")}</Label>
               <Select
                 value={form.organizer_id}
                 onValueChange={(v) => setForm({ ...form, organizer_id: v })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Vyber organizátora" />
+                  <SelectValue placeholder={t("ui.vyber_organizatora")} />
                 </SelectTrigger>
                 <SelectContent>
                   {(organizers.data ?? []).map((o) => (
@@ -459,7 +465,7 @@ function Page() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Od</Label>
+              <Label>{t("ui.od")}</Label>
               <Input
                 type="date"
                 value={form.period_from}
@@ -467,7 +473,7 @@ function Page() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Do</Label>
+              <Label>{t("ui.do")}</Label>
               <Input
                 type="date"
                 value={form.period_to}
@@ -475,7 +481,7 @@ function Page() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Poznámka (voliteľné)</Label>
+              <Label>{t("ui.poznamka_volitelne")}</Label>
               <Textarea
                 rows={1}
                 value={form.note}
@@ -488,7 +494,7 @@ function Page() {
             <Card className="p-4 bg-muted/30 border-border/50">
               {preview.isFetching ? (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="size-4 animate-spin" /> Počítam…
+                  <Loader2 className="size-4 animate-spin" /> {t("ui.pocitam")}
                 </div>
               ) : p ? (
                 <div className="space-y-3">
@@ -497,17 +503,17 @@ function Page() {
                   </div>
                   {p.lines.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      V tomto období nemá organizátor žiadny zaplatený predaj.
+                      {t("ui.v_tomto_obdobi_nema_organizator_ziadny_zapla")}
                     </p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead className="text-left text-xs uppercase tracking-wider text-muted-foreground">
                           <tr>
-                            <th className="py-1 font-medium">Podujatie</th>
-                            <th className="py-1 font-medium text-right">Objednávky</th>
-                            <th className="py-1 font-medium text-right">Vstupenky</th>
-                            <th className="py-1 font-medium text-right">Tržba</th>
+                            <th className="py-1 font-medium">{t("ui.podujatie")}</th>
+                            <th className="py-1 font-medium text-right">{t("ui.objednavky")}</th>
+                            <th className="py-1 font-medium text-right">{t("ui.vstupenky")}</th>
+                            <th className="py-1 font-medium text-right">{t("ui.trzba")}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -526,7 +532,7 @@ function Page() {
                   {p.cost_lines.length > 0 && (
                     <div className="rounded-lg border border-border/40 p-3">
                       <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
-                        Náklady, ktoré protokol stiahne
+                        {t("ui.naklady_ktore_protokol_stiahne")}
                       </div>
                       <ul className="space-y-1 text-sm">
                         {p.cost_lines.map((c) => (
@@ -548,27 +554,33 @@ function Page() {
                     </div>
                   )}
                   <div className="grid gap-1 border-t border-border/40 pt-3 text-sm sm:w-72 sm:ml-auto">
-                    <Row label="Hrubá tržba" value={fmtEur(p.gross_amount)} />
+                    <Row label={t("ui.hruba_trzba")} value={fmtEur(p.gross_amount)} />
                     {p.refunded_amount > 0 && (
-                      <Row label="Refundácie" value={`− ${fmtEur(p.refunded_amount)}`} muted />
+                      <Row
+                        label={t("ui.refundacie")}
+                        value={`− ${fmtEur(p.refunded_amount)}`}
+                        muted
+                      />
                     )}
                     <Row
-                      label={`Provízia ${p.commission_rate} %`}
+                      label={t("ui.provizia_x", { commission_rate: p.commission_rate })}
                       value={`− ${fmtEur(p.commission_amount)}`}
                       muted
                     />
                     {p.costs_amount > 0 && (
-                      <Row label="Náklady" value={`− ${fmtEur(p.costs_amount)}`} muted />
+                      <Row label={t("ui.naklady")} value={`− ${fmtEur(p.costs_amount)}`} muted />
                     )}
                     {p.cash_amount > 0 && (
                       <Row
-                        label="Hotovosť z pokladne (už u organizátora)"
+                        label={t("ui.hotovost_z_pokladne_uz_u_organizatora")}
                         value={`− ${fmtEur(p.cash_amount)}`}
                         muted
                       />
                     )}
                     <div className="flex justify-between border-t border-border/40 pt-2 font-semibold">
-                      <span>{p.net_amount < 0 ? "Organizátor doplatí" : "Na výplatu"}</span>
+                      <span>
+                        {p.net_amount < 0 ? t("ui.organizator_doplati") : t("ui.na_vyplatu")}
+                      </span>
                       <span className="tabular-nums">{fmtEur(Math.abs(p.net_amount))}</span>
                     </div>
                   </div>
@@ -579,14 +591,14 @@ function Page() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreating(false)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => createMutation.mutate()}
               disabled={createMutation.isPending || !form.organizer_id || !p}
             >
               {createMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Vytvoriť protokol
+              {t("ui.vytvorit_protokol")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -596,18 +608,18 @@ function Page() {
       <Dialog open={!!payFor} onOpenChange={(v) => !v && setPayFor(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Označiť ako vyplatené</DialogTitle>
+            <DialogTitle>{t("ui.oznacit_ako_vyplatene")}</DialogTitle>
             <DialogDescription>
               {payFor && `${payFor.organizer_name} · ${fmtEur(payFor.net_amount)}`}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label>Referencia platby (variabilný symbol, číslo prevodu)</Label>
+            <Label>{t("ui.referencia_platby_variabilny_symbol_cislo_pr")}</Label>
             <Input value={payRef} onChange={(e) => setPayRef(e.target.value)} />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPayFor(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() =>
@@ -621,7 +633,7 @@ function Page() {
               disabled={statusMutation.isPending}
             >
               {statusMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Potvrdiť výplatu
+              {t("ui.potvrdit_vyplatu")}
             </Button>
           </DialogFooter>
         </DialogContent>

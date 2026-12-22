@@ -47,6 +47,7 @@ import {
   searchOrdersForMatching,
   type BankTransactionRecord,
 } from "@/lib/bank.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/bank-unmatched")({
   head: () => ({ meta: [{ title: "Nespárované platby · eticketo.eu Admin" }] }),
@@ -75,6 +76,7 @@ const DOVODY: Record<string, { text: string; tón: "vážne" | "mierne" }> = {
 type Akcia = "vs" | "naklad" | "priradit" | "vstupenky";
 
 function Page() {
+  const { t: tr } = useI18n();
   const qc = useQueryClient();
   const fetchAccounts = useServerFn(listBankAccounts);
   const fetchRows = useServerFn(listNeedsReview);
@@ -135,7 +137,7 @@ function Page() {
           `dokončených objednávok ${r.dokoncenychObjednavok} · na kontrolu ${r.naKontrolu}`,
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Párovanie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.parovanie_zlyhalo")),
   });
 
   const akciaMutation = useMutation({
@@ -158,10 +160,10 @@ function Page() {
     },
     onSuccess: () => {
       invalidate();
-      toast.success("Hotovo");
+      toast.success(tr("ui.hotovo"));
       zavri();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Akcia zlyhala"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : tr("ui.akcia_zlyhala")),
   });
 
   const vsetky = useMemo(() => rows.data ?? [], [rows.data]);
@@ -204,9 +206,9 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Nespárované platby</h1>
+          <h1 className="text-2xl font-semibold">{tr("ui.nesparovane_platby")}</h1>
           <p className="text-sm text-muted-foreground">
-            Platby, ktoré párovanie nevyriešilo samo. Každý zásah sa zapisuje do auditu.
+            {tr("ui.platby_ktore_parovanie_nevyriesilo_samo_kazd")}
           </p>
         </div>
         <Button onClick={() => matchMutation.mutate()} disabled={matchMutation.isPending}>
@@ -215,17 +217,17 @@ function Page() {
           ) : (
             <Wand2 className="size-4" />
           )}
-          Skúsiť spárovať znova
+          {tr("ui.skusit_sparovat_znova")}
         </Button>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
         <Select value={accountFilter} onValueChange={setAccountFilter}>
           <SelectTrigger className="w-72">
-            <SelectValue placeholder="Všetky účty" />
+            <SelectValue placeholder={tr("ui.vsetky_ucty")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Všetky účty</SelectItem>
+            <SelectItem value="all">{tr("ui.vsetky_ucty")}</SelectItem>
             {(accounts.data ?? []).map((a) => (
               <SelectItem key={a.id} value={a.id}>
                 {a.bank_name} · {(a.iban ?? a.psp_key ?? "").slice(-6)}
@@ -237,7 +239,7 @@ function Page() {
           <PanelHladania
             hladaj={hladaj}
             zmenHladaj={setHladaj}
-            placeholder="Hľadať VS, protistranu, IBAN, sumu, správu…"
+            placeholder={tr("ui.hladat_vs_protistranu_iban_sumu_spravu")}
             filtre={[
               {
                 kluc: "dovod",
@@ -261,14 +263,16 @@ function Page() {
       {rows.isLoading ? (
         <Card className="p-8 text-center text-sm text-muted-foreground">
           <Loader2 className="mx-auto mb-2 size-5 animate-spin" />
-          Načítavam…
+          {tr("ui.nacitavam")}
         </Card>
       ) : vsetky.length === 0 ? (
         <Card className="p-8 text-center text-sm text-muted-foreground">
-          Žiadna platba nečaká na kontrolu.
+          {tr("ui.ziadna_platba_necaka_na_kontrolu")}
         </Card>
       ) : zoznam.length === 0 ? (
-        <Card className="p-8 text-center text-sm text-muted-foreground">Nič sa nenašlo.</Card>
+        <Card className="p-8 text-center text-sm text-muted-foreground">
+          {tr("ui.nic_sa_nenaslo")}
+        </Card>
       ) : (
         <div className="space-y-3">
           {zoznam.map((t) => {
@@ -287,12 +291,12 @@ function Page() {
                         </Badge>
                       )}
                       {t.status === "parse_error" && (
-                        <Badge variant="destructive">Chyba zdroja</Badge>
+                        <Badge variant="destructive">{tr("ui.chyba_zdroja")}</Badge>
                       )}
                     </div>
                     <div className="text-sm text-muted-foreground">
                       {ucet ? `${ucet.bank_name} · ` : ""}
-                      VS {t.vs_normalized ?? "—"}
+                      {tr("ui.vs_x", { vs_normalized: t.vs_normalized ?? "—" })}
                       {t.counterparty_name ? ` · ${t.counterparty_name}` : ""}
                       {t.counterparty_iban ? ` · ${t.counterparty_iban}` : ""}
                     </div>
@@ -300,7 +304,7 @@ function Page() {
                     {t.note && <div className="text-xs text-muted-foreground">{t.note}</div>}
                     {t.matched_order_short && (
                       <div className="text-xs">
-                        Navrhovaná objednávka: <strong>{t.matched_order_short}</strong>
+                        {tr("ui.navrhovana_objednavka")} <strong>{t.matched_order_short}</strong>
                       </div>
                     )}
                   </div>
@@ -314,7 +318,7 @@ function Page() {
                       }}
                     >
                       <Ticket className="size-3.5" />
-                      Vydať vstupenky
+                      {tr("ui.vydat_vstupenky")}
                     </Button>
                     <Button
                       size="sm"
@@ -322,7 +326,7 @@ function Page() {
                       onClick={() => setDialog({ akcia: "priradit", tx: t })}
                     >
                       <Link2 className="size-3.5" />
-                      Priradiť
+                      {tr("ui.priradit")}
                     </Button>
                     <Button
                       size="sm"
@@ -333,7 +337,7 @@ function Page() {
                       }}
                     >
                       <Hash className="size-3.5" />
-                      Zmeniť VS
+                      {tr("ui.zmenit_vs")}
                     </Button>
                     <Button
                       size="sm"
@@ -341,7 +345,7 @@ function Page() {
                       onClick={() => setDialog({ akcia: "naklad", tx: t })}
                     >
                       <Ban className="size-3.5" />
-                      Náklad
+                      {tr("ui.naklad")}
                     </Button>
                   </div>
                 </div>
@@ -355,34 +359,35 @@ function Page() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>
-              {dialog?.akcia === "vs" && "Zmeniť variabilný symbol"}
-              {dialog?.akcia === "naklad" && "Vybaviť ako náklad"}
-              {dialog?.akcia === "priradit" && "Priradiť objednávku"}
-              {dialog?.akcia === "vstupenky" && "Vydať vstupenky z tejto platby"}
+              {dialog?.akcia === "vs" && tr("ui.zmenit_variabilny_symbol")}
+              {dialog?.akcia === "naklad" && tr("ui.vybavit_ako_naklad")}
+              {dialog?.akcia === "priradit" && tr("ui.priradit_objednavku")}
+              {dialog?.akcia === "vstupenky" && tr("ui.vydat_vstupenky_z_tejto_platby")}
             </DialogTitle>
             <DialogDescription>
-              {dialog?.akcia === "vs" &&
-                "Mení sa tým, ku ktorej objednávke platba patrí. Po uložení sa platba rovno preparuje."}
-              {dialog?.akcia === "naklad" &&
-                "Platba zmizne zo zoznamu bez spárovania — poplatok, výplata alebo mylná platba."}
+              {dialog?.akcia === "vs" && tr("ui.meni_sa_tym_ku_ktorej_objednavke_platba_patr")}
+              {dialog?.akcia === "naklad" && tr("ui.platba_zmizne_zo_zoznamu_bez_sparovania_popl")}
               {dialog?.akcia === "priradit" &&
-                "Označí platbu za patriacu objednávke. Vstupenky sa tým nevydajú."}
+                tr("ui.oznaci_platbu_za_patriacu_objednavke_vstupen")}
               {dialog?.akcia === "vstupenky" &&
-                "Objednávka sa dokončí a vstupenky odídu zákazníkovi. Použi po doplatku alebo po dohode s kupujúcim."}
+                tr("ui.objednavka_sa_dokonci_a_vstupenky_odidu_zaka")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             {dialog && (
               <div className="rounded-md border p-3 text-sm">
-                <strong>{eur(dialog.tx.amount, dialog.tx.currency)}</strong> ·{" "}
-                {den(dialog.tx.booked_at)} · VS {dialog.tx.vs_normalized ?? "—"}
+                <strong>{eur(dialog.tx.amount, dialog.tx.currency)}</strong>{" "}
+                {tr("ui.x_vs_x", {
+                  booked_at: den(dialog.tx.booked_at),
+                  vs_normalized: dialog.tx.vs_normalized ?? "—",
+                })}
               </div>
             )}
 
             {dialog?.akcia === "vs" && (
               <div className="space-y-1.5">
-                <Label>Nový variabilný symbol</Label>
+                <Label>{tr("ui.novy_variabilny_symbol")}</Label>
                 <Input
                   value={vs}
                   onChange={(e) => setVs(e.target.value)}
@@ -393,13 +398,13 @@ function Page() {
 
             {(dialog?.akcia === "priradit" || dialog?.akcia === "vstupenky") && (
               <div className="space-y-1.5">
-                <Label>Objednávka</Label>
+                <Label>{tr("ui.objednavka")}</Label>
                 <div className="flex items-center gap-2">
                   <Search className="size-4 text-muted-foreground" />
                   <Input
                     value={hladane}
                     onChange={(e) => setHladane(e.target.value)}
-                    placeholder="Variabilný symbol alebo e-mail zákazníka"
+                    placeholder={tr("ui.variabilny_symbol_alebo_e_mail_zakaznika")}
                   />
                 </div>
                 <div className="max-h-48 space-y-1 overflow-y-auto">
@@ -416,12 +421,14 @@ function Page() {
                         {o.customer} · {eur(o.total, o.currency)}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        VS {o.vs ?? "—"} · {o.status}
+                        {tr("ui.vs_x_x", { vs: o.vs ?? "—", status: o.status })}
                       </div>
                     </button>
                   ))}
                   {hladane.trim().length >= 3 && (najdene.data ?? []).length === 0 && (
-                    <div className="p-2 text-sm text-muted-foreground">Nič sa nenašlo.</div>
+                    <div className="p-2 text-sm text-muted-foreground">
+                      {tr("ui.nic_sa_nenaslo")}
+                    </div>
                   )}
                 </div>
               </div>
@@ -429,27 +436,28 @@ function Page() {
 
             <div className="space-y-1.5">
               <Label>
-                Dôvod {dovodPovinny ? <span className="text-destructive">*</span> : "(nepovinný)"}
+                {tr("ui.dovod")}{" "}
+                {dovodPovinny ? <span className="text-destructive">*</span> : tr("ui.nepovinny")}
               </Label>
               <Textarea
                 value={dovod}
                 onChange={(e) => setDovod(e.target.value)}
                 rows={3}
-                placeholder="Prečo sa to robí — uvidí to ten, kto bude platbu riešiť po tebe."
+                placeholder={tr("ui.preco_sa_to_robi_uvidi_to_ten_kto_bude_platb")}
               />
             </div>
           </div>
 
           <DialogFooter>
             <Button variant="ghost" onClick={zavri}>
-              Zrušiť
+              {tr("ui.zrusit")}
             </Button>
             <Button
               onClick={() => akciaMutation.mutate()}
               disabled={!mozeOdoslat || akciaMutation.isPending}
             >
               {akciaMutation.isPending && <Loader2 className="size-4 animate-spin" />}
-              Potvrdiť
+              {tr("ui.potvrdit")}
             </Button>
           </DialogFooter>
         </DialogContent>

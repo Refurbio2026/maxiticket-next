@@ -87,7 +87,7 @@ function SalesPage() {
       await voidSaleMutation.mutateAsync({ order_id: id, session_id: session.id, reason });
       toast.success(t("orgPosSales.voidSuccess"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Storno zlyhalo");
+      toast.error(e instanceof Error ? e.message : t("ui.storno_zlyhalo"));
     }
   };
 

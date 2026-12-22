@@ -8,6 +8,7 @@ import { Loader2, Scale } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PanelHladania } from "@/components/admin/PanelHladania";
 import { sedi } from "@/lib/hladanie";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/balances")({
   head: () => ({ meta: [{ title: "Bilancie · eticketo.eu Admin" }] }),
@@ -18,6 +19,7 @@ const fmtEur = (n: number) =>
   `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 function Page() {
+  const { t } = useI18n();
   const fetchBalances = useServerFn(listOrganizerBalances);
   const q = useQuery({
     queryKey: ["organizer-balances"],
@@ -44,28 +46,27 @@ function Page() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">Bilancie</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">{t("ui.bilancie")}</h1>
         <p className="text-muted-foreground mt-1">
-          Kde stojí každý organizátor: koľko sa zaňho predalo, čo je už vo{" "}
+          {t("ui.kde_stoji_kazdy_organizator_kolko_sa_zanho_p")}{" "}
           <Link to="/admin/eticketo/protocols" className="text-primary hover:underline">
-            vyúčtovacom protokole
+            {t("ui.vyuctovacom_protokole")}
           </Link>
-          , čo naňho ešte čaká a koľko mu dlhujeme. Všetko sa počíta zo skutočných objednávok,
-          protokolov a nákladov — nič sa tu nezadáva ručne.
+          {t("ui.co_nanho_este_caka_a_kolko_mu_dlhujeme_vsetk")}
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label="Tržba spolu" value={fmtEur(totals.gross)} />
-        <Tile label="Zatiaľ mimo protokolov" value={fmtEur(totals.unsettled)} />
-        <Tile label="Na úhradu" value={fmtEur(totals.due)} accent />
-        <Tile label="Už vyplatené" value={fmtEur(totals.paid)} />
+        <Tile label={t("ui.trzba_spolu")} value={fmtEur(totals.gross)} />
+        <Tile label={t("ui.zatial_mimo_protokolov")} value={fmtEur(totals.unsettled)} />
+        <Tile label={t("ui.na_uhradu")} value={fmtEur(totals.due)} accent />
+        <Tile label={t("ui.uz_vyplatene")} value={fmtEur(totals.paid)} />
       </div>
 
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}
-        placeholder="Hľadať organizátora alebo IBAN…"
+        placeholder={t("ui.hladat_organizatora_alebo_iban")}
         pocet={filtrovane.length}
         spolu={rows.length}
       />
@@ -78,30 +79,30 @@ function Page() {
         ) : rows.length === 0 ? (
           <div className="p-12 text-center">
             <Scale className="mx-auto size-6 text-muted-foreground mb-2" />
-            <div className="font-semibold">Žiadni organizátori</div>
+            <div className="font-semibold">{t("ui.ziadni_organizatori")}</div>
             <p className="text-sm text-muted-foreground mt-1">
-              Bilancia vznikne, keď bude mať niekto podujatie alebo predaj.
+              {t("ui.bilancia_vznikne_ked_bude_mat_niekto_podujat")}
             </p>
           </div>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted-foreground">
               <tr className="border-b border-border/40">
-                <th className="text-left p-3">Organizátor</th>
-                <th className="text-right p-3">Provízia</th>
-                <th className="text-right p-3">Tržba spolu</th>
-                <th className="text-right p-3">Vo vyúčtovaní</th>
-                <th className="text-right p-3">Mimo protokolov</th>
-                <th className="text-right p-3">Nevyúčt. náklady</th>
-                <th className="text-right p-3">Na úhradu</th>
-                <th className="text-right p-3">Vyplatené</th>
+                <th className="text-left p-3">{t("ui.organizator_c9f9")}</th>
+                <th className="text-right p-3">{t("ui.provizia")}</th>
+                <th className="text-right p-3">{t("ui.trzba_spolu")}</th>
+                <th className="text-right p-3">{t("ui.vo_vyuctovani")}</th>
+                <th className="text-right p-3">{t("ui.mimo_protokolov")}</th>
+                <th className="text-right p-3">{t("ui.nevyuct_naklady")}</th>
+                <th className="text-right p-3">{t("ui.na_uhradu")}</th>
+                <th className="text-right p-3">{t("ui.vyplatene")}</th>
               </tr>
             </thead>
             <tbody>
               {filtrovane.length === 0 && (
                 <tr>
                   <td colSpan={8} className="p-8 text-center text-muted-foreground">
-                    Nič sa nenašlo.
+                    {t("ui.nic_sa_nenaslo")}
                   </td>
                 </tr>
               )}
@@ -115,7 +116,7 @@ function Page() {
                     <div className="text-[11px] text-muted-foreground font-mono">
                       {r.payout_iban ?? (
                         <Badge variant="outline" className="text-[10px] text-amber-500">
-                          bez IBAN-u
+                          {t("ui.bez_iban_u")}
                         </Badge>
                       )}
                     </div>
@@ -153,9 +154,7 @@ function Page() {
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        „Mimo protokolov" je tržba, na ktorú ešte nikto nevystavil vyúčtovací protokol — teda práca,
-        ktorá čaká. Záporná hodnota znamená, že protokol pokryl obdobie, v ktorom neskôr pribudli
-        storná; vtedy sa oplatí protokoly prejsť.
+        {t("ui.mimo_protokolov_je_trzba_na_ktoru_este_nikto")}
       </p>
     </div>
   );

@@ -33,6 +33,7 @@ import {
   setCommissionInvoiceManually,
   type SettlementRow,
 } from "@/lib/settlements.functions";
+import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/eticketo/billing")({
   head: () => ({ meta: [{ title: "Zostavy / fakturovanie · eticketo.eu Admin" }] }),
@@ -45,6 +46,7 @@ const eur = (n: number) =>
 type ManualForm = { settlement_id: string; invoice_number: string; invoice_pdf_url: string };
 
 function Page() {
+  const { t } = useI18n();
   const qc = useQueryClient();
   const fetchSettlements = useServerFn(listSettlements);
   const fetchPreview = useServerFn(previewCommissionInvoice);
@@ -73,9 +75,9 @@ function Page() {
     onSuccess: (r) => {
       invalidate();
       setPreviewFor(null);
-      toast.success(`Faktúra ${r.invoice_number} vystavená.`);
+      toast.success(t("ui.faktura_x_vystavena", { invoice_number: r.invoice_number }));
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Vystavenie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.vystavenie_zlyhalo")),
   });
 
   const manualMutation = useMutation({
@@ -91,10 +93,10 @@ function Page() {
       invalidate();
       setManual2(null);
       toast.success(
-        f.invoice_number.trim() ? "Číslo faktúry zapísané" : "Väzba na faktúru zrušená",
+        f.invoice_number.trim() ? t("ui.cislo_faktury_zapisane") : t("ui.vazba_na_fakturu_zrusena"),
       );
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo"),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.ulozenie_zlyhalo")),
   });
 
   const all = settlements.data ?? [];
@@ -122,21 +124,25 @@ function Page() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Zostavy / fakturovanie</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">
+            {t("ui.zostavy_fakturovanie")}
+          </h1>
           <p className="text-muted-foreground mt-1">
-            Faktúry za províziu k{" "}
+            {t("ui.faktury_za_proviziu_k")}{" "}
             <Link to="/admin/eticketo/protocols" className="text-primary hover:underline">
-              vyúčtovacím protokolom
+              {t("ui.vyuctovacim_protokolom")}
             </Link>
-            . Protokol províziu vypočíta, faktúra je až daňový doklad.
+            {t("ui.protokol_proviziu_vypocita_faktura_je_az_dan")}
           </p>
         </div>
         <div className="text-right">
           <div className="text-xs uppercase tracking-wider text-muted-foreground">
-            Čaká na vyfakturovanie
+            {t("ui.caka_na_vyfakturovanie")}
           </div>
           <div className="font-display text-2xl font-bold">{eur(pendingAmount)}</div>
-          <div className="text-xs text-muted-foreground">{toInvoice.length} protokolov</div>
+          <div className="text-xs text-muted-foreground">
+            {t("ui.x_protokolov", { length: toInvoice.length })}
+          </div>
         </div>
       </div>
 
@@ -146,16 +152,16 @@ function Page() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="uninvoiced">Nevyfakturované</SelectItem>
-            <SelectItem value="invoiced">Vyfakturované</SelectItem>
-            <SelectItem value="all">Všetky protokoly</SelectItem>
+            <SelectItem value="uninvoiced">{t("ui.nevyfakturovane")}</SelectItem>
+            <SelectItem value="invoiced">{t("ui.vyfakturovane")}</SelectItem>
+            <SelectItem value="all">{t("ui.vsetky_protokoly")}</SelectItem>
           </SelectContent>
         </Select>
         <div className="flex-1">
           <PanelHladania
             hladaj={hladaj}
             zmenHladaj={setHladaj}
-            placeholder="Hľadať organizátora, podujatie, číslo faktúry…"
+            placeholder={t("ui.hladat_organizatora_podujatie_cislo_faktury")}
             filtre={[
               {
                 kluc: "stav",
@@ -163,9 +169,9 @@ function Page() {
                 hodnota: stav,
                 zmen: setStav,
                 moznosti: [
-                  { value: "draft", label: "Koncept" },
-                  { value: "approved", label: "Schválený" },
-                  { value: "paid", label: "Vyplatený" },
+                  { value: "draft", label: t("ui.koncept") },
+                  { value: "approved", label: t("ui.schvaleny") },
+                  { value: "paid", label: t("ui.vyplateny") },
                 ],
               },
             ]}
@@ -184,20 +190,20 @@ function Page() {
         ) : rows.length === 0 ? (
           <div className="p-10 text-center text-muted-foreground">
             {filter === "uninvoiced"
-              ? "Všetky schválené protokoly sú vyfakturované."
-              : "Žiadne protokoly."}
+              ? t("ui.vsetky_schvalene_protokoly_su_vyfakturovane")
+              : t("ui.ziadne_protokoly")}
           </div>
         ) : filtrovane.length === 0 ? (
-          <div className="p-10 text-center text-muted-foreground">Nič sa nenašlo.</div>
+          <div className="p-10 text-center text-muted-foreground">{t("ui.nic_sa_nenaslo")}</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="border-b border-border/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th className="px-4 py-3 font-medium">Organizátor</th>
-                <th className="px-4 py-3 font-medium">Obdobie</th>
-                <th className="px-4 py-3 font-medium">Stav protokolu</th>
-                <th className="px-4 py-3 font-medium text-right">Provízia</th>
-                <th className="px-4 py-3 font-medium">Faktúra</th>
+                <th className="px-4 py-3 font-medium">{t("ui.organizator_c9f9")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.obdobie")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.stav_protokolu")}</th>
+                <th className="px-4 py-3 font-medium text-right">{t("ui.provizia")}</th>
+                <th className="px-4 py-3 font-medium">{t("ui.faktura")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -219,10 +225,10 @@ function Page() {
                       className="text-[10px]"
                     >
                       {r.status === "draft"
-                        ? "koncept"
+                        ? t("ui.koncept_e18c")
                         : r.status === "approved"
-                          ? "schválený"
-                          : "vyplatený"}
+                          ? t("ui.schvaleny_506f")
+                          : t("ui.vyplateny_e2d9")}
                     </Badge>
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums font-medium">
@@ -243,7 +249,7 @@ function Page() {
                           </a>
                         )}
                         <Badge variant="outline" className="text-[10px]">
-                          {r.invoice_source === "manual" ? "ručne" : "SuperFaktúra"}
+                          {r.invoice_source === "manual" ? t("ui.rucne") : t("ui.superfaktura")}
                         </Badge>
                       </div>
                     ) : (
@@ -254,13 +260,13 @@ function Page() {
                     <div className="flex justify-end gap-2">
                       {!r.invoice_number && (
                         <Button size="sm" variant="outline" onClick={() => setPreviewFor(r.id)}>
-                          <Receipt className="size-3.5 mr-1.5" /> Vystaviť
+                          <Receipt className="size-3.5 mr-1.5" /> {t("ui.vystavit")}
                         </Button>
                       )}
                       <Button
                         size="sm"
                         variant="ghost"
-                        title="Zapísať číslo faktúry ručne"
+                        title={t("ui.zapisat_cislo_faktury_rucne")}
                         onClick={() =>
                           setManual2({
                             settlement_id: r.id,
@@ -283,21 +289,21 @@ function Page() {
       <Dialog open={!!previewFor} onOpenChange={(o) => !o && setPreviewFor(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Faktúra za províziu</DialogTitle>
+            <DialogTitle>{t("ui.faktura_za_proviziu")}</DialogTitle>
             <DialogDescription>
-              Vystaví sa so splatnosťou, nie ako zaplatená — províziu organizátor ešte neuhradil.
+              {t("ui.vystavi_sa_so_splatnostou_nie_ako_zaplatena_")}
             </DialogDescription>
           </DialogHeader>
           {preview.isLoading ? (
             <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
           ) : preview.data ? (
             <div className="space-y-3 text-sm">
-              <Row label="Odberateľ" value={preview.data.organizer_name} />
-              <Row label="E-mail" value={preview.data.organizer_email || "—"} />
-              <Row label="Položka" value={preview.data.item_name} />
-              <Row label="Variabilný symbol" value={preview.data.variable_symbol} mono />
+              <Row label={t("ui.odberatel")} value={preview.data.organizer_name} />
+              <Row label={t("ui.e_mail")} value={preview.data.organizer_email || "—"} />
+              <Row label={t("ui.polozka")} value={preview.data.item_name} />
+              <Row label={t("ui.variabilny_symbol")} value={preview.data.variable_symbol} mono />
               <div className="flex items-center justify-between border-t border-border/40 pt-3">
-                <span className="text-muted-foreground">Suma bez DPH</span>
+                <span className="text-muted-foreground">{t("ui.suma_bez_dph")}</span>
                 <span className="font-display text-xl font-bold">{eur(preview.data.amount)}</span>
               </div>
               {preview.data.blocked_reason && (
@@ -309,7 +315,7 @@ function Page() {
           ) : null}
           <DialogFooter>
             <Button variant="outline" onClick={() => setPreviewFor(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => previewFor && issueMutation.mutate(previewFor)}
@@ -318,7 +324,7 @@ function Page() {
             >
               {issueMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
               <FileText className="size-4 mr-2" />
-              Vystaviť cez SuperFaktúru
+              {t("ui.vystavit_cez_superfakturu")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -327,15 +333,15 @@ function Page() {
       <Dialog open={!!manual} onOpenChange={(o) => !o && setManual2(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Číslo faktúry</DialogTitle>
+            <DialogTitle>{t("ui.cislo_faktury")}</DialogTitle>
             <DialogDescription>
-              Použi, keď faktúru vystavuješ z iného systému. Prázdne číslo väzbu zruší.
+              {t("ui.pouzi_ked_fakturu_vystavujes_z_ineho_systemu")}
             </DialogDescription>
           </DialogHeader>
           {manual && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Číslo faktúry</Label>
+                <Label>{t("ui.cislo_faktury")}</Label>
                 <Input
                   autoFocus
                   value={manual.invoice_number}
@@ -343,7 +349,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Odkaz na PDF (voliteľné)</Label>
+                <Label>{t("ui.odkaz_na_pdf_volitelne")}</Label>
                 <Input
                   placeholder="https://…"
                   value={manual.invoice_pdf_url}
@@ -354,14 +360,14 @@ function Page() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setManual2(null)}>
-              Zrušiť
+              {t("ui.zrusit")}
             </Button>
             <Button
               onClick={() => manual && manualMutation.mutate(manual)}
               disabled={manualMutation.isPending}
             >
               {manualMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
-              Uložiť
+              {t("ui.ulozit")}
             </Button>
           </DialogFooter>
         </DialogContent>
