@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/dialog";
 import { KLUC_DOCHADZKY, OknoOdchodu, useMojaDochadzka } from "@/components/admin/DochadzkaOkna";
 import { useAdminSekcie } from "@/hooks/use-admin-sekcie";
+import { useAuth } from "@/hooks/use-auth";
+import { nastavZamestnanca } from "@/lib/users.functions";
 import { smieDoSekcie } from "@/lib/admin-sekcie";
 import { casBa, denBa, hodiny, popisHodin, type ZaznamDochadzky } from "@/lib/dochadzka";
 import {
@@ -76,10 +78,7 @@ function DochadzkaPage() {
           <MojMesiac mesiac={mesiac} setMesiac={setMesiac} />
         </>
       ) : (
-        <Card className="p-5 text-sm text-muted-foreground">
-          Tvoj účet nie je označený ako zamestnanec, dochádzku si preto nezapisuješ. Označenie
-          nastaví admin v Systém → Používatelia → detail účtu → „Zamestnanec“.
-        </Card>
+        <NieSomZamestnanec />
       )}
 
       {smiePrehlad && <PrehladZamestnancov mesiac={mesiac} setMesiac={setMesiac} />}
@@ -516,6 +515,37 @@ function PrehladZamestnancov({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </Card>
+  );
+}
+
+function NieSomZamestnanec() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const nastav = useServerFn(nastavZamestnanca);
+  const zapni = useMutation({
+    mutationFn: () => nastav({ data: { user_id: user!.id, zamestnanec: true } }),
+    onSuccess: () => {
+      toast.success("Odteraz si zapisuješ dochádzku");
+      qc.invalidateQueries({ queryKey: KLUC_DOCHADZKY });
+      qc.invalidateQueries({ queryKey: ["dochadzka-prehlad"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa"),
+  });
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+      <p className="text-sm text-muted-foreground">
+        Tvoj účet ešte nie je zamestnanec, dochádzku si preto nezapisuješ. Ostatným to zapneš v
+        Systém → Používatelia (tlačidlo „Zamestnanec“ alebo rola pri zakladaní účtu).
+      </p>
+      <Button onClick={() => zapni.mutate()} disabled={!user || zapni.isPending}>
+        {zapni.isPending ? (
+          <Loader2 className="mr-1 size-4 animate-spin" />
+        ) : (
+          <Clock className="mr-1 size-4" />
+        )}
+        Zapisovať si dochádzku
+      </Button>
     </Card>
   );
 }

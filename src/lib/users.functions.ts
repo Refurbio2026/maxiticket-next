@@ -28,6 +28,8 @@ export type AdminUserRow = {
   mfa: boolean;
   /** Účet je zablokovaný (Supabase `banned_until` v budúcnosti). */
   blokovany: boolean;
+  /** Admin so značkou zamestnanca (eviduje dochádzku). */
+  zamestnanec: boolean;
 };
 
 function jeBlokovany(bannedUntil: string | null | undefined): boolean {
@@ -52,7 +54,7 @@ export const listUsers = createServerFn({ method: "POST" })
     z
       .object({
         search: z.string().max(200).optional(),
-        role: z.enum(["user", "organizer", "admin", "all"]).default("all"),
+        role: z.enum(["user", "organizer", "admin", "zamestnanec", "all"]).default("all"),
       })
       .parse(input ?? {}),
   )
@@ -68,11 +70,14 @@ export const listUsers = createServerFn({ method: "POST" })
     const ids = users.map((u) => u.id);
     if (ids.length === 0) return [];
 
-    const [{ data: profiles }, { data: roles }, { data: events }] = await Promise.all([
-      supabaseAdmin.from("profiles").select("id, full_name").in("id", ids),
-      supabaseAdmin.from("user_roles").select("user_id, role").in("user_id", ids),
-      supabaseAdmin.from("events").select("organizer_id").in("organizer_id", ids),
-    ]);
+    const [{ data: profiles }, { data: roles }, { data: events }, { data: zam }] =
+      await Promise.all([
+        supabaseAdmin.from("profiles").select("id, full_name").in("id", ids),
+        supabaseAdmin.from("user_roles").select("user_id, role").in("user_id", ids),
+        supabaseAdmin.from("events").select("organizer_id").in("organizer_id", ids),
+        supabaseAdmin.from("zamestnanci").select("user_id").eq("aktivny", true),
+      ]);
+    const zamestnanci = new Set((zam ?? []).map((z) => z.user_id));
 
     const names = new Map((profiles || []).map((p) => [p.id, p.full_name]));
     const roleMap = new Map<string, AppRole[]>();
@@ -100,8 +105,15 @@ export const listUsers = createServerFn({ method: "POST" })
         events_count: eventCounts.get(u.id) || 0,
         mfa: (u.factors ?? []).some((f) => f.status === "verified"),
         blokovany: jeBlokovany((u as { banned_until?: string | null }).banned_until),
+        zamestnanec: zamestnanci.has(u.id),
       }))
-      .filter((u) => (data.role === "all" ? true : u.roles.includes(data.role as AppRole)))
+      .filter((u) =>
+        data.role === "all"
+          ? true
+          : data.role === "zamestnanec"
+            ? u.zamestnanec
+            : u.roles.includes(data.role as AppRole),
+      )
       .filter((u) =>
         needle
           ? u.email.toLowerCase().includes(needle) ||
@@ -160,7 +172,8 @@ export const createUserWithRole = createServerFn({ method: "POST" })
         email: z.string().email(),
         password: z.string().min(8).max(200),
         full_name: z.string().min(1).max(200),
-        role: z.enum(["user", "organizer", "admin"]).default("organizer"),
+        // „zamestnanec“ = admin s plným prístupom + evidencia dochádzky.
+        role: z.enum(["user", "organizer", "admin", "zamestnanec"]).default("organizer"),
       })
       .parse(input),
   )
@@ -184,10 +197,17 @@ export const createUserWithRole = createServerFn({ method: "POST" })
       .from("profiles")
       .upsert({ id: userId, full_name: data.full_name }, { onConflict: "id" });
     if (data.role !== "user") {
+      const rola = data.role === "zamestnanec" ? "admin" : data.role;
       const { error: roleErr } = await supabaseAdmin
         .from("user_roles")
-        .upsert({ user_id: userId, role: data.role }, { onConflict: "user_id,role" });
+        .upsert({ user_id: userId, role: rola }, { onConflict: "user_id,role" });
       if (roleErr) throw new Error(roleErr.message);
+      if (data.role === "zamestnanec") {
+        const { error: zErr } = await supabaseAdmin
+          .from("zamestnanci")
+          .upsert({ user_id: userId, aktivny: true }, { onConflict: "user_id" });
+        if (zErr) throw new Error(zErr.message);
+      }
     }
     return { id: userId };
   });
@@ -578,13 +598,12 @@ export const nastavZamestnanca = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
       return { ok: true };
     }
-    const { data: rola } = await supabaseAdmin
+    // Zamestnanec je admin — rolu pridelí rovno (plný prístup, kým mu niekto
+    // neobmedzí sekcie v detaile účtu).
+    const { error: rErr } = await supabaseAdmin
       .from("user_roles")
-      .select("role")
-      .eq("user_id", data.user_id)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!rola) throw new Error("Zamestnanec musí mať rolu admin.");
+      .upsert({ user_id: data.user_id, role: "admin" }, { onConflict: "user_id,role" });
+    if (rErr) throw new Error(rErr.message);
     const { error } = await supabaseAdmin
       .from("zamestnanci")
       .upsert(

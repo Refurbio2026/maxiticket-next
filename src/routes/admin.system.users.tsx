@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Search, UserPlus, ShieldCheck, Store } from "lucide-react";
+import { Clock, Loader2, Search, UserPlus, ShieldCheck, Store } from "lucide-react";
 import {
   listUsers,
   setUserRole,
@@ -31,6 +31,7 @@ import {
   createUserWithRole,
   type AdminUserRow,
   type AppRole,
+  nastavZamestnanca,
 } from "@/lib/users.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { DetailUctu } from "@/components/admin/DetailUctu";
@@ -74,7 +75,7 @@ function Page() {
 
   const [search, setSearch] = useState("");
   const [activeSearch, setActiveSearch] = useState("");
-  const [role, setRole] = useState<"all" | AppRole>("all");
+  const [role, setRole] = useState<"all" | "zamestnanec" | AppRole>("all");
   /** Filter 2FA nad načítanými účtami (server ho nepozná). */
   const [mfa, setMfa] = useState<"all" | "on" | "off" | "admin_off">("all");
   const [detail, setDetail] = useState<string | null>(null);
@@ -83,7 +84,7 @@ function Page() {
     email: "",
     password: "",
     full_name: "",
-    role: "organizer" as AppRole,
+    role: "organizer" as AppRole | "zamestnanec",
   });
 
   const q = useQuery({
@@ -101,6 +102,20 @@ function Page() {
       );
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Zmena roly zlyhala"),
+  });
+
+  const nastavZam = useServerFn(nastavZamestnanca);
+  const zamestnanecMut = useMutation({
+    mutationFn: (v: { user_id: string; zamestnanec: boolean }) => nastavZam({ data: v }),
+    onSuccess: (_r, v) => {
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+      toast.success(
+        v.zamestnanec
+          ? "Účet je zamestnanec (admin s plným prístupom)"
+          : "Značka zamestnanca zrušená — rola admin ostáva",
+      );
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Zmena zlyhala"),
   });
 
   const zrusMfa = useServerFn(zrusDvojfazove);
@@ -182,13 +197,14 @@ function Page() {
               Hľadať
             </Button>
           </form>
-          <Select value={role} onValueChange={(v) => setRole(v as "all" | AppRole)}>
+          <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
             <SelectTrigger className="w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Všetky role</SelectItem>
               <SelectItem value="admin">Admini</SelectItem>
+              <SelectItem value="zamestnanec">Zamestnanci</SelectItem>
               <SelectItem value="organizer">Organizátori</SelectItem>
               <SelectItem value="user">Bez zvláštnej roly</SelectItem>
             </SelectContent>
@@ -272,6 +288,9 @@ function Page() {
                           {ROLE_LABEL[r]}
                         </Badge>
                       ))}
+                      {u.zamestnanec && (
+                        <Badge className="border-0 bg-sky-500/15 text-sky-700">Zamestnanec</Badge>
+                      )}
                       {u.mfa ? (
                         <Badge
                           variant="outline"
@@ -321,6 +340,15 @@ function Page() {
                             role: "organizer",
                             enabled: !u.roles.includes("organizer"),
                           })
+                        }
+                      />
+                      <RoleToggle
+                        icon={Clock}
+                        label="Zamestnanec"
+                        active={u.zamestnanec}
+                        disabled={zamestnanecMut.isPending}
+                        onClick={() =>
+                          zamestnanecMut.mutate({ user_id: u.id, zamestnanec: !u.zamestnanec })
                         }
                       />
                       <RoleToggle
@@ -388,7 +416,7 @@ function Page() {
               <Label>Rola</Label>
               <Select
                 value={form.role}
-                onValueChange={(v) => setForm({ ...form, role: v as AppRole })}
+                onValueChange={(v) => setForm({ ...form, role: v as typeof form.role })}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -396,6 +424,9 @@ function Page() {
                 <SelectContent>
                   <SelectItem value="organizer">Organizátor</SelectItem>
                   <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="zamestnanec">
+                    Zamestnanec (admin s plným prístupom + dochádzka)
+                  </SelectItem>
                   <SelectItem value="user">Bežný používateľ</SelectItem>
                 </SelectContent>
               </Select>
