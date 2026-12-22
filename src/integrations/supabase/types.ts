@@ -830,6 +830,9 @@ export type Database = {
           display_name: string | null;
           bio: string | null;
           accent_color: string | null;
+          seo_title: string | null;
+          seo_description: string | null;
+          google_site_verification: string | null;
           logo_url: string | null;
           cover_url: string | null;
           website: string | null;
@@ -872,6 +875,9 @@ export type Database = {
           display_name?: string | null;
           bio?: string | null;
           accent_color?: string | null;
+          seo_title?: string | null;
+          seo_description?: string | null;
+          google_site_verification?: string | null;
           logo_url?: string | null;
           cover_url?: string | null;
           website?: string | null;
@@ -914,6 +920,9 @@ export type Database = {
           display_name?: string | null;
           bio?: string | null;
           accent_color?: string | null;
+          seo_title?: string | null;
+          seo_description?: string | null;
+          google_site_verification?: string | null;
           logo_url?: string | null;
           cover_url?: string | null;
           website?: string | null;

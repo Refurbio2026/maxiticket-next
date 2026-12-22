@@ -129,3 +129,22 @@ export const KROKY = [
 ] as const;
 
 export const KROK_HOTOVO = 99;
+
+/** Limity SEO subdomény — rovnaké ako v databáze (migrácia 20261222100000). */
+export const SEO_TITULOK_MAX = 70;
+export const SEO_POPIS_MAX = 160;
+const TVAR_OVERENIA = /^[A-Za-z0-9_-]{20,100}$/;
+
+/**
+ * Overovací kód Google Search Console. Organizátor často vloží celý tag
+ * `<meta name="google-site-verification" content="…" />` — vezmeme z neho len
+ * hodnotu `content`. Čokoľvek, čo nemá tvar kódu, vráti `null` (do hlavičky
+ * stránky sa tak nikdy nedostane cudzie HTML).
+ */
+export function kodOverenia(vstup: string | null | undefined): string | null {
+  const s = (vstup ?? "").trim();
+  if (!s) return null;
+  const zTagu = /content\s*=\s*["']([^"']+)["']/i.exec(s)?.[1]?.trim();
+  const kod = zTagu ?? s;
+  return TVAR_OVERENIA.test(kod) ? kod : null;
+}

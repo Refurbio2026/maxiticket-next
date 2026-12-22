@@ -23,6 +23,11 @@ export type PublicOrganizer = {
   city: string | null;
   cancellation_policy: string | null;
   complaint_contact: string | null;
+  /** Vlastný titulok a popis pre vyhľadávače; prázdne = poskladané z profilu. */
+  seo_title: string | null;
+  seo_description: string | null;
+  /** Kód Google Search Console — vypisuje sa len na koreni jeho subdomény. */
+  google_site_verification: string | null;
 };
 
 export type PublicOrganizerEvent = {
@@ -58,7 +63,7 @@ async function nacitaj(subdomena: string): Promise<PublicOrganizerPage | null> {
   if (!org || !org.id || !org.subdomain) return null;
 
   const dnes = new Date().toISOString().slice(0, 10);
-  const [{ data: links }, { data: buduce }, { count: minule }] = await Promise.all([
+  const [{ data: links }, { data: buduce }, { count: minule }, { data: seo }] = await Promise.all([
     supabaseAdmin
       .from("organizer_links")
       .select("platform, url")
@@ -80,6 +85,13 @@ async function nacitaj(subdomena: string): Promise<PublicOrganizerPage | null> {
       .eq("organizer_id", org.id)
       .eq("status", "published")
       .lt("event_date", dnes),
+    // SEO polia nie sú v pohľade `public_organizers` — čítame ich priamo,
+    // len pre organizátora, ktorého pohľad už pustil.
+    supabaseAdmin
+      .from("profiles")
+      .select("seo_title, seo_description, google_site_verification")
+      .eq("id", org.id)
+      .maybeSingle(),
   ]);
 
   return {
@@ -88,6 +100,9 @@ async function nacitaj(subdomena: string): Promise<PublicOrganizerPage | null> {
       id: org.id,
       subdomain: org.subdomain,
       display_name: org.display_name ?? org.subdomain,
+      seo_title: seo?.seo_title ?? null,
+      seo_description: seo?.seo_description ?? null,
+      google_site_verification: seo?.google_site_verification ?? null,
     },
     links: (links || []).map((l) => ({ platform: l.platform, url: l.url })),
     upcoming: (buduce || []).map((e) => ({
