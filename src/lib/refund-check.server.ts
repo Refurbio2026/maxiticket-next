@@ -14,6 +14,17 @@ import { branaPodlaId, pripravPristupy } from "./payment-gateways/index.server";
 import { errorMessage } from "./error-message";
 import type { Json } from "@/integrations/supabase/types";
 
+/**
+ * Brány, ktorých dopyt na stav refund nevie ukázať. ComGate pozná len
+ * PENDING / PAID / CANCELLED / AUTHORIZED — vrátená platba ostáva „PAID“
+ * navždy, takže porovnanie by bolo vždy falošný poplach (12/2026 to zapísalo
+ * 2 672 chýb za tri testovacie refundy po 1 €).
+ */
+export const STAV_BEZ_REFUNDU = new Set(["comgate"]);
+
+/** Tá istá nezhoda sa do logu zapíše najviac raz za tento čas. */
+const OPAKOVAT_PO_MS = 24 * 3600_000;
+
 export type VysledokKontroly = {
   kontrolovanych: number;
   potvrdenych: number;
@@ -48,6 +59,7 @@ export async function skontrolujRefundy(dni = 7): Promise<VysledokKontroly> {
 
   for (const p of platby) {
     if (!p.provider_payment_id) continue;
+    if (STAV_BEZ_REFUNDU.has(p.provider)) continue;
     v.kontrolovanych++;
     try {
       const brana = branaPodlaId(p.provider);
@@ -65,10 +77,19 @@ export async function skontrolujRefundy(dni = 7): Promise<VysledokKontroly> {
         `Refund ${p.provider_payment_id} (${p.amount} €) sme zapísali ako vykonaný, ` +
         `ale ${brana.label} hlási stav „${stav.state}". Over to v portáli brány.`;
       v.detail.push(sprava);
+      // Cron beží každých 10 minút — bez tohto by sa tá istá nezhoda
+      // zapisovala 144-krát denne a prekryla by skutočné chyby.
+      const endpoint = `refund-check:${p.provider_payment_id}`;
+      const { count: uzZapisane } = await supabaseAdmin
+        .from("payment_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("endpoint", endpoint)
+        .gte("created_at", new Date(Date.now() - OPAKOVAT_PO_MS).toISOString());
+      if (uzZapisane) continue;
       await supabaseAdmin.from("payment_logs").insert({
         order_id: p.order_id,
         provider: p.provider,
-        endpoint: `refund-check:${p.provider_payment_id}`,
+        endpoint,
         response_payload: (stav.raw ?? null) as Json,
         status: "error",
         error_message: sprava,
