@@ -109,10 +109,6 @@ const groups: Group[] = [
     items: [{ title: "Dochádzka", url: "/admin/dochadzka", icon: Clock }],
   },
   {
-    label: "Zmluvy",
-    items: [{ title: "Zmluvy", url: "/admin/zmluvy", icon: FileSignature }],
-  },
-  {
     label: "eticketo.eu",
     items: [
       { title: "Zostavy / fakturovanie", url: "/admin/eticketo/billing", icon: Receipt },
@@ -162,6 +158,10 @@ const groups: Group[] = [
       },
       { title: "Bilancie", url: "/admin/eticketo/balances", icon: Scale },
     ],
+  },
+  {
+    label: "Zmluvy",
+    items: [{ title: "Zmluvy", url: "/admin/zmluvy", icon: FileSignature }],
   },
   {
     label: "Podujatia",
