@@ -267,7 +267,7 @@ const STYL = `
     font-family: -apple-system, "Segoe UI", Roboto, Inter, Arial, sans-serif; }
   .ovladanie { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     padding: 10px 12px; background: #f1f1f3; border-bottom: 1px solid #ccc; font-size: 13px; }
-  .ovladanie button { font: inherit; padding: 6px 10px; border: 1px solid #999; border-radius: 6px; background: #fff; cursor: pointer; }
+  .ovladanie button { font: inherit; font-size: 15px; padding: 10px 16px; border: 1px solid #999; border-radius: 8px; background: #fff; cursor: pointer; }
   .ovladanie button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
   .ovladanie .tlac { margin-left: auto; background: #111; color: #fff; border-color: #111; font-weight: 600; }
   #obsah { margin: 16px auto; }
@@ -395,10 +395,14 @@ function skript(zvoleny: FormatTlace | null): string {
   });
   window.__zobraz = zobraz;
   zobraz(f);
-  // Formát vybraný v pokladni: tlačí sa hneď a okno sa po tlači samo zavrie.
-  // Ovládanie ostane, keby treba vytlačiť ešte raz v inom formáte.
-  window.addEventListener("afterprint", function () { if (${JSON.stringify(zvoleny)}) setTimeout(function () { window.close(); }, 200); });
-  window.addEventListener("load", function () { setTimeout(function () { strana(); window.print(); }, 300); });
+  // Okno sa otvorí s výberom formátu (posledná voľba je predvolená) a systémové
+  // okno tlače príde až po kliknutí na „Tlačiť“ — nie hneď, inak by si
+  // pokladník formát nestihol vybrať. Po tlači sa okno samo zavrie.
+  var tlacilo = false;
+  window.addEventListener("afterprint", function () { if (tlacilo) setTimeout(function () { window.close(); }, 200); });
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-akcia=tlac]")) tlacilo = true; }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter") { tlacilo = true; strana(); window.print(); } if (e.key === "Escape") window.close(); });
+  var t = document.querySelector("[data-akcia=tlac]"); if (t) t.focus();
 })();
 `;
 }
@@ -419,7 +423,7 @@ export function dokumentTlace(
   <title>Doklad ${escapeHtml(sale.receipt_number)}</title>
   <style>${STYL}</style><style id="strana"></style></head><body>
   <div class="ovladanie" role="toolbar" aria-label="Formát tlače">
-    <span>Formát:</span>${tlacidla}
+    <span><b>Vyber formát tlače:</b></span>${tlacidla}
     <button type="button" class="tlac" data-akcia="tlac">Tlačiť</button>
     <button type="button" data-akcia="zavri">Zavrieť</button>
   </div>

@@ -32,8 +32,35 @@ const PRAZDNY: KontextSubdomeny = {
   neznama: false,
 };
 
+/**
+ * Subdomény, ktoré má certifikát (zoznam pre `deploy/nasad-subdomeny.sh`).
+ * Kanonickú adresu na subdoménu dávame len im — odkaz na subdoménu bez
+ * certifikátu by vyhľadávač hlásil ako chybu a návštevník by videl varovanie.
+ */
+const SUBOR_SUBDOMEN = process.env.SUBDOMENY_SUBOR || "/opt/maxiticket/deploy/subdomeny.txt";
+let pamatSubdomen: { kedy: number; mena: Set<string> } | null = null;
+
+export async function subdomenySCertifikatom(): Promise<Set<string>> {
+  if (pamatSubdomen && Date.now() - pamatSubdomen.kedy < 5 * 60_000) return pamatSubdomen.mena;
+  let mena = new Set<string>();
+  try {
+    const { readFile } = await import("node:fs/promises");
+    const text = await readFile(SUBOR_SUBDOMEN, "utf8");
+    mena = new Set(
+      text
+        .split(/\r?\n/)
+        .map((r) => r.replace(/#.*/, "").trim().toLowerCase())
+        .filter(Boolean),
+    );
+  } catch {
+    // Bez zoznamu ostanú kanonické adresy na hlavnej doméne (bezpečná voľba).
+  }
+  pamatSubdomen = { kedy: Date.now(), mena };
+  return mena;
+}
+
 /** Hostiteľ z požiadavky; `x-forwarded-host` má prednosť, pred appkou stojí nginx. */
-function hostZPoziadavky(): string | null {
+export function hostZPoziadavky(): string | null {
   const request = getRequest();
   if (!request?.headers) return null;
   return request.headers.get("x-forwarded-host") || request.headers.get("host");
@@ -66,3 +93,17 @@ export async function kontextZHosta(host: string | null): Promise<KontextSubdome
 export const getSubdomainContext = createServerFn({ method: "GET" }).handler(
   async (): Promise<KontextSubdomeny> => kontextZHosta(hostZPoziadavky()),
 );
+
+/** Adresa, ktorú má stránka organizátora uviesť ako kanonickú (bez lomky na konci). */
+export async function kanonickaOrganizatora(subdomena: string): Promise<string> {
+  const { adresaSubdomeny } = await import("./subdomena");
+  const origin = siteUrl();
+  return (await subdomenySCertifikatom()).has(subdomena.toLowerCase())
+    ? adresaSubdomeny(subdomena, origin)
+    : `${origin.replace(/\/$/, "")}/o/${subdomena}`;
+}
+
+/** Kanonická adresa stránky organizátora — pre loader (beží aj z prehliadača). */
+export const getKanonickaOrganizatora = createServerFn({ method: "GET" })
+  .inputValidator((v: unknown) => String(v ?? "").slice(0, 80))
+  .handler(async ({ data }) => kanonickaOrganizatora(data));

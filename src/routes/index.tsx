@@ -5,7 +5,7 @@
 // nikdy nič nepredával), druhá formulár, ktorý e-mail nikam neukladal a
 // sľuboval zľavové kódy a early access, ktoré neexistujú. Vrátiť ich možno
 // vtedy, keď bude čo zobraziť a kam adresu uložiť.
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { Navbar } from "@/components/site/Navbar";
 import { Hero } from "@/components/site/Hero";
@@ -16,57 +16,72 @@ import { Organizers } from "@/components/site/Organizers";
 import { Faq } from "@/components/site/Faq";
 import { Footer } from "@/components/site/Footer";
 import { prvePodujatia } from "@/lib/podujatia-ssr";
-import { getSubdomainContext } from "@/lib/subdomena.server";
+import { getKanonickaOrganizatora, getSubdomainContext } from "@/lib/subdomena.server";
+import { getPublicOrganizer } from "@/lib/organizers-public.functions";
+import { hlavaOrganizatora, StrankaOrganizatora } from "./o.$subdomena";
 
 export const Route = createFileRoute("/")({
-  // Subdoména organizátora (napr. bbd.eticketo.eu) má otvoriť rovno jeho
-  // podujatia, nie hlavnú stránku eTicketa. Neznáma subdoména a hlavná adresa
-  // ostávajú na hlavnej stránke.
-  beforeLoad: async () => {
+  head: ({ loaderData }) =>
+    loaderData?.organizator
+      ? // Koreň subdomény organizátora: jeho titulok, popis, kanonická adresa
+        // a overenie Google Search Console.
+        hlavaOrganizatora(loaderData.organizator, true)
+      : {
+          // Filtre (?city=, ?category=) sú tá istá stránka — kanonická je bez nich.
+          links: [{ rel: "canonical", href: `${loaderData?.origin ?? ""}/` }],
+          meta: [
+            { title: "eticketo.eu — Vstupenky na koncerty, festivaly a kultúru" },
+            {
+              name: "description",
+              content:
+                "Slovenská platforma na predaj vstupeniek. Koncerty, festivaly, divadlo a kultúra — kúp vstupenku a máš ju okamžite v e-maile aj v účte.",
+            },
+            { property: "og:title", content: "eticketo.eu — Každý zážitok má svoj vstup" },
+            {
+              property: "og:description",
+              content:
+                "Vstupenky na koncerty, festivaly, divadlo a kultúru. Cena vstupenky je konečná.",
+            },
+          ],
+        },
+  // Podujatia už v HTML zo servera (vyhľadávače, overovatelia bez JS).
+  //
+  // Subdoména organizátora (napr. bbd.eticketo.eu) ukáže priamo jeho stránku
+  // s podujatiami — bez presmerovania na /o/<subdoména>, aby mala vlastnú
+  // adresu vo vyhľadávači. Neznáma subdoména a hlavná adresa ostávajú na titulke.
+  loader: async () => {
     const kontext = await getSubdomainContext().catch(() => null);
     if (kontext?.organizer_id && kontext.subdomena) {
-      throw redirect({
-        to: "/o/$subdomena",
-        params: { subdomena: kontext.subdomena },
-        replace: true,
-      });
+      const [data, kanonicka] = await Promise.all([
+        getPublicOrganizer({ data: { subdomena: kontext.subdomena } }).catch(() => null),
+        getKanonickaOrganizatora({ data: kontext.subdomena }).catch(() => ""),
+      ]);
+      if (data) {
+        return {
+          organizator: { ...data, kanonicka: kanonicka || "" },
+          pociatocne: [],
+          origin: "",
+        };
+      }
     }
-  },
-  head: ({ loaderData }) => ({
-    // Filtre (?city=, ?category=) sú tá istá stránka — kanonická je bez nich.
-    links: [{ rel: "canonical", href: `${loaderData?.origin ?? ""}/` }],
-    meta: [
-      { title: "eticketo.eu — Vstupenky na koncerty, festivaly a kultúru" },
-      {
-        name: "description",
-        content:
-          "Slovenská platforma na predaj vstupeniek. Koncerty, festivaly, divadlo a kultúra — kúp vstupenku a máš ju okamžite v e-maile aj v účte.",
-      },
-      { property: "og:title", content: "eticketo.eu — Každý zážitok má svoj vstup" },
-      {
-        property: "og:description",
-        content: "Vstupenky na koncerty, festivaly, divadlo a kultúru. Cena vstupenky je konečná.",
-      },
-    ],
-  }),
-  // Podujatia už v HTML zo servera (vyhľadávače, overovatelia bez JS).
-  loader: async () => {
     const [pociatocne, origin] = await Promise.all([
       prvePodujatia(),
       verejnaAdresa().catch(() => ""),
     ]);
-    return { pociatocne, origin };
+    return { organizator: null, pociatocne, origin };
   },
   component: Index,
 });
 
 function Index() {
+  const data = Route.useLoaderData();
+  if (data.organizator) return <StrankaOrganizatora data={data.organizator} />;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main>
         <Hero />
-        <Trending pociatocne={Route.useLoaderData().pociatocne} />
+        <Trending pociatocne={data.pociatocne} />
         <Categories />
         <Cities />
         <Organizers />

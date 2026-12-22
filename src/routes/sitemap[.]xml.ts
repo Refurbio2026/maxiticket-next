@@ -7,6 +7,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { siteUrl } from "@/lib/site-url.server";
+import { kontextZHosta, subdomenySCertifikatom } from "@/lib/subdomena.server";
+import { adresaSubdomeny } from "@/lib/subdomena";
 import { podujatiaSBuducimTerminom } from "@/lib/podujatia-v-predaji.server";
 import { externalEventsEnabled } from "@/lib/affiliate/index.ts";
 import { cestaPodujatia } from "@/lib/adresa-podujatia";
@@ -22,8 +24,35 @@ function xml(text: string): string {
     .replace(/"/g, "&quot;");
 }
 
-async function handler() {
+/**
+ * Mapa subdomény organizátora (bbd.eticketo.eu/sitemap.xml): len jej koreň.
+ * Podujatia majú kanonickú adresu na eticketo.eu, takže patria do hlavnej mapy.
+ */
+function mapaSubdomeny(subdomena: string): Response {
+  const koren = `${adresaSubdomeny(subdomena, siteUrl())}/`;
+  const telo = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${xml(koren)}</loc><changefreq>daily</changefreq></url>
+</urlset>
+`;
+  return new Response(telo, {
+    status: 200,
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=3600",
+    },
+  });
+}
+
+async function handler({ request }: { request: Request }) {
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const kontext = await kontextZHosta(host).catch(() => null);
+  if (kontext?.subdomena) {
+    if (!kontext.organizer_id) return new Response("Not found", { status: 404 });
+    return mapaSubdomeny(kontext.subdomena);
+  }
   const origin = siteUrl();
+  const certifikovane = await subdomenySCertifikatom();
 
   // `/account` ani `/checkout` sem nepatria — sú za prihlásením a robots.txt
   // ich zakazuje; mať ich v mape by si protirečilo.
@@ -101,7 +130,12 @@ async function handler() {
       .filter((o) => o.subdomain)
       .map(
         (o) =>
-          `  <url><loc>${xml(`${origin}/o/${o.subdomain}`)}</loc><changefreq>weekly</changefreq></url>`,
+          // Subdoména s certifikátom má kanonickú adresu na svojom koreni.
+          `  <url><loc>${xml(
+            certifikovane.has(String(o.subdomain).toLowerCase())
+              ? `${adresaSubdomeny(o.subdomain as string, origin)}/`
+              : `${origin}/o/${o.subdomain}`,
+          )}</loc><changefreq>weekly</changefreq></url>`,
       ),
     ...(serie || []).map(
       (g) =>

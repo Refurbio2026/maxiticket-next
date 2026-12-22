@@ -50,6 +50,9 @@ type EditForm = {
   commission_rate_pos: string;
   ticket_info: string;
   ticket_show_organizer: boolean;
+  seo_title: string;
+  seo_description: string;
+  google_site_verification: string;
   subdomain: string;
 };
 
@@ -110,6 +113,9 @@ function Page() {
           commission_rate_pos: ratePos === "" ? null : Number(ratePos.replace(",", ".")),
           ticket_info: form.ticket_info.trim() || null,
           ticket_show_organizer: form.ticket_show_organizer,
+          seo_title: form.seo_title.trim() || null,
+          seo_description: form.seo_description.trim() || null,
+          google_site_verification: form.google_site_verification.trim() || null,
         },
       });
     },
@@ -146,6 +152,9 @@ function Page() {
       commission_rate_pos: o.commission_rate_pos === null ? "" : String(o.commission_rate_pos),
       ticket_info: o.ticket_info ?? "",
       ticket_show_organizer: o.ticket_show_organizer,
+      seo_title: o.seo_title ?? "",
+      seo_description: o.seo_description ?? "",
+      google_site_verification: o.google_site_verification ?? "",
       subdomain: o.subdomain ?? "",
     });
     setStavSubdomeny(null);
@@ -552,6 +561,42 @@ function Page() {
                 />
                 <p className="text-xs text-muted-foreground">
                   {form.ticket_info.length}/300 · tlačí sa na PDF vstupenke pod usporiadateľom.
+                </p>
+              </div>
+              <div className="space-y-2 sm:col-span-2 border-t border-border pt-4">
+                <div className="text-sm font-medium">Vyhľadávače (subdoména)</div>
+                <p className="text-xs text-muted-foreground">
+                  Platí pre {form.subdomain ? <b>{form.subdomain}.eticketo.eu</b> : "subdoménu"} a
+                  stránku organizátora. Prázdne = poskladá sa z profilu.
+                </p>
+                <Label>Titulok vo vyhľadávači</Label>
+                <Input
+                  maxLength={70}
+                  placeholder="napr. Bratislavské bábkové divadlo – program a vstupenky"
+                  value={form.seo_title}
+                  onChange={(e) => setForm({ ...form, seo_title: e.target.value })}
+                />
+                <p className="text-xs text-muted-foreground">{form.seo_title.length}/70</p>
+                <Label>Popis vo vyhľadávači</Label>
+                <Textarea
+                  rows={2}
+                  maxLength={160}
+                  placeholder="Krátka veta, ktorá sa zobrazí pod titulkom v Google."
+                  value={form.seo_description}
+                  onChange={(e) => setForm({ ...form, seo_description: e.target.value })}
+                />
+                <p className="text-xs text-muted-foreground">{form.seo_description.length}/160</p>
+                <Label>Overenie Google Search Console</Label>
+                <Input
+                  className="font-mono text-xs"
+                  placeholder='<meta name="google-site-verification" content="…" />'
+                  value={form.google_site_verification}
+                  onChange={(e) => setForm({ ...form, google_site_verification: e.target.value })}
+                />
+                <p className="text-xs text-muted-foreground">
+                  V Search Console pridaj vlastníctvo typu „Predpona webovej adresy“ s adresou
+                  https://{form.subdomain || "<subdoména>"}.eticketo.eu/, zvoľ overenie HTML značkou
+                  a vlož ju sem celú. Uloží sa len kód.
                 </p>
               </div>
             </div>

@@ -21,46 +21,69 @@ import { getPublicOrganizer } from "@/lib/organizers-public.functions";
 import { LINK_PLATFORMS } from "@/lib/organizer-profile";
 import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 import { verejnaAdresa } from "@/lib/site-url.server";
+import { getKanonickaOrganizatora } from "@/lib/subdomena.server";
+import type { PublicOrganizerPage } from "@/lib/organizers-public.functions";
 
 export const Route = createFileRoute("/o/$subdomena")({
   // Profil ťahá loader, nie dopyt v prehliadači: neexistujúci alebo neschválený
   // organizátor tak vracia skutočnú **404** namiesto 200 so správou, a jeho
   // podujatia sú v HTML, takže ich vyhľadávač vidí.
   loader: async ({ params }) => {
-    const [data, origin] = await Promise.all([
+    const [data, origin, kanonicka] = await Promise.all([
       getPublicOrganizer({ data: { subdomena: params.subdomena } }),
       verejnaAdresa().catch(() => ""),
+      getKanonickaOrganizatora({ data: params.subdomena }).catch(() => ""),
     ]);
     // Neschválený ani skrytý organizátor tu neexistuje — rozhoduje pohľad
     // `public_organizers`, nie táto stránka.
     if (!data) throw notFound();
-    return { ...data, origin };
+    return { ...data, origin, kanonicka: kanonicka || `${origin}/o/${data.organizer.subdomain}` };
   },
-  head: ({ loaderData }) => {
+  // Na hlavnej doméne je to kópia koreňa subdomény — kanonická adresa
+  // ukazuje na subdoménu (ak má certifikát), overenie Google sa tu nevypisuje.
+  head: ({ loaderData }) => hlavaOrganizatora(loaderData, false),
+  component: Page,
+});
+
+/**
+ * Hlavička stránky organizátora. Spoločná pre `/o/<subdoména>` a koreň
+ * `<subdoména>.eticketo.eu`. Titulok a popis si organizátor môže nastaviť
+ * (`seo_title`, `seo_description`); inak sa poskladajú z profilu.
+ * Overovací kód Google Search Console sa vypíše len na koreni subdomény.
+ */
+export function hlavaOrganizatora(
+  loaderData: (PublicOrganizerPage & { kanonicka: string }) | undefined,
+  naSubdomene: boolean,
+) {
+  {
     if (!loaderData?.organizer) return { meta: [{ title: "Organizátor · eticketo.eu" }] };
     const o = loaderData.organizer;
     const n = loaderData.upcoming.length;
-    const cesta = `/o/${o.subdomain}`;
-    const url = `${loaderData.origin}${cesta}`;
-    const titulok = `${o.display_name} – program a vstupenky | eticketo.eu`;
+    const url = loaderData.kanonicka;
+    const titulok = o.seo_title?.trim() || `${o.display_name} – program a vstupenky | eticketo.eu`;
     // Bio je voliteľné; bez neho mala stránka popis z koreňa webu, rovnaký
     // ako všetky ostatné. Teraz vždy vlastný.
-    const zaklad = o.bio?.trim()
-      ? o.bio.trim()
-      : `${o.display_name}${o.city ? ` (${o.city})` : ""}: ${
-          n === 0
-            ? "momentálne bez podujatí v predaji"
-            : n === 1
-              ? "1 podujatie v predaji"
-              : n < 5
-                ? `${n} podujatia v predaji`
-                : `${n} podujatí v predaji`
-        }. Program a vstupenky online na eticketo.eu.`;
+    const zaklad = o.seo_description?.trim()
+      ? o.seo_description.trim()
+      : o.bio?.trim()
+        ? o.bio.trim()
+        : `${o.display_name}${o.city ? ` (${o.city})` : ""}: ${
+            n === 0
+              ? "momentálne bez podujatí v predaji"
+              : n === 1
+                ? "1 podujatie v predaji"
+                : n < 5
+                  ? `${n} podujatia v predaji`
+                  : `${n} podujatí v predaji`
+          }. Program a vstupenky online na eticketo.eu.`;
     const popis = zaklad.length > 160 ? `${zaklad.slice(0, 157).trimEnd()}…` : zaklad;
     return {
       meta: [
         { title: titulok },
         { name: "description", content: popis },
+        ...(naSubdomene && o.google_site_verification
+          ? [{ name: "google-site-verification", content: o.google_site_verification }]
+          : []),
         { property: "og:title", content: titulok.replace(" | eticketo.eu", "") },
         { property: "og:description", content: popis },
         { property: "og:url", content: url },
@@ -92,14 +115,18 @@ export const Route = createFileRoute("/o/$subdomena")({
         },
       ],
     };
-  },
-  component: Page,
-});
+  }
+}
 
 const NAZOV_PLATFORMY = new Map(LINK_PLATFORMS.map((p) => [p.key as string, p.label]));
 
 function Page() {
-  const { organizer: o, links, upcoming, past_count } = Route.useLoaderData();
+  return <StrankaOrganizatora data={Route.useLoaderData()} />;
+}
+
+/** Obsah stránky organizátora — aj pre koreň jeho subdomény. */
+export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
+  const { organizer: o, links, upcoming, past_count } = data;
 
   return (
     <div className="min-h-screen bg-background text-foreground">

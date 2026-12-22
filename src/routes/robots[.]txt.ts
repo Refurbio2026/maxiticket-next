@@ -5,9 +5,17 @@
 // čas a v prehľadoch by sa objavovali ako chyby.
 import { createFileRoute } from "@tanstack/react-router";
 import { siteUrl } from "@/lib/site-url.server";
+import { kontextZHosta } from "@/lib/subdomena.server";
+import { adresaSubdomeny } from "@/lib/subdomena";
 
-async function handler() {
-  const origin = siteUrl();
+async function handler({ request }: { request: Request }) {
+  // Subdoména organizátora má vlastnú mapu stránok (len jej koreň).
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const kontext = await kontextZHosta(host).catch(() => null);
+  const origin =
+    kontext?.subdomena && kontext.organizer_id
+      ? adresaSubdomeny(kontext.subdomena, siteUrl())
+      : siteUrl();
   const telo = `User-agent: *
 Allow: /
 Disallow: /admin

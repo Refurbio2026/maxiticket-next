@@ -8,6 +8,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { round2, computeSettlementTotals } from "./settlement-math";
+import { kodOverenia, SEO_POPIS_MAX, SEO_TITULOK_MAX } from "./organizer-profile";
 import { vsetkyPreHodnoty, vsetkyStrany } from "./db-davky.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sZonou } from "./datum-zona";
@@ -79,6 +80,10 @@ export type OrganizerAccount = {
   /** Údaje o organizátorovi na vstupenke. */
   ticket_info: string | null;
   ticket_show_organizer: boolean;
+  /** SEO subdomény organizátora. */
+  seo_title: string | null;
+  seo_description: string | null;
+  google_site_verification: string | null;
   events_count: number;
   gross_all_time: number;
   settled_all_time: number;
@@ -103,7 +108,7 @@ export const listOrganizerAccounts = createServerFn({ method: "POST" })
         supabaseAdmin
           .from("profiles")
           .select(
-            "id, full_name, company_name, ico, dic, ic_dph, billing_address, phone, payout_iban, payout_frequency, commission_rate, commission_rate_pos, ticket_info, ticket_show_organizer, subdomain",
+            "id, full_name, company_name, ico, dic, ic_dph, billing_address, phone, payout_iban, payout_frequency, commission_rate, commission_rate_pos, ticket_info, ticket_show_organizer, seo_title, seo_description, google_site_verification, subdomain",
           )
           .in("id", ids),
         vsetkyPreHodnoty(ids, (davka, od, doRiadku) =>
@@ -185,6 +190,9 @@ export const listOrganizerAccounts = createServerFn({ method: "POST" })
               : Number(p.commission_rate_pos),
           ticket_info: p.ticket_info ?? null,
           ticket_show_organizer: p.ticket_show_organizer ?? true,
+          seo_title: p.seo_title ?? null,
+          seo_description: p.seo_description ?? null,
+          google_site_verification: p.google_site_verification ?? null,
           events_count: evIds.length,
           gross_all_time: round2(gross),
           settled_all_time: round2(settledByOrganizer.get(p.id) || 0),
@@ -211,12 +219,27 @@ export const updateOrganizerAccount = createServerFn({ method: "POST" })
         commission_rate_pos: z.number().min(0).max(100).optional().nullable(),
         ticket_info: z.string().trim().max(300).optional().nullable(),
         ticket_show_organizer: z.boolean().optional(),
+        seo_title: z.string().trim().max(SEO_TITULOK_MAX).optional().nullable(),
+        seo_description: z.string().trim().max(SEO_POPIS_MAX).optional().nullable(),
+        // Celý meta tag aj samotný kód; uloží sa len hodnota `content`.
+        google_site_verification: z.string().trim().max(400).optional().nullable(),
       })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context.userId);
     const { id, ...rest } = data;
+    if (rest.google_site_verification !== undefined) {
+      const kod = kodOverenia(rest.google_site_verification);
+      if (rest.google_site_verification && !kod) {
+        throw new Error(
+          "Overovací kód Google nemá správny tvar. Vlož meta tag z Google Search Console alebo len hodnotu content.",
+        );
+      }
+      rest.google_site_verification = kod;
+    }
+    if (rest.seo_title !== undefined) rest.seo_title = rest.seo_title || null;
+    if (rest.seo_description !== undefined) rest.seo_description = rest.seo_description || null;
     const { error } = await supabaseAdmin
       .from("profiles")
       .update({ ...rest, updated_at: new Date().toISOString() })
