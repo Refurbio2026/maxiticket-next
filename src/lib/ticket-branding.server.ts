@@ -61,6 +61,21 @@ async function stiahniLogo(adresa: string): Promise<PdfBranding["logo"]> {
 }
 
 /** Značka organizátora podujatia; pri akejkoľvek chybe prázdna (= eTicketo). */
+/** „Usporiadateľ: Obchodné meno, IČO 12345678, Adresa“ — z toho, čo je vyplnené. */
+export function textUsporiadatela(p: {
+  company_name?: string | null;
+  display_name?: string | null;
+  ico?: string | null;
+  billing_address?: string | null;
+}): string | null {
+  const meno = (p.company_name || p.display_name || "").trim();
+  if (!meno) return null;
+  const casti = [meno];
+  if (p.ico?.trim()) casti.push(`IČO ${p.ico.trim()}`);
+  if (p.billing_address?.trim()) casti.push(p.billing_address.replace(/\s*\n\s*/g, ", ").trim());
+  return `Usporiadateľ: ${casti.join(", ")}`;
+}
+
 export async function znackaPodujatia(eventId: string | null | undefined): Promise<PdfBranding> {
   if (!eventId) return {};
   try {
@@ -72,14 +87,22 @@ export async function znackaPodujatia(eventId: string | null | undefined): Promi
     if (!ev?.organizer_id) return {};
     const { data: p } = await supabaseAdmin
       .from("profiles")
-      .select("display_name, logo_url, accent_color")
+      .select(
+        "display_name, logo_url, accent_color, company_name, ico, billing_address, ticket_info, ticket_show_organizer",
+      )
       .eq("id", ev.organizer_id)
       .maybeSingle();
     if (!p) return {};
     const logo = jePovoleneLogo(p.logo_url, povolenyHost())
       ? await stiahniLogo(p.logo_url as string)
       : null;
-    return { nazov: p.display_name, farba: p.accent_color, logo };
+    return {
+      nazov: p.display_name,
+      farba: p.accent_color,
+      logo,
+      usporiadatel: p.ticket_show_organizer === false ? null : textUsporiadatela(p),
+      info: p.ticket_info,
+    };
   } catch {
     return {};
   }

@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { newDoc } from "./pdf-base.server";
+import { textUsporiadatela } from "./ticket-branding.server";
 import {
   generateEventTicketsPdfBase64,
   generateTicketsPdfBase64,
   hexNaRgb,
+  riadkyOrganizatora,
   rozlozStranu,
   textNaPodklad,
   zalom,
@@ -160,5 +162,65 @@ describe("generateTicketsPdfBase64", () => {
     const s = strany(b64);
     expect(s.pocet).toBe(1);
     expect(s.a6).toBe(true);
+  });
+});
+
+describe("údaje organizátora na vstupenke", () => {
+  const usporiadatel = textUsporiadatela({
+    company_name:
+      "Bratislavské bábkové divadlo, príspevková organizácia Bratislavského samosprávneho kraja",
+    ico: "00164861",
+    billing_address: "Dunajská 36\n811 08 Bratislava",
+  });
+
+  it("skladá usporiadateľa z vyplnených údajov", () => {
+    expect(
+      textUsporiadatela({
+        company_name: "Divadlo s. r. o.",
+        ico: "123",
+        billing_address: "Hlavná 1\nPezinok",
+      }),
+    ).toBe("Usporiadateľ: Divadlo s. r. o., IČO 123, Hlavná 1, Pezinok");
+    expect(textUsporiadatela({ display_name: "Kino" })).toBe("Usporiadateľ: Kino");
+    expect(textUsporiadatela({})).toBeNull();
+  });
+
+  it("dlhý text oreže na 4 riadky a nezasiahne do QR ani pätky", () => {
+    const doc = newDoc([105, 148]);
+    const riadky = riadkyOrganizatora(doc, {
+      usporiadatel,
+      info: "Informácie a rezervácie: 02/52 63 23 06, pokladňa otvorená hodinu pred začiatkom predstavenia. ".repeat(
+        4,
+      ),
+    });
+    expect(riadky.length).toBe(4);
+    expect(riadky[3].endsWith("…")).toBe(true);
+    const rezerva = riadky.length * 2.5 + 1.5;
+    const r = rozlozStranu(
+      doc,
+      {
+        index: 0,
+        total: 1,
+        event: {
+          title: DLHY_NAZOV,
+          event_date: "2027-01-14",
+          event_time: "19:00",
+          venue: "Veľká sála ".repeat(8),
+          city: "Bratislava",
+        },
+        seatLabel: "Prízemie vľavo · Rad 14 · 112",
+        hasSeat: true,
+        qrCode: "MT2.62b540a1f5bb4bc4847feaf99e3c1933.AbCdEfGh",
+        orderId: "62b540a1-f5bb-4bc4-847f-eaf99e3c1933",
+        holder: "Mária Terézia Novotná-Ďurovičová",
+      },
+      rezerva,
+    );
+    expect(r.qr).toBeGreaterThanOrEqual(30);
+    expect(r.spodok).toBeLessThanOrEqual(r.limit);
+  });
+
+  it("bez údajov nezaberie miesto", () => {
+    expect(riadkyOrganizatora(newDoc([105, 148]), {})).toEqual([]);
   });
 });

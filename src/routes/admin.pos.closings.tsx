@@ -11,6 +11,7 @@ import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { getClosingDocument } from "@/lib/pos-documents.functions";
 import { downloadBase64 } from "@/lib/download";
+import { PrehladPredaja } from "@/components/pos/PrehladPredaja";
 
 export const Route = createFileRoute("/admin/pos/closings")({
   head: () => ({ meta: [{ title: "Uzávierky · Admin" }] }),
@@ -83,6 +84,7 @@ function AdminPosClosingsPage() {
           Zmrazený doklad o tržbe za smenu alebo deň — neskorší predaj ním už nehýbe.
         </p>
       </div>
+      <PrehladPredaja vsetci />
       <PanelHladania
         hladaj={hladaj}
         zmenHladaj={setHladaj}

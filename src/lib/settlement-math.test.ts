@@ -126,3 +126,46 @@ describe("computeSettlementTotals — hotovosť z pokladne", () => {
     expect(t.net_amount).toBe(76);
   });
 });
+
+describe("computeSettlementTotals — rôzna provízia pre pokladňu a online", () => {
+  it("počíta každú časť vlastnou sadzbou", () => {
+    // online 800 € × 10 % = 80, pokladňa 200 € × 5 % = 10
+    const t = computeSettlementTotals({
+      gross: 1000,
+      refunded: 0,
+      costsAmount: 0,
+      rate: 10,
+      posGross: 200,
+      ratePos: 5,
+    });
+    expect(t.commission_amount).toBe(90);
+    expect(t.pos_base_amount).toBe(200);
+    expect(t.net_amount).toBe(910);
+  });
+  it("vrátené z pokladne znižuje základ pokladne", () => {
+    const t = computeSettlementTotals({
+      gross: 1000,
+      refunded: 150,
+      costsAmount: 0,
+      rate: 10,
+      posGross: 200,
+      posRefunded: 50,
+      ratePos: 0,
+    });
+    // online (1000-200) - (150-50) = 700 × 10 % = 70; pokladňa 150 × 0 %
+    expect(t.commission_amount).toBe(70);
+    expect(t.pos_base_amount).toBe(150);
+  });
+  it("bez sadzby pokladne platí online sadzba pre všetko (ako doteraz)", () => {
+    const a = computeSettlementTotals({ gross: 1000, refunded: 0, costsAmount: 0, rate: 10 });
+    const b = computeSettlementTotals({
+      gross: 1000,
+      refunded: 0,
+      costsAmount: 0,
+      rate: 10,
+      posGross: 400,
+      ratePos: null,
+    });
+    expect(b.commission_amount).toBe(a.commission_amount);
+  });
+});

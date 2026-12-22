@@ -64,7 +64,33 @@ export type PdfBranding = {
   farba?: string | null;
   /** Logo ako data URL (PNG alebo JPEG), už stiahnuté serverom. */
   logo?: { dataUrl: string; format: "PNG" | "JPEG" } | null;
+  /** Usporiadateľ, napr. „Usporiadateľ: Divadlo s. r. o., IČO 123, Adresa“. */
+  usporiadatel?: string | null;
+  /** Doplňujúci text organizátora (kontakt, pokyny), max 300 znakov. */
+  info?: string | null;
 };
+
+const RIADOK_ORG = 2.5; // výška riadku drobného písma nad pätkou
+const MAX_RIADKOV_ORG = 4;
+
+/** Riadky údajov organizátora nad pätkou (zalomené, najviac 4). */
+export function riadkyOrganizatora(doc: jsPDF, znacka: PdfBranding | undefined): string[] {
+  const texty = [znacka?.usporiadatel, znacka?.info]
+    .map((t) => (t ?? "").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  if (texty.length === 0) return [];
+  font(doc, 5.8);
+  const riadky = texty.flatMap((t) => doc.splitTextToSize(t, CONTENT_W) as string[]);
+  if (riadky.length <= MAX_RIADKOV_ORG) return riadky;
+  const orez = riadky.slice(0, MAX_RIADKOV_ORG);
+  orez[MAX_RIADKOV_ORG - 1] = orez[MAX_RIADKOV_ORG - 1].replace(/.{0,2}$/, "") + "…";
+  return orez;
+}
+
+/** Koľko miesta nad pätkou zaberú údaje organizátora (mm). */
+function rezervaOrganizatora(riadky: string[]): number {
+  return riadky.length ? riadky.length * RIADOK_ORG + 1.5 : 0;
+}
 
 const PAGE_W = 105;
 const PAGE_H = 148;
@@ -339,7 +365,13 @@ function telo(doc: jsPDF, v: Vstupenka, qr: number, draw: boolean, dataUrl: stri
   return y;
 }
 
-function patka(doc: jsPDF) {
+function patka(doc: jsPDF, riadkyOrg: string[] = []) {
+  if (riadkyOrg.length) {
+    font(doc, 5.8);
+    setText(doc, MUTED);
+    const zaciatok = FOOTER_TOP - rezervaOrganizatora(riadkyOrg) + 2;
+    riadkyOrg.forEach((t, i) => doc.text(t, M, zaciatok + i * RIADOK_ORG));
+  }
   setDraw(doc, LINE);
   doc.line(M, FOOTER_TOP, PAGE_W - M, FOOTER_TOP);
   font(doc, 5.8);
@@ -356,8 +388,9 @@ function patka(doc: jsPDF) {
 export function rozlozStranu(
   doc: jsPDF,
   v: Vstupenka,
+  rezerva = 0,
 ): { qr: number; spodok: number; limit: number } {
-  const limit = FOOTER_TOP - 2;
+  const limit = FOOTER_TOP - 2 - rezerva;
   const naplno = telo(doc, v, QR_MAX, false, null);
   const qr = Math.max(QR_MIN, Math.min(QR_MAX, QR_MAX - (naplno - limit)));
   return { qr, spodok: telo(doc, v, qr, false, null), limit };
@@ -365,10 +398,11 @@ export function rozlozStranu(
 
 async function strana(doc: jsPDF, v: Vstupenka, znacka: PdfBranding | undefined): Promise<void> {
   const dataUrl = await qrPngDataUrl(v.qrCode, 480);
-  const { qr } = rozlozStranu(doc, v);
+  const riadkyOrg = riadkyOrganizatora(doc, znacka);
+  const { qr } = rozlozStranu(doc, v, rezervaOrganizatora(riadkyOrg));
   hlavicka(doc, v.index, v.total, znacka);
   telo(doc, v, qr, true, dataUrl);
-  patka(doc);
+  patka(doc, riadkyOrg);
 }
 
 /** Vstupenky jednej objednávky (e-mail aj stiahnutie). Base64 — v takom tvare ich chce aj Resend. */

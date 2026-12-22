@@ -830,6 +830,9 @@ export type Database = {
           display_name: string | null;
           bio: string | null;
           accent_color: string | null;
+          commission_rate_pos: number | null;
+          ticket_info: string | null;
+          ticket_show_organizer: boolean;
           logo_url: string | null;
           cover_url: string | null;
           website: string | null;
@@ -872,6 +875,9 @@ export type Database = {
           display_name?: string | null;
           bio?: string | null;
           accent_color?: string | null;
+          commission_rate_pos?: number | null;
+          ticket_info?: string | null;
+          ticket_show_organizer?: boolean;
           logo_url?: string | null;
           cover_url?: string | null;
           website?: string | null;
@@ -914,6 +920,9 @@ export type Database = {
           display_name?: string | null;
           bio?: string | null;
           accent_color?: string | null;
+          commission_rate_pos?: number | null;
+          ticket_info?: string | null;
+          ticket_show_organizer?: boolean;
           logo_url?: string | null;
           cover_url?: string | null;
           website?: string | null;
@@ -974,6 +983,8 @@ export type Database = {
           commission_amount: number;
           costs_amount: number;
           cash_amount: number;
+          commission_rate_pos: number | null;
+          pos_base_amount: number | null;
           commission_rate: number;
           created_at: string;
           created_by: string | null;
@@ -1001,6 +1012,8 @@ export type Database = {
           commission_amount?: number;
           costs_amount?: number;
           cash_amount?: number;
+          commission_rate_pos?: number | null;
+          pos_base_amount?: number | null;
           commission_rate?: number;
           created_at?: string;
           created_by?: string | null;
@@ -1028,6 +1041,8 @@ export type Database = {
           commission_amount?: number;
           costs_amount?: number;
           cash_amount?: number;
+          commission_rate_pos?: number | null;
+          pos_base_amount?: number | null;
           commission_rate?: number;
           created_at?: string;
           created_by?: string | null;

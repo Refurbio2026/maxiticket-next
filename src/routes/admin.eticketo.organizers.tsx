@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +47,9 @@ type EditForm = {
   phone: string;
   payout_iban: string;
   commission_rate: string;
+  commission_rate_pos: string;
+  ticket_info: string;
+  ticket_show_organizer: boolean;
   subdomain: string;
 };
 
@@ -81,6 +85,7 @@ function Page() {
     mutationFn: async () => {
       if (!editing || !form) throw new Error("Nie je čo uložiť");
       const rate = form.commission_rate.trim();
+      const ratePos = form.commission_rate_pos.trim();
       // Subdoména ide vlastnou funkciou (kontrola obsadenosti + audit), a to
       // PRED ostatnými údajmi: keď je obsadená, nič sa neuloží napoly.
       const nova = form.subdomain.trim().toLowerCase();
@@ -101,6 +106,10 @@ function Page() {
           payout_iban: form.payout_iban || null,
           // Prázdne pole = nechať predvolenú sadzbu platformy.
           commission_rate: rate === "" ? null : Number(rate.replace(",", ".")),
+          // Prázdne = pokladňa má rovnakú sadzbu ako online predaj.
+          commission_rate_pos: ratePos === "" ? null : Number(ratePos.replace(",", ".")),
+          ticket_info: form.ticket_info.trim() || null,
+          ticket_show_organizer: form.ticket_show_organizer,
         },
       });
     },
@@ -134,6 +143,9 @@ function Page() {
       phone: o.phone ?? "",
       payout_iban: o.payout_iban ?? "",
       commission_rate: o.commission_rate === null ? "" : String(o.commission_rate),
+      commission_rate_pos: o.commission_rate_pos === null ? "" : String(o.commission_rate_pos),
+      ticket_info: o.ticket_info ?? "",
+      ticket_show_organizer: o.ticket_show_organizer,
       subdomain: o.subdomain ?? "",
     });
     setStavSubdomeny(null);
@@ -361,6 +373,15 @@ function Page() {
                         predvolená
                       </div>
                     )}
+                    {o.commission_rate_pos !== null && (
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        pokladňa{" "}
+                        {o.commission_rate_pos.toLocaleString("sk-SK", {
+                          minimumFractionDigits: 1,
+                        })}{" "}
+                        %
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums">{o.events_count || "—"}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{fmtEur(o.gross_all_time)}</td>
@@ -484,7 +505,7 @@ function Page() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Provízia (%)</Label>
+                <Label>Provízia – online predaj (%)</Label>
                 <Input
                   inputMode="decimal"
                   placeholder={`predvolená ${settings.data?.default_commission_rate ?? ""}`}
@@ -493,6 +514,44 @@ function Page() {
                 />
                 <p className="text-xs text-muted-foreground">
                   Nechaj prázdne, ak má platiť predvolená sadzba platformy.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label>Provízia – predaj v pokladni (%)</Label>
+                <Input
+                  inputMode="decimal"
+                  placeholder="rovnaká ako online"
+                  value={form.commission_rate_pos}
+                  onChange={(e) => setForm({ ...form, commission_rate_pos: e.target.value })}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Hotovosť, terminál, prevod aj zdarma z pokladne. Prázdne = rovnaká sadzba ako
+                  online.
+                </p>
+              </div>
+              <div className="space-y-2 sm:col-span-2 border-t border-border pt-4">
+                <Label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    className="size-4"
+                    checked={form.ticket_show_organizer}
+                    onChange={(e) => setForm({ ...form, ticket_show_organizer: e.target.checked })}
+                  />
+                  Tlačiť usporiadateľa na vstupenke
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Na vstupenku pôjde obchodné meno, IČO a fakturačná adresa z polí vyššie.
+                </p>
+                <Label>Text na vstupenke</Label>
+                <Textarea
+                  rows={2}
+                  maxLength={300}
+                  placeholder="napr. Informácie: 0900 123 456, pokladňa otvorená hodinu pred začiatkom"
+                  value={form.ticket_info}
+                  onChange={(e) => setForm({ ...form, ticket_info: e.target.value })}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {form.ticket_info.length}/300 · tlačí sa na PDF vstupenke pod usporiadateľom.
                 </p>
               </div>
             </div>

@@ -74,6 +74,11 @@ export type OrganizerAccount = {
   /** NULL = platí predvolená sadzba platformy. */
   commission_rate: number | null;
   effective_rate: number;
+  /** Sadzba z pokladne; NULL = rovnaká ako online. */
+  commission_rate_pos: number | null;
+  /** Údaje o organizátorovi na vstupenke. */
+  ticket_info: string | null;
+  ticket_show_organizer: boolean;
   events_count: number;
   gross_all_time: number;
   settled_all_time: number;
@@ -98,7 +103,7 @@ export const listOrganizerAccounts = createServerFn({ method: "POST" })
         supabaseAdmin
           .from("profiles")
           .select(
-            "id, full_name, company_name, ico, dic, ic_dph, billing_address, phone, payout_iban, payout_frequency, commission_rate, subdomain",
+            "id, full_name, company_name, ico, dic, ic_dph, billing_address, phone, payout_iban, payout_frequency, commission_rate, commission_rate_pos, ticket_info, ticket_show_organizer, subdomain",
           )
           .in("id", ids),
         vsetkyPreHodnoty(ids, (davka, od, doRiadku) =>
@@ -174,6 +179,12 @@ export const listOrganizerAccounts = createServerFn({ method: "POST" })
           subdomain: p.subdomain ?? null,
           commission_rate: rate,
           effective_rate: rate ?? fallback,
+          commission_rate_pos:
+            p.commission_rate_pos === null || p.commission_rate_pos === undefined
+              ? null
+              : Number(p.commission_rate_pos),
+          ticket_info: p.ticket_info ?? null,
+          ticket_show_organizer: p.ticket_show_organizer ?? true,
           events_count: evIds.length,
           gross_all_time: round2(gross),
           settled_all_time: round2(settledByOrganizer.get(p.id) || 0),
@@ -197,6 +208,9 @@ export const updateOrganizerAccount = createServerFn({ method: "POST" })
         phone: z.string().max(60).optional().nullable(),
         payout_iban: z.string().max(60).optional().nullable(),
         commission_rate: z.number().min(0).max(100).optional().nullable(),
+        commission_rate_pos: z.number().min(0).max(100).optional().nullable(),
+        ticket_info: z.string().trim().max(300).optional().nullable(),
+        ticket_show_organizer: z.boolean().optional(),
       })
       .parse(input),
   )
@@ -251,6 +265,10 @@ export type SettlementPreview = {
   period_from: string;
   period_to: string;
   commission_rate: number;
+  /** Sadzba pre predaj v pokladni (NULL v profile = rovnaká ako online). */
+  commission_rate_pos: number;
+  /** Základ provízie z pokladne (tržba − vrátené z pokladne). */
+  pos_base_amount: number;
   tickets_sold: number;
   gross_amount: number;
   refunded_amount: number;
@@ -323,13 +341,17 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
 
   const { data: profile } = await supabaseAdmin
     .from("profiles")
-    .select("full_name, company_name, commission_rate")
+    .select("full_name, company_name, commission_rate, commission_rate_pos")
     .eq("id", input.organizer_id)
     .maybeSingle();
   const rate =
     profile?.commission_rate === null || profile?.commission_rate === undefined
       ? await defaultCommissionRate()
       : Number(profile.commission_rate);
+  const ratePos =
+    profile?.commission_rate_pos === null || profile?.commission_rate_pos === undefined
+      ? rate
+      : Number(profile.commission_rate_pos);
 
   // Všetko po stranách a dávkach (db-davky.server.ts) a s kontrolou chýb:
   // tichý limit 1000 riadkov alebo zamlčaná chyba by vyrobili protokol
@@ -354,6 +376,8 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
     period_from: input.period_from,
     period_to: input.period_to,
     commission_rate: rate,
+    commission_rate_pos: ratePos,
+    pos_base_amount: 0,
     tickets_sold: 0,
     gross_amount: 0,
     refunded_amount: 0,
@@ -406,6 +430,7 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
   // pri tých objednávka zostáva v stave `paid`.
   let refunded = 0;
   let cashRefunded = 0;
+  let posRefunded = 0;
   {
     const eventOrders = await vsetkyPreHodnoty(eventIds, (davka, od, doRiadku) =>
       supabaseAdmin
@@ -436,6 +461,12 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
     cashRefunded = refunds
       .filter((r) => hotovostne.has(r.order_id as string))
       .reduce((s, r) => s + Math.abs(Number(r.amount || 0)), 0);
+    const zPokladne = new Set(
+      eventOrders.filter((o) => o.channel === "pos").map((o) => o.id as string),
+    );
+    posRefunded = refunds
+      .filter((r) => zPokladne.has(r.order_id as string))
+      .reduce((s, r) => s + Math.abs(Number(r.amount || 0)), 0);
   }
 
   const byEvent = new Map<string, SettlementEventLine>();
@@ -451,8 +482,10 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
   }
   let gross = 0;
   let cashGross = 0;
+  let posGross = 0;
   for (const o of orders) {
     if (jeHotovostOrganizatora(o)) cashGross += Number(o.total_amount || 0);
+    if (o.channel === "pos") posGross += Number(o.total_amount || 0);
     const line = byEvent.get(o.event_id as string);
     if (!line) continue;
     line.orders += 1;
@@ -470,6 +503,9 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
       costsAmount,
       rate,
       cashHeld: cashGross - cashRefunded,
+      posGross,
+      posRefunded,
+      ratePos,
     }),
     lines: lines.sort((a, b) => b.gross - a.gross),
   };
@@ -501,6 +537,8 @@ export const createSettlement = createServerFn({ method: "POST" })
         tickets_sold: p.tickets_sold,
         gross_amount: p.gross_amount,
         commission_rate: p.commission_rate,
+        commission_rate_pos: p.commission_rate_pos,
+        pos_base_amount: p.pos_base_amount,
         commission_amount: p.commission_amount,
         refunded_amount: p.refunded_amount,
         costs_amount: p.costs_amount,

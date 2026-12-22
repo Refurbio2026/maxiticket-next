@@ -1562,3 +1562,63 @@ export const emailPosSaleTickets = createServerFn({ method: "POST" })
           : "E-mail sa nepodarilo odoslať.",
     };
   });
+
+// --- Denný a mesačný prehľad predaja (pokladňa + online) ------------------
+
+const PrehladVstup = z
+  .object({
+    organizer_id: z.string().uuid().optional(),
+    /** Admin: prehľad za všetkých organizátorov. */
+    vsetci: z.boolean().optional(),
+    den: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+    mesiac: z
+      .string()
+      .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+      .optional(),
+  })
+  .refine((v) => Boolean(v.den) !== Boolean(v.mesiac), "Zadaj deň alebo mesiac");
+
+async function obdobieAOrganizator(
+  userId: string,
+  data: z.infer<typeof PrehladVstup>,
+): Promise<{
+  organizerId: string | null;
+  obdobie: import("./pos-prehlad.server").ObdobiePrehladu;
+}> {
+  let organizerId: string | null;
+  if (data.vsetci) {
+    if (!(await isAdmin(userId))) throw new Error("Forbidden: prehľad všetkých len pre admina");
+    organizerId = null;
+  } else {
+    organizerId = await resolveOrganizer(userId, data.organizer_id);
+  }
+  const obdobie = data.den
+    ? ({ druh: "den", den: data.den } as const)
+    : ({ druh: "mesiac", mesiac: data.mesiac as string } as const);
+  return { organizerId, obdobie };
+}
+
+/** Denná / mesačná uzávierka predaja podľa spôsobu platby, vrátane online. */
+export const getPrehladPredaja = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => PrehladVstup.parse(input))
+  .handler(async ({ data, context }) => {
+    const { nacitajPrehlad } = await import("./pos-prehlad.server");
+    const { organizerId, obdobie } = await obdobieAOrganizator(context.userId, data);
+    return nacitajPrehlad(organizerId, obdobie);
+  });
+
+/** To isté ako PDF (A4) na tlač alebo pre účtovníčku. */
+export const getPrehladPredajaPdf = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => PrehladVstup.parse(input))
+  .handler(async ({ data, context }) => {
+    const { nacitajPrehlad, prehladPdfBase64 } = await import("./pos-prehlad.server");
+    const { organizerId, obdobie } = await obdobieAOrganizator(context.userId, data);
+    const p = await nacitajPrehlad(organizerId, obdobie);
+    const meno = obdobie.druh === "den" ? obdobie.den : obdobie.mesiac;
+    return { base64: prehladPdfBase64(p), filename: `uzavierka-predaja-${meno}.pdf` };
+  });

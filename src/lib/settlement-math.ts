@@ -12,6 +12,8 @@ export type SettlementTotals = {
   costs_amount: number;
   cash_amount: number;
   net_amount: number;
+  /** Základ provízie z pokladne (tržba − vrátené z pokladne). */
+  pos_base_amount: number;
 };
 
 /**
@@ -33,11 +35,21 @@ export function computeSettlementTotals(opts: {
    * Záporná čistá suma = organizátor dlhuje platforme (províziu z hotovosti).
    */
   cashHeld?: number;
+  /**
+   * Časť tržby a vrátených peňazí, ktorá prišla z pokladne (sú už v `gross`
+   * a `refunded`). Provízia sa z nej počíta sadzbou `ratePos`; zvyšok
+   * (online) sadzbou `rate`. Bez `ratePos` platí pre všetko `rate`.
+   */
+  posGross?: number;
+  posRefunded?: number;
+  ratePos?: number | null;
 }): SettlementTotals {
   const { gross, refunded, costsAmount, rate } = opts;
   const cash = round2(Math.max(0, opts.cashHeld ?? 0));
   const base = round2(gross - refunded);
-  const commission = round2((base * rate) / 100);
+  const posBase = round2((opts.posGross ?? 0) - (opts.posRefunded ?? 0));
+  const ratePos = opts.ratePos ?? rate;
+  const commission = round2(((base - posBase) * rate) / 100 + (posBase * ratePos) / 100);
   return {
     gross_amount: round2(gross),
     refunded_amount: round2(refunded),
@@ -45,5 +57,6 @@ export function computeSettlementTotals(opts: {
     costs_amount: round2(costsAmount),
     cash_amount: cash,
     net_amount: round2(base - commission - costsAmount - cash),
+    pos_base_amount: posBase,
   };
 }

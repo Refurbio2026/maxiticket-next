@@ -35,6 +35,7 @@ import {
 import { toast } from "sonner";
 import { listPosDocuments, downloadPosDocument } from "@/lib/pos-documents.functions";
 import { downloadBase64 } from "@/lib/download";
+import { PrehladPredaja } from "@/components/pos/PrehladPredaja";
 
 export const Route = createFileRoute("/organizer/pos/closing")({
   head: () => ({ meta: [{ title: "Denná uzávierka · eticketo.eu" }] }),
@@ -212,6 +213,8 @@ function ClosingPage() {
           </Button>
         </div>
       </div>
+
+      <PrehladPredaja />
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <Tile
