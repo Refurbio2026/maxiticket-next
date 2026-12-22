@@ -36,7 +36,7 @@ function PartnersPage() {
   const { t } = useI18n();
   return (
     <PageShell
-      eyebrow="Spolupráca"
+      eyebrow={t("Spolupráca")}
       title={
         <>
           {t("ui.predavajte_vstupenky")}{" "}

@@ -63,7 +63,7 @@ function ContactPage() {
 
   return (
     <PageShell
-      eyebrow="Kontakt"
+      eyebrow={t("Kontakt")}
       title={
         <>
           {t("ui.povedzte_nam_ako")}{" "}

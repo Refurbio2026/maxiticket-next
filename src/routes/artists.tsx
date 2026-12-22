@@ -93,7 +93,7 @@ function ArtistsPage() {
 
   return (
     <PageShell
-      eyebrow="Umelci"
+      eyebrow={t("Umelci")}
       title={
         <>
           {t("ui.hviezdy_ktore")}{" "}

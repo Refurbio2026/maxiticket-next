@@ -19,7 +19,7 @@ export function ManualStranka({ manual }: { manual: ManualKey }) {
   return (
     <ManualView
       chapters={chapters}
-      eyebrow="Manuály"
+      eyebrow={t("Manuály")}
       title={m.title}
       description={m.description}
       updated={m.updated}

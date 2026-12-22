@@ -53,7 +53,7 @@ function DopravaAPlatbaPage() {
 
   return (
     <PageShell
-      eyebrow="Dodanie a platba"
+      eyebrow={t("Dodanie a platba")}
       title={
         <>
           {t("ui.ako_sa_plati_a_ako")}{" "}
