@@ -836,6 +836,9 @@ export type Database = {
           commission_rate_pos: number | null;
           ticket_info: string | null;
           ticket_show_organizer: boolean;
+          seo_title: string | null;
+          seo_description: string | null;
+          google_site_verification: string | null;
           logo_url: string | null;
           cover_url: string | null;
           website: string | null;
@@ -881,6 +884,9 @@ export type Database = {
           commission_rate_pos?: number | null;
           ticket_info?: string | null;
           ticket_show_organizer?: boolean;
+          seo_title?: string | null;
+          seo_description?: string | null;
+          google_site_verification?: string | null;
           logo_url?: string | null;
           cover_url?: string | null;
           website?: string | null;
@@ -926,6 +932,9 @@ export type Database = {
           commission_rate_pos?: number | null;
           ticket_info?: string | null;
           ticket_show_organizer?: boolean;
+          seo_title?: string | null;
+          seo_description?: string | null;
+          google_site_verification?: string | null;
           logo_url?: string | null;
           cover_url?: string | null;
           website?: string | null;

@@ -107,3 +107,12 @@ export function subdomenaZHosta(host: string | null | undefined, adresa: string)
   if (REZERVOVANE_SUBDOMENY.includes(predok)) return null;
   return TVAR_SUBDOMENY.test(predok) ? predok : null;
 }
+
+/**
+ * Verejná adresa subdomény organizátora, napr. `https://bbd.eticketo.eu`
+ * (bez lomky na konci). Protokol sa berie z hlavnej adresy.
+ */
+export function adresaSubdomeny(subdomena: string, adresa: string): string {
+  const protokol = /^http:\/\//i.test(adresa) ? "http" : "https";
+  return `${protokol}://${subdomena.toLowerCase()}.${zakladnaDomena(adresa)}`;
+}
