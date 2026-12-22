@@ -25,6 +25,7 @@ import { sparujTransakcie } from "@/lib/bank/matching.server";
 import { stiahniZoZdrojov, upracOriginaly } from "@/lib/bank/ingest/index.server";
 import { spustiUlohu, upracLogy } from "@/lib/job-runs.server";
 import { skontrolujRefundy } from "@/lib/refund-check.server";
+import { rozposliDavku } from "@/lib/newsletter/rozosielanie.server";
 import { oznacMimoVstupeniek } from "@/lib/bank/mimo-vstupenky.server";
 import { zrkadliPlatbyBran } from "@/lib/bank/brana-zrkadlenie.server";
 import { odsuhlasVyplaty } from "@/lib/bank/vyplaty-bran.server";
@@ -97,6 +98,10 @@ async function handler({ request }: { request: Request }) {
   // Automatizovaný marketing (len odberatelia, len zapnuté pravidlá, nie v noci).
   const marketing = await spustiUlohu("marketing-automacie", () => spustiAutomacie(), {
     ttlMinut: 20,
+  });
+  // Vlastný newsletter: ďalšia dávka bežiacich kampaní (Marketing → Newsletter).
+  const rozosielanie = await spustiUlohu("newsletter-rozosielanie", () => rozposliDavku(), {
+    ttlMinut: 15,
   });
   // Brána môže vrátenie peňazí zamietnuť aj dodatočne; bez tohto kroku by
   // sme o tom nevedeli a zákazníkovi už tvrdili, že peniaze odišli.

@@ -134,6 +134,99 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_kampane: {
+        Row: {
+          chyb: number
+          created_at: string
+          dokoncene_at: string | null
+          id: string
+          nahlad: string | null
+          nazov: string
+          obsah: string
+          odoslanych: number
+          podujatia: string[]
+          predmet: string
+          prijemcov: number
+          spustene_at: string | null
+          stav: string
+          tlacidlo_text: string | null
+          tlacidlo_url: string | null
+          updated_at: string
+          vytvoril: string | null
+        }
+        Insert: {
+          chyb?: number
+          created_at?: string
+          dokoncene_at?: string | null
+          id?: string
+          nahlad?: string | null
+          nazov: string
+          obsah?: string
+          odoslanych?: number
+          podujatia?: string[]
+          predmet: string
+          prijemcov?: number
+          spustene_at?: string | null
+          stav?: string
+          tlacidlo_text?: string | null
+          tlacidlo_url?: string | null
+          updated_at?: string
+          vytvoril?: string | null
+        }
+        Update: {
+          chyb?: number
+          created_at?: string
+          dokoncene_at?: string | null
+          id?: string
+          nahlad?: string | null
+          nazov?: string
+          obsah?: string
+          odoslanych?: number
+          podujatia?: string[]
+          predmet?: string
+          prijemcov?: number
+          spustene_at?: string | null
+          stav?: string
+          tlacidlo_text?: string | null
+          tlacidlo_url?: string | null
+          updated_at?: string
+          vytvoril?: string | null
+        }
+        Relationships: []
+      }
+      newsletter_odoslane: {
+        Row: {
+          chyba: string | null
+          created_at: string
+          email: string
+          id: string
+          kampan_id: string
+          meno: string | null
+          odoslane_at: string | null
+          stav: string
+        }
+        Insert: {
+          chyba?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          kampan_id: string
+          meno?: string | null
+          odoslane_at?: string | null
+          stav?: string
+        }
+        Update: {
+          chyba?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          kampan_id?: string
+          meno?: string | null
+          odoslane_at?: string | null
+          stav?: string
+        }
+        Relationships: []
+      }
       admin_sekcie: {
         Row: {
           sekcie: string[];

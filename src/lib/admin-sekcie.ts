@@ -127,6 +127,7 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
     upravZaznamDochadzky: "system",
   },
   "zmluvy.functions.ts": "eticketo",
+  "newsletter/newsletter-admin.functions.ts": "marketing",
   "wallet-settings.functions.ts": "system",
   // Profily na sieťach sa upravujú v Marketingu.
   "socialne-siete.functions.ts": "marketing",
@@ -161,6 +162,7 @@ const CESTY: Array<[string, Sekcia | null]> = [
   ["/admin/finance", "financie"],
   ["/admin/marketing", "marketing"],
   ["/admin/google-ads", "marketing"],
+  ["/admin/newsletter", "marketing"],
   ["/admin/system", "system"],
   ["/admin/reports", "reporty"],
   ["/admin", "prehlad"],
