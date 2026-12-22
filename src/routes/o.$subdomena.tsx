@@ -21,7 +21,7 @@ import { getPublicOrganizer } from "@/lib/organizers-public.functions";
 import { LINK_PLATFORMS } from "@/lib/organizer-profile";
 import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 import { verejnaAdresa } from "@/lib/site-url.server";
-import { getKanonickaOrganizatora } from "@/lib/subdomena.server";
+import { getKanonickaOrganizatora } from "@/lib/subdomena-seo.functions";
 import type { PublicOrganizerPage } from "@/lib/organizers-public.functions";
 
 export const Route = createFileRoute("/o/$subdomena")({

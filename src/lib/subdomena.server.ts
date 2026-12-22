@@ -60,7 +60,7 @@ export async function subdomenySCertifikatom(): Promise<Set<string>> {
 }
 
 /** Hostiteľ z požiadavky; `x-forwarded-host` má prednosť, pred appkou stojí nginx. */
-export function hostZPoziadavky(): string | null {
+function hostZPoziadavky(): string | null {
   const request = getRequest();
   if (!request?.headers) return null;
   return request.headers.get("x-forwarded-host") || request.headers.get("host");
@@ -103,7 +103,3 @@ export async function kanonickaOrganizatora(subdomena: string): Promise<string> 
     : `${origin.replace(/\/$/, "")}/o/${subdomena}`;
 }
 
-/** Kanonická adresa stránky organizátora — pre loader (beží aj z prehliadača). */
-export const getKanonickaOrganizatora = createServerFn({ method: "GET" })
-  .inputValidator((v: unknown) => String(v ?? "").slice(0, 80))
-  .handler(async ({ data }) => kanonickaOrganizatora(data));

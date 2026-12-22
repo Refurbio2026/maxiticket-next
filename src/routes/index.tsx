@@ -16,7 +16,8 @@ import { Organizers } from "@/components/site/Organizers";
 import { Faq } from "@/components/site/Faq";
 import { Footer } from "@/components/site/Footer";
 import { prvePodujatia } from "@/lib/podujatia-ssr";
-import { getKanonickaOrganizatora, getSubdomainContext } from "@/lib/subdomena.server";
+import { getSubdomainContext } from "@/lib/subdomena.server";
+import { getKanonickaOrganizatora } from "@/lib/subdomena-seo.functions";
 import { getPublicOrganizer } from "@/lib/organizers-public.functions";
 import { hlavaOrganizatora, StrankaOrganizatora } from "./o.$subdomena";
 
