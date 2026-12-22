@@ -22,7 +22,7 @@ import { toast } from "sonner";
 type FormState = {
   enabled: boolean;
   mode: "mock" | "production";
-  fiscal_type: "ORP" | "eKasa";
+  fiscal_type: "eTicketo" | "ORP" | "eKasa";
   provider: string;
   cash_register_code: string;
   ico: string;
@@ -41,7 +41,7 @@ type FormState = {
 const EMPTY: FormState = {
   enabled: false,
   mode: "mock",
-  fiscal_type: "ORP",
+  fiscal_type: "eTicketo",
   provider: "",
   cash_register_code: "",
   ico: "",
@@ -177,10 +177,17 @@ export function FiscalSettingsCard({ organizerId }: { organizerId?: string }) {
             value={form.fiscal_type}
             onChange={(v) => set("fiscal_type", v as FormState["fiscal_type"])}
             options={[
+              { v: "eTicketo", l: "eTicketo — vlastná pokladňa (bez finančnej správy)" },
               { v: "ORP", l: "ORP — online registračná pokladnica" },
               { v: "eKasa", l: "eKasa (VRP)" },
             ]}
           />
+          {form.fiscal_type === "eTicketo" && (
+            <p className="text-xs text-muted-foreground mt-1">
+              Doklady vydáva eTicketo s vlastným číselným radom. Na finančnú správu sa nič
+              neodosiela — prepojenie na eKasu zatiaľ nie je k dispozícii.
+            </p>
+          )}
         </Field>
         <Field label="Poskytovateľ ORP">
           <Input

@@ -368,6 +368,7 @@ export type Database = {
           created_at: string;
           id: string;
           label: string;
+          pos_kategoria_id: string | null;
           order_id: string;
           quantity: number;
           seat_id: string | null;
@@ -378,6 +379,7 @@ export type Database = {
           created_at?: string;
           id?: string;
           label: string;
+          pos_kategoria_id?: string | null;
           order_id: string;
           quantity?: number;
           seat_id?: string | null;
@@ -388,6 +390,7 @@ export type Database = {
           created_at?: string;
           id?: string;
           label?: string;
+          pos_kategoria_id?: string | null;
           order_id?: string;
           quantity?: number;
           seat_id?: string | null;
@@ -1434,6 +1437,39 @@ export type Database = {
           reviewed_at?: string | null;
           submitted_at?: string | null;
           source_layout_id?: string | null;
+        };
+        Relationships: [];
+      };
+      pos_cenove_kategorie: {
+        Row: {
+          aktivna: boolean;
+          created_at: string;
+          id: string;
+          nazov: string;
+          organizer_id: string;
+          poradie: number;
+          updated_at: string;
+          zlava_pct: number;
+        };
+        Insert: {
+          aktivna?: boolean;
+          created_at?: string;
+          id?: string;
+          nazov: string;
+          organizer_id: string;
+          poradie?: number;
+          updated_at?: string;
+          zlava_pct: number;
+        };
+        Update: {
+          aktivna?: boolean;
+          created_at?: string;
+          id?: string;
+          nazov?: string;
+          organizer_id?: string;
+          poradie?: number;
+          updated_at?: string;
+          zlava_pct?: number;
         };
         Relationships: [];
       };

@@ -15,7 +15,7 @@ export type FiscalSettingsRecord = {
   enabled: boolean;
   /** `mock` = doklad sa len eviduje, `production` = odosiela sa poskytovateľovi. */
   mode: "mock" | "production";
-  fiscal_type: "ORP" | "eKasa";
+  fiscal_type: "eTicketo" | "ORP" | "eKasa";
   provider: string | null;
   /** DKP — daňový kód pokladnice pridelený finančnou správou. */
   cash_register_code: string | null;
@@ -95,7 +95,7 @@ export const getFiscalSettings = createServerFn({ method: "POST" })
       organizer_id: organizerId,
       enabled: row?.enabled ?? false,
       mode: (row?.mode ?? "mock") as FiscalSettingsRecord["mode"],
-      fiscal_type: (row?.fiscal_type ?? "ORP") as FiscalSettingsRecord["fiscal_type"],
+      fiscal_type: (row?.fiscal_type ?? "eTicketo") as FiscalSettingsRecord["fiscal_type"],
       provider: row?.provider ?? null,
       cash_register_code: row?.cash_register_code ?? null,
       ico: row?.ico ?? null,
@@ -122,7 +122,7 @@ export const updateFiscalSettings = createServerFn({ method: "POST" })
         organizer_id: z.string().uuid().optional(),
         enabled: z.boolean().default(false),
         mode: z.enum(["mock", "production"]).default("mock"),
-        fiscal_type: z.enum(["ORP", "eKasa"]).default("ORP"),
+        fiscal_type: z.enum(["eTicketo", "ORP", "eKasa"]).default("eTicketo"),
         provider: z.string().max(120).optional().nullable(),
         cash_register_code: z.string().max(120).optional().nullable(),
         ico: z.string().max(40).optional().nullable(),

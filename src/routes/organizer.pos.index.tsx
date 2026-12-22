@@ -22,7 +22,8 @@ import {
   setActiveSessionId,
   type PosCashierRecord,
 } from "@/hooks/use-pos";
-import { emailPosSaleTickets, type PosSaleRecord } from "@/lib/pos.functions";
+import { emailPosSaleTickets, listPosKategorie, type PosSaleRecord } from "@/lib/pos.functions";
+import { VyberPodujatiaPokladne } from "@/components/pos/VyberPodujatiaPokladne";
 import { previewCoupon } from "@/lib/coupons.functions";
 import { printTickets } from "@/lib/print-tickets";
 import { useFormatTlace, VolbaFormatuTlace } from "@/components/pos/VolbaFormatuTlace";
@@ -71,6 +72,17 @@ export const Route = createFileRoute("/organizer/pos/")({
 });
 
 type CartItem = { ticket: Ticket; qty: number };
+
+/** Id „virtuálnych“ položiek košíka: základné vstupné a cenová kategória. */
+const ZAKLAD = "zaklad";
+const KAT = "kat:";
+
+/** Čo poslať serveru za položku košíka (typ, kategória alebo základné vstupné). */
+function polozkaPreServer(id: string): { ticket_type_id?: string; kategoria_id?: string } {
+  if (id === ZAKLAD) return {};
+  if (id.startsWith(KAT)) return { kategoria_id: id.slice(KAT.length) };
+  return { ticket_type_id: id };
+}
 type PaymentMethod = "cash" | "card" | "transfer" | "free";
 
 function PosPage() {
@@ -167,8 +179,34 @@ function PosPage() {
   const typyPreSedadla = (selectedEvent?.tickets ?? []).filter(
     (tk) => tk.for_seats && jeVPredaji(tk),
   );
+  // Cenové kategórie organizátora (ZŤP, dieťa…) — platia na každé jeho
+  // podujatie. V košíku sú to „virtuálne“ typy s id `kat:<uuid>`; server
+  // dostane `kategoria_id` a cenu prepočíta sám.
+  const fetchKategorie = useServerFn(listPosKategorie);
+  const { data: kategorie = [] } = useQuery({
+    queryKey: ["pos-kategorie", "me"],
+    queryFn: () => fetchKategorie({ data: {} }),
+  });
+  const typyKategorii: Ticket[] = kategorie
+    .filter((k) => k.aktivna)
+    .map((k) => ({
+      id: `${KAT}${k.id}`,
+      name: k.nazov,
+      price: 0,
+      quantity: 0,
+      discount_pct: k.zlava_pct,
+      for_seats: true,
+    }));
+  // Podujatie bez sály a bez typov vstupeniek sa predáva za základnú cenu.
+  const typyBezSedadla = (selectedEvent?.tickets ?? []).filter(
+    (tk) => jeVPredaji(tk) && !(hallLayout && tk.for_seats),
+  );
+  const zakladneVstupne: Ticket | null =
+    selectedEvent && !hallLayout && typyBezSedadla.length === 0 && basePrice > 0
+      ? { id: ZAKLAD, name: "Vstupné", price: basePrice, quantity: 0 }
+      : null;
   const typPreSedadlo = (seatId: string) =>
-    typyPreSedadla.find((tk) => tk.id === typSedadla[seatId]) ?? null;
+    [...typyPreSedadla, ...typyKategorii].find((tk) => tk.id === typSedadla[seatId]) ?? null;
   /** Rovnaký výpočet ako server (`cenaTypu`) — pokladník vidí, čo sa naúčtuje. */
   const cenaSedadla = (x: PosSeat) => {
     const typ = typPreSedadlo(x.seat_id);
@@ -337,12 +375,12 @@ function PosPage() {
         discount_pct: appliedCoupon ? 0 : discountPct,
         promo_code: appliedCoupon ? appliedCoupon.code : null,
         items: [
-          ...cart.map((i) => ({ ticket_type_id: i.ticket.id, quantity: i.qty })),
+          ...cart.map((i) => ({ ...polozkaPreServer(i.ticket.id), quantity: i.qty })),
           ...seats.map((x) => ({
             seat_id: x.seat_id,
             seat_label: x.label,
             quantity: 1,
-            ...(typPreSedadlo(x.seat_id) ? { ticket_type_id: typSedadla[x.seat_id] } : {}),
+            ...(typPreSedadlo(x.seat_id) ? polozkaPreServer(typSedadla[x.seat_id]) : {}),
           })),
         ],
       });
@@ -465,26 +503,14 @@ function PosPage() {
           <div className="text-xs uppercase tracking-wider text-muted-foreground mb-3">
             {t("orgPos.selectEvent")}
           </div>
-          <select
-            value={eventId}
-            onChange={(e) => setEventId(e.target.value)}
-            className="w-full h-12 rounded-xl bg-background border border-border/50 px-4 text-base focus:outline-none focus:border-primary"
-          >
-            <option value="">{t("orgPos.selectEventPlaceholder")}</option>
-            {events.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.title} · {e.event_date} · {e.city}
-              </option>
-            ))}
-          </select>
-          <Button
-            size="lg"
-            disabled={!eventId}
-            onClick={() => toast.success(t("orgPos.posOpened"))}
-            className="w-full mt-5 h-14 text-base bg-gradient-flame text-primary-foreground shadow-glow"
-          >
-            <ShoppingCart className="size-5 mr-2" /> {t("orgPos.openPosButton")}
-          </Button>
+          <VyberPodujatiaPokladne
+            events={events}
+            vybrane={eventId}
+            onVyber={(id) => {
+              setEventId(id);
+              toast.success(t("orgPos.posOpened"));
+            }}
+          />
           <p className="text-xs text-muted-foreground mt-4 text-center">
             {t("orgPos.afterOpenDesc")}
           </p>
@@ -567,27 +593,15 @@ function PosPage() {
                 </Link>
               </p>
             ) : (
-              <div className="flex flex-wrap gap-2">
-                {events.map((e) => (
-                  <button
-                    key={e.id}
-                    onClick={() => {
-                      setEventId(e.id);
-                      setCart([]);
-                    }}
-                    className={`px-3 py-2 rounded-lg text-sm border transition ${
-                      eventId === e.id
-                        ? "bg-primary/15 border-primary text-foreground"
-                        : "bg-muted/40 border-border/50 hover:border-primary/50"
-                    }`}
-                  >
-                    <div className="font-medium">{e.title}</div>
-                    <div className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
-                      <Calendar className="size-3" /> {e.event_date} · {e.city}
-                    </div>
-                  </button>
-                ))}
-              </div>
+              <VyberPodujatiaPokladne
+                events={events}
+                vybrane={eventId}
+                kompaktne
+                onVyber={(id) => {
+                  setEventId(id);
+                  setCart([]);
+                }}
+              />
             )}
             {sellableDates.length > 1 && (
               <div className="mt-4">
@@ -631,36 +645,43 @@ function PosPage() {
             />
           )}
 
-          {!(hallLayout && selectedEvent?.tickets.length === 0) && (
+          {!(hallLayout && typyBezSedadla.length === 0) && (
             <Card className="p-5 bg-card/60 border-border/50">
               <div className="text-xs uppercase tracking-wider text-muted-foreground mb-3">
                 {t("orgPos.ticketTypes")}
               </div>
               {!selectedEvent ? (
                 <p className="text-sm text-muted-foreground">{t("orgPos.selectEventFirst")}</p>
-              ) : selectedEvent.tickets.length === 0 ? (
+              ) : typyBezSedadla.length === 0 && !zakladneVstupne ? (
                 <p className="text-sm text-muted-foreground">{t("orgPos.noTicketsConfigured")}</p>
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {selectedEvent.tickets
+                  {[
                     // Typ pre sedadlá (ZŤP…) sa pri sále vyberá pri sedadle v košíku.
-                    .filter((tk) => jeVPredaji(tk) && !(hallLayout && tk.for_seats))
-                    .map((tk) => (
-                      <button
-                        key={tk.id}
-                        onClick={() => addToCart(tk)}
-                        className="group p-4 rounded-xl border border-border/50 bg-background hover:border-primary hover:shadow-glow transition text-left"
-                      >
-                        <div className="font-display font-semibold leading-tight">{tk.name}</div>
-                        <div className="text-2xl font-bold mt-2">€{cenaListka(tk).toFixed(2)}</div>
-                        <div className="text-[11px] text-muted-foreground mt-1">
-                          {t("orgPos.capacity", { count: tk.quantity })}
-                        </div>
-                        <div className="mt-3 text-xs text-primary opacity-0 group-hover:opacity-100 transition">
-                          {t("orgPos.addToCart")}
-                        </div>
-                      </button>
-                    ))}
+                    ...typyBezSedadla,
+                    ...(zakladneVstupne ? [zakladneVstupne] : []),
+                    // Kategórie (ZŤP, dieťa…) bez sály z základnej ceny podujatia.
+                    ...(!hallLayout && basePrice > 0 ? typyKategorii : []),
+                  ].map((tk) => (
+                    <button
+                      key={tk.id}
+                      onClick={() => addToCart(tk)}
+                      className="group p-4 rounded-xl border border-border/50 bg-background hover:border-primary hover:shadow-glow transition text-left"
+                    >
+                      <div className="font-display font-semibold leading-tight">{tk.name}</div>
+                      <div className="text-2xl font-bold mt-2">€{cenaListka(tk).toFixed(2)}</div>
+                      <div className="text-[11px] text-muted-foreground mt-1">
+                        {tk.id.startsWith(KAT)
+                          ? `zľava ${Number(tk.discount_pct ?? 0).toLocaleString("sk-SK")} %`
+                          : tk.id === ZAKLAD
+                            ? "základná cena podujatia"
+                            : t("orgPos.capacity", { count: tk.quantity })}
+                      </div>
+                      <div className="mt-3 text-xs text-primary opacity-0 group-hover:opacity-100 transition">
+                        {t("orgPos.addToCart")}
+                      </div>
+                    </button>
+                  ))}
                 </div>
               )}
             </Card>
@@ -677,7 +698,7 @@ function PosPage() {
               <div key={x.seat_id} className="flex items-center gap-2 p-2 rounded-lg bg-muted/40">
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">{x.label}</div>
-                  {typyPreSedadla.length > 0 && (
+                  {typyPreSedadla.length + typyKategorii.length > 0 && (
                     <select
                       aria-label="Druh vstupenky"
                       className="mt-1 h-7 w-full rounded-md border border-border/60 bg-background px-1.5 text-xs"
@@ -687,7 +708,7 @@ function PosPage() {
                       }
                     >
                       <option value="">Plné vstupné · €{x.price.toFixed(2)}</option>
-                      {typyPreSedadla.map((tk) => (
+                      {[...typyPreSedadla, ...typyKategorii].map((tk) => (
                         <option key={tk.id} value={tk.id}>
                           {tk.name} · €{cenaTypu(tk, x.price).toFixed(2)}
                         </option>
@@ -1052,6 +1073,7 @@ function OrpStatusCard() {
     queryFn: () => fetchSettings({ data: {} }),
   });
   const enabled = !!settings?.enabled;
+  const eticketo = !settings || settings.fiscal_type === "eTicketo";
   return (
     <Card className="p-5 bg-card/60 border-border/50">
       <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -1060,12 +1082,20 @@ function OrpStatusCard() {
             className={`size-2.5 rounded-full ${enabled ? "bg-amber-500" : "bg-muted-foreground/40"}`}
           />
           <div>
-            <div className="font-display font-semibold">ORP / eKasa</div>
+            <div className="font-display font-semibold">
+              {eticketo ? "Pokladňa eTicketo" : "ORP / eKasa"}
+            </div>
             <div className="text-xs text-muted-foreground">
-              {t("orgPos.orpStatusLabel")}{" "}
-              <span className={enabled ? "text-foreground font-medium" : ""}>
-                {enabled ? t("orgPos.orpSimulation") : t("orgPos.orpDisconnected")}
-              </span>
+              {eticketo ? (
+                "Doklady s vlastným číselným radom, bez napojenia na finančnú správu."
+              ) : (
+                <>
+                  {t("orgPos.orpStatusLabel")}{" "}
+                  <span className={enabled ? "text-foreground font-medium" : ""}>
+                    {enabled ? t("orgPos.orpSimulation") : t("orgPos.orpDisconnected")}
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>

@@ -9,6 +9,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useI18n } from "@/hooks/use-i18n";
 import { listFiscalReceipts, cancelFiscalReceipt } from "@/lib/fiscal.functions";
 import { FiscalSettingsCard } from "@/components/pos/FiscalSettingsCard";
+import { CenoveKategorieCard } from "@/components/pos/CenoveKategorieCard";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +17,7 @@ import { Ban, Loader2, Receipt } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/organizer/pos/fiscal")({
-  head: () => ({ meta: [{ title: "ORP / eKasa · eticketo.eu" }] }),
+  head: () => ({ meta: [{ title: "Nastavenie pokladne · eticketo.eu" }] }),
   component: FiscalPage,
 });
 
@@ -50,6 +51,8 @@ function FiscalPage() {
         </h1>
         <p className="text-muted-foreground mt-1">{t("orgPosFiscal.subtitle")}</p>
       </div>
+
+      <CenoveKategorieCard />
 
       <FiscalSettingsCard />
 

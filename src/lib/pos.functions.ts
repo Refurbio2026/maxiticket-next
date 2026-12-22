@@ -501,6 +501,8 @@ const PosItemSchema = z.object({
   seat_id: z.string().max(120).optional().nullable(),
   seat_label: z.string().max(200).optional().nullable(),
   quantity: z.number().int().positive().max(50).default(1),
+  /** Cenová kategória organizátora (ZŤP, dieťa…); nie spolu s typom vstupenky. */
+  kategoria_id: z.string().uuid().optional().nullable(),
 });
 
 const PosSaleSchema = z.object({
@@ -596,6 +598,25 @@ export const createPosSale = createServerFn({ method: "POST" })
       .eq("event_id", data.event_id);
     const typeById = new Map((ticketTypes || []).map((t) => [t.id, t]));
 
+    // Cenové kategórie organizátora podujatia (nie pokladníka — admin môže
+    // predávať za iného). Len aktívne; cenu z nich počíta server.
+    const kategorieIds = [
+      ...new Set(data.items.map((i) => i.kategoria_id).filter(Boolean)),
+    ] as string[];
+    const kategoriaById = new Map<string, { id: string; nazov: string; zlava_pct: number }>();
+    if (kategorieIds.length) {
+      const { data: kat, error: chybaKat } = await supabaseAdmin
+        .from("pos_cenove_kategorie")
+        .select("id, nazov, zlava_pct")
+        .eq("organizer_id", event.organizer_id)
+        .eq("aktivna", true)
+        .in("id", kategorieIds);
+      if (chybaKat) throw new Error(chybaKat.message);
+      for (const k of kat || []) {
+        kategoriaById.set(k.id, { id: k.id, nazov: k.nazov, zlava_pct: Number(k.zlava_pct) });
+      }
+    }
+
     const basePrice = Number(event.base_price ?? 0);
     const vipPrice = event.vip_price === null ? basePrice : Number(event.vip_price);
 
@@ -615,6 +636,25 @@ export const createPosSale = createServerFn({ method: "POST" })
     }
 
     const priced = data.items.map((it) => {
+      if (it.kategoria_id) {
+        if (it.ticket_type_id)
+          throw new Error("Vstupenka nemôže mať naraz typ aj cenovú kategóriu.");
+        const k = kategoriaById.get(it.kategoria_id);
+        if (!k) throw new Error("Cenová kategória neexistuje alebo je vypnutá.");
+        const zaklad = it.seat_id ? pricing.priceFor(it.seat_id) : basePrice;
+        return {
+          ticket_type_id: null,
+          seat_id: it.seat_id || null,
+          label: it.seat_id
+            ? `${it.seat_label || it.seat_id} · ${k.nazov}`
+            : `Vstupenka · ${k.nazov}`,
+          unit_price: cenaTypu({ price: 0, discount_pct: k.zlava_pct }, zaklad),
+          quantity: it.seat_id ? 1 : it.quantity,
+          is_vip: it.seat_id ? pricing.isVip(it.seat_id) : false,
+          kategoria_id: k.id,
+          zlava_kategorie: k.zlava_pct,
+        };
+      }
       if (it.ticket_type_id) {
         const tt = typeById.get(it.ticket_type_id);
         if (!tt) throw new Error("Neplatný typ vstupenky");
@@ -660,7 +700,13 @@ export const createPosSale = createServerFn({ method: "POST" })
     });
 
     // Voľná vstupenka (`free`) smie mať nulu; inak musí byť cena nastavená.
-    if (data.payment_method !== "free" && priced.some((p) => p.unit_price <= 0)) {
+    // Kategória so 100 % zľavou (napr. sprievod ZŤP) je nula zámerne.
+    if (
+      data.payment_method !== "free" &&
+      priced.some(
+        (p) => p.unit_price <= 0 && !("zlava_kategorie" in p && p.zlava_kategorie === 100),
+      )
+    ) {
       throw new Error("Podujatie nemá nastavenú cenu vstupenky");
     }
 
@@ -770,6 +816,7 @@ export const createPosSale = createServerFn({ method: "POST" })
         label: it.label,
         unit_price: it.unit_price,
         quantity: it.quantity,
+        pos_kategoria_id: "kategoria_id" in it ? it.kategoria_id : null,
       })),
     );
     // Zruší rozpracovaný predaj: uvoľní sedadlá, zmaže položky aj objednávku
@@ -885,10 +932,12 @@ export const createPosSale = createServerFn({ method: "POST" })
     // že doklad odišiel. Zapisuje server, nie prehliadač.
     const { data: fiskal } = await supabaseAdmin
       .from("fiscal_settings")
-      .select("enabled")
+      .select("enabled, fiscal_type")
       .eq("organizer_id", organizerId)
       .maybeSingle();
-    if (fiskal?.enabled) {
+    // Typ „eTicketo“ = vlastná pokladňa bez finančnej správy: doklad je interný
+    // (číslo z `next_receipt_number`), do evidencie eKasy sa nezapisuje.
+    if (fiskal?.enabled && fiskal.fiscal_type !== "eTicketo") {
       const { error: chybaFiskal } = await supabaseAdmin.from("fiscal_receipts").insert({
         organizer_id: organizerId,
         order_id: order.id,
@@ -1621,4 +1670,100 @@ export const getPrehladPredajaPdf = createServerFn({ method: "POST" })
     const p = await nacitajPrehlad(organizerId, obdobie);
     const meno = obdobie.druh === "den" ? obdobie.den : obdobie.mesiac;
     return { base64: prehladPdfBase64(p), filename: `uzavierka-predaja-${meno}.pdf` };
+  });
+
+// --- Cenové kategórie organizátora (ZŤP, dieťa…) ---------------------------
+
+export type PosKategoria = {
+  id: string;
+  nazov: string;
+  zlava_pct: number;
+  poradie: number;
+  aktivna: boolean;
+};
+
+/** Kategórie organizátora; pokladňa si berie len aktívne. */
+export const listPosKategorie = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({ organizer_id: z.string().uuid().optional() }).parse(input ?? {}),
+  )
+  .handler(async ({ data, context }): Promise<PosKategoria[]> => {
+    const organizerId = await resolveOrganizer(context.userId, data.organizer_id);
+    const { data: rows, error } = await supabaseAdmin
+      .from("pos_cenove_kategorie")
+      .select("id, nazov, zlava_pct, poradie, aktivna")
+      .eq("organizer_id", organizerId)
+      .order("poradie")
+      .order("nazov");
+    if (error) throw new Error(error.message);
+    return (rows || []).map((r) => ({ ...r, zlava_pct: Number(r.zlava_pct) }));
+  });
+
+export const ulozPosKategoriu = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z
+      .object({
+        organizer_id: z.string().uuid().optional(),
+        id: z.string().uuid().optional(),
+        nazov: z.string().trim().min(1).max(60),
+        zlava_pct: z.number().min(0).max(100),
+        poradie: z.number().int().min(0).max(1000).default(0),
+        aktivna: z.boolean().default(true),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const organizerId = await resolveOrganizer(context.userId, data.organizer_id);
+    const riadok = {
+      nazov: data.nazov,
+      zlava_pct: data.zlava_pct,
+      poradie: data.poradie,
+      aktivna: data.aktivna,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = data.id
+      ? await supabaseAdmin
+          .from("pos_cenove_kategorie")
+          .update(riadok)
+          .eq("id", data.id)
+          .eq("organizer_id", organizerId)
+      : await supabaseAdmin
+          .from("pos_cenove_kategorie")
+          .insert({ ...riadok, organizer_id: organizerId });
+    if (error) {
+      if (error.code === "23505") throw new Error(`Kategória „${data.nazov}“ už existuje.`);
+      throw new Error(error.message);
+    }
+    return { ok: true };
+  });
+
+/** Zmaže kategóriu; použitú v predaji len vypne (štatistika by o ňu prišla). */
+export const zmazPosKategoriu = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({ organizer_id: z.string().uuid().optional(), id: z.string().uuid() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const organizerId = await resolveOrganizer(context.userId, data.organizer_id);
+    const { count } = await supabaseAdmin
+      .from("order_items")
+      .select("id", { count: "exact", head: true })
+      .eq("pos_kategoria_id", data.id);
+    if ((count ?? 0) > 0) {
+      await supabaseAdmin
+        .from("pos_cenove_kategorie")
+        .update({ aktivna: false, updated_at: new Date().toISOString() })
+        .eq("id", data.id)
+        .eq("organizer_id", organizerId);
+      return { vypnuta: true };
+    }
+    const { error } = await supabaseAdmin
+      .from("pos_cenove_kategorie")
+      .delete()
+      .eq("id", data.id)
+      .eq("organizer_id", organizerId);
+    if (error) throw new Error(error.message);
+    return { vypnuta: false };
   });
