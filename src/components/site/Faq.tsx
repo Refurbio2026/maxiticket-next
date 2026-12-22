@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: "Aké sú poplatky pre organizátorov?",
-    a: "Štandardne 10 % z ceny predanej vstupenky. Žiadne mesačné poplatky ani platba za zriadenie. Pri väčšom objeme sa dohodneme individuálne — napíš nám.",
+    a: "Podmienky spolupráce a ceny ti radi pošleme — napíš nám cez stránku Spolupráca alebo Kontakt.",
   },
   {
     q: "Čo ak sa podujatie zruší?",
@@ -63,9 +63,9 @@ export function Faq() {
           {faqs.map((f, i) => (
             <AccordionItem key={i} value={`item-${i}`} className="glass rounded-2xl px-6 border-0">
               <AccordionTrigger className="text-left font-display font-semibold hover:no-underline">
-                {f.q}
+                {t(f.q)}
               </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
+              <AccordionContent className="text-muted-foreground">{t(f.a)}</AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>

@@ -9,7 +9,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { Navbar } from "@/components/site/Navbar";
 import { Hero } from "@/components/site/Hero";
-import { Trending } from "@/components/site/Trending";
+import { Odporucane, Trending } from "@/components/site/Trending";
 import { Categories } from "@/components/site/Categories";
 import { Cities } from "@/components/site/Cities";
 import { Organizers } from "@/components/site/Organizers";
@@ -82,6 +82,7 @@ function Index() {
       <Navbar />
       <main>
         <Hero />
+        <Odporucane pociatocne={data.pociatocne} />
         <Trending pociatocne={data.pociatocne} />
         <Categories />
         <Cities />

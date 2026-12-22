@@ -74,7 +74,36 @@ export function CartButton({ className }: { className?: string }) {
   });
 
   const data = kosik.data;
-  if (!sid || !data || data.count === 0) return null;
+  // Prázdny košík sa ukazuje tiež (návrh 17. 12.) — ikona bez čísla a krátka
+  // správa, kam ísť vyberať.
+  if (!sid || !data || data.count === 0) {
+    return (
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            className={`relative hidden rounded-xl text-sm sm:inline-flex ${className ?? ""}`}
+            aria-label={tr("Košík je prázdny")}
+            title={tr("Košík je prázdny")}
+          >
+            <ShoppingCart className="size-4" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-64 p-4 text-sm">
+          <div className="font-semibold">{tr("Košík je prázdny")}</div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {tr("Vyber si podujatie a vstupenky sa tu ukážu.")}
+          </p>
+          <Link
+            to="/events"
+            className="mt-3 inline-flex rounded-lg bg-gradient-flame px-3 py-1.5 text-xs font-semibold text-primary-foreground"
+          >
+            {tr("ui.vsetky_podujatia_bb59")}
+          </Link>
+        </PopoverContent>
+      </Popover>
+    );
+  }
 
   return (
     <Popover>

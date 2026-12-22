@@ -185,5 +185,146 @@
   "Spolupráca": ["Partnership", "Partnerschaft", "Együttműködés"],
   "Umelci": ["Artists", "Künstler", "Előadók"],
   "Manuály": ["Manuals", "Handbücher", "Kézikönyvek"],
-  "Blokovať miesta": ["Block seats", "Plätze sperren", "Helyek zárolása"]
+  "Blokovať miesta": ["Block seats", "Plätze sperren", "Helyek zárolása"],
+  "vstup zdarma": ["free entry", "Eintritt frei", "ingyenes belépés"],
+  "od {{cena}} €": ["from €{{cena}}", "ab {{cena}} €", "{{cena}} €-tól"],
+  "Kúpiť": ["Buy", "Kaufen", "Vásárlás"],
+  "Výber redakcie": ["Our picks", "Unsere Auswahl", "Válogatásunk"],
+  "Odporúčané podujatia": [
+    "Recommended events",
+    "Empfohlene Veranstaltungen",
+    "Ajánlott események"
+  ],
+  "QR čítačka vstupeniek": ["QR ticket scanner", "QR-Ticketscanner", "QR jegyolvasó"],
+  "Košík je prázdny": ["Your cart is empty", "Der Warenkorb ist leer", "A kosár üres"],
+  "Vyber si podujatie a vstupenky sa tu ukážu.": [
+    "Choose an event and your tickets will show up here.",
+    "Wähle eine Veranstaltung, dann erscheinen die Tickets hier.",
+    "Válassz eseményt, és a jegyek itt jelennek meg."
+  ],
+  "Ako rýchlo dostanem vstupenku?": [
+    "How quickly do I get my ticket?",
+    "Wie schnell bekomme ich mein Ticket?",
+    "Milyen gyorsan kapom meg a jegyet?"
+  ],
+  "Okamžite po zaplatení. Vstupenku s QR kódom pošleme na email a nájdeš ju aj vo svojom účte v sekcii Moje vstupenky. Stačí ju mať pri vchode v telefóne, tlačiť ju netreba.": [
+    "Immediately after payment. We email the ticket with a QR code and you'll also find it in your account under My tickets. Just have it on your phone at the entrance, no need to print it.",
+    "Sofort nach der Zahlung. Das Ticket mit QR-Code senden wir per E-Mail, du findest es auch in deinem Konto unter Meine Tickets. Es reicht, es am Eingang auf dem Handy zu haben, drucken musst du es nicht.",
+    "Azonnal a fizetés után. A QR-kódos jegyet e-mailben küldjük, és a fiókodban, a Jegyeim részben is megtalálod. Elég, ha a bejáratnál a telefonodon van, nem kell kinyomtatni."
+  ],
+  "Čo ak na podujatie nemôžem prísť?": [
+    "What if I can't attend the event?",
+    "Was ist, wenn ich nicht zur Veranstaltung kommen kann?",
+    "Mi van, ha nem tudok elmenni az eseményre?"
+  ],
+  "Vstupenku môžeš poslať ďalej — pri vchode platí QR kód, nie meno, takže ju využije ten, komu ju pošleš. Pri vstupenkách vydaných na konkrétne meno to treba dohodnúť s usporiadateľom. Peniaze za nevyužitú vstupenku vrátiť nedokážeme, nákup vstupenky nie je zo zákona možné stornovať ako bežný e-shopový tovar.": [
+    "You can pass the ticket on — the QR code counts at the entrance, not the name, so whoever you send it to can use it. For tickets issued to a specific name, arrange this with the organizer. We can't refund an unused ticket; by law a ticket purchase can't be cancelled like ordinary e-shop goods.",
+    "Du kannst das Ticket weitergeben — am Eingang zählt der QR-Code, nicht der Name, also nutzt es, wem du es schickst. Bei personalisierten Tickets muss das mit dem Veranstalter abgestimmt werden. Geld für ein ungenutztes Ticket können wir nicht erstatten; ein Ticketkauf kann gesetzlich nicht wie normale Onlineshop-Ware storniert werden.",
+    "A jegyet továbbadhatod — a bejáratnál a QR-kód számít, nem a név, így az használja, akinek elküldöd. Névre szóló jegyeknél ezt egyeztetni kell a szervezővel. A fel nem használt jegy árát nem tudjuk visszatéríteni; a jegyvásárlás a törvény szerint nem mondható vissza úgy, mint egy webáruházi termék."
+  ],
+  "Aké sú poplatky pre organizátorov?": [
+    "What are the fees for organizers?",
+    "Welche Gebühren zahlen Veranstalter?",
+    "Milyen díjak vannak a szervezőknek?"
+  ],
+  "Podmienky spolupráce a ceny ti radi pošleme — napíš nám cez stránku Spolupráca alebo Kontakt.": [
+    "We'll gladly send you the partnership terms and prices — write to us via the Partnership or Contact page.",
+    "Die Bedingungen und Preise schicken wir dir gern — schreib uns über die Seite Partnerschaft oder Kontakt.",
+    "Az együttműködés feltételeit és árait szívesen elküldjük — írj nekünk az Együttműködés vagy a Kapcsolat oldalon."
+  ],
+  "Čo ak sa podujatie zruší?": [
+    "What if the event is cancelled?",
+    "Was ist, wenn die Veranstaltung abgesagt wird?",
+    "Mi van, ha az esemény elmarad?"
+  ],
+  "Dáme ti vedieť emailom a zverejníme postup vrátenia vstupného vrátane kontaktu, cez ktorý bude prebiehať. Podrobne to popisuje bod 3.7 obchodných podmienok.": [
+    "We'll let you know by email and publish how admission will be refunded, including the contact handling it. Point 3.7 of the terms and conditions describes it in detail.",
+    "Wir informieren dich per E-Mail und veröffentlichen, wie der Eintritt erstattet wird, samt Kontakt. Ausführlich beschreibt das Punkt 3.7 der Geschäftsbedingungen.",
+    "E-mailben értesítünk, és közzétesszük a belépődíj visszatérítésének menetét a kapcsolattartóval együtt. Részletesen az ÁSZF 3.7. pontja írja le."
+  ],
+  "Akými spôsobmi sa dá zaplatiť?": [
+    "How can I pay?",
+    "Wie kann ich bezahlen?",
+    "Hogyan lehet fizetni?"
+  ],
+  "Platobnou kartou alebo bankovým prevodom cez platobnú bránu. Pri prevode je vstupenka vydaná až po pripísaní platby, takže kartou ju máš hneď.": [
+    "By card or bank transfer through the payment gateway. With a transfer the ticket is issued only after the payment arrives, so with a card you get it right away.",
+    "Per Karte oder Banküberweisung über das Zahlungs-Gateway. Bei Überweisung wird das Ticket erst nach Zahlungseingang ausgestellt, mit Karte hast du es sofort.",
+    "Bankkártyával vagy banki átutalással a fizetési kapun keresztül. Átutalásnál a jegy csak a fizetés beérkezése után készül el, kártyával azonnal megkapod."
+  ],
+  "Dostanem faktúru?": ["Will I get an invoice?", "Bekomme ich eine Rechnung?", "Kapok számlát?"],
+  "Pri nákupe na firmu áno — stačí v objednávke zadať firemné údaje (IČO si vieme dotiahnuť z registra) a faktúru pošleme emailom. Fyzickým osobám faktúru nevystavujeme, dokladom je potvrdenie objednávky.": [
+    "For company purchases, yes — just enter the company details in the order (we can fetch them from the register by company ID) and we'll email the invoice. We don't issue invoices to private individuals; the order confirmation is the receipt.",
+    "Bei Firmenkauf ja — gib in der Bestellung die Firmendaten an (anhand der IČO holen wir sie aus dem Register), und wir senden die Rechnung per E-Mail. Privatpersonen stellen wir keine Rechnung aus, Beleg ist die Bestellbestätigung.",
+    "Céges vásárlásnál igen — elég megadni a cégadatokat a rendelésben (a cégszám alapján lekérjük a nyilvántartásból), és a számlát e-mailben küldjük. Magánszemélyeknek nem állítunk ki számlát, a bizonylat a rendelés visszaigazolása."
+  ],
+  "Funguje to aj v zahraničí?": [
+    "Does it work abroad too?",
+    "Funktioniert das auch im Ausland?",
+    "Külföldön is működik?"
+  ],
+  "Vstupenky kúpiš odkiaľkoľvek. Podujatia, ktoré teraz predávame, sú na Slovensku.": [
+    "You can buy tickets from anywhere. The events we currently sell are in Slovakia.",
+    "Tickets kaufst du von überall. Die Veranstaltungen, die wir derzeit verkaufen, finden in der Slowakei statt.",
+    "Jegyet bárhonnan vehetsz. A jelenleg árult események Szlovákiában vannak."
+  ],
+  "Prehľad predaja": ["Sales overview", "Verkaufsübersicht", "Értékesítési áttekintés"],
+  "Predané vstupenky, tržby a vyúčtovanie priebežne počas predaja.": [
+    "Tickets sold, revenue and settlement as sales go.",
+    "Verkaufte Tickets, Umsatz und Abrechnung laufend während des Verkaufs.",
+    "Eladott jegyek, bevétel és elszámolás folyamatosan az értékesítés alatt."
+  ],
+  "QR check-in": ["QR check-in", "QR-Check-in", "QR beléptetés"],
+  "Vstupenky overíš pri vchode skenom v telefóne.": [
+    "Check tickets at the entrance by scanning with a phone.",
+    "Tickets prüfst du am Eingang per Scan mit dem Handy.",
+    "A jegyeket a bejáratnál telefonos beolvasással ellenőrzöd."
+  ],
+  "Pokladňa na mieste": ["On-site box office", "Kasse vor Ort", "Helyszíni pénztár"],
+  "Predaj pri vchode aj v hotovosti, so zmenami a uzávierkou.": [
+    "Sales at the entrance, also in cash, with shifts and closing.",
+    "Verkauf am Eingang auch bar, mit Schichten und Abschluss.",
+    "Értékesítés a bejáratnál készpénzért is, műszakokkal és zárással."
+  ],
+  "Predaj na vlastnom webe": [
+    "Sell on your own website",
+    "Verkauf auf der eigenen Website",
+    "Értékesítés a saját weboldalon"
+  ],
+  "Zdieľať": ["Share", "Teilen", "Megosztás"],
+  "Odkaz skopírovaný": ["Link copied", "Link kopiert", "Link kimásolva"],
+  "E-mail": ["Email", "E-Mail", "E-mail"],
+  "Skopírovať odkaz": ["Copy link", "Link kopieren", "Link másolása"],
+  "Odstrániť": ["Remove", "Entfernen", "Eltávolítás"],
+  "Hlavná stránka": ["Home page", "Startseite", "Kezdőlap"],
+  "Odporúčané podujatia sa na titulke ukážu nad najbližšími, v tomto poradí. Odohrané a nezverejnené sa skryjú samy.": [
+    "Recommended events appear on the home page above the upcoming ones, in this order. Past and unpublished events are hidden automatically.",
+    "Empfohlene Veranstaltungen erscheinen auf der Startseite über den nächsten, in dieser Reihenfolge. Vergangene und unveröffentlichte werden automatisch ausgeblendet.",
+    "Az ajánlott események a kezdőlapon a legközelebbiek felett jelennek meg, ebben a sorrendben. A lezajlott és nem közzétett események automatikusan elrejtődnek."
+  ],
+  "Zatiaľ nie je vybrané žiadne podujatie.": [
+    "No event selected yet.",
+    "Noch keine Veranstaltung ausgewählt.",
+    "Még nincs kiválasztott esemény."
+  ],
+  "Podujatie už nie je zverejnené": [
+    "The event is no longer published",
+    "Die Veranstaltung ist nicht mehr veröffentlicht",
+    "Az esemény már nincs közzétéve"
+  ],
+  "Vyber podujatie na pridanie…": [
+    "Choose an event to add…",
+    "Veranstaltung zum Hinzufügen wählen…",
+    "Válassz hozzáadandó eseményt…"
+  ],
+  "Verejné štatistiky na titulke": [
+    "Public statistics on the home page",
+    "Öffentliche Statistiken auf der Startseite",
+    "Nyilvános statisztikák a kezdőlapon"
+  ],
+  "Počet vydaných vstupeniek, podujatí v predaji a miest pod vyhľadávaním.": [
+    "Number of tickets issued, events on sale and cities below the search.",
+    "Anzahl ausgestellter Tickets, Veranstaltungen im Verkauf und Städte unter der Suche.",
+    "A kiadott jegyek, az árusított események és a városok száma a keresés alatt."
+  ]
 }

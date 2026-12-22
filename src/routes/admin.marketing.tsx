@@ -42,6 +42,7 @@ import {
 } from "@/components/admin/HromadneAkcie";
 import { KampanSuhrn, OdkazDoReklamy, ZadatVydavky } from "@/components/marketing/KampanNastroje";
 import { SocialneSieteAdmin } from "@/components/marketing/SocialneSieteAdmin";
+import { HlavnaStrankaAdmin } from "@/components/marketing/HlavnaStrankaAdmin";
 import { KampanFormular } from "@/components/marketing/KampanFormular";
 import { PLATFORMY, roas, type Platforma } from "@/lib/zdroj/kampan";
 import { useEvents } from "@/hooks/use-events";
@@ -165,6 +166,8 @@ function Page() {
           value={celkovyRoas === null ? "—" : `${celkovyRoas.toFixed(2)}×`}
         />
       </div>
+
+      <HlavnaStrankaAdmin />
 
       <SocialneSieteAdmin />
 

@@ -131,6 +131,7 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   "wallet-settings.functions.ts": "system",
   // Profily na sieťach sa upravujú v Marketingu.
   "socialne-siete.functions.ts": "marketing",
+  "hlavna-stranka.functions.ts": "marketing",
 
   "sales-reports.functions.ts": "reporty",
 };

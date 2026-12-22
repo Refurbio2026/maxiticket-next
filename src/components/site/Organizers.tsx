@@ -7,7 +7,7 @@
 // Provízia bola uvedená ako 4 %, pričom v `platform_settings` je 10 %.
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { BarChart3, QrCode, Store, Code2, ArrowRight } from "lucide-react";
+import { BarChart3, QrCode, Store, Code2, ArrowRight, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/hooks/use-i18n";
 
@@ -64,6 +64,14 @@ export function Organizers() {
                 <Link to="/contact">{t("ui.mam_otazku")}</Link>
               </Button>
             </div>
+            {/* QR čítačka patrí organizátorom — z horného menu sa presunula sem (návrh 17. 12.). */}
+            <Link
+              to="/scanner"
+              className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ScanLine className="size-4" /> {t("QR čítačka vstupeniek")}
+              <ArrowRight className="size-3.5" />
+            </Link>
           </motion.div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -79,8 +87,8 @@ export function Organizers() {
                 <div className="size-10 rounded-xl bg-gradient-flame grid place-items-center mb-4 shadow-glow">
                   <f.icon className="size-5 text-primary-foreground" />
                 </div>
-                <div className="font-display font-semibold">{f.t}</div>
-                <div className="mt-1.5 text-sm text-muted-foreground">{f.d}</div>
+                <div className="font-display font-semibold">{t(f.t)}</div>
+                <div className="mt-1.5 text-sm text-muted-foreground">{t(f.d)}</div>
               </motion.div>
             ))}
           </div>

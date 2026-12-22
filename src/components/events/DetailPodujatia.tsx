@@ -69,6 +69,7 @@ import {
   Music,
   Layers,
 } from "lucide-react";
+import { ZdielatPodujatie } from "@/components/events/ZdielatPodujatie";
 import { toast } from "sonner";
 import { useI18n } from "@/hooks/use-i18n";
 
@@ -669,6 +670,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                       <Facebook className="size-4" /> {tr("ui.udalost_na_facebooku")}
                     </a>
                   )}
+                  <ZdielatPodujatie nazov={event.title} />
                 </div>
                 {/* Key info strip */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">

@@ -18,6 +18,7 @@ import {
   LayoutGrid,
   BookOpen,
   DoorOpen,
+  ScanLine,
 } from "lucide-react";
 import {
   Sidebar,
@@ -57,6 +58,7 @@ const groups: Group[] = [
       { title: "orgNav.addEvent", url: "/organizer/events/new", icon: Plus },
       { title: "orgNav.halls", url: "/organizer/saly", icon: LayoutGrid },
       { title: "orgNav.entries", url: "/organizer/vstupy", icon: DoorOpen },
+      { title: "QR čítačka vstupeniek", url: "/scanner", icon: ScanLine },
     ],
   },
   {

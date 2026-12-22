@@ -10,223 +10,223 @@ export type Database = {
     Tables: {
       dochadzka: {
         Row: {
-          created_at: string
-          den: string
-          id: string
-          odchod_at: string | null
-          poznamka: string | null
-          prichod_at: string | null
-          suhrn: string | null
-          updated_at: string
-          upravil: string | null
-          user_id: string
-        }
+          created_at: string;
+          den: string;
+          id: string;
+          odchod_at: string | null;
+          poznamka: string | null;
+          prichod_at: string | null;
+          suhrn: string | null;
+          updated_at: string;
+          upravil: string | null;
+          user_id: string;
+        };
         Insert: {
-          created_at?: string
-          den: string
-          id?: string
-          odchod_at?: string | null
-          poznamka?: string | null
-          prichod_at?: string | null
-          suhrn?: string | null
-          updated_at?: string
-          upravil?: string | null
-          user_id: string
-        }
+          created_at?: string;
+          den: string;
+          id?: string;
+          odchod_at?: string | null;
+          poznamka?: string | null;
+          prichod_at?: string | null;
+          suhrn?: string | null;
+          updated_at?: string;
+          upravil?: string | null;
+          user_id: string;
+        };
         Update: {
-          created_at?: string
-          den?: string
-          id?: string
-          odchod_at?: string | null
-          poznamka?: string | null
-          prichod_at?: string | null
-          suhrn?: string | null
-          updated_at?: string
-          upravil?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          den?: string;
+          id?: string;
+          odchod_at?: string | null;
+          poznamka?: string | null;
+          prichod_at?: string | null;
+          suhrn?: string | null;
+          updated_at?: string;
+          upravil?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       zamestnanci: {
         Row: {
-          aktivny: boolean
-          created_at: string
-          pozicia: string | null
-          updated_at: string
-          user_id: string
-        }
+          aktivny: boolean;
+          created_at: string;
+          pozicia: string | null;
+          updated_at: string;
+          user_id: string;
+        };
         Insert: {
-          aktivny?: boolean
-          created_at?: string
-          pozicia?: string | null
-          updated_at?: string
-          user_id: string
-        }
+          aktivny?: boolean;
+          created_at?: string;
+          pozicia?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
         Update: {
-          aktivny?: boolean
-          created_at?: string
-          pozicia?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
+          aktivny?: boolean;
+          created_at?: string;
+          pozicia?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       zmluvy: {
         Row: {
-          cislo: string | null
-          created_at: string
-          id: string
-          nazov: string
-          organizer_id: string | null
-          platna_do: string | null
-          platna_od: string | null
-          podpisana_dna: string | null
-          poznamka: string | null
-          protistrana: string | null
-          stav: string
-          subor_cesta: string | null
-          subor_nazov: string | null
-          subor_typ: string | null
-          subor_velkost: number | null
-          typ: string
-          updated_at: string
-          vytvoril: string | null
-        }
+          cislo: string | null;
+          created_at: string;
+          id: string;
+          nazov: string;
+          organizer_id: string | null;
+          platna_do: string | null;
+          platna_od: string | null;
+          podpisana_dna: string | null;
+          poznamka: string | null;
+          protistrana: string | null;
+          stav: string;
+          subor_cesta: string | null;
+          subor_nazov: string | null;
+          subor_typ: string | null;
+          subor_velkost: number | null;
+          typ: string;
+          updated_at: string;
+          vytvoril: string | null;
+        };
         Insert: {
-          cislo?: string | null
-          created_at?: string
-          id?: string
-          nazov: string
-          organizer_id?: string | null
-          platna_do?: string | null
-          platna_od?: string | null
-          podpisana_dna?: string | null
-          poznamka?: string | null
-          protistrana?: string | null
-          stav?: string
-          subor_cesta?: string | null
-          subor_nazov?: string | null
-          subor_typ?: string | null
-          subor_velkost?: number | null
-          typ?: string
-          updated_at?: string
-          vytvoril?: string | null
-        }
+          cislo?: string | null;
+          created_at?: string;
+          id?: string;
+          nazov: string;
+          organizer_id?: string | null;
+          platna_do?: string | null;
+          platna_od?: string | null;
+          podpisana_dna?: string | null;
+          poznamka?: string | null;
+          protistrana?: string | null;
+          stav?: string;
+          subor_cesta?: string | null;
+          subor_nazov?: string | null;
+          subor_typ?: string | null;
+          subor_velkost?: number | null;
+          typ?: string;
+          updated_at?: string;
+          vytvoril?: string | null;
+        };
         Update: {
-          cislo?: string | null
-          created_at?: string
-          id?: string
-          nazov?: string
-          organizer_id?: string | null
-          platna_do?: string | null
-          platna_od?: string | null
-          podpisana_dna?: string | null
-          poznamka?: string | null
-          protistrana?: string | null
-          stav?: string
-          subor_cesta?: string | null
-          subor_nazov?: string | null
-          subor_typ?: string | null
-          subor_velkost?: number | null
-          typ?: string
-          updated_at?: string
-          vytvoril?: string | null
-        }
-        Relationships: []
-      }
+          cislo?: string | null;
+          created_at?: string;
+          id?: string;
+          nazov?: string;
+          organizer_id?: string | null;
+          platna_do?: string | null;
+          platna_od?: string | null;
+          podpisana_dna?: string | null;
+          poznamka?: string | null;
+          protistrana?: string | null;
+          stav?: string;
+          subor_cesta?: string | null;
+          subor_nazov?: string | null;
+          subor_typ?: string | null;
+          subor_velkost?: number | null;
+          typ?: string;
+          updated_at?: string;
+          vytvoril?: string | null;
+        };
+        Relationships: [];
+      };
       newsletter_kampane: {
         Row: {
-          chyb: number
-          created_at: string
-          dokoncene_at: string | null
-          id: string
-          nahlad: string | null
-          nazov: string
-          obsah: string
-          odoslanych: number
-          podujatia: string[]
-          predmet: string
-          prijemcov: number
-          spustene_at: string | null
-          stav: string
-          tlacidlo_text: string | null
-          tlacidlo_url: string | null
-          updated_at: string
-          vytvoril: string | null
-        }
+          chyb: number;
+          created_at: string;
+          dokoncene_at: string | null;
+          id: string;
+          nahlad: string | null;
+          nazov: string;
+          obsah: string;
+          odoslanych: number;
+          podujatia: string[];
+          predmet: string;
+          prijemcov: number;
+          spustene_at: string | null;
+          stav: string;
+          tlacidlo_text: string | null;
+          tlacidlo_url: string | null;
+          updated_at: string;
+          vytvoril: string | null;
+        };
         Insert: {
-          chyb?: number
-          created_at?: string
-          dokoncene_at?: string | null
-          id?: string
-          nahlad?: string | null
-          nazov: string
-          obsah?: string
-          odoslanych?: number
-          podujatia?: string[]
-          predmet: string
-          prijemcov?: number
-          spustene_at?: string | null
-          stav?: string
-          tlacidlo_text?: string | null
-          tlacidlo_url?: string | null
-          updated_at?: string
-          vytvoril?: string | null
-        }
+          chyb?: number;
+          created_at?: string;
+          dokoncene_at?: string | null;
+          id?: string;
+          nahlad?: string | null;
+          nazov: string;
+          obsah?: string;
+          odoslanych?: number;
+          podujatia?: string[];
+          predmet: string;
+          prijemcov?: number;
+          spustene_at?: string | null;
+          stav?: string;
+          tlacidlo_text?: string | null;
+          tlacidlo_url?: string | null;
+          updated_at?: string;
+          vytvoril?: string | null;
+        };
         Update: {
-          chyb?: number
-          created_at?: string
-          dokoncene_at?: string | null
-          id?: string
-          nahlad?: string | null
-          nazov?: string
-          obsah?: string
-          odoslanych?: number
-          podujatia?: string[]
-          predmet?: string
-          prijemcov?: number
-          spustene_at?: string | null
-          stav?: string
-          tlacidlo_text?: string | null
-          tlacidlo_url?: string | null
-          updated_at?: string
-          vytvoril?: string | null
-        }
-        Relationships: []
-      }
+          chyb?: number;
+          created_at?: string;
+          dokoncene_at?: string | null;
+          id?: string;
+          nahlad?: string | null;
+          nazov?: string;
+          obsah?: string;
+          odoslanych?: number;
+          podujatia?: string[];
+          predmet?: string;
+          prijemcov?: number;
+          spustene_at?: string | null;
+          stav?: string;
+          tlacidlo_text?: string | null;
+          tlacidlo_url?: string | null;
+          updated_at?: string;
+          vytvoril?: string | null;
+        };
+        Relationships: [];
+      };
       newsletter_odoslane: {
         Row: {
-          chyba: string | null
-          created_at: string
-          email: string
-          id: string
-          kampan_id: string
-          meno: string | null
-          odoslane_at: string | null
-          stav: string
-        }
+          chyba: string | null;
+          created_at: string;
+          email: string;
+          id: string;
+          kampan_id: string;
+          meno: string | null;
+          odoslane_at: string | null;
+          stav: string;
+        };
         Insert: {
-          chyba?: string | null
-          created_at?: string
-          email: string
-          id?: string
-          kampan_id: string
-          meno?: string | null
-          odoslane_at?: string | null
-          stav?: string
-        }
+          chyba?: string | null;
+          created_at?: string;
+          email: string;
+          id?: string;
+          kampan_id: string;
+          meno?: string | null;
+          odoslane_at?: string | null;
+          stav?: string;
+        };
         Update: {
-          chyba?: string | null
-          created_at?: string
-          email?: string
-          id?: string
-          kampan_id?: string
-          meno?: string | null
-          odoslane_at?: string | null
-          stav?: string
-        }
-        Relationships: []
-      }
+          chyba?: string | null;
+          created_at?: string;
+          email?: string;
+          id?: string;
+          kampan_id?: string;
+          meno?: string | null;
+          odoslane_at?: string | null;
+          stav?: string;
+        };
+        Relationships: [];
+      };
       admin_sekcie: {
         Row: {
           sekcie: string[];
@@ -984,6 +984,8 @@ export type Database = {
       platform_settings: {
         Row: {
           admin_2fa_required: boolean;
+          odporucane_podujatia: string[];
+          verejne_statistiky: boolean;
           social_links: Json;
           transfer_bank_name: string | null;
           transfer_days_to_cancel: number;
@@ -999,6 +1001,8 @@ export type Database = {
         };
         Insert: {
           admin_2fa_required?: boolean;
+          odporucane_podujatia?: string[];
+          verejne_statistiky?: boolean;
           social_links?: Json;
           transfer_bank_name?: string | null;
           transfer_days_to_cancel?: number;
@@ -1014,6 +1018,8 @@ export type Database = {
         };
         Update: {
           admin_2fa_required?: boolean;
+          odporucane_podujatia?: string[];
+          verejne_statistiky?: boolean;
           social_links?: Json;
           transfer_bank_name?: string | null;
           transfer_days_to_cancel?: number;

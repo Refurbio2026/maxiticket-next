@@ -6,7 +6,8 @@
 // neexistovala — klik nerobil nič. Teraz sa mestá a žánre skladajú z toho,
 // čo je naozaj v predaji (rovnaký dotaz ako katalóg, takže sa neťahá dvakrát).
 import { useMemo, useState } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Building2,
@@ -14,7 +15,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  ScanLine,
+  Search,
   Ticket,
   User,
   X,
@@ -138,14 +139,7 @@ export function Navbar() {
           <LanguageSwitcher pill />
           <ThemeToggle className={cn(KRUH, "hidden sm:grid")} />
           <CartButton className="!rounded-full" />
-          <Link
-            to="/scanner"
-            className={cn(KRUH, "hidden md:grid")}
-            title={t("common.scannerQR")}
-            aria-label={t("common.scannerQR")}
-          >
-            <ScanLine className="size-4" />
-          </Link>
+          <HladanieVMenu className={cn(KRUH, "hidden sm:grid")} />
 
           {user ? (
             <DropdownMenu>
@@ -224,6 +218,7 @@ export function Navbar() {
             transition={{ duration: 0.18 }}
             className="mx-auto mt-2 max-h-[calc(100dvh-5rem)] max-w-[1180px] overflow-y-auto rounded-3xl border border-foreground/[0.09] bg-background/95 p-2 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] backdrop-blur-[14px] lg:hidden"
           >
+            <MobilHladanie onHladaj={zavri} />
             <MobilOdkaz to="/events" onClick={zavri}>
               {t("nav.events")}
             </MobilOdkaz>
@@ -303,9 +298,6 @@ export function Navbar() {
                 <User className="size-4" /> {t("common.login")}
               </MobilOdkaz>
             )}
-            <MobilOdkaz to="/scanner" onClick={zavri}>
-              <ScanLine className="size-4" /> {t("common.scannerQR")}
-            </MobilOdkaz>
             <div className="flex items-center gap-2 px-3 py-2 sm:hidden">
               <ThemeToggle className={KRUH} />
             </div>
@@ -421,5 +413,86 @@ function MobilOdkaz({
         <span className="text-[11px] tabular-nums text-muted-foreground">{pocet}</span>
       )}
     </Link>
+  );
+}
+
+/**
+ * Vyhľadávanie dostupné z každej podstránky — lupa v menu otvorí pole a Enter
+ * prejde na zoznam podujatí s hľadaným textom.
+ */
+function HladanieVMenu({ className }: { className?: string }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  const [otvorene, setOtvorene] = useState(false);
+  const hladaj = () => {
+    const text = q.trim();
+    setOtvorene(false);
+    navigate({ to: "/events", search: text ? { q: text } : {} });
+  };
+  return (
+    <Popover open={otvorene} onOpenChange={setOtvorene}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={className}
+          aria-label={t("ui.hladaj_koncert_festival_klub")}
+          title={t("ui.hladaj_koncert_festival_klub")}
+        >
+          <Search className="size-4" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-[min(92vw,22rem)] p-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            hladaj();
+          }}
+          className="flex items-center gap-2"
+        >
+          <Search className="ml-2 size-4 shrink-0 text-muted-foreground" />
+          <input
+            autoFocus
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("ui.hladaj_koncert_festival_klub")}
+            className="h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+          />
+          <button
+            type="submit"
+            className="h-9 shrink-0 rounded-lg bg-gradient-flame px-3 text-sm font-medium text-primary-foreground"
+          >
+            {t("ui.najst")}
+          </button>
+        </form>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** Vyhľadávanie v mobilnom menu — na úzkom displeji lupa v lište nie je. */
+function MobilHladanie({ onHladaj }: { onHladaj: () => void }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const text = q.trim();
+        onHladaj();
+        navigate({ to: "/events", search: text ? { q: text } : {} });
+      }}
+      className="mb-1 flex items-center gap-2 rounded-2xl border border-border bg-background px-3 sm:hidden"
+    >
+      <Search className="size-4 shrink-0 text-muted-foreground" />
+      <input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={t("ui.hladaj_koncert_festival_klub")}
+        aria-label={t("ui.hladaj_koncert_festival_klub")}
+        className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+      />
+    </form>
   );
 }
