@@ -7,11 +7,12 @@
 // Akékoľvek zlyhanie PDF nezhodí — značka je ozdoba, nie podmienka.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { PdfBranding } from "./ticket-pdf.server";
+import { PRAZDNY_DIZAJN, zlozDizajn, type DizajnVstupenky } from "./dizajn-vstupenky";
 
 const MAX_LOGO_B = 1_500_000;
 const TIMEOUT_MS = 4000;
 
-function povolenyHost(): string | null {
+export function povolenyHost(): string | null {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   try {
     return url ? new URL(url).host : null;
@@ -76,6 +77,62 @@ export function textUsporiadatela(p: {
   return `Usporiadateľ: ${casti.join(", ")}`;
 }
 
+/** Dizajn vstupenky organizátora a doplnok podujatia (adresy, nič nesťahuje). */
+export async function nacitajDizajn(
+  organizerId: string,
+  eventId?: string | null,
+): Promise<DizajnVstupenky> {
+  const { data: p } = await supabaseAdmin
+    .from("profiles")
+    .select(
+      "display_name, logo_url, accent_color, company_name, ico, billing_address, ticket_info, ticket_show_organizer, ticket_loga, ticket_text_hore",
+    )
+    .eq("id", organizerId)
+    .maybeSingle();
+  if (!p) return PRAZDNY_DIZAJN;
+  let podujatie: { loga: string[] | null; textHore: string | null } | null = null;
+  if (eventId) {
+    const { data: ev } = await supabaseAdmin
+      .from("events")
+      .select("ticket_loga, ticket_text_hore")
+      .eq("id", eventId)
+      .maybeSingle();
+    if (ev) podujatie = { loga: ev.ticket_loga, textHore: ev.ticket_text_hore };
+  }
+  return zlozDizajn(
+    {
+      nazov: p.display_name,
+      logo: p.logo_url,
+      farba: p.accent_color,
+      loga: p.ticket_loga ?? [],
+      textHore: p.ticket_text_hore,
+      textDole: p.ticket_info,
+      usporiadatel: p.ticket_show_organizer === false ? null : textUsporiadatela(p),
+    },
+    podujatie,
+  );
+}
+
+/**
+ * Dizajn → značka pre PDF: logá sa stiahnu (len z nášho úložiska, súbežne).
+ * Logo, ktoré sa nedá stiahnuť alebo nie je PNG/JPEG, sa ticho vynechá.
+ */
+export async function znackaZDizajnu(d: DizajnVstupenky): Promise<PdfBranding> {
+  const host = povolenyHost();
+  const stiahni = (u: string | null) =>
+    u && jePovoleneLogo(u, host) ? stiahniLogo(u) : Promise.resolve(null);
+  const [logo, ...partneri] = await Promise.all([stiahni(d.logo), ...d.loga.map(stiahni)]);
+  return {
+    nazov: d.nazov,
+    farba: d.farba,
+    logo,
+    usporiadatel: d.usporiadatel,
+    info: d.textDole,
+    textHore: d.textHore,
+    partneri: partneri.filter((x): x is NonNullable<typeof x> => !!x),
+  };
+}
+
 export async function znackaPodujatia(eventId: string | null | undefined): Promise<PdfBranding> {
   if (!eventId) return {};
   try {
@@ -85,24 +142,7 @@ export async function znackaPodujatia(eventId: string | null | undefined): Promi
       .eq("id", eventId)
       .maybeSingle();
     if (!ev?.organizer_id) return {};
-    const { data: p } = await supabaseAdmin
-      .from("profiles")
-      .select(
-        "display_name, logo_url, accent_color, company_name, ico, billing_address, ticket_info, ticket_show_organizer",
-      )
-      .eq("id", ev.organizer_id)
-      .maybeSingle();
-    if (!p) return {};
-    const logo = jePovoleneLogo(p.logo_url, povolenyHost())
-      ? await stiahniLogo(p.logo_url as string)
-      : null;
-    return {
-      nazov: p.display_name,
-      farba: p.accent_color,
-      logo,
-      usporiadatel: p.ticket_show_organizer === false ? null : textUsporiadatela(p),
-      info: p.ticket_info,
-    };
+    return await znackaZDizajnu(await nacitajDizajn(ev.organizer_id, eventId));
   } catch {
     return {};
   }

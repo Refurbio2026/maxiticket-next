@@ -54,6 +54,7 @@ import {
   Library,
   Clock,
   FileSignature,
+  Palette,
 } from "lucide-react";
 import {
   Sidebar,
@@ -173,6 +174,7 @@ const groups: Group[] = [
       { title: "Editor hál", url: "/admin/events/venue-layouts", icon: LayoutGrid },
       { title: "Miesta konania", url: "/admin/events/venues", icon: MapPin },
       { title: "Zľavové kupóny", url: "/admin/events/coupons", icon: Tag },
+      { title: "Dizajn vstupenky", url: "/admin/events/ticket-design", icon: Palette },
     ],
   },
   {

@@ -53,6 +53,7 @@ import { Route as OrganizerMarketingRouteImport } from './routes/organizer.marke
 import { Route as OrganizerPayoutsRouteImport } from './routes/organizer.payouts'
 import { Route as OrganizerProfileRouteImport } from './routes/organizer.profile'
 import { Route as OrganizerSalyRouteImport } from './routes/organizer.saly'
+import { Route as OrganizerTicketDesignRouteImport } from './routes/organizer.ticket-design'
 import { Route as OrganizerVstupyRouteImport } from './routes/organizer.vstupy'
 import { Route as OrganizerWidgetRouteImport } from './routes/organizer.widget'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
@@ -90,6 +91,7 @@ import { Route as AdminEventsCouponsRouteImport } from './routes/admin.events.co
 import { Route as AdminEventsDatesRouteImport } from './routes/admin.events.dates'
 import { Route as AdminEventsEventsRouteImport } from './routes/admin.events.events'
 import { Route as AdminEventsMarketingRouteImport } from './routes/admin.events.marketing'
+import { Route as AdminEventsTicketDesignRouteImport } from './routes/admin.events.ticket-design'
 import { Route as AdminEventsVenueLayoutsRouteImport } from './routes/admin.events.venue-layouts'
 import { Route as AdminEventsVenuesRouteImport } from './routes/admin.events.venues'
 import { Route as AdminFinancePaymentsRouteImport } from './routes/admin.finance.payments'
@@ -378,6 +380,11 @@ const OrganizerSalyRoute = OrganizerSalyRouteImport.update({
   path: '/saly',
   getParentRoute: () => OrganizerRoute,
 } as any)
+const OrganizerTicketDesignRoute = OrganizerTicketDesignRouteImport.update({
+  id: '/ticket-design',
+  path: '/ticket-design',
+  getParentRoute: () => OrganizerRoute,
+} as any)
 const OrganizerVstupyRoute = OrganizerVstupyRouteImport.update({
   id: '/vstupy',
   path: '/vstupy',
@@ -570,6 +577,11 @@ const AdminEventsEventsRoute = AdminEventsEventsRouteImport.update({
 const AdminEventsMarketingRoute = AdminEventsMarketingRouteImport.update({
   id: '/events/marketing',
   path: '/events/marketing',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEventsTicketDesignRoute = AdminEventsTicketDesignRouteImport.update({
+  id: '/events/ticket-design',
+  path: '/events/ticket-design',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminEventsVenueLayoutsRoute = AdminEventsVenueLayoutsRouteImport.update({
@@ -959,6 +971,7 @@ export interface FileRoutesByFullPath {
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
   '/organizer/saly': typeof OrganizerSalyRoute
+  '/organizer/ticket-design': typeof OrganizerTicketDesignRoute
   '/organizer/vstupy': typeof OrganizerVstupyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
@@ -998,6 +1011,7 @@ export interface FileRoutesByFullPath {
   '/admin/events/dates': typeof AdminEventsDatesRoute
   '/admin/events/events': typeof AdminEventsEventsRoute
   '/admin/events/marketing': typeof AdminEventsMarketingRoute
+  '/admin/events/ticket-design': typeof AdminEventsTicketDesignRoute
   '/admin/events/venue-layouts': typeof AdminEventsVenueLayoutsRoute
   '/admin/events/venues': typeof AdminEventsVenuesRoute
   '/admin/finance/payments': typeof AdminFinancePaymentsRoute
@@ -1104,6 +1118,7 @@ export interface FileRoutesByTo {
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
   '/organizer/saly': typeof OrganizerSalyRoute
+  '/organizer/ticket-design': typeof OrganizerTicketDesignRoute
   '/organizer/vstupy': typeof OrganizerVstupyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
@@ -1143,6 +1158,7 @@ export interface FileRoutesByTo {
   '/admin/events/dates': typeof AdminEventsDatesRoute
   '/admin/events/events': typeof AdminEventsEventsRoute
   '/admin/events/marketing': typeof AdminEventsMarketingRoute
+  '/admin/events/ticket-design': typeof AdminEventsTicketDesignRoute
   '/admin/events/venue-layouts': typeof AdminEventsVenueLayoutsRoute
   '/admin/events/venues': typeof AdminEventsVenuesRoute
   '/admin/finance/payments': typeof AdminFinancePaymentsRoute
@@ -1254,6 +1270,7 @@ export interface FileRoutesById {
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
   '/organizer/saly': typeof OrganizerSalyRoute
+  '/organizer/ticket-design': typeof OrganizerTicketDesignRoute
   '/organizer/vstupy': typeof OrganizerVstupyRoute
   '/organizer/widget': typeof OrganizerWidgetRoute
   '/p/$slug': typeof PSlugRoute
@@ -1293,6 +1310,7 @@ export interface FileRoutesById {
   '/admin/events/dates': typeof AdminEventsDatesRoute
   '/admin/events/events': typeof AdminEventsEventsRoute
   '/admin/events/marketing': typeof AdminEventsMarketingRoute
+  '/admin/events/ticket-design': typeof AdminEventsTicketDesignRoute
   '/admin/events/venue-layouts': typeof AdminEventsVenueLayoutsRoute
   '/admin/events/venues': typeof AdminEventsVenuesRoute
   '/admin/finance/payments': typeof AdminFinancePaymentsRoute
@@ -1405,6 +1423,7 @@ export interface FileRouteTypes {
     | '/organizer/payouts'
     | '/organizer/profile'
     | '/organizer/saly'
+    | '/organizer/ticket-design'
     | '/organizer/vstupy'
     | '/organizer/widget'
     | '/p/$slug'
@@ -1444,6 +1463,7 @@ export interface FileRouteTypes {
     | '/admin/events/dates'
     | '/admin/events/events'
     | '/admin/events/marketing'
+    | '/admin/events/ticket-design'
     | '/admin/events/venue-layouts'
     | '/admin/events/venues'
     | '/admin/finance/payments'
@@ -1550,6 +1570,7 @@ export interface FileRouteTypes {
     | '/organizer/payouts'
     | '/organizer/profile'
     | '/organizer/saly'
+    | '/organizer/ticket-design'
     | '/organizer/vstupy'
     | '/organizer/widget'
     | '/p/$slug'
@@ -1589,6 +1610,7 @@ export interface FileRouteTypes {
     | '/admin/events/dates'
     | '/admin/events/events'
     | '/admin/events/marketing'
+    | '/admin/events/ticket-design'
     | '/admin/events/venue-layouts'
     | '/admin/events/venues'
     | '/admin/finance/payments'
@@ -1699,6 +1721,7 @@ export interface FileRouteTypes {
     | '/organizer/payouts'
     | '/organizer/profile'
     | '/organizer/saly'
+    | '/organizer/ticket-design'
     | '/organizer/vstupy'
     | '/organizer/widget'
     | '/p/$slug'
@@ -1738,6 +1761,7 @@ export interface FileRouteTypes {
     | '/admin/events/dates'
     | '/admin/events/events'
     | '/admin/events/marketing'
+    | '/admin/events/ticket-design'
     | '/admin/events/venue-layouts'
     | '/admin/events/venues'
     | '/admin/finance/payments'
@@ -2186,6 +2210,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerSalyRouteImport
       parentRoute: typeof OrganizerRoute
     }
+    '/organizer/ticket-design': {
+      id: '/organizer/ticket-design'
+      path: '/ticket-design'
+      fullPath: '/organizer/ticket-design'
+      preLoaderRoute: typeof OrganizerTicketDesignRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
     '/organizer/vstupy': {
       id: '/organizer/vstupy'
       path: '/vstupy'
@@ -2443,6 +2474,13 @@ declare module '@tanstack/react-router' {
       path: '/events/marketing'
       fullPath: '/admin/events/marketing'
       preLoaderRoute: typeof AdminEventsMarketingRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/events/ticket-design': {
+      id: '/admin/events/ticket-design'
+      path: '/events/ticket-design'
+      fullPath: '/admin/events/ticket-design'
+      preLoaderRoute: typeof AdminEventsTicketDesignRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/events/venue-layouts': {
@@ -2957,6 +2995,7 @@ interface AdminRouteChildren {
   AdminEventsDatesRoute: typeof AdminEventsDatesRoute
   AdminEventsEventsRoute: typeof AdminEventsEventsRoute
   AdminEventsMarketingRoute: typeof AdminEventsMarketingRoute
+  AdminEventsTicketDesignRoute: typeof AdminEventsTicketDesignRoute
   AdminEventsVenueLayoutsRoute: typeof AdminEventsVenueLayoutsRoute
   AdminEventsVenuesRoute: typeof AdminEventsVenuesRoute
   AdminFinancePaymentsRoute: typeof AdminFinancePaymentsRoute
@@ -3018,6 +3057,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEventsDatesRoute: AdminEventsDatesRoute,
   AdminEventsEventsRoute: AdminEventsEventsRoute,
   AdminEventsMarketingRoute: AdminEventsMarketingRoute,
+  AdminEventsTicketDesignRoute: AdminEventsTicketDesignRoute,
   AdminEventsVenueLayoutsRoute: AdminEventsVenueLayoutsRoute,
   AdminEventsVenuesRoute: AdminEventsVenuesRoute,
   AdminFinancePaymentsRoute: AdminFinancePaymentsRoute,
@@ -3091,6 +3131,7 @@ interface OrganizerRouteChildren {
   OrganizerPayoutsRoute: typeof OrganizerPayoutsRoute
   OrganizerProfileRoute: typeof OrganizerProfileRoute
   OrganizerSalyRoute: typeof OrganizerSalyRoute
+  OrganizerTicketDesignRoute: typeof OrganizerTicketDesignRoute
   OrganizerVstupyRoute: typeof OrganizerVstupyRoute
   OrganizerWidgetRoute: typeof OrganizerWidgetRoute
   OrganizerIndexRoute: typeof OrganizerIndexRoute
@@ -3110,6 +3151,7 @@ const OrganizerRouteChildren: OrganizerRouteChildren = {
   OrganizerPayoutsRoute: OrganizerPayoutsRoute,
   OrganizerProfileRoute: OrganizerProfileRoute,
   OrganizerSalyRoute: OrganizerSalyRoute,
+  OrganizerTicketDesignRoute: OrganizerTicketDesignRoute,
   OrganizerVstupyRoute: OrganizerVstupyRoute,
   OrganizerWidgetRoute: OrganizerWidgetRoute,
   OrganizerIndexRoute: OrganizerIndexRoute,

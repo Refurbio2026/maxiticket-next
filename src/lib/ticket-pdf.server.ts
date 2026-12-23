@@ -68,6 +68,10 @@ export type PdfBranding = {
   usporiadatel?: string | null;
   /** Doplňujúci text organizátora (kontakt, pokyny), max 300 znakov. */
   info?: string | null;
+  /** Text pod názvom podujatia (napr. „Vstup od 18:00“), max 200 znakov. */
+  textHore?: string | null;
+  /** Logá partnerov (už stiahnuté), kreslia sa v páse nad pätkou. */
+  partneri?: { dataUrl: string; format: "PNG" | "JPEG" }[];
 };
 
 const RIADOK_ORG = 2.5; // výška riadku drobného písma nad pätkou
@@ -90,6 +94,36 @@ export function riadkyOrganizatora(doc: jsPDF, znacka: PdfBranding | undefined):
 /** Koľko miesta nad pätkou zaberú údaje organizátora (mm). */
 function rezervaOrganizatora(riadky: string[]): number {
   return riadky.length ? riadky.length * RIADOK_ORG + 1.5 : 0;
+}
+
+const PAS_PARTNEROV = 9; // výška pásu s logami partnerov (mm)
+const LOGO_PARTNERA_H = 6.5;
+
+/** Miesto nad pätkou: pás partnerov + údaje organizátora. */
+function rezervaPaty(riadky: string[], znacka: PdfBranding | undefined): number {
+  return rezervaOrganizatora(riadky) + (znacka?.partneri?.length ? PAS_PARTNEROV : 0);
+}
+
+/** Logá partnerov vedľa seba na stred, každé v rovnako širokej bunke. */
+function pasPartnerov(doc: jsPDF, znacka: PdfBranding | undefined, horeY: number) {
+  const loga = znacka?.partneri ?? [];
+  if (!loga.length) return;
+  const medzera = 3;
+  const bunka = Math.min(22, (CONTENT_W - medzera * (loga.length - 1)) / loga.length);
+  const spolu = bunka * loga.length + medzera * (loga.length - 1);
+  let x = M + (CONTENT_W - spolu) / 2;
+  for (const l of loga) {
+    try {
+      const v = doc.getImageProperties(l.dataUrl);
+      const k = Math.min(LOGO_PARTNERA_H / v.height, bunka / v.width);
+      const w = v.width * k;
+      const h = v.height * k;
+      doc.addImage(l.dataUrl, l.format, x + (bunka - w) / 2, horeY + (PAS_PARTNEROV - h) / 2, w, h);
+    } catch {
+      // Poškodené logo partnera vstupenku nezhodí.
+    }
+    x += bunka + medzera;
+  }
 }
 
 const PAGE_W = 105;
@@ -270,7 +304,14 @@ export type Vstupenka = {
 };
 
 /** Obsah pod hlavičkou; vráti spodok obsahu. `qr` je veľkosť QR v mm. */
-function telo(doc: jsPDF, v: Vstupenka, qr: number, draw: boolean, dataUrl: string | null): number {
+function telo(
+  doc: jsPDF,
+  v: Vstupenka,
+  qr: number,
+  draw: boolean,
+  dataUrl: string | null,
+  znacka?: PdfBranding,
+): number {
   let y = HEAD_H + 4.5;
   const title = v.event?.title ?? "Podujatie";
   const nazov = zalomNazov(doc, title, CONTENT_W);
@@ -291,6 +332,14 @@ function telo(doc: jsPDF, v: Vstupenka, qr: number, draw: boolean, dataUrl: stri
       setText(doc, MUTED);
       y += blok(doc, zalom(doc, miesto, CONTENT_W, 2), M, y, 8, { draw });
     }
+  }
+  const textHore = (znacka?.textHore ?? "").replace(/\s+/g, " ").trim();
+  if (textHore) {
+    y += 1.2;
+    font(doc, 8, "bold");
+    setText(doc, hexNaRgb(znacka?.farba) ?? INK);
+    y += blok(doc, zalom(doc, textHore, CONTENT_W, 2), M, y, 8, { draw });
+    setText(doc, INK);
   }
   y += 2.2;
   if (draw) {
@@ -365,7 +414,10 @@ function telo(doc: jsPDF, v: Vstupenka, qr: number, draw: boolean, dataUrl: stri
   return y;
 }
 
-function patka(doc: jsPDF, riadkyOrg: string[] = []) {
+function patka(doc: jsPDF, riadkyOrg: string[] = [], znacka?: PdfBranding) {
+  if (znacka?.partneri?.length) {
+    pasPartnerov(doc, znacka, FOOTER_TOP - rezervaPaty(riadkyOrg, znacka));
+  }
   if (riadkyOrg.length) {
     font(doc, 5.8);
     setText(doc, MUTED);
@@ -389,20 +441,21 @@ export function rozlozStranu(
   doc: jsPDF,
   v: Vstupenka,
   rezerva = 0,
+  znacka?: PdfBranding,
 ): { qr: number; spodok: number; limit: number } {
   const limit = FOOTER_TOP - 2 - rezerva;
-  const naplno = telo(doc, v, QR_MAX, false, null);
+  const naplno = telo(doc, v, QR_MAX, false, null, znacka);
   const qr = Math.max(QR_MIN, Math.min(QR_MAX, QR_MAX - (naplno - limit)));
-  return { qr, spodok: telo(doc, v, qr, false, null), limit };
+  return { qr, spodok: telo(doc, v, qr, false, null, znacka), limit };
 }
 
 async function strana(doc: jsPDF, v: Vstupenka, znacka: PdfBranding | undefined): Promise<void> {
   const dataUrl = await qrPngDataUrl(v.qrCode, 480);
   const riadkyOrg = riadkyOrganizatora(doc, znacka);
-  const { qr } = rozlozStranu(doc, v, rezervaOrganizatora(riadkyOrg));
+  const { qr } = rozlozStranu(doc, v, rezervaPaty(riadkyOrg, znacka), znacka);
   hlavicka(doc, v.index, v.total, znacka);
-  telo(doc, v, qr, true, dataUrl);
-  patka(doc, riadkyOrg);
+  telo(doc, v, qr, true, dataUrl, znacka);
+  patka(doc, riadkyOrg, znacka);
 }
 
 /** Vstupenky jednej objednávky (e-mail aj stiahnutie). Base64 — v takom tvare ich chce aj Resend. */

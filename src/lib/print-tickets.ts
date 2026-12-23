@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { kratkyKod, rozdelMiesto } from "./miesto-vstupenky";
+import type { DizajnVstupenky } from "./dizajn-vstupenky";
 
 // Tlač vstupeniek a dokladu z pokladne cez prehliadač, v troch formátoch:
 //
@@ -112,12 +113,53 @@ type Spolocne = {
   nazov: string;
   datum: string;
   miestoKonania: string;
+  dizajn: DizajnVstupenky | null;
 };
 
-function spolocne(sale: PrintableSale, ev?: PrintableEvent): Spolocne {
+/** Do `src` ide len https adresa — nič, čo by sa dalo zneužiť v HTML. */
+function bezpecnaAdresa(u: string | null | undefined): string | null {
+  if (!u) return null;
+  try {
+    const x = new URL(u);
+    return x.protocol === "https:" ? escapeHtml(x.toString()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Logo (alebo meno) organizátora, inak značka eTicketa. */
+function znackaHtml(d: DizajnVstupenky | null): string {
+  const logo = bezpecnaAdresa(d?.logo);
+  const meno = d?.nazov?.trim();
+  if (logo)
+    return `<span class="znacka-org"><img class="logo" src="${logo}" alt="${escapeHtml(meno ?? "")}"/></span>`;
+  if (meno) return `<span class="znacka">${escapeHtml(meno)}</span>`;
+  return `<span class="znacka">eticketo.eu</span>`;
+}
+
+function textHoreHtml(d: DizajnVstupenky | null): string {
+  return d?.textHore ? `<div class="text-hore">${escapeHtml(d.textHore)}</div>` : "";
+}
+
+function partneriHtml(d: DizajnVstupenky | null): string {
+  const loga = (d?.loga ?? []).map(bezpecnaAdresa).filter(Boolean);
+  if (!loga.length) return "";
+  return `<div class="partneri">${loga.map((u) => `<img src="${u}" alt=""/>`).join("")}</div>`;
+}
+
+function orgInfoHtml(d: DizajnVstupenky | null): string {
+  const t = [d?.usporiadatel, d?.textDole].filter(Boolean) as string[];
+  return t.length ? `<div class="org-info">${t.map(escapeHtml).join("<br/>")}</div>` : "";
+}
+
+function spolocne(
+  sale: PrintableSale,
+  ev?: PrintableEvent,
+  dizajn: DizajnVstupenky | null = null,
+): Spolocne {
   const datum = [skDatum(ev?.event_date), ev?.event_time?.slice(0, 5)].filter(Boolean).join(" · ");
   const miestoKonania = [ev?.venue, ev?.city].filter(Boolean).join(", ");
-  return { nazov: ev?.title || sale.event_title, datum, miestoKonania };
+  return { nazov: ev?.title || sale.event_title, datum, miestoKonania, dizajn };
 }
 
 /** Typ vstupenky alebo sektor/rad/miesto — rovnaký text pre všetky formáty. */
@@ -176,12 +218,13 @@ function suctyHtml(sale: PrintableSale, tickets: PrintableTicket[]): string {
 function hlavickaDokladu(sale: PrintableSale, s: Spolocne): string {
   const kedy = casPredaja(sale.created_at);
   return `
-    <div class="znacka">eticketo.eu</div>
+    <div class="hl-znacka">${znackaHtml(s.dizajn)}</div>
     <div class="doklad-c">Doklad ${escapeHtml(sale.receipt_number)}</div>
     ${kedy ? `<div class="drobne">${escapeHtml(kedy)}${sale.cashier_name ? ` · ${escapeHtml(sale.cashier_name)}` : ""}</div>` : ""}
     <h1>${escapeHtml(s.nazov)}</h1>
     ${s.datum ? `<div class="meta">${escapeHtml(s.datum)}</div>` : ""}
-    ${s.miestoKonania ? `<div class="meta">${escapeHtml(s.miestoKonania)}</div>` : ""}`;
+    ${s.miestoKonania ? `<div class="meta">${escapeHtml(s.miestoKonania)}</div>` : ""}
+    ${textHoreHtml(s.dizajn)}`;
 }
 
 /** Termotlačiareň 80 mm: všetko pod sebou, každá vstupenka s QR. */
@@ -203,6 +246,8 @@ function termo80(sale: PrintableSale, tickets: PrintableTicket[], s: Spolocne): 
     <table class="polozky">${polozkyTermo(sale, tickets)}</table>
     <table class="sucty">${suctyHtml(sale, tickets)}</table>
     ${vstupenky}
+    ${partneriHtml(s.dizajn)}
+    ${orgInfoHtml(s.dizajn)}
     <div class="pata">Vstup je platný iba s QR kódom.<br/>Ďakujeme a príjemný zážitok!</div>
   </article>`;
 }
@@ -213,8 +258,9 @@ function zebra(sale: PrintableSale, tickets: PrintableTicket[], s: Spolocne): st
     .map(
       (t, i) => `
     <section class="stitok">
-      <div class="st-hl"><span class="znacka">eticketo.eu</span><span>${i + 1} / ${tickets.length}</span></div>
+      <div class="st-hl">${znackaHtml(s.dizajn)}<span>${i + 1} / ${tickets.length}</span></div>
       <h1 class="nazov2">${escapeHtml(s.nazov)}</h1>
+      ${textHoreHtml(s.dizajn)}
       <dl>
         ${s.datum ? `<dt>Dátum a čas</dt><dd>${escapeHtml(s.datum)}</dd>` : ""}
         ${s.miestoKonania ? `<dt>Miesto konania</dt><dd class="dva">${escapeHtml(s.miestoKonania)}</dd>` : ""}
@@ -224,9 +270,11 @@ function zebra(sale: PrintableSale, tickets: PrintableTicket[], s: Spolocne): st
       ${neplatna(t) ? `<div class="neplatna">NEPLATNÁ</div>` : ""}
       <div class="qr qr40">${qrSvg(t.code)}</div>
       <div class="st-pata">
+        ${partneriHtml(s.dizajn)}
         <div class="kod">Kód vstupenky <strong>${escapeHtml(kratkyKod(t.code))}</strong></div>
         <div class="kod-cely">${escapeHtml(t.code)}</div>
         <div class="kod">Objednávka <strong>${escapeHtml(sale.receipt_number)}</strong></div>
+        ${orgInfoHtml(s.dizajn)}
       </div>
     </section>`,
     )
@@ -257,6 +305,8 @@ function a4(sale: PrintableSale, tickets: PrintableTicket[], s: Spolocne): strin
     <table class="sucty">${suctyHtml(sale, tickets)}</table>
     <h2>Vstupenky</h2>
     <div class="a4-mriezka">${vstupenky}</div>
+    ${partneriHtml(s.dizajn)}
+    ${orgInfoHtml(s.dizajn)}
     <div class="pata">Vstup je platný iba s QR kódom. Kopírovaním nevzniká nárok na ďalší vstup.</div>
   </article>`;
 }
@@ -280,6 +330,12 @@ const STYL = `
   .kod-cely { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 6pt; text-align: center; word-break: break-all; }
   .neplatna { border: 2px solid #000; text-align: center; font-weight: 800; letter-spacing: .1em; margin: 2mm 0; }
   .znacka { font-weight: 800; letter-spacing: .08em; }
+  .logo { display: block; max-height: 12mm; max-width: 40mm; object-fit: contain; }
+  .hl-znacka { display: flex; justify-content: center; }
+  .text-hore { font-weight: 700; margin-top: 1mm; }
+  .partneri { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2mm 3mm; margin-top: 2mm; }
+  .partneri img { max-height: 7mm; max-width: 18mm; object-fit: contain; }
+  .org-info { font-size: 6.5pt; line-height: 1.25; margin-top: 1.5mm; }
   .drobne { font-size: 8pt; }
   .num { text-align: right; white-space: nowrap; }
   table { width: 100%; border-collapse: collapse; }
@@ -290,7 +346,7 @@ const STYL = `
   .termo .znacka, .termo .doklad-c, .termo .drobne { text-align: center; }
   .termo .doklad-c { font-weight: 700; }
   .termo h1 { font-size: 12pt; margin: 2mm 0 1mm; text-align: center; }
-  .termo .meta { text-align: center; }
+  .termo .meta, .termo .text-hore, .termo .org-info { text-align: center; }
   .termo .polozky { margin-top: 2mm; border-top: 1px dashed #000; }
   .termo .polozky td { padding: 0; vertical-align: top; }
   .termo .polozky .pol { padding-top: 1.2mm; }
@@ -308,7 +364,12 @@ const STYL = `
   .stitok { width: 79mm; height: calc(152mm - 0.5mm); padding: 5mm; overflow: hidden;
     display: flex; flex-direction: column; gap: 2mm; break-after: page; page-break-after: always; }
   .stitok:last-child { break-after: auto; page-break-after: auto; }
-  .st-hl { display: flex; justify-content: space-between; font-size: 8pt; border-bottom: 1px solid #000; padding-bottom: 1.5mm; }
+  .st-hl { display: flex; justify-content: space-between; align-items: center; font-size: 8pt; border-bottom: 1px solid #000; padding-bottom: 1.5mm; }
+  .stitok .logo { max-height: 8mm; max-width: 34mm; }
+  .stitok .text-hore { font-size: 8pt; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+  .stitok .partneri { margin: 0 0 1mm; gap: 1.5mm 2.5mm; }
+  .stitok .partneri img { max-height: 5.5mm; max-width: 14mm; }
+  .stitok .org-info { font-size: 5.5pt; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: .5mm; }
   .nazov2 { font-size: 14pt; line-height: 1.15; margin: 0; display: -webkit-box; -webkit-line-clamp: 2;
     -webkit-box-orient: vertical; overflow: hidden; }
   .stitok dl { margin: 0; font-size: 9pt; }
@@ -322,6 +383,10 @@ const STYL = `
   .fmt-a4 { width: calc(210mm - 28mm); }
   .a4 { font-size: 10pt; line-height: 1.3; }
   .a4 .znacka { font-size: 14pt; }
+  .a4 .hl-znacka { justify-content: flex-start; }
+  .a4 .logo { max-height: 16mm; max-width: 60mm; }
+  .a4 .partneri { justify-content: flex-start; margin-top: 5mm; }
+  .a4 .partneri img { max-height: 10mm; max-width: 30mm; }
   .a4 .doklad-c { font-weight: 700; margin-top: 2mm; }
   .a4 h1 { font-size: 18pt; margin: 4mm 0 1mm; }
   .a4 h2 { font-size: 12pt; margin: 6mm 0 2mm; }
@@ -351,6 +416,7 @@ const STYL = `
     .ovladanie, template { display: none !important; }
     html, body { background: #fff !important; }
     * { color: #000 !important; box-shadow: none !important; }
+    img { filter: grayscale(1); }
     #obsah { margin: 0 !important; }
   }
 `;
@@ -358,7 +424,7 @@ const STYL = `
 // Skript v okne tlače: prepína formát, nastaví veľkosť strany a pamätá voľbu.
 // Pri termotlačiarni sa výška strany dopočíta z obsahu (CSS `80mm auto`
 // Chrome nepozná).
-function skript(zvoleny: FormatTlace | null): string {
+function skript(zvoleny: FormatTlace | null, nahlad = false): string {
   return `
 (function () {
   var KLUC = ${JSON.stringify(KLUC_FORMATU)};
@@ -395,6 +461,7 @@ function skript(zvoleny: FormatTlace | null): string {
   });
   window.__zobraz = zobraz;
   zobraz(f);
+  if (${JSON.stringify(nahlad)}) return;
   // Okno sa otvorí s výberom formátu (posledná voľba je predvolená) a systémové
   // okno tlače príde až po kliknutí na „Tlačiť“ — nie hneď, inak by si
   // pokladník formát nestihol vybrať. Po tlači sa okno samo zavrie.
@@ -413,8 +480,10 @@ export function dokumentTlace(
   sale: PrintableSale,
   ev?: PrintableEvent,
   format: FormatTlace | null = null,
+  dizajn: DizajnVstupenky | null = null,
+  nahlad = false,
 ): string {
-  const s = spolocne(sale, ev);
+  const s = spolocne(sale, ev, dizajn);
   const tlacidla = FORMATY_TLACE.map(
     (f) =>
       `<button type="button" data-format="${f.id}" aria-pressed="false">${escapeHtml(f.nazov)}</button>`,
@@ -422,7 +491,7 @@ export function dokumentTlace(
   return `<!doctype html><html lang="sk"><head><meta charset="utf-8"/>
   <title>Doklad ${escapeHtml(sale.receipt_number)}</title>
   <style>${STYL}</style><style id="strana"></style></head><body>
-  <div class="ovladanie" role="toolbar" aria-label="Formát tlače">
+  <div class="ovladanie" role="toolbar" aria-label="Formát tlače"${nahlad ? ' hidden style="display:none"' : ""}>
     <span><b>Vyber formát tlače:</b></span>${tlacidla}
     <button type="button" class="tlac" data-akcia="tlac">Tlačiť</button>
     <button type="button" data-akcia="zavri">Zavrieť</button>
@@ -431,7 +500,7 @@ export function dokumentTlace(
   <template id="f-termo80">${termo80(sale, tickets, s)}</template>
   <template id="f-zebra">${zebra(sale, tickets, s)}</template>
   <template id="f-a4">${a4(sale, tickets, s)}</template>
-  <script>${skript(format)}</script>
+  <script>${skript(format, nahlad)}</script>
 </body></html>`;
 }
 
@@ -448,13 +517,25 @@ export function printTickets(
   sale: PrintableSale,
   ev?: PrintableEvent,
   format?: FormatTlace,
+  dizajn?: DizajnVstupenky | null | Promise<DizajnVstupenky | null>,
 ) {
   if (tickets.length === 0) return;
   if (format) ulozFormat(format);
+  // Okno sa otvára hneď v kliknutí (inak ho prehliadač zablokuje), dizajn
+  // podujatia sa môže ešte načítavať. Keď sa nenačíta, tlačí sa bez neho.
   const w = window.open("", "_blank", "width=900,height=960");
   if (!w) return;
-  w.document.write(dokumentTlace(tickets, sale, ev, format ?? null));
-  w.document.close();
+  const zapis = (d: DizajnVstupenky | null) => {
+    w.document.open();
+    w.document.write(dokumentTlace(tickets, sale, ev, format ?? null, d));
+    w.document.close();
+  };
+  if (dizajn && typeof (dizajn as Promise<unknown>).then === "function") {
+    w.document.write("<p style='font-family:sans-serif;padding:16px'>Pripravujem tlač…</p>");
+    (dizajn as Promise<DizajnVstupenky | null>).then(zapis, () => zapis(null));
+  } else {
+    zapis((dizajn as DizajnVstupenky | null | undefined) ?? null);
+  }
 }
 
 /** Zapamätá formát v prehliadači (posledná voľba je predvolená). */

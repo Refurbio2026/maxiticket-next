@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { Ban, FileDown, Search, Receipt, Printer, Ticket as TicketIcon } from "lucide-react";
 import { toast } from "sonner";
+import { dizajnPreTlac } from "@/lib/dizajn-vstupenky.functions";
 
 export const Route = createFileRoute("/organizer/pos/sales")({
   head: () => ({ meta: [{ title: "Predaje · eticketo.eu" }] }),
@@ -44,6 +45,7 @@ function SalesPage() {
   // Evidencia dokladov eKasa je v databáze (zapisuje ju server pri predaji);
   // predtým sa čítala z localStorage a v inom prehliadači chýbala.
   const fetchReceipts = useServerFn(listFiscalReceipts);
+  const nacitajDizajnTlace = useServerFn(dizajnPreTlac);
   const { data: receipts = [] } = useQuery({
     queryKey: ["fiscal-receipts", "me", "sales"],
     queryFn: () => fetchReceipts({ data: { limit: 500 } }),
@@ -289,7 +291,17 @@ function SalesPage() {
                     <Button
                       size="sm"
                       className="bg-gradient-flame text-primary-foreground shadow-glow"
-                      onClick={() => printTickets(saleTickets, detail, ev)}
+                      onClick={() =>
+                        printTickets(
+                          saleTickets,
+                          detail,
+                          ev,
+                          undefined,
+                          nacitajDizajnTlace({ data: { event_id: detail.event_id } }).catch(
+                            () => null,
+                          ),
+                        )
+                      }
                       disabled={saleTickets.length === 0}
                     >
                       <Printer className="size-4 mr-1.5" />{" "}

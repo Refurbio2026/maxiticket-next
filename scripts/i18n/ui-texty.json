@@ -326,5 +326,91 @@
     "Number of tickets issued, events on sale and cities below the search.",
     "Anzahl ausgestellter Tickets, Veranstaltungen im Verkauf und Städte unter der Suche.",
     "A kiadott jegyek, az árusított események és a városok száma a keresés alatt."
-  ]
+  ],
+  "Dizajn vstupenky": ["Ticket design", "Ticket-Design", "Jegy kinézete"],
+  "Farba hlavičky": ["Header colour", "Kopfzeilenfarbe", "Fejléc színe"],
+  "Hlavné logo (hlavička)": ["Main logo (header)", "Hauptlogo (Kopfzeile)", "Fő logó (fejléc)"],
+  "Len pre toto podujatie": [
+    "Only for this event",
+    "Nur für diese Veranstaltung",
+    "Csak erre az eseményre"
+  ],
+  "Logo musí byť PNG alebo JPG (PDF iný formát nevie vložiť).": [
+    "The logo must be PNG or JPG (the PDF can't embed other formats).",
+    "Das Logo muss PNG oder JPG sein (andere Formate kann das PDF nicht einbetten).",
+    "A logó PNG vagy JPG legyen (más formátumot a PDF nem tud beilleszteni)."
+  ],
+  "Logo má viac ako 1,5 MB.": [
+    "The logo is larger than 1.5 MB.",
+    "Das Logo ist größer als 1,5 MB.",
+    "A logó nagyobb 1,5 MB-nál."
+  ],
+  "Logá partnerov": ["Partner logos", "Partnerlogos", "Partnerlogók"],
+  "Logá partnerov podujatia": [
+    "Event partner logos",
+    "Partnerlogos der Veranstaltung",
+    "Az esemény partnereinek logói"
+  ],
+  "Logá, farba a texty na vstupenke — v PDF, ktoré ide zákazníkovi e-mailom, aj v tlači z pokladne.": [
+    "Logos, colour and texts on the ticket — in the PDF emailed to customers and in box-office printing.",
+    "Logos, Farbe und Texte auf dem Ticket — im PDF, das per E-Mail an Kunden geht, und im Kassendruck.",
+    "Logók, szín és szövegek a jegyen — az ügyfélnek e-mailben küldött PDF-ben és a pénztári nyomtatásban is."
+  ],
+  "Nahrať": ["Upload", "Hochladen", "Feltöltés"],
+  "Načítavam…": ["Loading…", "Wird geladen…", "Betöltés…"],
+  "Náhľad sa mení hneď pri úprave; na vstupenky sa dizajn použije až po uložení. Tlač z pokladne je čiernobiela.": [
+    "The preview updates as you edit; tickets use the design only after you save. Box-office printing is black and white.",
+    "Die Vorschau ändert sich sofort; auf Tickets wird das Design erst nach dem Speichern verwendet. Der Kassendruck ist schwarzweiß.",
+    "Az előnézet szerkesztés közben frissül; a jegyeken a kinézet csak mentés után jelenik meg. A pénztári nyomtatás fekete-fehér."
+  ],
+  "Organizátor": ["Organizer", "Veranstalter", "Szervező"],
+  "PDF A6 — e-mail zákazníkovi": [
+    "PDF A6 — customer email",
+    "PDF A6 — E-Mail an Kunden",
+    "PDF A6 — e-mail az ügyfélnek"
+  ],
+  "Podujatie": ["Event", "Veranstaltung", "Esemény"],
+  "Pre všetky podujatia organizátora": [
+    "For all of the organizer's events",
+    "Für alle Veranstaltungen des Veranstalters",
+    "A szervező összes eseményére"
+  ],
+  "Predvolená": ["Default", "Standard", "Alapértelmezett"],
+  "Termálna 80 mm": ["Thermal 80 mm", "Thermo 80 mm", "Hőpapír 80 mm"],
+  "Text nad pätkou": ["Text above the footer", "Text über der Fußzeile", "Szöveg a lábléc felett"],
+  "Text pod názvom (prebije text organizátora)": [
+    "Text under the title (overrides the organizer's text)",
+    "Text unter dem Titel (ersetzt den Text des Veranstalters)",
+    "Szöveg a cím alatt (felülírja a szervező szövegét)"
+  ],
+  "Text pod názvom podujatia": [
+    "Text under the event title",
+    "Text unter dem Veranstaltungstitel",
+    "Szöveg az esemény címe alatt"
+  ],
+  "Uviesť usporiadateľa": ["Show the organizer", "Veranstalter angeben", "Szervező feltüntetése"],
+  "Vaše logo, logá partnerov a texty na vstupenke — v PDF, ktoré ide zákazníkovi e-mailom, aj v tlači z pokladne.": [
+    "Your logo, partner logos and texts on the ticket — in the PDF emailed to customers and in box-office printing.",
+    "Ihr Logo, Partnerlogos und Texte auf dem Ticket — im PDF, das per E-Mail an Kunden geht, und im Kassendruck.",
+    "Az Ön logója, a partnerlogók és szövegek a jegyen — az ügyfélnek e-mailben küldött PDF-ben és a pénztári nyomtatásban is."
+  ],
+  "Vyber organizátora…": ["Choose an organizer…", "Veranstalter wählen…", "Válassz szervezőt…"],
+  "Všetky podujatia (dizajn organizátora)": [
+    "All events (organizer design)",
+    "Alle Veranstaltungen (Design des Veranstalters)",
+    "Minden esemény (szervezői kinézet)"
+  ],
+  "Zebra 79 × 152 mm": ["Zebra 79 × 152 mm", "Zebra 79 × 152 mm", "Zebra 79 × 152 mm"],
+  "Zmeniť": ["Change", "Ändern", "Csere"],
+  "napr. Vstup od 18:00 · Šatňa v cene": [
+    "e.g. Doors open 18:00 · Cloakroom included",
+    "z. B. Einlass ab 18:00 · Garderobe inklusive",
+    "pl. Beléptetés 18:00-tól · A ruhatár az árban"
+  ],
+  "napr. kontakt, pokyny pre návštevníkov": [
+    "e.g. contact, instructions for visitors",
+    "z. B. Kontakt, Hinweise für Besucher",
+    "pl. kapcsolat, tudnivalók a látogatóknak"
+  ],
+  "A4": ["A4", "A4", "A4"]
 }

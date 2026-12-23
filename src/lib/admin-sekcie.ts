@@ -72,6 +72,7 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   "coupons.functions.ts": "podujatia",
   "event-cancellation.functions.ts": "podujatia",
   "event-dates.functions.ts": "podujatia",
+  "dizajn-vstupenky.functions.ts": "podujatia",
   "event-images.functions.ts": "podujatia",
   // Zoznam organizátorov a „moje podujatia" sú výbery vo formulároch a portál.
   "events.functions.ts": {
@@ -156,6 +157,7 @@ const CESTY: Array<[string, Sekcia | null]> = [
   ["/admin/zmluvy", "eticketo"],
   ["/admin/eticketo", "eticketo"],
   ["/admin/events/marketing", "marketing"],
+  ["/admin/events/ticket-design", "podujatia"],
   ["/admin/events", "podujatia"],
   ["/admin/sales", "predaj"],
   ["/admin/pos", "pokladna"],

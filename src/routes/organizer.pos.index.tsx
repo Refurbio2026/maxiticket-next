@@ -66,6 +66,7 @@ import { CashierLoginGate } from "@/components/pos/CashierLoginGate";
 import { BlokovanieMiestDialog } from "@/components/admin/BlokovanieMiestDialog";
 import { PosSeatPicker, usePosLayout, type PosSeat } from "@/components/pos/PosSeatPicker";
 import { useQueryClient } from "@tanstack/react-query";
+import { dizajnPreTlac } from "@/lib/dizajn-vstupenky.functions";
 
 export const Route = createFileRoute("/organizer/pos/")({
   head: () => ({ meta: [{ title: "Pokladňa · eticketo.eu" }] }),
@@ -121,6 +122,7 @@ function PosPage() {
   // Pokladničný doklad sa generuje na serveri a odkladá k objednávke, takže sa
   // dá stiahnuť aj neskôr z prehľadu predajov — nielen hneď po predaji.
   const fetchReceipt = useServerFn(getReceiptDocument);
+  const nacitajDizajnTlace = useServerFn(dizajnPreTlac);
   const emailTickets = useServerFn(emailPosSaleTickets);
   const [emailBusy, setEmailBusy] = useState(false);
   const posliEmailom = async (orderId: string) => {
@@ -1009,7 +1011,17 @@ function PosPage() {
                     <Button
                       size="sm"
                       className="bg-gradient-flame text-primary-foreground shadow-glow"
-                      onClick={() => printTickets(saleTickets, lastSale, ev)}
+                      onClick={() =>
+                        printTickets(
+                          saleTickets,
+                          lastSale,
+                          ev,
+                          undefined,
+                          nacitajDizajnTlace({ data: { event_id: lastSale.event_id } }).catch(
+                            () => null,
+                          ),
+                        )
+                      }
                     >
                       <Printer className="size-4 mr-1.5" />{" "}
                       {t("orgPos.printAllTickets", { count: saleTickets.length })}
