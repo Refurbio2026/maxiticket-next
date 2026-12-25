@@ -13,6 +13,7 @@ import { getPrehladPredaja, getPrehladPredajaPdf } from "@/lib/pos.functions";
 import { downloadBase64 } from "@/lib/download";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
+import { UlozNaDisk } from "@/components/disk/UlozNaDisk";
 
 const eur = (n: number) =>
   `${n.toLocaleString("sk-SK", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
@@ -115,6 +116,7 @@ export function PrehladPredaja({
             )}
             {t("ui.pdf")}
           </Button>
+          {p ? <UlozNaDisk ziskaj={() => nacitajPdf({ data: vstup })} /> : null}
         </div>
       </div>
 

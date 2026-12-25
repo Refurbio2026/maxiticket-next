@@ -2,7 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, FileSignature, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  Download,
+  ExternalLink,
+  FileSignature,
+  HardDriveUpload,
+  Loader2,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -31,6 +40,7 @@ import {
   type Zmluva,
 } from "@/lib/zmluvy.functions";
 import { useI18n } from "@/hooks/use-i18n";
+import { stavGoogleDisku, ulozZmluvuNaDisk } from "@/lib/google-disk.functions";
 
 export const Route = createFileRoute("/admin/zmluvy")({
   head: () => ({ meta: [{ title: "Zmluvy · Admin" }] }),
@@ -99,6 +109,17 @@ function ZmluvyPage() {
   const nacitaj = useServerFn(listZmluvy);
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ["zmluvy"], queryFn: () => nacitaj() });
+  const nacitajDisk = useServerFn(stavGoogleDisku);
+  const { data: disk } = useQuery({ queryKey: ["google-disk-stav"], queryFn: () => nacitajDisk() });
+  const naDisk = useServerFn(ulozZmluvuNaDisk);
+  const nahratieNaDisk = useMutation({
+    mutationFn: (id: string) => naDisk({ data: { id } }),
+    onSuccess: () => {
+      toast.success(t("ui.zmluva_nahrata_na_google_disk"));
+      qc.invalidateQueries({ queryKey: ["zmluvy"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("ui.nepodarilo_sa_ulozit")),
+  });
   const [hladaj, setHladaj] = useState("");
   const [organizator, setOrganizator] = useState(VSETKO);
   const [typ, setTyp] = useState(VSETKO);
@@ -262,6 +283,28 @@ function ZmluvyPage() {
                         {velkost(z.subor_velkost)}
                       </div>
                     ) : null}
+                    {z.google_drive_url ? (
+                      <a
+                        href={z.google_drive_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                      >
+                        <ExternalLink className="size-3" />
+                        {t("ui.google_disk")}
+                      </a>
+                    ) : z.ma_subor && disk?.pripojeny ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mt-1 h-7 px-2 text-xs"
+                        disabled={nahratieNaDisk.isPending}
+                        onClick={() => nahratieNaDisk.mutate(z.id)}
+                      >
+                        <HardDriveUpload className="mr-1 size-3" />
+                        {t("ui.na_google_disk")}
+                      </Button>
+                    ) : null}
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap text-right">
                     <Button
@@ -356,7 +399,7 @@ function FormularZmluvy({
         if (error) throw new Error(error.message);
         nahrany = { cesta, nazov: subor.name.slice(0, 255), typ: subor.type, velkost: subor.size };
       }
-      await uloz({
+      const vysledok = await uloz({
         data: {
           id: form.id,
           nazov: form.nazov,
@@ -373,6 +416,9 @@ function FormularZmluvy({
         },
       });
       toast.success(t("ui.zmluva_ulozena"));
+      if (vysledok.chybaDisku) {
+        toast.warning(`${t("ui.na_google_disk_sa_nenahrala")}: ${vysledok.chybaDisku}`);
+      }
       poUlozeni();
       setForm(null);
     } catch (e) {

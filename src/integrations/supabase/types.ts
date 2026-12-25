@@ -73,6 +73,8 @@ export type Database = {
       };
       zmluvy: {
         Row: {
+          google_drive_id: string | null;
+          google_drive_url: string | null;
           cislo: string | null;
           created_at: string;
           id: string;
@@ -93,6 +95,8 @@ export type Database = {
           vytvoril: string | null;
         };
         Insert: {
+          google_drive_id?: string | null;
+          google_drive_url?: string | null;
           cislo?: string | null;
           created_at?: string;
           id?: string;
@@ -113,6 +117,8 @@ export type Database = {
           vytvoril?: string | null;
         };
         Update: {
+          google_drive_id?: string | null;
+          google_drive_url?: string | null;
           cislo?: string | null;
           created_at?: string;
           id?: string;

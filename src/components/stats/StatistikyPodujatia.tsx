@@ -28,6 +28,7 @@ import {
   type StatistikyPodujatia as Stat,
 } from "@/lib/statistiky-podujatia.functions";
 import { useI18n } from "@/hooks/use-i18n";
+import { UlozNaDisk } from "@/components/disk/UlozNaDisk";
 
 type Obdobie = "vsetko" | "7" | "30" | "90" | "vlastne";
 
@@ -852,6 +853,9 @@ export function StatistikyPodujatiaDialog({
                 )}
                 {tr("ui.pdf")}
               </Button>
+              {s ? (
+                <UlozNaDisk ziskaj={() => exportuj({ data: { format: "pdf", vstup } })} />
+              ) : null}
             </div>
           </div>
         </div>

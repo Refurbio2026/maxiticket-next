@@ -28,6 +28,7 @@ import {
   type PodujatieVPrehlade,
   type Rozsah,
 } from "@/lib/prehlad-podujati.functions";
+import { UlozNaDisk } from "@/components/disk/UlozNaDisk";
 
 type Obdobie = "7" | "30" | "90" | "vlastne";
 
@@ -273,6 +274,10 @@ export function PrehladPodujati({ organizerId }: { organizerId?: string | null }
               )}
               {t("ui.pdf")}
             </Button>
+            <UlozNaDisk
+              ziskaj={() => exportuj({ data: { format: "pdf", vstup } })}
+              className="h-9"
+            />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

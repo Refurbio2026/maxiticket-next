@@ -31,6 +31,7 @@ import { Route as WidgetDotjsRouteImport } from './routes/widget[.]js'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminDochadzkaRouteImport } from './routes/admin.dochadzka'
 import { Route as AdminGoogleAdsRouteImport } from './routes/admin.google-ads'
+import { Route as AdminGoogleDiskRouteImport } from './routes/admin.google-disk'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMarketingAutomationRouteImport } from './routes/admin.marketing-automation'
 import { Route as AdminNewsletterRouteImport } from './routes/admin.newsletter'
@@ -143,6 +144,7 @@ import { Route as VstupenkyMestoIndexRouteImport } from './routes/vstupenky.$mes
 import { Route as VstupenkyMestoKategoriaRouteImport } from './routes/vstupenky.$mesto.$kategoria'
 import { Route as ApiPublicBrevoWebhookRouteImport } from './routes/api.public.brevo.webhook'
 import { Route as ApiPublicEventsByTokenRouteImport } from './routes/api.public.events.by-token'
+import { Route as ApiPublicGoogleDiskCallbackRouteImport } from './routes/api.public.google-disk.callback'
 import { Route as ApiPublicMarketingKlikRouteImport } from './routes/api.public.marketing.klik'
 import { Route as ApiPublicNewsletterOdhlasitRouteImport } from './routes/api.public.newsletter.odhlasit'
 import { Route as ApiPublicPaymentsReconcileRouteImport } from './routes/api.public.payments.reconcile'
@@ -267,6 +269,11 @@ const AdminDochadzkaRoute = AdminDochadzkaRouteImport.update({
 const AdminGoogleAdsRoute = AdminGoogleAdsRouteImport.update({
   id: '/google-ads',
   path: '/google-ads',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGoogleDiskRoute = AdminGoogleDiskRouteImport.update({
+  id: '/google-disk',
+  path: '/google-disk',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMarketingRoute = AdminMarketingRouteImport.update({
@@ -841,6 +848,12 @@ const ApiPublicEventsByTokenRoute = ApiPublicEventsByTokenRouteImport.update({
   path: '/api/public/events/by-token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicGoogleDiskCallbackRoute =
+  ApiPublicGoogleDiskCallbackRouteImport.update({
+    id: '/api/public/google-disk/callback',
+    path: '/api/public/google-disk/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMarketingKlikRoute = ApiPublicMarketingKlikRouteImport.update({
   id: '/api/public/marketing/klik',
   path: '/api/public/marketing/klik',
@@ -950,6 +963,7 @@ export interface FileRoutesByFullPath {
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
+  '/admin/google-disk': typeof AdminGoogleDiskRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
@@ -1063,6 +1077,7 @@ export interface FileRoutesByFullPath {
   '/vstupenky/$mesto/': typeof VstupenkyMestoIndexRoute
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
+  '/api/public/google-disk/callback': typeof ApiPublicGoogleDiskCallbackRoute
   '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
   '/api/public/newsletter/odhlasit': typeof ApiPublicNewsletterOdhlasitRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
@@ -1099,6 +1114,7 @@ export interface FileRoutesByTo {
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
+  '/admin/google-disk': typeof AdminGoogleDiskRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
@@ -1210,6 +1226,7 @@ export interface FileRoutesByTo {
   '/vstupenky/$mesto': typeof VstupenkyMestoIndexRoute
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
+  '/api/public/google-disk/callback': typeof ApiPublicGoogleDiskCallbackRoute
   '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
   '/api/public/newsletter/odhlasit': typeof ApiPublicNewsletterOdhlasitRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
@@ -1249,6 +1266,7 @@ export interface FileRoutesById {
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
+  '/admin/google-disk': typeof AdminGoogleDiskRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
@@ -1362,6 +1380,7 @@ export interface FileRoutesById {
   '/vstupenky/$mesto/': typeof VstupenkyMestoIndexRoute
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
+  '/api/public/google-disk/callback': typeof ApiPublicGoogleDiskCallbackRoute
   '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
   '/api/public/newsletter/odhlasit': typeof ApiPublicNewsletterOdhlasitRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
@@ -1402,6 +1421,7 @@ export interface FileRouteTypes {
     | '/widget.js'
     | '/admin/dochadzka'
     | '/admin/google-ads'
+    | '/admin/google-disk'
     | '/admin/marketing'
     | '/admin/marketing-automation'
     | '/admin/newsletter'
@@ -1515,6 +1535,7 @@ export interface FileRouteTypes {
     | '/vstupenky/$mesto/'
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
+    | '/api/public/google-disk/callback'
     | '/api/public/marketing/klik'
     | '/api/public/newsletter/odhlasit'
     | '/api/public/payments/reconcile'
@@ -1551,6 +1572,7 @@ export interface FileRouteTypes {
     | '/widget.js'
     | '/admin/dochadzka'
     | '/admin/google-ads'
+    | '/admin/google-disk'
     | '/admin/marketing'
     | '/admin/marketing-automation'
     | '/admin/newsletter'
@@ -1662,6 +1684,7 @@ export interface FileRouteTypes {
     | '/vstupenky/$mesto'
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
+    | '/api/public/google-disk/callback'
     | '/api/public/marketing/klik'
     | '/api/public/newsletter/odhlasit'
     | '/api/public/payments/reconcile'
@@ -1700,6 +1723,7 @@ export interface FileRouteTypes {
     | '/widget.js'
     | '/admin/dochadzka'
     | '/admin/google-ads'
+    | '/admin/google-disk'
     | '/admin/marketing'
     | '/admin/marketing-automation'
     | '/admin/newsletter'
@@ -1813,6 +1837,7 @@ export interface FileRouteTypes {
     | '/vstupenky/$mesto/'
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
+    | '/api/public/google-disk/callback'
     | '/api/public/marketing/klik'
     | '/api/public/newsletter/odhlasit'
     | '/api/public/payments/reconcile'
@@ -1884,6 +1909,7 @@ export interface RootRouteChildren {
   VstupenkyMestoIndexRoute: typeof VstupenkyMestoIndexRoute
   ApiPublicBrevoWebhookRoute: typeof ApiPublicBrevoWebhookRoute
   ApiPublicEventsByTokenRoute: typeof ApiPublicEventsByTokenRoute
+  ApiPublicGoogleDiskCallbackRoute: typeof ApiPublicGoogleDiskCallbackRoute
   ApiPublicMarketingKlikRoute: typeof ApiPublicMarketingKlikRoute
   ApiPublicNewsletterOdhlasitRoute: typeof ApiPublicNewsletterOdhlasitRoute
   ApiPublicPaymentsReconcileRoute: typeof ApiPublicPaymentsReconcileRoute
@@ -2054,6 +2080,13 @@ declare module '@tanstack/react-router' {
       path: '/google-ads'
       fullPath: '/admin/google-ads'
       preLoaderRoute: typeof AdminGoogleAdsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/google-disk': {
+      id: '/admin/google-disk'
+      path: '/google-disk'
+      fullPath: '/admin/google-disk'
+      preLoaderRoute: typeof AdminGoogleDiskRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/marketing': {
@@ -2840,6 +2873,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEventsByTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/google-disk/callback': {
+      id: '/api/public/google-disk/callback'
+      path: '/api/public/google-disk/callback'
+      fullPath: '/api/public/google-disk/callback'
+      preLoaderRoute: typeof ApiPublicGoogleDiskCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/marketing/klik': {
       id: '/api/public/marketing/klik'
       path: '/api/public/marketing/klik'
@@ -2963,6 +3003,7 @@ const AdminDataCategoriesRouteWithChildren =
 interface AdminRouteChildren {
   AdminDochadzkaRoute: typeof AdminDochadzkaRoute
   AdminGoogleAdsRoute: typeof AdminGoogleAdsRoute
+  AdminGoogleDiskRoute: typeof AdminGoogleDiskRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminMarketingAutomationRoute: typeof AdminMarketingAutomationRoute
   AdminNewsletterRoute: typeof AdminNewsletterRoute
@@ -3025,6 +3066,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminDochadzkaRoute: AdminDochadzkaRoute,
   AdminGoogleAdsRoute: AdminGoogleAdsRoute,
+  AdminGoogleDiskRoute: AdminGoogleDiskRoute,
   AdminMarketingRoute: AdminMarketingRoute,
   AdminMarketingAutomationRoute: AdminMarketingAutomationRoute,
   AdminNewsletterRoute: AdminNewsletterRoute,
@@ -3222,6 +3264,7 @@ const rootRouteChildren: RootRouteChildren = {
   VstupenkyMestoIndexRoute: VstupenkyMestoIndexRoute,
   ApiPublicBrevoWebhookRoute: ApiPublicBrevoWebhookRoute,
   ApiPublicEventsByTokenRoute: ApiPublicEventsByTokenRoute,
+  ApiPublicGoogleDiskCallbackRoute: ApiPublicGoogleDiskCallbackRoute,
   ApiPublicMarketingKlikRoute: ApiPublicMarketingKlikRoute,
   ApiPublicNewsletterOdhlasitRoute: ApiPublicNewsletterOdhlasitRoute,
   ApiPublicPaymentsReconcileRoute: ApiPublicPaymentsReconcileRoute,

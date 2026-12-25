@@ -8,6 +8,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { zmluvaNaDiskPoUlozeni } from "@/lib/google-disk/zmluvy.server";
 
 const BUCKET = "zmluvy";
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -55,6 +56,7 @@ export type Zmluva = {
   subor_nazov: string | null;
   subor_velkost: number | null;
   ma_subor: boolean;
+  google_drive_url: string | null;
   created_at: string;
 };
 
@@ -70,7 +72,7 @@ export const listZmluvy = createServerFn({ method: "POST" })
         supabaseAdmin
           .from("zmluvy")
           .select(
-            "id, nazov, typ, organizer_id, protistrana, cislo, podpisana_dna, platna_od, platna_do, stav, poznamka, subor_cesta, subor_nazov, subor_velkost, created_at",
+            "id, nazov, typ, organizer_id, protistrana, cislo, podpisana_dna, platna_od, platna_do, stav, poznamka, subor_cesta, subor_nazov, subor_velkost, google_drive_url, created_at",
           )
           .order("created_at", { ascending: false })
           .limit(2000),
@@ -110,6 +112,7 @@ export const listZmluvy = createServerFn({ method: "POST" })
           subor_nazov: z.subor_nazov,
           subor_velkost: z.subor_velkost,
           ma_subor: !!z.subor_cesta,
+          google_drive_url: z.google_drive_url,
           created_at: z.created_at,
         })),
         organizatori: (roly ?? [])
@@ -174,7 +177,7 @@ export const ulozZmluvu = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data, context }): Promise<{ id: string }> => {
+  .handler(async ({ data, context }): Promise<{ id: string; chybaDisku: string | null }> => {
     await assertAdmin(context.userId);
     if (data.platna_od && data.platna_do && data.platna_do < data.platna_od) {
       throw new Error("Platnosť do nemôže byť pred platnosťou od.");
@@ -205,6 +208,8 @@ export const ulozZmluvu = createServerFn({ method: "POST" })
             subor_nazov: data.subor.nazov,
             subor_typ: data.subor.typ,
             subor_velkost: data.subor.velkost,
+            google_drive_id: null,
+            google_drive_url: null,
           }
         : {}),
     };
@@ -232,7 +237,9 @@ export const ulozZmluvu = createServerFn({ method: "POST" })
     if (staraCesta && staraCesta !== data.subor?.cesta) {
       await supabaseAdmin.storage.from(BUCKET).remove([staraCesta]);
     }
-    return { id: data.id! };
+    // Nový súbor → kópia na Google Disk, ak je pripojený. Chyba zmluvu neruší.
+    const chybaDisku = data.subor ? await zmluvaNaDiskPoUlozeni(data.id!) : null;
+    return { id: data.id!, chybaDisku };
   });
 
 /** 15-minútový odkaz na stiahnutie súboru zmluvy. */

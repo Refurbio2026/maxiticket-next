@@ -128,6 +128,14 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
     upravZaznamDochadzky: "system",
   },
   "zmluvy.functions.ts": "eticketo",
+  "google-disk.functions.ts": {
+    "*": "eticketo",
+    stavGoogleDisku: VOLNE,
+    nastavGoogleDisk: "system",
+    pripojGoogleDisk: "system",
+    odpojGoogleDisk: "system",
+    ulozExportNaDisk: ["eticketo", "reporty", "pokladna", "prehlad", "predaj"],
+  },
   "newsletter/newsletter-admin.functions.ts": "marketing",
   "wallet-settings.functions.ts": "system",
   // Profily na sieťach sa upravujú v Marketingu.
@@ -155,6 +163,7 @@ const CESTY: Array<[string, Sekcia | null]> = [
   ["/admin/manualy", null],
   ["/admin/dochadzka", null],
   ["/admin/zmluvy", "eticketo"],
+  ["/admin/google-disk", "eticketo"],
   ["/admin/eticketo", "eticketo"],
   ["/admin/events/marketing", "marketing"],
   ["/admin/events/ticket-design", "podujatia"],

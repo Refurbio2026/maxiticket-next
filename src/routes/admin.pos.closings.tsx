@@ -13,6 +13,7 @@ import { getClosingDocument } from "@/lib/pos-documents.functions";
 import { downloadBase64 } from "@/lib/download";
 import { PrehladPredaja } from "@/components/pos/PrehladPredaja";
 import { useI18n } from "@/hooks/use-i18n";
+import { UlozNaDisk } from "@/components/disk/UlozNaDisk";
 
 export const Route = createFileRoute("/admin/pos/closings")({
   head: () => ({ meta: [{ title: "Uzávierky · Admin" }] }),
@@ -170,6 +171,11 @@ function AdminPosClosingsPage() {
                       )}
                       <span className="ml-1.5 hidden lg:inline">{t("ui.pdf")}</span>
                     </Button>
+                    <UlozNaDisk
+                      variant="ghost"
+                      className="ml-1"
+                      ziskaj={() => fetchDoc({ data: { closing_id: c.id } })}
+                    />
                   </td>
                 </tr>
               ))}

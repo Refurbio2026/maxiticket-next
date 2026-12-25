@@ -54,6 +54,7 @@ import {
   Library,
   Clock,
   FileSignature,
+  HardDrive,
   Palette,
 } from "lucide-react";
 import {
@@ -164,7 +165,10 @@ const groups: Group[] = [
   },
   {
     label: "Zmluvy",
-    items: [{ title: "Zmluvy", url: "/admin/zmluvy", icon: FileSignature }],
+    items: [
+      { title: "Zmluvy", url: "/admin/zmluvy", icon: FileSignature },
+      { title: "Google Disk", url: "/admin/google-disk", icon: HardDrive },
+    ],
   },
   {
     label: "Podujatia",
