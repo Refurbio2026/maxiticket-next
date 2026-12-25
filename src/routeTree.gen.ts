@@ -119,6 +119,7 @@ import { Route as AdminSystemUsersRouteImport } from './routes/admin.system.user
 import { Route as AdminSystemWalletRouteImport } from './routes/admin.system.wallet'
 import { Route as ApiAppPodujatiaRouteImport } from './routes/api.app.podujatia'
 import { Route as ApiAppVstupenkyRouteImport } from './routes/api.app.vstupenky'
+import { Route as ApiPublicCspReportRouteImport } from './routes/api.public.csp-report'
 import { Route as ApiSkenerBalikRouteImport } from './routes/api.skener.balik'
 import { Route as ApiSkenerPodujatiaRouteImport } from './routes/api.skener.podujatia'
 import { Route as ApiSkenerSkenRouteImport } from './routes/api.skener.sken'
@@ -722,6 +723,11 @@ const ApiAppVstupenkyRoute = ApiAppVstupenkyRouteImport.update({
   path: '/api/app/vstupenky',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCspReportRoute = ApiPublicCspReportRouteImport.update({
+  id: '/api/public/csp-report',
+  path: '/api/public/csp-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSkenerBalikRoute = ApiSkenerBalikRouteImport.update({
   id: '/api/skener/balik',
   path: '/api/skener/balik',
@@ -1051,6 +1057,7 @@ export interface FileRoutesByFullPath {
   '/admin/system/wallet': typeof AdminSystemWalletRoute
   '/api/app/podujatia': typeof ApiAppPodujatiaRoute
   '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
+  '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
   '/api/skener/sken': typeof ApiSkenerSkenRoute
@@ -1200,6 +1207,7 @@ export interface FileRoutesByTo {
   '/admin/system/wallet': typeof AdminSystemWalletRoute
   '/api/app/podujatia': typeof ApiAppPodujatiaRoute
   '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
+  '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
   '/api/skener/sken': typeof ApiSkenerSkenRoute
@@ -1354,6 +1362,7 @@ export interface FileRoutesById {
   '/admin/system/wallet': typeof AdminSystemWalletRoute
   '/api/app/podujatia': typeof ApiAppPodujatiaRoute
   '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
+  '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
   '/api/skener/sken': typeof ApiSkenerSkenRoute
@@ -1509,6 +1518,7 @@ export interface FileRouteTypes {
     | '/admin/system/wallet'
     | '/api/app/podujatia'
     | '/api/app/vstupenky'
+    | '/api/public/csp-report'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
     | '/api/skener/sken'
@@ -1658,6 +1668,7 @@ export interface FileRouteTypes {
     | '/admin/system/wallet'
     | '/api/app/podujatia'
     | '/api/app/vstupenky'
+    | '/api/public/csp-report'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
     | '/api/skener/sken'
@@ -1811,6 +1822,7 @@ export interface FileRouteTypes {
     | '/admin/system/wallet'
     | '/api/app/podujatia'
     | '/api/app/vstupenky'
+    | '/api/public/csp-report'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
     | '/api/skener/sken'
@@ -1895,6 +1907,7 @@ export interface RootRouteChildren {
   ZazitkyIndexRoute: typeof ZazitkyIndexRoute
   ApiAppPodujatiaRoute: typeof ApiAppPodujatiaRoute
   ApiAppVstupenkyRoute: typeof ApiAppVstupenkyRoute
+  ApiPublicCspReportRoute: typeof ApiPublicCspReportRoute
   ApiSkenerBalikRoute: typeof ApiSkenerBalikRoute
   ApiSkenerPodujatiaRoute: typeof ApiSkenerPodujatiaRoute
   ApiSkenerSkenRoute: typeof ApiSkenerSkenRoute
@@ -2698,6 +2711,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppVstupenkyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/csp-report': {
+      id: '/api/public/csp-report'
+      path: '/api/public/csp-report'
+      fullPath: '/api/public/csp-report'
+      preLoaderRoute: typeof ApiPublicCspReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/skener/balik': {
       id: '/api/skener/balik'
       path: '/api/skener/balik'
@@ -3250,6 +3270,7 @@ const rootRouteChildren: RootRouteChildren = {
   ZazitkyIndexRoute: ZazitkyIndexRoute,
   ApiAppPodujatiaRoute: ApiAppPodujatiaRoute,
   ApiAppVstupenkyRoute: ApiAppVstupenkyRoute,
+  ApiPublicCspReportRoute: ApiPublicCspReportRoute,
   ApiSkenerBalikRoute: ApiSkenerBalikRoute,
   ApiSkenerPodujatiaRoute: ApiSkenerPodujatiaRoute,
   ApiSkenerSkenRoute: ApiSkenerSkenRoute,

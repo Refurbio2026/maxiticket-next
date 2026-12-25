@@ -67,3 +67,37 @@ describe("pridajBezpecnostneHlavicky", () => {
     }
   });
 });
+
+describe("CSP (report-only)", () => {
+  it("HTML dostane report-only CSP so Supabase a hlásením", () => {
+    const out = pridajBezpecnostneHlavicky(
+      new Response("<html>", { headers: { "content-type": "text/html; charset=utf-8" } }),
+      poziadavka(),
+    );
+    const c = out.headers.get("Content-Security-Policy-Report-Only") ?? "";
+    expect(c).toContain("default-src 'self'");
+    expect(c).toContain("report-uri /api/public/csp-report");
+    expect(c).toContain("frame-ancestors 'self'");
+    expect(out.headers.get("Content-Security-Policy")).toBeNull();
+  });
+
+  it("JSON odpoveď CSP nedostane", () => {
+    const out = pridajBezpecnostneHlavicky(
+      new Response("{}", { headers: { "content-type": "application/json" } }),
+      poziadavka(),
+    );
+    expect(out.headers.get("Content-Security-Policy-Report-Only")).toBeNull();
+  });
+
+  it("pravidlá obsahujú Supabase API aj realtime", async () => {
+    const { cspPravidla } = await import("./bezpecnostne-hlavicky");
+    const c = cspPravidla("https://abc.supabase.co");
+    expect(c).toContain("https://abc.supabase.co");
+    expect(c).toContain("wss://abc.supabase.co");
+    expect(cspPravidla("nie-je-adresa")).not.toContain("wss://");
+  });
+
+  it("HSTS je na rok", () => {
+    expect(HSTS).toBe("max-age=31536000");
+  });
+});
