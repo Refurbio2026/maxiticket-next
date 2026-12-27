@@ -79,8 +79,83 @@ export const poziadajWhitelabel = createServerFn({ method: "POST" })
       suhlas_text: SUHLAS_WHITELABEL,
     });
     if (error) return { ok: false, chyba: "Žiadosť sa nepodarilo odoslať. Skúste to znova." };
+    // Upozornenie adminom — zlyhanie e-mailu žiadosť nezhodí, je už uložená.
+    try {
+      await upozorniNaZiadost(data);
+    } catch (e) {
+      console.error("[whitelabel] upozornenie zlyhalo", e);
+    }
     return { ok: true };
   });
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+/** Komu ide upozornenie: WHITELABEL_EMAIL (čiarkou oddelené), inak všetci admini. */
+async function prijemcoviaUpozornenia(): Promise<string[]> {
+  const zEnv = (process.env.WHITELABEL_EMAIL ?? "")
+    .split(",")
+    .map((a) => a.trim())
+    .filter((a) => a.includes("@"));
+  if (zEnv.length) return zEnv;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: roly } = await supabaseAdmin
+    .from("user_roles")
+    .select("user_id")
+    .eq("role", "admin");
+  const adresy = await Promise.all(
+    (roly ?? []).map(async (r) => {
+      const { data } = await supabaseAdmin.auth.admin.getUserById(r.user_id);
+      return data.user?.email ?? null;
+    }),
+  );
+  return [...new Set(adresy.filter((a): a is string => !!a))];
+}
+
+async function upozorniNaZiadost(z: z.infer<typeof ZiadostSchema>) {
+  const { sendMail } = await import("@/lib/mailer.server");
+  const site = (process.env.PUBLIC_SITE_URL || "https://eticketo.eu").replace(/\/+$/, "");
+  const riadky: Array<[string, string | number | null | undefined]> = [
+    ["Organizácia", z.firma],
+    ["IČO", z.ico],
+    ["Kontakt", z.kontakt_meno],
+    ["E-mail", z.email],
+    ["Telefón", z.telefon],
+    ["Typ", z.typ_organizacie],
+    ["Web", z.web],
+    ["Požadovaná doména", z.pozadovana_domena],
+    ["Podujatí ročne", z.podujatia_rocne],
+    ["Vstupeniek ročne", z.vstupenky_rocne],
+  ];
+  const vyplnene = riadky.filter(([, v]) => v !== null && v !== undefined && v !== "");
+  const html = `<p>Na eticketo.eu prišla nová žiadosť o whitelabel.</p>
+<table cellpadding="4" style="border-collapse:collapse">${vyplnene
+    .map(
+      ([k, v]) =>
+        `<tr><td style="color:#666">${escapeHtml(k)}</td><td><strong>${escapeHtml(String(v))}</strong></td></tr>`,
+    )
+    .join("")}</table>
+${z.poznamka ? `<p style="white-space:pre-wrap">${escapeHtml(z.poznamka)}</p>` : ""}
+<p><a href="${site}/admin/whitelabel">Otvoriť žiadosti v admine</a></p>`;
+  const text = [
+    "Na eticketo.eu prišla nová žiadosť o whitelabel.",
+    "",
+    ...vyplnene.map(([k, v]) => `${k}: ${v}`),
+    ...(z.poznamka ? ["", z.poznamka] : []),
+    "",
+    `${site}/admin/whitelabel`,
+  ].join("\n");
+  for (const to of await prijemcoviaUpozornenia()) {
+    const r = await sendMail({
+      to,
+      subject: `Žiadosť o whitelabel: ${z.firma}`.slice(0, 150),
+      html,
+      text,
+    });
+    if (!r.ok) console.error("[whitelabel] e-mail neodišiel", to, r.message);
+  }
+}
 
 async function overAdmina(userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

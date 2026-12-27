@@ -430,6 +430,10 @@ Predvolená brána je **ComGate** a je v ostrej prevádzke. Každá brána má k
 - **Fakturácia**: predvolená sadzba DPH a fakturačný systém (SuperFaktúra alebo Faktero), tlačidlá **Používať tento** a **Otestovať spojenie**.
 - Register firiem, Asistent na webe, Doručenie poštou a meracie kódy s newsletterom.
 
+### Žiadosti o whitelabel
+
+Organizácie, ktoré chcú predávať pod vlastnou značkou a doménou, posielajú žiadosť z verejnej stránky **eticketo.eu/whitelabel**. Každá nová žiadosť príde e-mailom všetkým adminom (alebo na adresy v premennej `WHITELABEL_EMAIL`) a nájdeš ju v **Zmluvy → Žiadosti o whitelabel**. Tlačidlom **Vybaviť** nastavíš stav (nová, kontaktovaná, v riešení, prijatá, zamietnutá) a internú poznámku, ktorú žiadateľ nevidí.
+
 ### Verejné API
 
 Systém → **Verejné API**: kto z organizátorov má API kľúče a webhooky, kedy sa kľúč naposledy použil a ktoré webhooky hlásia chybu doručenia. Po výbere organizátora mu môžeš vytvoriť alebo zrušiť kľúč a pridať či zmazať webhook (napríklad keď mu napojenie nastavuješ). Nový kľúč aj tajomstvo webhooku sa zobrazia **len raz** — odovzdaj ich organizátorovi bezpečne, nie v otvorenom e-maile.
