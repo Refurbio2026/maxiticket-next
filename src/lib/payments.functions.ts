@@ -793,7 +793,7 @@ export const startPaymentForOrder = createServerFn({ method: "POST" })
       throw new Error(
         data.provider
           ? `Brána ${data.provider} nie je v ponuke — buď nemá prístupy, alebo je v admine vypnutá.`
-          : "Nie je zapnutá ani jedna platobná brána. Pozri Systém → Platobné brány.",
+          : "Nie je zapnutá ani jedna platobná brána. Pozri Systém → Integrácie.",
       );
     }
     // Rozrobenú platbu tej istej brány netreba zakladať znovu. Pri zmene brány
@@ -1179,7 +1179,7 @@ export const reissueInvoice = createServerFn({ method: "POST" })
     const system = await fakturacnySystem();
     if (!system) {
       throw new Error(
-        "Nie je nastavený fakturačný systém. Doplň prístupy v Systém → Platobné brány, sekcia Fakturácia.",
+        "Nie je nastavený fakturačný systém. Doplň prístupy v Systém → Integrácie, sekcia Fakturácia.",
       );
     }
     const result = await system.vystav({

@@ -21,7 +21,7 @@ function nastavenie(): { apiUrl: string; kluc: string } {
   const kluc = hodnota("faktero", "FAKTERO_API_KEY");
   if (!kluc) {
     throw new Error(
-      "Faktero nie je nakonfigurované — doplň API kľúč v Systém → Platobné brány, sekcia Fakturácia.",
+      "Faktero nie je nakonfigurované — doplň API kľúč v Systém → Integrácie, sekcia Fakturácia.",
     );
   }
   return { apiUrl, kluc };

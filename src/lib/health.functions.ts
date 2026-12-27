@@ -103,7 +103,7 @@ export const getOperationsHealth = createServerFn({ method: "POST" })
         uroven: "pozor",
         nazov: "Nákupy sa nenahlásili Meta / TikToku",
         detail:
-          "Predaj je v poriadku, ale reklamný systém o nákupe nevie. Najčastejšie neplatný alebo expirovaný token v Systém → Platobné brány → Merania.",
+          "Predaj je v poriadku, ale reklamný systém o nákupe nevie. Najčastejšie neplatný alebo expirovaný token v Systém → Integrácie → Merania.",
         pocet: konverzie ?? 0,
       });
     }

@@ -238,7 +238,7 @@ const groups: Group[] = [
     items: [
       { title: "Prevádzka", url: "/admin/system/health", icon: Activity },
       { title: "Affiliate partneri", url: "/admin/system/affiliate", icon: Globe },
-      { title: "Platobné brány", url: "/admin/system/payments", icon: CreditCard },
+      { title: "Integrácie", url: "/admin/system/payments", icon: CreditCard },
       { title: "Verejné API", url: "/admin/system/api", icon: KeyRound },
       { title: "Wallet nastavenia", url: "/admin/system/wallet", icon: Wallet },
       { title: "Emailové šablóny", url: "/admin/system/email-templates", icon: Mail },

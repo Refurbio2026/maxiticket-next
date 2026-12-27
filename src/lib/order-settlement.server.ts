@@ -393,7 +393,7 @@ async function vystavFakturu(order: Objednavka): Promise<void> {
       status: "error",
       error_message:
         "Nie je nastavený fakturačný systém — faktúra nebola vystavená. " +
-        "Doplň prístupy v Systém → Platobné brány, sekcia Fakturácia.",
+        "Doplň prístupy v Systém → Integrácie, sekcia Fakturácia.",
     });
     return;
   }

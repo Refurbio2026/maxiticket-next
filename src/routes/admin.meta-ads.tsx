@@ -108,7 +108,7 @@ function Page() {
             <li>
               Token a ID reklamného účtu zadaj v{" "}
               <Link to="/admin/system/payments" className="underline">
-                Systém → Platobné brány
+                Systém → Integrácie
               </Link>{" "}
               v karte <strong>Meta Ads — výsledky kampaní</strong>. Uložia sa zašifrované.
             </li>

@@ -20,7 +20,7 @@ function env() {
   if (!clientId || !clientSecret || !goid) {
     throw new Error(
       "GoPay nie je nakonfigurovaný — doplň Client ID, Client Secret a GoID " +
-        "v Systém → Platobné brány.",
+        "v Systém → Integrácie.",
     );
   }
   return { apiUrl, clientId, clientSecret, goid };

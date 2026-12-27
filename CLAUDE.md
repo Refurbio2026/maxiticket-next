@@ -689,7 +689,7 @@ naozaj), GP webpay vie skontrolovať len načítanie kľúčov — endpoint na o
 nemá.
 
 **ComGate je predvolená brána a od 8. 12. 2026 v ostrej prevádzke** (`COMGATE_TEST = 0`
-v `integration_credentials`, mení sa v Systém → Platobné brány). Test od ostrej sa nepozná
+v `integration_credentials`, mení sa v Systém → Integrácie). Test od ostrej sa nepozná
 z adresy, len z príznaku `test` v tele — pred prepnutím sa overilo založením a zrušením ostrého
 zámeru na 1 €. API je chránené zoznamom povolených IP v portáli ComGate.
 
@@ -879,7 +879,7 @@ použila, prešla typmi aj buildom a limit ticho nefungoval.
 ## Fakturácia
 
 Faktúry k objednávkam aj k provízii organizátorom vystavuje **jeden** systém, ktorý sa
-vyberá v Systém → Platobné brány, sekcia Fakturácia (`payment_settings.invoice_provider`,
+vyberá v Systém → Integrácie, sekcia Fakturácia (`payment_settings.invoice_provider`,
 záloha `INVOICE_PROVIDER`). Kód volajúceho nevie, ktorý to je — pracuje s rozhraním
 `FakturacnySystem` (`src/lib/invoicing/`).
 

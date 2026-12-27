@@ -15,11 +15,11 @@ Administrácia eTicketa je na adrese **eticketo.eu/admin** a vidí ju len účet
 
 ### Roly
 
-| Rola | Čo smie |
-| --- | --- |
-| Používateľ | kupovať vstupenky, vidieť svoje objednávky |
+| Rola        | Čo smie                                                               |
+| ----------- | --------------------------------------------------------------------- |
+| Používateľ  | kupovať vstupenky, vidieť svoje objednávky                            |
 | Organizátor | spravovať svoje podujatia, pokladňu a štatistiky v sekcii Organizátor |
-| Admin | všetko vrátane financií, používateľov a nastavení platformy |
+| Admin       | všetko vrátane financií, používateľov a nastavení platformy           |
 
 Rolu prideľuje len admin v Systém → Používatelia. Vlastnú rolu admin si odobrať nedá, aby sa nikto nezamkol mimo konzoly.
 
@@ -47,23 +47,23 @@ Podujatie sa predáva až vtedy, keď je **Publikované** a má aspoň jeden bud
 
 ### Formulár podujatia
 
-| Pole | Čo zadať |
-| --- | --- |
-| Názov podujatia | povinné |
-| Kategória | z číselníka Dáta → Kategórie podujatí |
-| Sadzba DPH | zvyčajne Predvolená sadzba platformy. 5 % platí pre divadlo, operu, múzeá, výstavy a šport, **koncerty patria do 23 %**. V nejasných prípadoch sa opýtaj účtovníčky. |
-| Limit vstupeniek na osobu | strop pre jeden e-mail na celé podujatie (1–1000). Ak je pole prázdne, platí len 20 kusov na jednu objednávku. |
-| Séria / skupina | voliteľné, napríklad festivalový ročník |
-| Organizátor | „Ja (admin)“ alebo organizátor, za ktorého podujatie zakladáš. Tomu potom pôjdu peniaze vo vyúčtovaní. |
-| Dátum, Čas začiatku | prvý termín. Ak má podujatie viac termínov, menia sa v Termínoch. |
-| Miesto konania | zo zoznamu, alebo „Zadať ručne…“ a potom Názov miesta a Mesto |
-| Obrázok podujatia | JPG, PNG, WEBP, GIF alebo AVIF, najviac 5 MB, odporúčaný pomer 4:5 |
-| Typ predaja | **Státie** (bez miest), **Sedenie** (bez mapy) alebo **Sedenie s mapou** (zákazník si vyberá sedadlo) |
-| Cena vstupenky, VIP cena | základná cena a cena pre VIP zónu |
-| Počet vstupeniek | celková kapacita. 0 = neobmedzené. |
-| Mena | EUR alebo CZK — pre celý predaj, platbu aj faktúru. Po prvej objednávke sa nedá zmeniť a vyúčtovací protokol za obdobie s dvomi menami nevznikne (urob ho za podujatie). |
-| Predáva permanentky | vstupenky platia na všetky podujatia skupiny, na každý termín raz. Vyžaduje vyplnenú Sériu / skupinu. |
-| Menné vstupenky | pri nákupe na webe sa zadáva meno pri každej vstupenke; je na PDF a skener ho ukáže. Pokladňa mená nevyžaduje. |
+| Pole                      | Čo zadať                                                                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Názov podujatia           | povinné                                                                                                                                                                  |
+| Kategória                 | z číselníka Dáta → Kategórie podujatí                                                                                                                                    |
+| Sadzba DPH                | zvyčajne Predvolená sadzba platformy. 5 % platí pre divadlo, operu, múzeá, výstavy a šport, **koncerty patria do 23 %**. V nejasných prípadoch sa opýtaj účtovníčky.     |
+| Limit vstupeniek na osobu | strop pre jeden e-mail na celé podujatie (1–1000). Ak je pole prázdne, platí len 20 kusov na jednu objednávku.                                                           |
+| Séria / skupina           | voliteľné, napríklad festivalový ročník                                                                                                                                  |
+| Organizátor               | „Ja (admin)“ alebo organizátor, za ktorého podujatie zakladáš. Tomu potom pôjdu peniaze vo vyúčtovaní.                                                                   |
+| Dátum, Čas začiatku       | prvý termín. Ak má podujatie viac termínov, menia sa v Termínoch.                                                                                                        |
+| Miesto konania            | zo zoznamu, alebo „Zadať ručne…“ a potom Názov miesta a Mesto                                                                                                            |
+| Obrázok podujatia         | JPG, PNG, WEBP, GIF alebo AVIF, najviac 5 MB, odporúčaný pomer 4:5                                                                                                       |
+| Typ predaja               | **Státie** (bez miest), **Sedenie** (bez mapy) alebo **Sedenie s mapou** (zákazník si vyberá sedadlo)                                                                    |
+| Cena vstupenky, VIP cena  | základná cena a cena pre VIP zónu                                                                                                                                        |
+| Počet vstupeniek          | celková kapacita. 0 = neobmedzené.                                                                                                                                       |
+| Mena                      | EUR alebo CZK — pre celý predaj, platbu aj faktúru. Po prvej objednávke sa nedá zmeniť a vyúčtovací protokol za obdobie s dvomi menami nevznikne (urob ho za podujatie). |
+| Predáva permanentky       | vstupenky platia na všetky podujatia skupiny, na každý termín raz. Vyžaduje vyplnenú Sériu / skupinu.                                                                    |
+| Menné vstupenky           | pri nákupe na webe sa zadáva meno pri každej vstupenke; je na PDF a skener ho ukáže. Pokladňa mená nevyžaduje.                                                           |
 
 **Typy vstupeniek** (sekcia vo formulári, tlačidlo **Pridať typ**): každý typ má Názov, Cenu a Kapacitu, napríklad Parter za 25 € a 300 kusov. Typy platia pri predaji bez mapy a v pokladni. Už predané vstupenky si názov aj cenu nechávajú, aj keď typ neskôr zmeníš.
 
@@ -101,12 +101,12 @@ Ovládanie: koliesko myši približuje, ťahaním plochy sa posúvaš a Shift+kl
 
 ### Číselníky (skupina Dáta)
 
-| Stránka | Načo slúži | Pozor |
-| --- | --- | --- |
+| Stránka            | Načo slúži                                     | Pozor                                                                               |
+| ------------------ | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Kategórie podujatí | ponuka kategórií vo formulári a filtre na webe | premenovanie sa prepíše do všetkých podujatí; používanú kategóriu systém len skryje |
-| Skupiny podujatí | série, festivaly, predplatné | podujatie patrí najviac do jednej skupiny |
-| Cenové kategórie | zóny sály (napr. VIP, Balkón) | premenovanie nezmení zóny v už uložených sálach |
-| Účinkujúci | umelci na stránke Umelci a pri podujatí | priradeného účinkujúceho systém pri zmazaní len skryje |
+| Skupiny podujatí   | série, festivaly, predplatné                   | podujatie patrí najviac do jednej skupiny                                           |
+| Cenové kategórie   | zóny sály (napr. VIP, Balkón)                  | premenovanie nezmení zóny v už uložených sálach                                     |
+| Účinkujúci         | umelci na stránke Umelci a pri podujatí        | priradeného účinkujúceho systém pri zmazaní len skryje                              |
 
 ### Zľavové kupóny
 
@@ -141,13 +141,13 @@ Samostatný detail objednávky ani tlačidlo na stiahnutie PDF vstupeniek pri je
 3. Vyber **Dôvod** z číselníka. Pri niektorých dôvodoch je povinná aj poznámka.
 4. Nechaj zaškrtnuté **Odoslať potvrdenie zákazníkovi emailom** a klikni **Spracovať refund**.
 
-| Situácia | Čo sa stane |
-| --- | --- |
-| Plný refund | Objednávka prejde do stavu Refundované, sedadlá sa uvoľnia a skener vstupenku odmietne („Vstupenka bola refundovaná“). |
-| Čiastočný refund | Objednávka ostáva Zaplatená a vstupenky platia. Dá sa opakovať, ale spolu najviac do sumy objednávky. |
-| Brána vie vracať (ComGate, GoPay) | Peniaze vráti brána automaticky. |
-| Brána nevie vracať (GP webpay) | Hláška „peniaze pošli z jej portálu“. Vráť ich ručne v portáli brány. |
-| Zaplatené prevodom | Vznikne úloha vo **Vrátenia prevodom** (skupina eticketo.eu). Peniaze treba poslať z účtu. **Zákazník v tomto prípade e-mail nedostane**, napíš mu sám. |
+| Situácia                          | Čo sa stane                                                                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plný refund                       | Objednávka prejde do stavu Refundované, sedadlá sa uvoľnia a skener vstupenku odmietne („Vstupenka bola refundovaná“).                                  |
+| Čiastočný refund                  | Objednávka ostáva Zaplatená a vstupenky platia. Dá sa opakovať, ale spolu najviac do sumy objednávky.                                                   |
+| Brána vie vracať (ComGate, GoPay) | Peniaze vráti brána automaticky.                                                                                                                        |
+| Brána nevie vracať (GP webpay)    | Hláška „peniaze pošli z jej portálu“. Vráť ich ručne v portáli brány.                                                                                   |
+| Zaplatené prevodom                | Vznikne úloha vo **Vrátenia prevodom** (skupina eticketo.eu). Peniaze treba poslať z účtu. **Zákazník v tomto prípade e-mail nedostane**, napíš mu sám. |
 
 Dva refundy tej istej objednávky naraz systém nepustí. Rovnaký refund sa dá spraviť aj z **Predaj → Platby** tlačidlom **Vrátiť peniaze**. Keď sa nedá, podržaním myši nad tlačidlom sa ukáže prečo.
 
@@ -220,13 +220,13 @@ Skener je na adrese **eticketo.eu/scanner** a nepotrebuje prihlásenie. Otvorí 
 3. Klikni **Stiahnuť** pri Offline, aby skener fungoval aj pri výpadku internetu. Zoznam starší ako 12 hodín treba obnoviť.
 4. **Štart** zapne kameru. Poškodený kód sa dá zadať cez **Ručne**.
 
-| Výsledok | Čo urobiť |
-| --- | --- |
-| Platná vstupenka | pustiť dnu |
-| Vstupenka už bola použitá | overiť človeka. Ak odišiel a vracia sa, klikni **Povoliť opätovný vstup**. |
-| Vstupenka bola refundovaná | nepustiť, peniaze sa vrátili |
-| Neplatná vstupenka | nepustiť, kód nie je náš alebo je na iné podujatie |
-| INÝ DEŇ! | vstupenka je na iný termín toho istého podujatia |
+| Výsledok                   | Čo urobiť                                                                  |
+| -------------------------- | -------------------------------------------------------------------------- |
+| Platná vstupenka           | pustiť dnu                                                                 |
+| Vstupenka už bola použitá  | overiť človeka. Ak odišiel a vracia sa, klikni **Povoliť opätovný vstup**. |
+| Vstupenka bola refundovaná | nepustiť, peniaze sa vrátili                                               |
+| Neplatná vstupenka         | nepustiť, kód nie je náš alebo je na iné podujatie                         |
+| INÝ DEŇ!                   | vstupenka je na iný termín toho istého podujatia                           |
 
 Skener ukazuje aj počty Predané, Použité a Zostáva.
 
@@ -273,14 +273,14 @@ Pravidlá, ktoré systém stráži:
 
 ### Kontrolné prehľady
 
-| Stránka | Čo ukazuje |
-| --- | --- |
-| Bilancie | tržbu, sumu mimo protokolov (práca, ktorá čaká), sumu na úhradu a už vyplatené za každého organizátora |
-| Vstupenky organizátorov | vydané, naskenované a refundované vstupenky a tržbu podľa organizátora a obdobia |
-| Kontrola zostavy | po kliknutí **Prepočítať** porovná zmrazené protokoly s dnešnými dátami. Rozdiel väčšinou znamená refund po vystavení protokolu, nie chybu. |
-| Účtovanie / kontroly | hľadá nezhody v predaji, napríklad zaplatenú objednávku bez vstupeniek alebo refundovanú objednávku s platnou vstupenkou. Nič neopravuje, len ukazuje. |
-| Financie → Štatistiky | zaplatené, čakajúce a refundované sumy a tržby za 6 mesiacov |
-| Reporty → Reporty predajov | čistá a hrubá tržba za obdobie po podujatiach, organizátoroch, kanáloch, kategóriách, dňoch alebo zdroji návštevy, s exportom do CSV |
+| Stránka                    | Čo ukazuje                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bilancie                   | tržbu, sumu mimo protokolov (práca, ktorá čaká), sumu na úhradu a už vyplatené za každého organizátora                                                 |
+| Vstupenky organizátorov    | vydané, naskenované a refundované vstupenky a tržbu podľa organizátora a obdobia                                                                       |
+| Kontrola zostavy           | po kliknutí **Prepočítať** porovná zmrazené protokoly s dnešnými dátami. Rozdiel väčšinou znamená refund po vystavení protokolu, nie chybu.            |
+| Účtovanie / kontroly       | hľadá nezhody v predaji, napríklad zaplatenú objednávku bez vstupeniek alebo refundovanú objednávku s platnou vstupenkou. Nič neopravuje, len ukazuje. |
+| Financie → Štatistiky      | zaplatené, čakajúce a refundované sumy a tržby za 6 mesiacov                                                                                           |
+| Reporty → Reporty predajov | čistá a hrubá tržba za obdobie po podujatiach, organizátoroch, kanáloch, kategóriách, dňoch alebo zdroji návštevy, s exportom do CSV                   |
 
 ### Banka a platby prevodom
 
@@ -308,7 +308,7 @@ Pri Zmeniť VS a Náklad treba napísať dôvod. Každý zásah sa zapíše.
 3. Po autorizácii v banke ich označ **Odoslané**.
 4. Potvrdenie urobí samo párovanie ďalšieho výpisu. Ručne sa dá potvrdiť len s poznámkou, ako si platbu overil.
 
-Ak príkaz SEPA nejde zostaviť, chýba IBAN platformy v Systém → Platobné brány.
+Ak príkaz SEPA nejde zostaviť, chýba IBAN platformy v Systém → Integrácie.
 
 ## Marketing a štatistiky
 
@@ -337,7 +337,7 @@ Marketing → **Reklamné kampane → Nová kampaň**:
 
 Marketing → **Meta Ads** ukazuje výsledky kampaní na Facebooku a Instagrame priamo z Meta Marketing API za 7, 30 alebo 90 dní: útratu, zobrazenia, kliky na odkaz, nákupy, ktoré Meta pripísala reklame, ich hodnotu a ROAS, útratu po dňoch a tabuľku kampaní. Je to len čítanie, kampane sa tu nemenia.
 
-Nastavenie: v Business Manageri vytvor systémového používateľa, pridaj mu reklamný účet a vygeneruj token s oprávnením `ads_read`. Token a ID reklamného účtu zadaj v **Systém → Platobné brány**, karta **Meta Ads — výsledky kampaní**.
+Nastavenie: v Business Manageri vytvor systémového používateľa, pridaj mu reklamný účet a vygeneruj token s oprávnením `ads_read`. Token a ID reklamného účtu zadaj v **Systém → Integrácie**, karta **Meta Ads — výsledky kampaní**.
 
 Čísla nákupov z Mety sa nemusia zhodovať s objednávkami eTicketa — Meta počíta podľa vlastného okna pripísania. Skutočný predaj podľa zdroja návštevy je v Reportoch predajov.
 
@@ -349,11 +349,11 @@ Marketing → **Marketing podujatí**: vyber podujatie a v denníku zaznamenáva
 
 Marketing → **Automatizácia** má štyri pravidlá, všetky sú predvolene vypnuté:
 
-| Pravidlo | Komu a kedy |
-| --- | --- |
-| Nedokončený nákup | 1–48 hodín po tom, čo objednávka vypršala |
-| Po podujatí | deň po termíne, s tromi tipmi na ďalšie podujatia |
-| Týždenný súhrn | v pondelok od 9:00, nové podujatia týždňa |
+| Pravidlo                   | Komu a kedy                                           |
+| -------------------------- | ----------------------------------------------------- |
+| Nedokončený nákup          | 1–48 hodín po tom, čo objednávka vypršala             |
+| Po podujatí                | deň po termíne, s tromi tipmi na ďalšie podujatia     |
+| Týždenný súhrn             | v pondelok od 9:00, nové podujatia týždňa             |
 | Propagácia slabého predaja | podujatia so slabým predajom, ak to organizátor zapne |
 
 E-maily idú len **potvrdeným odberateľom newslettera**. Jedna adresa dostane najviac 2 e-maily za 7 dní a medzi 20:00 a 8:00 nejde nič. Pred zapnutím pravidla si pošli ukážku tlačidlom **Poslať skúšobný e-mail mne**.
@@ -414,7 +414,7 @@ Ak úpravu vypneš alebo klikneš **Obnoviť pôvodné**, posiela sa pôvodné z
 
 ## Systém
 
-V skupine Systém sú nastavenia, ktoré platia pre celú platformu: používatelia, platobné brány, fakturácia a kontrola prevádzky. Zmeny tu ovplyvnia všetkých organizátorov naraz.
+V skupine Systém sú nastavenia, ktoré platia pre celú platformu: používatelia, integrácie (platobné brány, fakturácia, meranie a ďalšie prepojenia) a kontrola prevádzky. Zmeny tu ovplyvnia všetkých organizátorov naraz.
 
 ### Používatelia
 
@@ -422,9 +422,11 @@ V skupine Systém sú nastavenia, ktoré platia pre celú platformu: používate
 - **Roly** pridáš alebo odoberieš prepínačmi **Organizátor** a **Admin**.
 - **2FA zrušiť** pri inom adminovi zruší jeho dvojfázové overenie, keď stratil telefón. Pri sebe to urobiť nejde. Odznak „bez 2FA“ znamená admina, ktorý ešte overenie nenastavil.
 
-### Platobné brány
+### Integrácie
 
-Predvolená brána je **ComGate** a je v ostrej prevádzke. Každá brána má kartu s odznakmi: V ponuke, Chýbajú prístupy, Vypnutá, Testovacia prevádzka, Predvolená.
+Stránka **Systém → Integrácie** (predtým „Platobné brány“) drží prístupy ku všetkým externým službám: platobné brány, fakturácia, register firiem, asistent na webe, pošta, meracie kódy, Meta Ads, Brevo a Travelpayouts. Kľúče sa ukladajú zašifrované a celé sa už nikdy nezobrazia.
+
+**Platobné brány.** Predvolená brána je **ComGate** a je v ostrej prevádzke. Každá brána má kartu s odznakmi: V ponuke, Chýbajú prístupy, Vypnutá, Testovacia prevádzka, Predvolená.
 
 - **Prístupy → Uložiť prístupy**: kľúče od brány. Uložia sa zašifrované a už nikdy sa nezobrazia celé, len koniec, napríklad „••••1234“.
 - **Otestovať spojenie** overí, či prístupy fungujú.
@@ -457,45 +459,45 @@ API vracia len podujatia daného organizátora a nikdy osobné údaje kupujúcic
 
 Systém → **Prevádzka** pozri aspoň raz denne. Keď je všetko v poriadku, ukáže „Všetko sedí“. Inak vypíše problémy za posledné tri dni:
 
-| Problém | Čo urobiť |
-| --- | --- |
-| Platba, ktorú treba vrátiť | zákazník zaplatil na zrušenú alebo vypršanú objednávku. Vráť mu peniaze. |
-| Zaplatené objednávky bez vstupeniek | počkaj 10 minút, systém ich doplní sám. Ak nezmiznú, nahlás to programátorovi. |
-| Platby čakajúce viac než šesť hodín | over stav platby tlačidlom **Overiť** vo Financie → Online platby |
-| Neodoslané e-maily | zákazníkovi pošli vstupenky znova z Predaja |
-| Nevystavené faktúry | vystav faktúru tlačidlom **Faktúra** vo Financie → Online platby |
-| Vrátenia prevodom čakajú | spracuj ich vo Vrátenia prevodom |
+| Problém                                   | Čo urobiť                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Platba, ktorú treba vrátiť                | zákazník zaplatil na zrušenú alebo vypršanú objednávku. Vráť mu peniaze.                                     |
+| Zaplatené objednávky bez vstupeniek       | počkaj 10 minút, systém ich doplní sám. Ak nezmiznú, nahlás to programátorovi.                               |
+| Platby čakajúce viac než šesť hodín       | over stav platby tlačidlom **Overiť** vo Financie → Online platby                                            |
+| Neodoslané e-maily                        | zákazníkovi pošli vstupenky znova z Predaja                                                                  |
+| Nevystavené faktúry                       | vystav faktúru tlačidlom **Faktúra** vo Financie → Online platby                                             |
+| Vrátenia prevodom čakajú                  | spracuj ich vo Vrátenia prevodom                                                                             |
 | Burza: predávajúcemu sa nevrátili peniaze | vstupenka sa predala cez burzu, ale refund pôvodnej objednávky zlyhal. Vráť peniaze ručne v Predaj → Storno. |
-| Dopytovací sken nebežal | nahlás to programátorovi hneď, platby cez niektoré brány sa nedotiahnu |
+| Dopytovací sken nebežal                   | nahlás to programátorovi hneď, platby cez niektoré brány sa nedotiahnu                                       |
 
 ## Časté situácie
 
 ### Zákazníci a objednávky
 
-| Situácia | Riešenie |
-| --- | --- |
-| Zákazníkovi neprišli vstupenky | V Predaj → Predaj vyhľadaj jeho e-mail. Ak je objednávka Zaplatená, označ ju a použi **Znova poslať vstupenky**. Nech skontroluje aj spam. |
-| Zákazník zaplatil, ale objednávka stále čaká | Vo Financie → Online platby klikni pri platbe **Overiť**. Pri platbe prevodom hľadaj v Nespárované platby, často je zle zadaný variabilný symbol. |
-| Zákazník chce vrátiť peniaze | **Refund** pri objednávke s dôvodom z číselníka. Pri platbe prevodom dokonči vrátenie vo Vrátenia prevodom a zákazníkovi napíš sám. |
-| Zákazník chce vrátiť len časť vstupeniek | Čiastočný refund vráti sumu, ale **vstupenky ostanú platné**. Ak majú byť neplatné, rob plný refund a zákazník si zvyšok kúpi znova. |
+| Situácia                                      | Riešenie                                                                                                                                                                                                                                             |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zákazníkovi neprišli vstupenky                | V Predaj → Predaj vyhľadaj jeho e-mail. Ak je objednávka Zaplatená, označ ju a použi **Znova poslať vstupenky**. Nech skontroluje aj spam.                                                                                                           |
+| Zákazník zaplatil, ale objednávka stále čaká  | Vo Financie → Online platby klikni pri platbe **Overiť**. Pri platbe prevodom hľadaj v Nespárované platby, často je zle zadaný variabilný symbol.                                                                                                    |
+| Zákazník chce vrátiť peniaze                  | **Refund** pri objednávke s dôvodom z číselníka. Pri platbe prevodom dokonči vrátenie vo Vrátenia prevodom a zákazníkovi napíš sám.                                                                                                                  |
+| Zákazník chce vrátiť len časť vstupeniek      | Čiastočný refund vráti sumu, ale **vstupenky ostanú platné**. Ak majú byť neplatné, rob plný refund a zákazník si zvyšok kúpi znova.                                                                                                                 |
 | Zákazník nemôže prísť a chce vstupenku predať | Nech ju ponúkne na **burze** vo svojom účte. Predáva sa len za pôvodnú cenu; po predaji dostane kupujúci novú vstupenku, pôvodná prestane platiť a predávajúcemu sa automaticky vrátia peniaze. Neplatí pre hotovosť a vstupenky zadarmo z pokladne. |
 
 ### Podujatia a vstup
 
-| Situácia | Riešenie |
-| --- | --- |
-| Podujatie sa presúva na iný dátum | V Termínoch zmeň dátum termínu. Vstupenky ostanú platné a zákazníkov treba informovať. |
-| Podujatie sa ruší | **Zrušiť** pri podujatí. Peniaze sa vrátia a zákazníci dostanú e-mail, pozri kapitolu Predaj. |
-| Pri dverách nejde internet | Skener funguje offline, ak si obsluha pred otvorením stiahla zoznam vstupeniek (**Stiahnuť** pri Offline). |
-| Vstupenka zo starého systému (MaxiTicket) nejde naskenovať | V eticketo.eu → Starý systém potvrď väzbu podujatia. Skener starú vstupenku prijme až po potvrdení. |
-| Organizátor nevidí svoje podujatie na webe | Over, že je **Publikované**, má budúci termín **V predaji** a organizátor je schválený v Žiadosti organizátorov. |
+| Situácia                                                   | Riešenie                                                                                                         |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Podujatie sa presúva na iný dátum                          | V Termínoch zmeň dátum termínu. Vstupenky ostanú platné a zákazníkov treba informovať.                           |
+| Podujatie sa ruší                                          | **Zrušiť** pri podujatí. Peniaze sa vrátia a zákazníci dostanú e-mail, pozri kapitolu Predaj.                    |
+| Pri dverách nejde internet                                 | Skener funguje offline, ak si obsluha pred otvorením stiahla zoznam vstupeniek (**Stiahnuť** pri Offline).       |
+| Vstupenka zo starého systému (MaxiTicket) nejde naskenovať | V eticketo.eu → Starý systém potvrď väzbu podujatia. Skener starú vstupenku prijme až po potvrdení.              |
+| Organizátor nevidí svoje podujatie na webe                 | Over, že je **Publikované**, má budúci termín **V predaji** a organizátor je schválený v Žiadosti organizátorov. |
 
 ### Účty a peniaze
 
-| Situácia | Riešenie |
-| --- | --- |
-| Pokladník zabudol PIN | POS / Pokladňa → Pokladne → **Zmeniť PIN**. |
-| Admin stratil telefón s overovacou aplikáciou | Iný admin mu v Systém → Používatelia klikne **2FA zrušiť**. |
-| Čísla v protokole nesedia s dneškom | Najskôr je to refund po vystavení protokolu, over to v Kontrola zostavy. Vyplatený protokol sa neopravuje, rozdiel sa započíta do ďalšieho obdobia. |
+| Situácia                                      | Riešenie                                                                                                                                            |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pokladník zabudol PIN                         | POS / Pokladňa → Pokladne → **Zmeniť PIN**.                                                                                                         |
+| Admin stratil telefón s overovacou aplikáciou | Iný admin mu v Systém → Používatelia klikne **2FA zrušiť**.                                                                                         |
+| Čísla v protokole nesedia s dneškom           | Najskôr je to refund po vystavení protokolu, over to v Kontrola zostavy. Vyplatený protokol sa neopravuje, rozdiel sa započíta do ďalšieho obdobia. |
 
 **Keď nič z toho nepomôže:** pozri Systém → Prevádzka a napíš do Telegram skupiny eTicketa, čo, kde a kedy sa stalo. Pridaj aj snímku obrazovky, ale **bez QR kódov, hesiel a kľúčov**.

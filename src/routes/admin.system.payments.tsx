@@ -51,7 +51,7 @@ import { errorMessage } from "@/lib/error-message";
 import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/system/payments")({
-  head: () => ({ meta: [{ title: "Platobné brány · Admin · eticketo.eu" }] }),
+  head: () => ({ meta: [{ title: "Integrácie · Admin · eticketo.eu" }] }),
   component: PaymentGatewaysPage,
 });
 

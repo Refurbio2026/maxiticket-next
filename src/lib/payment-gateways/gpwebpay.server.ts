@@ -157,7 +157,7 @@ function nastavenie(): Nastavenie {
   if (!merchantNumber || !priv || !pub) {
     throw new Error(
       "GP webpay nie je nakonfigurovaný — doplň obchodné číslo a oba kľúče " +
-        "v Systém → Platobné brány.",
+        "v Systém → Integrácie.",
     );
   }
   return {

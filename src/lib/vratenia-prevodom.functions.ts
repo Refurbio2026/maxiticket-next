@@ -272,7 +272,7 @@ export const exportujSepa = createServerFn({ method: "POST" })
       .eq("id", true)
       .maybeSingle();
     if (!nast?.transfer_iban) {
-      throw new Error("Chýba IBAN účtu platformy (Systém → Platobné brány → Prevod na účet).");
+      throw new Error("Chýba IBAN účtu platformy (Systém → Integrácie → Prevod na účet).");
     }
 
     const { data: ulohy, error } = await supabaseAdmin

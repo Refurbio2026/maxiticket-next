@@ -1,5 +1,5 @@
 // Prístup k Meta Marketing API (len čítanie výsledkov kampaní) — zadáva sa
-// v admine (Systém → Platobné brány → Meta Ads), ukladá sa zašifrovane
+// v admine (Systém → Integrácie → Meta Ads), ukladá sa zašifrovane
 // v `integration_credentials`; záloha sú rovnomenné premenné v .env.
 import { hodnota, polozka } from "@/lib/pristupy.server";
 import type { PolozkaKonfiguracie } from "@/lib/payment-gateways/types";

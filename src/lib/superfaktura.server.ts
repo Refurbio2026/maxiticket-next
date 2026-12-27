@@ -18,7 +18,7 @@ function env() {
   if (!email || !apiKey || !companyId) {
     throw new Error(
       "SuperFaktúra nie je nakonfigurovaná — doplň e-mail, API kľúč a id firmy " +
-        "v Systém → Platobné brány, sekcia Fakturácia.",
+        "v Systém → Integrácie, sekcia Fakturácia.",
     );
   }
   const sandbox =

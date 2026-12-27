@@ -1,4 +1,4 @@
-// Brevo — prístupy z administrácie a stav pre kartu v Systém → Platobné brány.
+// Brevo — prístupy z administrácie a stav pre kartu v Systém → Integrácie.
 import { createHmac } from "node:crypto";
 import { hodnota, polozka } from "@/lib/pristupy.server";
 import type { PolozkaKonfiguracie } from "@/lib/payment-gateways/types";

@@ -33,7 +33,7 @@ function nastavenie(): Nastavenie {
   if (!clientId || !clientSecret) {
     throw new Error(
       "tatrapay+ nie je nakonfigurovaný — doplň Client ID a Client Secret " +
-        "(z developer.tatrabanka.sk) v Systém → Platobné brány.",
+        "(z developer.tatrabanka.sk) v Systém → Integrácie.",
     );
   }
   return { apiUrl, clientId, clientSecret };

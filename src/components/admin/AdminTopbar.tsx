@@ -79,7 +79,7 @@ const labels: Record<string, string> = {
 // a /admin/system/payments.
 const labelsPodlaCesty: Record<string, string> = {
   "/admin/finance/payments": "Online platby",
-  "/admin/system/payments": "Platobné brány",
+  "/admin/system/payments": "Integrácie",
   "/admin/system/health": "Prevádzka",
 };
 

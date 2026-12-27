@@ -1,7 +1,7 @@
 // Konverzie Google Ads — jedna konfigurácia a jedna funkcia `track`.
 //
 // ID účtu (AW-…) a návestia konverzií NIE SÚ v kóde ani v gite: zadávajú sa
-// v administrácii (Systém → Platobné brány → Meracie kódy), záloha je `.env`
+// v administrácii (Systém → Integrácie → Meracie kódy), záloha je `.env`
 // (`nastavenia.server.ts`). Tu je len zoznam, ktorá udalosť je ktorá
 // konverzia a z ktorého nastavenia sa berie jej návestie.
 //

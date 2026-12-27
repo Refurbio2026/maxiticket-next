@@ -957,7 +957,7 @@ export const issueCommissionInvoice = createServerFn({ method: "POST" })
     const system = await fakturacnySystem();
     if (!system) {
       throw new Error(
-        "Nie je nastavený fakturačný systém. Doplň prístupy v Systém → Platobné brány, sekcia Fakturácia.",
+        "Nie je nastavený fakturačný systém. Doplň prístupy v Systém → Integrácie, sekcia Fakturácia.",
       );
     }
     const variable = settlement.id.slice(0, 8).toUpperCase();
