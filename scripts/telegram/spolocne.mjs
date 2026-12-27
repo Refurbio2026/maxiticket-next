@@ -45,3 +45,23 @@ export async function tg(metoda, telo = {}) {
   if (!j?.ok) throw new Error(`${metoda}: ${j?.description ?? r.status}`);
   return j.result;
 }
+
+/** Volanie Bot API s nahraním súboru (multipart) — napr. sendDocument. */
+export async function tgSubor(metoda, polia, pole, cesta, nazov) {
+  const token = env.TELEGRAM_BOT_TOKEN?.trim();
+  if (!token) throw new Error("Chýba TELEGRAM_BOT_TOKEN v /opt/maxiticket/.env");
+  const fs = await import("node:fs");
+  const form = new FormData();
+  for (const [k, v] of Object.entries(polia)) {
+    if (v !== undefined) form.append(k, typeof v === "string" ? v : JSON.stringify(v));
+  }
+  form.append(pole, new Blob([fs.readFileSync(cesta)]), nazov);
+  const r = await fetch(`https://api.telegram.org/bot${token}/${metoda}`, {
+    method: "POST",
+    body: form,
+    signal: AbortSignal.timeout(120000),
+  });
+  const j = await r.json().catch(() => null);
+  if (!j?.ok) throw new Error(`${metoda}: ${j?.description ?? r.status}`);
+  return j.result;
+}
