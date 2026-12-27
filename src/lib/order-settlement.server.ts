@@ -5,6 +5,8 @@
 //
 // Celý postup musí byť idempotentný: brána vie notifikáciu poslať viackrát,
 // zákazník vie stránku návratu obnoviť a dopytovací sken beží dokola.
+import { dokoncBurzu } from "./burza.server";
+import { posliWebhookZaplatenia } from "./verejne-api.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
 import { branaPodlaId, pripravPristupy } from "./payment-gateways/index.server";
@@ -228,6 +230,13 @@ async function dokoncZaplatenu(order: Objednavka): Promise<void> {
     .eq("order_id", order.id);
 
   await vydajVstupenky(order);
+  // Burza: pôvodnú vstupenku zneplatniť a predávajúcemu vrátiť peniaze.
+  // Nesmie zhodiť doúčtovanie — kupujúci zaplatil a vstupenku má.
+  try {
+    await dokoncBurzu(order);
+  } catch (e) {
+    console.error("Burza: dokončenie zlyhalo pre objednávku", order.id, e);
+  }
   await vystavFakturu(order);
 
   // Zlyhanie e-mailu nesmie zhodiť doúčtovanie — peniaze sú prijaté
@@ -244,6 +253,12 @@ async function dokoncZaplatenu(order: Objednavka): Promise<void> {
     await posliKonverzieNakupu(order.id);
   } catch (e) {
     console.error("Hlásenie nákupu reklamným platformám zlyhalo", order.id, e);
+  }
+  // Webhook organizátora (verejné API) — mimo hlavnej cesty, chyby do webhooky.posledna_chyba.
+  try {
+    await posliWebhookZaplatenia(order.id);
+  } catch (e) {
+    console.error("Webhook organizátora zlyhal", order.id, e);
   }
 }
 
@@ -412,6 +427,7 @@ async function vystavFakturu(order: Objednavka): Promise<void> {
       },
       items: await polozkyFaktury(order),
       paymentType: "card",
+      currency: (order.currency as string) || "EUR",
     });
 
     await supabaseAdmin

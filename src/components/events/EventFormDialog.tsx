@@ -19,6 +19,7 @@ import { VyberSHladanim } from "@/components/common/VyberSHladanim";
 import { OdkazyEditor } from "@/components/events/OdkazyPodujatia";
 import type { OdkazPodujatia } from "@/lib/odkazy-podujatia";
 import { useUpsertEvent, type EventRecord } from "@/hooks/use-events";
+import { MENY_PODUJATIA, NAZOV_MENY, type MenaPodujatia } from "@/lib/meny";
 import { listVenues } from "@/lib/venues.functions";
 import { listOrganizers } from "@/lib/events.functions";
 import { POVOLENE_SADZBY, POPIS_SADZIEB } from "@/lib/dph";
@@ -92,6 +93,8 @@ export type EventFormState = {
   category: string;
   /** Prázdne = predvolená sadzba platformy. */
   vat_rate: string;
+  currency: string;
+  permanentka: boolean;
   /** Prázdne = bez vlastného stropu. */
   max_per_person: string;
   /** Odkaz na Facebook udalosť; prázdne = žiadna. */
@@ -146,6 +149,8 @@ const blankEventForm = (mode: "admin" | "organizer"): EventFormState => ({
   title: "",
   category: "Koncert",
   vat_rate: "",
+  currency: "EUR",
+  permanentka: false,
   max_per_person: "",
   facebook_event_url: "",
   slug: "",
@@ -179,6 +184,8 @@ function eventToForm(e: EventRecord): EventFormState {
     title: e.title,
     category: e.category,
     vat_rate: e.vat_rate != null ? String(e.vat_rate) : "",
+    currency: e.currency || "EUR",
+    permanentka: !!e.permanentka,
     max_per_person: e.max_tickets_per_person != null ? String(e.max_tickets_per_person) : "",
     facebook_event_url: e.facebook_event_url ?? "",
     slug: e.slug ?? "",
@@ -396,6 +403,8 @@ export function EventFormDialog({
         title: form.title.trim(),
         category: form.category,
         vat_rate: form.vat_rate.trim() === "" ? null : Number(form.vat_rate),
+        currency: form.currency as MenaPodujatia,
+        permanentka: form.permanentka,
         max_tickets_per_person:
           form.max_per_person.trim() === "" ? null : Number(form.max_per_person),
         facebook_event_url: form.facebook_event_url.trim() || null,
@@ -501,6 +510,23 @@ export function EventFormDialog({
               {tr("ui.vstup_na_divadlo_do_muzea_ci_na_sportove_pod")}
             </p>
           </Field>
+          <Field label="Mena">
+            <Select value={form.currency} onValueChange={(v) => setForm({ ...form, currency: v })}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MENY_PODUJATIA.map((m) => (
+                  <SelectItem key={m} value={m}>
+                    {NAZOV_MENY[m]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              Ceny vstupeniek zadávate v tejto mene. Po prvej objednávke sa mena nedá zmeniť.
+            </p>
+          </Field>
           <Field label={tr("ui.limit_vstupeniek_na_osobu")}>
             <Input
               type="number"
@@ -563,7 +589,13 @@ export function EventFormDialog({
           <Field label={t("eventForm.group")}>
             <Select
               value={form.group_id || "none"}
-              onValueChange={(v) => setForm({ ...form, group_id: v === "none" ? "" : v })}
+              onValueChange={(v) =>
+                setForm({
+                  ...form,
+                  group_id: v === "none" ? "" : v,
+                  permanentka: v === "none" ? false : form.permanentka,
+                })
+              }
             >
               <SelectTrigger>
                 <SelectValue />
@@ -577,6 +609,20 @@ export function EventFormDialog({
                 ))}
               </SelectContent>
             </Select>
+            <label className="mt-2 flex items-start gap-2 text-sm">
+              <Checkbox
+                checked={form.permanentka}
+                disabled={!form.group_id}
+                onCheckedChange={(v) => setForm({ ...form, permanentka: v === true })}
+              />
+              <span>
+                Predáva permanentky
+                <span className="block text-[11px] text-muted-foreground">
+                  Vstupenky tohto podujatia platia na všetky podujatia skupiny, na každý termín raz.
+                  {!form.group_id && " Najprv vyberte skupinu."}
+                </span>
+              </span>
+            </label>
           </Field>
           {isAdmin && (
             <Field label={t("eventForm.organizer")}>

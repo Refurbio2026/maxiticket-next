@@ -14,6 +14,7 @@ import {
   Megaphone,
   UserCog,
   Code2,
+  KeyRound,
   Wallet,
   LayoutGrid,
   BookOpen,
@@ -87,6 +88,7 @@ const groups: Group[] = [
       },
       { title: "orgNav.launchAd", url: "/organizer/marketing/new", icon: Plus },
       { title: "orgNav.widget", url: "/organizer/widget", icon: Code2 },
+      { title: "API a webhooky", url: "/organizer/api", icon: KeyRound },
     ],
   },
 ];

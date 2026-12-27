@@ -50,6 +50,8 @@ export type FakturaVstup = {
    * zaplatená nie je). Predvolene `true` — vstupenky sú zaplatené vopred.
    */
   alreadyPaid?: boolean;
+  /** Mena faktúry (ISO 4217); predvolene EUR. Rovnaká ako mena objednávky. */
+  currency?: string;
 };
 
 export type FakturaVysledok = {

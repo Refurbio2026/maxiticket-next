@@ -59,6 +59,8 @@ export type IssuedTicket = {
   seat_label: string;
   qr_code: string;
   issued_at: string;
+  used_at?: string | null;
+  refunded_at?: string | null;
 };
 
 const INV_KEY = "mt_seat_inventory";

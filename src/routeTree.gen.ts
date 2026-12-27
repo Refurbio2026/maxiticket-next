@@ -48,6 +48,7 @@ import { Route as NewsletterOdhlasitRouteImport } from './routes/newsletter.odhl
 import { Route as NewsletterPotvrditRouteImport } from './routes/newsletter.potvrdit'
 import { Route as OSubdomenaRouteImport } from './routes/o.$subdomena'
 import { Route as OrganizerIndexRouteImport } from './routes/organizer.index'
+import { Route as OrganizerApiRouteImport } from './routes/organizer.api'
 import { Route as OrganizerEventsRouteImport } from './routes/organizer.events'
 import { Route as OrganizerManualRouteImport } from './routes/organizer.manual'
 import { Route as OrganizerMarketingRouteImport } from './routes/organizer.marketing'
@@ -132,6 +133,7 @@ import { Route as CheckoutTransferOrderIdRouteImport } from './routes/checkout.t
 import { Route as GoProviderIdRouteImport } from './routes/go.$provider.$id'
 import { Route as OrganizerEventsIndexRouteImport } from './routes/organizer.events.index'
 import { Route as OrganizerEventsNewRouteImport } from './routes/organizer.events.new'
+import { Route as OrganizerEventsSprievodcaRouteImport } from './routes/organizer.events.sprievodca'
 import { Route as OrganizerMarketingIndexRouteImport } from './routes/organizer.marketing.index'
 import { Route as OrganizerMarketingNewRouteImport } from './routes/organizer.marketing.new'
 import { Route as OrganizerPosIndexRouteImport } from './routes/organizer.pos.index'
@@ -154,6 +156,7 @@ import { Route as ApiPublicTicketsTicketIdDotpkpassRouteImport } from './routes/
 import { Route as ApiPublicTicketsCodesRouteImport } from './routes/api.public.tickets.codes'
 import { Route as ApiPublicTicketsScanRouteImport } from './routes/api.public.tickets.scan'
 import { Route as ApiPublicTicketsStatsRouteImport } from './routes/api.public.tickets.stats'
+import { Route as ApiPublicV1EventsRouteImport } from './routes/api.public.v1.events'
 import { Route as ApiPublicInvoicesOrderIdPdfRouteImport } from './routes/api.public.invoices.$orderId.pdf'
 import { Route as ApiPublicPaymentsComgateNotifyRouteImport } from './routes/api.public.payments.comgate.notify'
 import { Route as ApiPublicPaymentsGopayWebhookRouteImport } from './routes/api.public.payments.gopay.webhook'
@@ -161,6 +164,8 @@ import { Route as ApiPublicPaymentsGpwebpayReturnRouteImport } from './routes/ap
 import { Route as ApiPublicPaymentsStripeWebhookRouteImport } from './routes/api.public.payments.stripe.webhook'
 import { Route as ApiPublicPaymentsTatrapayplusReturnRouteImport } from './routes/api.public.payments.tatrapayplus.return'
 import { Route as AdminDataCategoriesCategoryIdEventsNewRouteImport } from './routes/admin.data.categories.$categoryId.events.new'
+import { Route as ApiPublicV1EventsIdOrdersRouteImport } from './routes/api.public.v1.events.$id.orders'
+import { Route as ApiPublicV1EventsIdSalesRouteImport } from './routes/api.public.v1.events.$id.sales'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -356,6 +361,11 @@ const OSubdomenaRoute = OSubdomenaRouteImport.update({
 const OrganizerIndexRoute = OrganizerIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => OrganizerRoute,
+} as any)
+const OrganizerApiRoute = OrganizerApiRouteImport.update({
+  id: '/api',
+  path: '/api',
   getParentRoute: () => OrganizerRoute,
 } as any)
 const OrganizerEventsRoute = OrganizerEventsRouteImport.update({
@@ -788,6 +798,12 @@ const OrganizerEventsNewRoute = OrganizerEventsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => OrganizerEventsRoute,
 } as any)
+const OrganizerEventsSprievodcaRoute =
+  OrganizerEventsSprievodcaRouteImport.update({
+    id: '/sprievodca',
+    path: '/sprievodca',
+    getParentRoute: () => OrganizerEventsRoute,
+  } as any)
 const OrganizerMarketingIndexRoute = OrganizerMarketingIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -904,6 +920,11 @@ const ApiPublicTicketsStatsRoute = ApiPublicTicketsStatsRouteImport.update({
   path: '/api/public/tickets/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1EventsRoute = ApiPublicV1EventsRouteImport.update({
+  id: '/api/public/v1/events',
+  path: '/api/public/v1/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicInvoicesOrderIdPdfRoute =
   ApiPublicInvoicesOrderIdPdfRouteImport.update({
     id: '/api/public/invoices/$orderId/pdf',
@@ -946,6 +967,18 @@ const AdminDataCategoriesCategoryIdEventsNewRoute =
     path: '/$categoryId/events/new',
     getParentRoute: () => AdminDataCategoriesRoute,
   } as any)
+const ApiPublicV1EventsIdOrdersRoute =
+  ApiPublicV1EventsIdOrdersRouteImport.update({
+    id: '/$id/orders',
+    path: '/$id/orders',
+    getParentRoute: () => ApiPublicV1EventsRoute,
+  } as any)
+const ApiPublicV1EventsIdSalesRoute =
+  ApiPublicV1EventsIdSalesRouteImport.update({
+    id: '/$id/sales',
+    path: '/$id/sales',
+    getParentRoute: () => ApiPublicV1EventsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -985,6 +1018,7 @@ export interface FileRoutesByFullPath {
   '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
+  '/organizer/api': typeof OrganizerApiRoute
   '/organizer/events': typeof OrganizerEventsRouteWithChildren
   '/organizer/manual': typeof OrganizerManualRoute
   '/organizer/marketing': typeof OrganizerMarketingRouteWithChildren
@@ -1069,6 +1103,7 @@ export interface FileRoutesByFullPath {
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
   '/go/$provider/$id': typeof GoProviderIdRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
+  '/organizer/events/sprievodca': typeof OrganizerEventsSprievodcaRoute
   '/organizer/marketing/new': typeof OrganizerMarketingNewRoute
   '/organizer/pos/cashier-sales': typeof OrganizerPosCashierSalesRoute
   '/organizer/pos/cashiers': typeof OrganizerPosCashiersRoute
@@ -1093,6 +1128,7 @@ export interface FileRoutesByFullPath {
   '/api/public/tickets/codes': typeof ApiPublicTicketsCodesRoute
   '/api/public/tickets/scan': typeof ApiPublicTicketsScanRoute
   '/api/public/tickets/stats': typeof ApiPublicTicketsStatsRoute
+  '/api/public/v1/events': typeof ApiPublicV1EventsRouteWithChildren
   '/api/public/invoices/$orderId/pdf': typeof ApiPublicInvoicesOrderIdPdfRoute
   '/api/public/payments/comgate/notify': typeof ApiPublicPaymentsComgateNotifyRoute
   '/api/public/payments/gopay/webhook': typeof ApiPublicPaymentsGopayWebhookRoute
@@ -1100,6 +1136,8 @@ export interface FileRoutesByFullPath {
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/payments/tatrapayplus/return': typeof ApiPublicPaymentsTatrapayplusReturnRoute
   '/admin/data/categories/$categoryId/events/new': typeof AdminDataCategoriesCategoryIdEventsNewRoute
+  '/api/public/v1/events/$id/orders': typeof ApiPublicV1EventsIdOrdersRoute
+  '/api/public/v1/events/$id/sales': typeof ApiPublicV1EventsIdSalesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1137,6 +1175,7 @@ export interface FileRoutesByTo {
   '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
+  '/organizer/api': typeof OrganizerApiRoute
   '/organizer/manual': typeof OrganizerManualRoute
   '/organizer/payouts': typeof OrganizerPayoutsRoute
   '/organizer/profile': typeof OrganizerProfileRoute
@@ -1219,6 +1258,7 @@ export interface FileRoutesByTo {
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
   '/go/$provider/$id': typeof GoProviderIdRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
+  '/organizer/events/sprievodca': typeof OrganizerEventsSprievodcaRoute
   '/organizer/marketing/new': typeof OrganizerMarketingNewRoute
   '/organizer/pos/cashier-sales': typeof OrganizerPosCashierSalesRoute
   '/organizer/pos/cashiers': typeof OrganizerPosCashiersRoute
@@ -1243,6 +1283,7 @@ export interface FileRoutesByTo {
   '/api/public/tickets/codes': typeof ApiPublicTicketsCodesRoute
   '/api/public/tickets/scan': typeof ApiPublicTicketsScanRoute
   '/api/public/tickets/stats': typeof ApiPublicTicketsStatsRoute
+  '/api/public/v1/events': typeof ApiPublicV1EventsRouteWithChildren
   '/api/public/invoices/$orderId/pdf': typeof ApiPublicInvoicesOrderIdPdfRoute
   '/api/public/payments/comgate/notify': typeof ApiPublicPaymentsComgateNotifyRoute
   '/api/public/payments/gopay/webhook': typeof ApiPublicPaymentsGopayWebhookRoute
@@ -1250,6 +1291,8 @@ export interface FileRoutesByTo {
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/payments/tatrapayplus/return': typeof ApiPublicPaymentsTatrapayplusReturnRoute
   '/admin/data/categories/$categoryId/events/new': typeof AdminDataCategoriesCategoryIdEventsNewRoute
+  '/api/public/v1/events/$id/orders': typeof ApiPublicV1EventsIdOrdersRoute
+  '/api/public/v1/events/$id/sales': typeof ApiPublicV1EventsIdSalesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1290,6 +1333,7 @@ export interface FileRoutesById {
   '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
   '/newsletter/potvrdit': typeof NewsletterPotvrditRoute
   '/o/$subdomena': typeof OSubdomenaRoute
+  '/organizer/api': typeof OrganizerApiRoute
   '/organizer/events': typeof OrganizerEventsRouteWithChildren
   '/organizer/manual': typeof OrganizerManualRoute
   '/organizer/marketing': typeof OrganizerMarketingRouteWithChildren
@@ -1374,6 +1418,7 @@ export interface FileRoutesById {
   '/checkout/transfer/$orderId': typeof CheckoutTransferOrderIdRoute
   '/go/$provider/$id': typeof GoProviderIdRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
+  '/organizer/events/sprievodca': typeof OrganizerEventsSprievodcaRoute
   '/organizer/marketing/new': typeof OrganizerMarketingNewRoute
   '/organizer/pos/cashier-sales': typeof OrganizerPosCashierSalesRoute
   '/organizer/pos/cashiers': typeof OrganizerPosCashiersRoute
@@ -1398,6 +1443,7 @@ export interface FileRoutesById {
   '/api/public/tickets/codes': typeof ApiPublicTicketsCodesRoute
   '/api/public/tickets/scan': typeof ApiPublicTicketsScanRoute
   '/api/public/tickets/stats': typeof ApiPublicTicketsStatsRoute
+  '/api/public/v1/events': typeof ApiPublicV1EventsRouteWithChildren
   '/api/public/invoices/$orderId/pdf': typeof ApiPublicInvoicesOrderIdPdfRoute
   '/api/public/payments/comgate/notify': typeof ApiPublicPaymentsComgateNotifyRoute
   '/api/public/payments/gopay/webhook': typeof ApiPublicPaymentsGopayWebhookRoute
@@ -1405,6 +1451,8 @@ export interface FileRoutesById {
   '/api/public/payments/stripe/webhook': typeof ApiPublicPaymentsStripeWebhookRoute
   '/api/public/payments/tatrapayplus/return': typeof ApiPublicPaymentsTatrapayplusReturnRoute
   '/admin/data/categories/$categoryId/events/new': typeof AdminDataCategoriesCategoryIdEventsNewRoute
+  '/api/public/v1/events/$id/orders': typeof ApiPublicV1EventsIdOrdersRoute
+  '/api/public/v1/events/$id/sales': typeof ApiPublicV1EventsIdSalesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1446,6 +1494,7 @@ export interface FileRouteTypes {
     | '/newsletter/odhlasit'
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
+    | '/organizer/api'
     | '/organizer/events'
     | '/organizer/manual'
     | '/organizer/marketing'
@@ -1530,6 +1579,7 @@ export interface FileRouteTypes {
     | '/checkout/transfer/$orderId'
     | '/go/$provider/$id'
     | '/organizer/events/new'
+    | '/organizer/events/sprievodca'
     | '/organizer/marketing/new'
     | '/organizer/pos/cashier-sales'
     | '/organizer/pos/cashiers'
@@ -1554,6 +1604,7 @@ export interface FileRouteTypes {
     | '/api/public/tickets/codes'
     | '/api/public/tickets/scan'
     | '/api/public/tickets/stats'
+    | '/api/public/v1/events'
     | '/api/public/invoices/$orderId/pdf'
     | '/api/public/payments/comgate/notify'
     | '/api/public/payments/gopay/webhook'
@@ -1561,6 +1612,8 @@ export interface FileRouteTypes {
     | '/api/public/payments/stripe/webhook'
     | '/api/public/payments/tatrapayplus/return'
     | '/admin/data/categories/$categoryId/events/new'
+    | '/api/public/v1/events/$id/orders'
+    | '/api/public/v1/events/$id/sales'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1598,6 +1651,7 @@ export interface FileRouteTypes {
     | '/newsletter/odhlasit'
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
+    | '/organizer/api'
     | '/organizer/manual'
     | '/organizer/payouts'
     | '/organizer/profile'
@@ -1680,6 +1734,7 @@ export interface FileRouteTypes {
     | '/checkout/transfer/$orderId'
     | '/go/$provider/$id'
     | '/organizer/events/new'
+    | '/organizer/events/sprievodca'
     | '/organizer/marketing/new'
     | '/organizer/pos/cashier-sales'
     | '/organizer/pos/cashiers'
@@ -1704,6 +1759,7 @@ export interface FileRouteTypes {
     | '/api/public/tickets/codes'
     | '/api/public/tickets/scan'
     | '/api/public/tickets/stats'
+    | '/api/public/v1/events'
     | '/api/public/invoices/$orderId/pdf'
     | '/api/public/payments/comgate/notify'
     | '/api/public/payments/gopay/webhook'
@@ -1711,6 +1767,8 @@ export interface FileRouteTypes {
     | '/api/public/payments/stripe/webhook'
     | '/api/public/payments/tatrapayplus/return'
     | '/admin/data/categories/$categoryId/events/new'
+    | '/api/public/v1/events/$id/orders'
+    | '/api/public/v1/events/$id/sales'
   id:
     | '__root__'
     | '/'
@@ -1750,6 +1808,7 @@ export interface FileRouteTypes {
     | '/newsletter/odhlasit'
     | '/newsletter/potvrdit'
     | '/o/$subdomena'
+    | '/organizer/api'
     | '/organizer/events'
     | '/organizer/manual'
     | '/organizer/marketing'
@@ -1834,6 +1893,7 @@ export interface FileRouteTypes {
     | '/checkout/transfer/$orderId'
     | '/go/$provider/$id'
     | '/organizer/events/new'
+    | '/organizer/events/sprievodca'
     | '/organizer/marketing/new'
     | '/organizer/pos/cashier-sales'
     | '/organizer/pos/cashiers'
@@ -1858,6 +1918,7 @@ export interface FileRouteTypes {
     | '/api/public/tickets/codes'
     | '/api/public/tickets/scan'
     | '/api/public/tickets/stats'
+    | '/api/public/v1/events'
     | '/api/public/invoices/$orderId/pdf'
     | '/api/public/payments/comgate/notify'
     | '/api/public/payments/gopay/webhook'
@@ -1865,6 +1926,8 @@ export interface FileRouteTypes {
     | '/api/public/payments/stripe/webhook'
     | '/api/public/payments/tatrapayplus/return'
     | '/admin/data/categories/$categoryId/events/new'
+    | '/api/public/v1/events/$id/orders'
+    | '/api/public/v1/events/$id/sales'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1931,6 +1994,7 @@ export interface RootRouteChildren {
   ApiPublicTicketsCodesRoute: typeof ApiPublicTicketsCodesRoute
   ApiPublicTicketsScanRoute: typeof ApiPublicTicketsScanRoute
   ApiPublicTicketsStatsRoute: typeof ApiPublicTicketsStatsRoute
+  ApiPublicV1EventsRoute: typeof ApiPublicV1EventsRouteWithChildren
   ApiPublicInvoicesOrderIdPdfRoute: typeof ApiPublicInvoicesOrderIdPdfRoute
   ApiPublicPaymentsComgateNotifyRoute: typeof ApiPublicPaymentsComgateNotifyRoute
   ApiPublicPaymentsGopayWebhookRoute: typeof ApiPublicPaymentsGopayWebhookRoute
@@ -2212,6 +2276,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/organizer/'
       preLoaderRoute: typeof OrganizerIndexRouteImport
+      parentRoute: typeof OrganizerRoute
+    }
+    '/organizer/api': {
+      id: '/organizer/api'
+      path: '/api'
+      fullPath: '/organizer/api'
+      preLoaderRoute: typeof OrganizerApiRouteImport
       parentRoute: typeof OrganizerRoute
     }
     '/organizer/events': {
@@ -2802,6 +2873,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerEventsNewRouteImport
       parentRoute: typeof OrganizerEventsRoute
     }
+    '/organizer/events/sprievodca': {
+      id: '/organizer/events/sprievodca'
+      path: '/sprievodca'
+      fullPath: '/organizer/events/sprievodca'
+      preLoaderRoute: typeof OrganizerEventsSprievodcaRouteImport
+      parentRoute: typeof OrganizerEventsRoute
+    }
     '/organizer/marketing/': {
       id: '/organizer/marketing/'
       path: '/'
@@ -2956,6 +3034,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTicketsStatsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/events': {
+      id: '/api/public/v1/events'
+      path: '/api/public/v1/events'
+      fullPath: '/api/public/v1/events'
+      preLoaderRoute: typeof ApiPublicV1EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/invoices/$orderId/pdf': {
       id: '/api/public/invoices/$orderId/pdf'
       path: '/api/public/invoices/$orderId/pdf'
@@ -3004,6 +3089,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/data/categories/$categoryId/events/new'
       preLoaderRoute: typeof AdminDataCategoriesCategoryIdEventsNewRouteImport
       parentRoute: typeof AdminDataCategoriesRoute
+    }
+    '/api/public/v1/events/$id/orders': {
+      id: '/api/public/v1/events/$id/orders'
+      path: '/$id/orders'
+      fullPath: '/api/public/v1/events/$id/orders'
+      preLoaderRoute: typeof ApiPublicV1EventsIdOrdersRouteImport
+      parentRoute: typeof ApiPublicV1EventsRoute
+    }
+    '/api/public/v1/events/$id/sales': {
+      id: '/api/public/v1/events/$id/sales'
+      path: '/$id/sales'
+      fullPath: '/api/public/v1/events/$id/sales'
+      preLoaderRoute: typeof ApiPublicV1EventsIdSalesRouteImport
+      parentRoute: typeof ApiPublicV1EventsRoute
     }
   }
 }
@@ -3161,11 +3260,13 @@ const EventsRouteWithChildren =
 
 interface OrganizerEventsRouteChildren {
   OrganizerEventsNewRoute: typeof OrganizerEventsNewRoute
+  OrganizerEventsSprievodcaRoute: typeof OrganizerEventsSprievodcaRoute
   OrganizerEventsIndexRoute: typeof OrganizerEventsIndexRoute
 }
 
 const OrganizerEventsRouteChildren: OrganizerEventsRouteChildren = {
   OrganizerEventsNewRoute: OrganizerEventsNewRoute,
+  OrganizerEventsSprievodcaRoute: OrganizerEventsSprievodcaRoute,
   OrganizerEventsIndexRoute: OrganizerEventsIndexRoute,
 }
 
@@ -3187,6 +3288,7 @@ const OrganizerMarketingRouteWithChildren =
   OrganizerMarketingRoute._addFileChildren(OrganizerMarketingRouteChildren)
 
 interface OrganizerRouteChildren {
+  OrganizerApiRoute: typeof OrganizerApiRoute
   OrganizerEventsRoute: typeof OrganizerEventsRouteWithChildren
   OrganizerManualRoute: typeof OrganizerManualRoute
   OrganizerMarketingRoute: typeof OrganizerMarketingRouteWithChildren
@@ -3207,6 +3309,7 @@ interface OrganizerRouteChildren {
 }
 
 const OrganizerRouteChildren: OrganizerRouteChildren = {
+  OrganizerApiRoute: OrganizerApiRoute,
   OrganizerEventsRoute: OrganizerEventsRouteWithChildren,
   OrganizerManualRoute: OrganizerManualRoute,
   OrganizerMarketingRoute: OrganizerMarketingRouteWithChildren,
@@ -3229,6 +3332,19 @@ const OrganizerRouteChildren: OrganizerRouteChildren = {
 const OrganizerRouteWithChildren = OrganizerRoute._addFileChildren(
   OrganizerRouteChildren,
 )
+
+interface ApiPublicV1EventsRouteChildren {
+  ApiPublicV1EventsIdOrdersRoute: typeof ApiPublicV1EventsIdOrdersRoute
+  ApiPublicV1EventsIdSalesRoute: typeof ApiPublicV1EventsIdSalesRoute
+}
+
+const ApiPublicV1EventsRouteChildren: ApiPublicV1EventsRouteChildren = {
+  ApiPublicV1EventsIdOrdersRoute: ApiPublicV1EventsIdOrdersRoute,
+  ApiPublicV1EventsIdSalesRoute: ApiPublicV1EventsIdSalesRoute,
+}
+
+const ApiPublicV1EventsRouteWithChildren =
+  ApiPublicV1EventsRoute._addFileChildren(ApiPublicV1EventsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -3295,6 +3411,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTicketsCodesRoute: ApiPublicTicketsCodesRoute,
   ApiPublicTicketsScanRoute: ApiPublicTicketsScanRoute,
   ApiPublicTicketsStatsRoute: ApiPublicTicketsStatsRoute,
+  ApiPublicV1EventsRoute: ApiPublicV1EventsRouteWithChildren,
   ApiPublicInvoicesOrderIdPdfRoute: ApiPublicInvoicesOrderIdPdfRoute,
   ApiPublicPaymentsComgateNotifyRoute: ApiPublicPaymentsComgateNotifyRoute,
   ApiPublicPaymentsGopayWebhookRoute: ApiPublicPaymentsGopayWebhookRoute,

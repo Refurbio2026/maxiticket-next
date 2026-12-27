@@ -47,6 +47,7 @@ export type SfInvoiceInput = {
   customer: SfCustomer;
   items: SfItem[];
   paymentType?: "card" | "transfer" | "cash";
+  currency?: string;
   /** Popis faktúry; bez neho sa použije text pre vstupenky. */
   name?: string;
   /**
@@ -96,6 +97,7 @@ export async function createPaidInvoice(input: SfInvoiceInput): Promise<SfInvoic
       type: "regular",
       payment_type: input.paymentType || "card",
       already_paid: input.alreadyPaid !== false,
+      invoice_currency: (input.currency || "EUR").toUpperCase(),
     },
     Client: {
       // Firemný odberateľ má na faktúre názov firmy; meno kupujúceho

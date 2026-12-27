@@ -425,7 +425,7 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
   const orders = await vsetkyPreHodnoty(eventIds, (davka, od, doRiadku) =>
     supabaseAdmin
       .from("orders")
-      .select("id, event_id, total_amount, status, paid_at, channel, payment_method")
+      .select("id, event_id, total_amount, status, paid_at, channel, payment_method, currency")
       .in("event_id", davka)
       .in("status", ["paid", "refunded"])
       .gte("paid_at", from)
@@ -433,6 +433,14 @@ async function computePreview(input: z.infer<typeof PeriodInput>): Promise<Settl
       .order("id")
       .range(od, doRiadku),
   );
+
+  // Protokol sčítava sumy; objednávky v rôznych menách by dali nezmyselný súčet.
+  const meny = new Set(orders.map((o) => (o.currency as string | null) || "EUR"));
+  if (meny.size > 1) {
+    throw new Error(
+      `Obdobie obsahuje objednávky v rôznych menách (${[...meny].join(", ")}). Vytvorte protokol zvlášť za každé podujatie.`,
+    );
+  }
 
   const orderIds = orders.map((o) => o.id as string);
   const ticketsByEvent = new Map<string, number>();

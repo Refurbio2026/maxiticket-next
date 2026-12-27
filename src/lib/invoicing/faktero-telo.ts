@@ -62,7 +62,7 @@ export function teloFaktury(args: {
       customer_id: customerId,
       issue_date: dnes,
       due_date: zaplatene ? dnes : splatnostNezaplatene,
-      currency: "EUR",
+      currency: (input.currency || "EUR").toUpperCase(),
       items: input.items.map((it) => ({
         name: it.name,
         quantity: it.quantity,

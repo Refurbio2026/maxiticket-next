@@ -13,6 +13,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { jeAdmin, vyzadujeDvojfazove } from "@/integrations/supabase/auth-middleware";
 import { verifyTicket } from "@/lib/qr-token.server";
 import { jeOmCiarovyKod } from "@/lib/om-scan.server";
+import { jePermanentkaPre, klucPermanentky, permanentkyPrePodujatie } from "../permanentky.server";
 import { vsetkyStrany } from "@/lib/db-davky.server";
 import {
   PRESIEL,
@@ -249,6 +250,20 @@ export async function offlineBalik(s: Skener, eventDateId: string): Promise<Offl
     });
   }
 
+  // Permanentky zo skupiny podujatia — offline skener ich musí poznať tiež.
+  for (const v of await permanentkyPrePodujatie(t.event_id)) {
+    const k = klucPermanentky(v.id, eventDateId);
+    const st = stav.get(k);
+    out.push({
+      k,
+      h: odtlacokKodu(v.qr_code),
+      m: v.seat_label ? `Permanentka · ${v.seat_label}` : "Permanentka",
+      ...(v.refunded_at ? { x: 1 as const } : {}),
+      ...(st?.vnutri ? { v: 1 as const } : {}),
+      ...(st && st.vstupov > 0 ? { p: 1 as const } : {}),
+    });
+  }
+
   const { data: om } = await supabaseAdmin.rpc("om_vstupenky_terminu", {
     p_event_date_id: eventDateId,
   });
@@ -336,7 +351,39 @@ async function rozhodni(
       ticketId: v.id,
       source: "eticketo" as const,
     };
-    if (v.event_id !== t.event_id) return neplatna("Vstupenka patrí inému podujatiu.", zaklad);
+    if (v.event_id !== t.event_id) {
+      if (!(await jePermanentkaPre(v.event_id, t.event_id))) {
+        return neplatna("Vstupenka patrí inému podujatiu.", zaklad);
+      }
+      // Permanentka zo skupiny: na každý termín jeden vstup, stav zvlášť pre termín.
+      const k = klucPermanentky(v.id, t.id);
+      if (v.refunded_at) {
+        return {
+          ...zaklad,
+          k,
+          vysledok: "refunded",
+          sprava: "Permanentka bola vrátená — neplatí.",
+        };
+      }
+      const vysledok = await zapisStav(k, t, smer, false, cas);
+      if (vysledok === "valid" || vysledok === "reentry") {
+        await supabaseAdmin
+          .from("tickets")
+          .update({
+            ...(v.used_at ? {} : { used_at: cas }),
+            scan_count: (v.scan_count ?? 0) + 1,
+            last_scan_at: cas,
+            scanned_by: s.userId,
+          })
+          .eq("id", v.id);
+      }
+      return {
+        ...zaklad,
+        k,
+        vysledok,
+        ...(vysledok === "valid" ? { sprava: "Permanentka — platná." } : {}),
+      };
+    }
     if (v.event_date_id !== t.id) {
       const iny = await nacitajTermin(v.event_date_id);
       return neplatna(

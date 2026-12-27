@@ -99,6 +99,8 @@ export function toEventInput(e: EventRecord, patch?: Partial<EventInputData>): E
     // v zozname vymazalo sadzbu DPH, strop na osobu aj odkaz na FB udalosť —
     // `upsertEvent` zapisuje chýbajúce pole ako NULL.
     vat_rate: e.vat_rate,
+    currency: (e.currency || "EUR") as "EUR" | "CZK",
+    permanentka: !!e.permanentka,
     max_tickets_per_person: e.max_tickets_per_person,
     facebook_event_url: e.facebook_event_url,
     media_links: e.media_links ?? [],

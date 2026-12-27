@@ -541,7 +541,9 @@ export const createPosSale = createServerFn({ method: "POST" })
 
     const { data: event } = await supabaseAdmin
       .from("events")
-      .select("id, organizer_id, status, base_price, vip_price, total_tickets, venue_layout_id")
+      .select(
+        "id, organizer_id, status, base_price, vip_price, total_tickets, venue_layout_id, currency",
+      )
       .eq("id", data.event_id)
       .maybeSingle();
     if (!event) throw new Error("Podujatie sa nenašlo");
@@ -797,7 +799,7 @@ export const createPosSale = createServerFn({ method: "POST" })
         customer_name: data.customer_name || null,
         customer_email: data.customer_email || null,
         total_amount: total,
-        currency: "EUR",
+        currency: (event as { currency?: string | null }).currency || "EUR",
         status: "paid",
         paid_at: now,
       })

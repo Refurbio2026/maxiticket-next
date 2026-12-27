@@ -104,12 +104,17 @@ function OrganizerEvents() {
           </h1>
           <p className="text-muted-foreground mt-1">{t("orgEventsList.subtitle")}</p>
         </div>
-        <Button
-          onClick={() => setDialog({ open: true, event: null })}
-          className="bg-gradient-flame text-primary-foreground shadow-glow"
-        >
-          <Plus className="size-4 mr-2" /> {t("orgEventsList.addButton")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link to="/organizer/events/sprievodca">Sprievodca založením</Link>
+          </Button>
+          <Button
+            onClick={() => setDialog({ open: true, event: null })}
+            className="bg-gradient-flame text-primary-foreground shadow-glow"
+          >
+            <Plus className="size-4 mr-2" /> {t("orgEventsList.addButton")}
+          </Button>
+        </div>
       </div>
 
       {events.length === 0 ? (
@@ -117,6 +122,9 @@ function OrganizerEvents() {
           <Calendar className="size-10 text-muted-foreground mx-auto mb-3" />
           <div className="font-semibold">{t("orgEventsList.emptyTitle")}</div>
           <p className="text-sm text-muted-foreground mt-1">{t("orgEventsList.emptyHint")}</p>
+          <Button asChild className="mt-4">
+            <Link to="/organizer/events/sprievodca">Založiť prvé podujatie so sprievodcom</Link>
+          </Button>
         </Card>
       ) : (
         <>

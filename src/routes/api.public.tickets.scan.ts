@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { verifyTicket } from "@/lib/qr-token.server";
 import { skenujOmVstupenku } from "@/lib/om-scan.server";
 import { loadEventInfo } from "@/lib/event-info.server";
+import { jePermanentkaPre } from "@/lib/permanentky.server";
 
 type ScanResult = "valid" | "duplicate" | "invalid" | "reentry" | "refunded";
 
@@ -160,6 +161,44 @@ export const Route = createFileRoute("/api/public/tickets/scan")({
             ok: false,
             result: "invalid" as const,
             message: "Neplatná vstupenka",
+          });
+        }
+
+        if (
+          eventId &&
+          ticket.event_id !== eventId &&
+          (await jePermanentkaPre(ticket.event_id, eventId))
+        ) {
+          // Permanentka zo skupiny podujatí: na každé podujatie jeden vstup.
+          let result: "valid" | "duplicate" | "refunded" = "valid";
+          if (ticket.refunded_at) result = "refunded";
+          else {
+            const { count } = await supabaseAdmin
+              .from("ticket_scans")
+              .select("id", { count: "exact", head: true })
+              .eq("ticket_id", ticket.id)
+              .eq("event_id", eventId)
+              .eq("result", "valid");
+            if ((count ?? 0) > 0) result = "duplicate";
+          }
+          await logScan({
+            ticket_id: ticket.id,
+            event_id: eventId,
+            qr_token: token,
+            result,
+            scanned_by: scannedBy,
+            scanner_name: scannerName,
+            user_agent: ua,
+          });
+          return Response.json({
+            ok: result === "valid",
+            result,
+            message:
+              result === "valid"
+                ? "Permanentka — platná"
+                : result === "refunded"
+                  ? "Permanentka bola vrátená — neplatí"
+                  : "Permanentka už bola na toto podujatie použitá",
           });
         }
 

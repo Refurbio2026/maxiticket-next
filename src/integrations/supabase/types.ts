@@ -8,6 +8,135 @@ export type Database = {
   };
   public: {
     Tables: {
+      api_kluce: {
+        Row: {
+          id: string;
+          organizer_id: string;
+          nazov: string;
+          prefix: string;
+          hash: string;
+          created_at: string;
+          last_used_at: string | null;
+          revoked_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          organizer_id: string;
+          nazov: string;
+          prefix: string;
+          hash: string;
+          created_at?: string;
+          last_used_at?: string | null;
+          revoked_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          organizer_id?: string;
+          nazov?: string;
+          prefix?: string;
+          hash?: string;
+          created_at?: string;
+          last_used_at?: string | null;
+          revoked_at?: string | null;
+        };
+        Relationships: [];
+      };
+      burza_ponuky: {
+        Row: {
+          id: string;
+          ticket_id: string;
+          order_id: string;
+          event_id: string;
+          event_date_id: string;
+          ticket_type_id: string | null;
+          seat_id: string | null;
+          label: string;
+          cena: number;
+          mena: string;
+          stav: string;
+          rezervovane_do: string | null;
+          kupujuca_objednavka: string | null;
+          predavajuci_id: string | null;
+          created_at: string;
+          sold_at: string | null;
+          refund_chyba: string | null;
+        };
+        Insert: {
+          id?: string;
+          ticket_id: string;
+          order_id: string;
+          event_id: string;
+          event_date_id: string;
+          ticket_type_id?: string | null;
+          seat_id?: string | null;
+          label: string;
+          cena: number;
+          mena?: string;
+          stav?: string;
+          rezervovane_do?: string | null;
+          kupujuca_objednavka?: string | null;
+          predavajuci_id?: string | null;
+          created_at?: string;
+          sold_at?: string | null;
+          refund_chyba?: string | null;
+        };
+        Update: {
+          id?: string;
+          ticket_id?: string;
+          order_id?: string;
+          event_id?: string;
+          event_date_id?: string;
+          ticket_type_id?: string | null;
+          seat_id?: string | null;
+          label?: string;
+          cena?: number;
+          mena?: string;
+          stav?: string;
+          rezervovane_do?: string | null;
+          kupujuca_objednavka?: string | null;
+          predavajuci_id?: string | null;
+          created_at?: string;
+          sold_at?: string | null;
+          refund_chyba?: string | null;
+        };
+        Relationships: [];
+      };
+      webhooky: {
+        Row: {
+          id: string;
+          organizer_id: string;
+          url: string;
+          tajomstvo: string;
+          aktivny: boolean;
+          created_at: string;
+          posledne_odoslanie: string | null;
+          posledny_stav: number | null;
+          posledna_chyba: string | null;
+        };
+        Insert: {
+          id?: string;
+          organizer_id: string;
+          url: string;
+          tajomstvo: string;
+          aktivny?: boolean;
+          created_at?: string;
+          posledne_odoslanie?: string | null;
+          posledny_stav?: number | null;
+          posledna_chyba?: string | null;
+        };
+        Update: {
+          id?: string;
+          organizer_id?: string;
+          url?: string;
+          tajomstvo?: string;
+          aktivny?: boolean;
+          created_at?: string;
+          posledne_odoslanie?: string | null;
+          posledny_stav?: number | null;
+          posledna_chyba?: string | null;
+        };
+        Relationships: [];
+      };
       dochadzka: {
         Row: {
           created_at: string;
@@ -517,6 +646,8 @@ export type Database = {
           venue: string;
           venue_id: string | null;
           vat_rate: number | null;
+          currency: string;
+          permanentka: boolean;
           venue_layout_id: string | null;
           vip_price: number | null;
         };
@@ -553,6 +684,8 @@ export type Database = {
           venue: string;
           venue_id?: string | null;
           vat_rate?: number | null;
+          currency?: string;
+          permanentka?: boolean;
           venue_layout_id?: string | null;
           vip_price?: number | null;
         };
@@ -589,6 +722,8 @@ export type Database = {
           venue?: string;
           venue_id?: string | null;
           vat_rate?: number | null;
+          currency?: string;
+          permanentka?: boolean;
           venue_layout_id?: string | null;
           vip_price?: number | null;
         };

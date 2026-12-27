@@ -177,7 +177,9 @@ async function committedQuantity(
     .from("order_items")
     .select("quantity, orders!inner(event_date_id, status)")
     .eq("orders.event_date_id", eventDateId)
-    .in("orders.status", ["pending", "awaiting_payment", "paid"]);
+    .in("orders.status", ["pending", "awaiting_payment", "paid"])
+    // Predaj z burzy nahrádza už predanú vstupenku — kapacitu nemíňa.
+    .neq("orders.channel", "burza");
   // Sedadlá bez typu si kapacitu strážia samy cez `seat_inventory` — do
   // kapacity na státie nepatria. Sedadlo s typom (ZŤP…) však míňa počet kusov
   // toho typu, rovnako ako v `assert_order_capacity`.
@@ -285,12 +287,14 @@ export const submitOrder = createServerFn({ method: "POST" })
     const { data: event } = await supabaseAdmin
       .from("events")
       .select(
-        "id, status, base_price, vip_price, total_tickets, venue_layout_id, max_tickets_per_person",
+        "id, status, base_price, vip_price, total_tickets, venue_layout_id, max_tickets_per_person, currency",
       )
       .eq("id", data.event_id)
       .maybeSingle();
     if (!event) throw new Error("Podujatie sa nenašlo");
     if (event.status !== "published") throw new Error("Podujatie nie je v predaji");
+    // Mena objednávky = mena podujatia; ceny v `ticket_types` sú v nej zadané.
+    const mena = (event as { currency?: string | null }).currency || "EUR";
 
     // Strop na osobu za celé podujatie. Globálny limit na objednávku sám
     // nebráni tomu, aby si niekto kúpil dvadsať, zaplatil a hneď ďalších
@@ -593,7 +597,7 @@ export const submitOrder = createServerFn({ method: "POST" })
         ...adresaDorucenia,
         coupon_id: couponId,
         promo_code: couponId ? data.coupon_code!.trim().toUpperCase() : null,
-        currency: "EUR",
+        currency: mena,
         // Pri prevode niet na čo čakať u brány — objednávka rovno čaká na peniaze.
         status: naPrevod ? "awaiting_payment" : "pending",
         payment_method: naPrevod ? "transfer" : undefined,
@@ -724,7 +728,7 @@ export const submitOrder = createServerFn({ method: "POST" })
               bank_name: prevod.banka,
               variable_symbol: prevodVs != null ? String(prevodVs).padStart(10, "0") : null,
               amount: total,
-              currency: "EUR",
+              currency: mena,
               due_at: expiresAt,
             }
           : null,

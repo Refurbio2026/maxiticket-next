@@ -1,3 +1,5 @@
+import { BurzaPodujatia } from "@/components/events/BurzaPodujatia";
+import { formatCena } from "@/lib/meny";
 import { Plagat } from "@/components/events/Plagat";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
@@ -349,6 +351,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
 
   const isMap = !!layout && event?.sale_type !== "standing";
   const basePrice = event?.base_price ?? Number(event?.tickets?.[0]?.price ?? 0);
+  const cena = (n: number) => formatCena(n, event?.currency);
   // Typy vstupeniek (aj cenové vlny) — bez mapy sály si ich zákazník vyberá
   // sám. Podujatie bez typov sa správa ako doteraz: jedna vstupenka za základnú cenu.
   const typy = useMemo(() => event?.tickets ?? [], [event?.tickets]);
@@ -677,7 +680,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   <InfoTile
                     icon={<Ticket className="size-4" />}
                     label={tr("ui.cena_od")}
-                    value={`€${priceFrom.toFixed(2)}`}
+                    value={cena(priceFrom)}
                   />
                   <InfoTile
                     icon={<Info className="size-4" />}
@@ -1108,7 +1111,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                                 </option>
                                 {typyPreSedadla.map((t) => (
                                   <option key={t.id} value={t.id}>
-                                    {t.name} · €{cenaTypu(t, s.price).toFixed(2)}
+                                    {t.name} · {cena(cenaTypu(t, s.price))}
                                   </option>
                                 ))}
                               </select>
@@ -1121,7 +1124,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                                     : tr("ui.cena_sedadla"))}
                               </span>
                               <span className="font-display font-semibold">
-                                €{cenaSedadla(s).toFixed(2)}
+                                {cena(cenaSedadla(s))}
                               </span>
                             </div>
                           </div>
@@ -1146,14 +1149,14 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                               {qtyTypu[t.id]} × {t.name}
                             </span>
                             <span className="font-display font-semibold">
-                              €{((qtyTypu[t.id] ?? 0) * cenaTypu(t, basePrice)).toFixed(2)}
+                              {cena((qtyTypu[t.id] ?? 0) * cenaTypu(t, basePrice))}
                             </span>
                           </div>
                         ))
                     ) : (
                       <div className="mt-2 flex items-center justify-between">
                         <span className="text-muted-foreground">{tr("ui.cena_za_kus")}</span>
-                        <span className="font-display font-semibold">€{basePrice.toFixed(2)}</span>
+                        <span className="font-display font-semibold">{cena(basePrice)}</span>
                       </div>
                     )}
                   </div>
@@ -1161,7 +1164,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
 
                 <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">{tr("ui.celkova_cena")}</span>
-                  <span className="font-display text-2xl font-bold">€{total.toFixed(2)}</span>
+                  <span className="font-display text-2xl font-bold">{cena(total)}</span>
                 </div>
                 <div className="text-[11px] text-muted-foreground text-right mt-0.5">
                   {tr("ui.vratane_dph_ziadne_skryte_poplatky")}
@@ -1204,6 +1207,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   </div>
                 </div>
               </Card>
+              {event?.id && <BurzaPodujatia eventId={event.id} />}
             </div>
 
             {/* Mobile sticky bottom bar */}
@@ -1214,9 +1218,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                     ? tr("ui.x_sedadiel_vybranych", { length: selected.length })
                     : tr("ui.x_ks_vstupeniek", { pocetKusov: pocetKusov })}
                 </div>
-                <div className="font-display text-xl font-bold leading-none">
-                  €{total.toFixed(2)}
-                </div>
+                <div className="font-display text-xl font-bold leading-none">{cena(total)}</div>
               </div>
               <Button
                 onClick={checkout}

@@ -27,6 +27,7 @@ import {
   zacniNastavenieVyplat,
 } from "@/lib/stripe-connect.functions";
 import { useI18n } from "@/hooks/use-i18n";
+import { PrehladVyplat } from "@/components/organizer/PrehladVyplat";
 
 export const Route = createFileRoute("/organizer/payouts")({
   head: () => ({ meta: [{ title: "Výplaty · eticketo.eu" }] }),
@@ -100,6 +101,10 @@ function PayoutsPage() {
           {t("ui.peniaze_za_vstupenky_vam_chodia_priamo_z_kaz")}
         </p>
       </div>
+
+      <PrehladVyplat />
+
+      <h2 className="pt-2 font-display text-lg font-semibold">Príjem platieb cez Stripe</h2>
 
       {stav.isLoading && (
         <Card className="flex items-center gap-2 p-5 text-sm text-muted-foreground">

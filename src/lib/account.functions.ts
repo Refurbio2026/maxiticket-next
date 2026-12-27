@@ -33,7 +33,7 @@ export const getMyTickets = createServerFn({ method: "GET" })
     const [{ data: tickets }, { data: events }] = await Promise.all([
       supabaseAdmin
         .from("tickets")
-        .select("id, order_id, event_id, seat_label, qr_code, issued_at")
+        .select("id, order_id, event_id, seat_label, qr_code, issued_at, used_at, refunded_at")
         .in("order_id", orderIds),
       supabaseAdmin
         .from("events")
@@ -53,6 +53,8 @@ export const getMyTickets = createServerFn({ method: "GET" })
           seat_label: t.seat_label,
           qr_code: t.qr_code,
           issued_at: t.issued_at,
+          used_at: t.used_at,
+          refunded_at: t.refunded_at,
         },
         event: eventById.get(t.event_id) ?? null,
         customer_email: orderById.get(t.order_id)?.customer_email ?? null,

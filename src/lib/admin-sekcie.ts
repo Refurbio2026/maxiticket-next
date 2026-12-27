@@ -40,6 +40,9 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   // Vlastné údaje prihláseného / portál organizátora — bez admin sekcie.
   "account.functions.ts": VOLNE,
   "manualy.functions.ts": VOLNE,
+  "organizer-vyplaty.functions.ts": VOLNE,
+  "burza.functions.ts": VOLNE,
+  "verejne-api.functions.ts": VOLNE,
   "organizer-onboarding.functions.ts": VOLNE,
   "stripe-connect.functions.ts": VOLNE,
   "skener/skener.functions.ts": VOLNE,

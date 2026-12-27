@@ -141,6 +141,22 @@ export const getOperationsHealth = createServerFn({ method: "POST" })
       });
     }
 
+    // Burza: kupujúci zaplatil, ale predávajúcemu sa nepodarilo vrátiť peniaze.
+    const { count: burza } = await supabaseAdmin
+      .from("burza_ponuky")
+      .select("id", { count: "exact", head: true })
+      .eq("stav", "sold")
+      .not("refund_chyba", "is", null);
+    if ((burza ?? 0) > 0) {
+      zavady.push({
+        uroven: "chyba",
+        nazov: "Burza: predávajúcemu sa nevrátili peniaze",
+        detail:
+          "Vstupenka sa predala cez burzu, ale refund pôvodnej objednávky zlyhal (stĺpec burza_ponuky.refund_chyba). Vráťte peniaze ručne v Predaji → Storno.",
+        pocet: burza ?? 0,
+      });
+    }
+
     // Zaplatené bez vstupeniek by mal dorobiť sken; keď tu niečo visí, sken nebeží.
     //
     // Zámerne to nie je dotaz na objednávku. Táto stránka sa sama obnovuje

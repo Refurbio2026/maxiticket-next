@@ -4,6 +4,7 @@ import { MAX_GALERIA, vycistiGaleriu } from "./galeria";
 import { createServerFn } from "@tanstack/react-start";
 import { MAX_ODKAZOV, vycistiOdkazy, type OdkazPodujatia } from "./odkazy-podujatia";
 import { z } from "zod";
+import { MENY_PODUJATIA } from "./meny";
 import { stavTerminu, type StavTerminu } from "./stav-terminu";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { cachuj, zabudni } from "./cache.server";
@@ -17,7 +18,7 @@ import { MAX_DLZKA_SLUGU, SLUG_PODUJATIA } from "./adresa-podujatia";
 // `scanner_token` je zdieľané tajomstvo, ktoré autorizuje skenovanie vstupeniek —
 // nesmie sa dostať do odpovede pre verejnosť. Nikdy tu nepoužívaj select("*").
 const EVENT_COLUMNS =
-  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, max_tickets_per_person, facebook_event_url, media_links, gallery, slug, created_at, updated_at";
+  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, currency, permanentka, max_tickets_per_person, facebook_event_url, media_links, gallery, slug, created_at, updated_at";
 
 export type EventTicketType = {
   id: string;
@@ -54,6 +55,10 @@ export type EventRecord = {
   category: string;
   /** Sadzba DPH pre vstupné v percentách; `null` = predvolená sadzba platformy. */
   vat_rate: number | null;
+  /** Mena cien podujatia (ISO 4217): EUR alebo CZK. */
+  currency: string;
+  /** Vstupenky platia ako permanentka na všetky podujatia skupiny. */
+  permanentka: boolean;
   /** Strop vstupeniek na osobu; `null` = bez vlastného stropu. */
   max_tickets_per_person: number | null;
   /** Odkaz na Facebook udalosť; ukazuje sa na stránke podujatia. */
@@ -106,6 +111,8 @@ function mapEvent(
     slug: opt<string>(row.slug),
     category: row.category as string,
     vat_rate: row.vat_rate === null || row.vat_rate === undefined ? null : Number(row.vat_rate),
+    currency: (row.currency as string | null) || "EUR",
+    permanentka: row.permanentka === true,
     max_tickets_per_person:
       row.max_tickets_per_person === null || row.max_tickets_per_person === undefined
         ? null
@@ -463,6 +470,10 @@ const EventInput = z.object({
   vip_price: z.number().nonnegative().optional().nullable(),
   /** Sadzba DPH pre vstupné; NULL = predvolená sadzba platformy. */
   vat_rate: z.number().nonnegative().max(100).optional().nullable(),
+  /** Mena podujatia; neposlaná = bez zmeny (pri založení EUR). */
+  currency: z.enum(MENY_PODUJATIA).optional(),
+  /** Neposlané = bez zmeny. Permanentka potrebuje skupinu podujatí. */
+  permanentka: z.boolean().optional(),
   /** Strop vstupeniek na jednu e-mailovú adresu; NULL = bez vlastného stropu. */
   max_tickets_per_person: z.number().int().positive().max(1000).optional().nullable(),
   /** Len https odkaz na facebook.com / fb.me — rovnaké pravidlo stráži aj databáza. */
@@ -526,10 +537,21 @@ export const upsertEvent = createServerFn({ method: "POST" })
     if (data.id) {
       const { data: existing } = await supabaseAdmin
         .from("events")
-        .select("id, organizer_id, image_url")
+        .select("id, organizer_id, image_url, currency")
         .eq("id", data.id)
         .maybeSingle();
       if (!existing) throw new Error("Podujatie sa nenašlo");
+      // Mena sa po prvej objednávke nemení — sumy objednávok, faktúr aj
+      // protokolov sú v pôvodnej mene.
+      if (data.currency && data.currency !== (existing.currency || "EUR")) {
+        const { count } = await supabaseAdmin
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .eq("event_id", data.id);
+        if ((count ?? 0) > 0) {
+          throw new Error("Menu podujatia, na ktoré už existujú objednávky, nie je možné zmeniť.");
+        }
+      }
       if (existing.organizer_id !== context.userId && !admin) {
         throw new Error("Forbidden: podujatie patrí inému organizátorovi");
       }
@@ -537,6 +559,12 @@ export const upsertEvent = createServerFn({ method: "POST" })
       // Pri úprave sa vlastník zachová; prepísať ho môže len admin, a to
       // výslovným poslaním `organizer_id`.
       organizerId = admin && data.organizer_id ? data.organizer_id : existing.organizer_id;
+    }
+
+    if (data.permanentka && !data.group_id) {
+      throw new Error(
+        "Permanentka potrebuje skupinu podujatí — vyberte, na ktoré podujatia bude platiť.",
+      );
     }
 
     // Miesto konania je zdroj pravdy: adresu z neho odtlačíme do podujatia,
@@ -565,6 +593,8 @@ export const upsertEvent = createServerFn({ method: "POST" })
       title: data.title,
       category: data.category,
       vat_rate: data.vat_rate ?? null,
+      ...(data.currency ? { currency: data.currency } : {}),
+      ...(data.permanentka !== undefined ? { permanentka: data.permanentka } : {}),
       max_tickets_per_person: data.max_tickets_per_person ?? null,
       facebook_event_url: data.facebook_event_url ?? null,
       // Neposlané pole (starší klient) odkazy nemaže.

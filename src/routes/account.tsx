@@ -1,3 +1,4 @@
+import { BurzaVstupenky } from "@/components/account/BurzaVstupenky";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -298,7 +299,14 @@ function TicketCard({ row }: { row: Row }) {
               </>
             )}
           </div>
-          <div className="mt-2 text-sm font-medium">{ticket.seat_label}</div>
+          <div className="mt-2 text-sm font-medium">
+            {ticket.seat_label}
+            {ticket.refunded_at && (
+              <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[11px] font-normal text-muted-foreground">
+                Neplatná
+              </span>
+            )}
+          </div>
           <div className="text-[11px] font-mono text-muted-foreground mt-1 break-all">
             {ticket.qr_code}
           </div>
@@ -315,6 +323,11 @@ function TicketCard({ row }: { row: Row }) {
             >
               <Download className="size-3.5" /> {t("ui.pdf")}
             </Button>
+            <BurzaVstupenky
+              ticketId={ticket.id}
+              pouzita={!!ticket.used_at}
+              vratena={!!ticket.refunded_at}
+            />
             {customer_email && (
               <Button
                 size="sm"
