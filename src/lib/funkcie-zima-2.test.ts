@@ -63,3 +63,25 @@ describe("partneri predaja", () => {
     expect(proviziaZ(-10, 5)).toBe(0);
   });
 });
+
+describe("admin API a whitelabel — sekcie a validácia", () => {
+  it("prehľad API je sekcia Systém, správa vlastných kľúčov ostáva voľná", async () => {
+    const { sekciaFunkcie, sekciaCesty } = await import("./admin-sekcie");
+    expect(sekciaFunkcie("src/lib/verejne-api.functions.ts", "adminApiPrehlad")).toBe("system");
+    expect(sekciaFunkcie("src/lib/verejne-api.functions.ts", "mojeApi")).toBeNull();
+    expect(sekciaFunkcie("src/lib/whitelabel.functions.ts", "zoznamWhitelabel")).toBe("eticketo");
+    expect(sekciaCesty("/admin/whitelabel")).toBe("eticketo");
+    expect(sekciaCesty("/admin/system/api")).toBe("system");
+  });
+
+  it("žiadosť o whitelabel vyžaduje súhlas a odmietne vyplnenú pascu na roboty", async () => {
+    const { ZiadostSchema } = await import("./whitelabel.functions");
+    const zaklad = { firma: "Mesto Test", kontakt_meno: "Ján Test", email: "JAN@test.sk" };
+    const ok = ZiadostSchema.parse({ ...zaklad, suhlas: true, podujatia_rocne: "12" });
+    expect(ok.email).toBe("jan@test.sk");
+    expect(ok.podujatia_rocne).toBe(12);
+    expect(ok.ico).toBeNull();
+    expect(() => ZiadostSchema.parse({ ...zaklad, suhlas: false })).toThrow();
+    expect(() => ZiadostSchema.parse({ ...zaklad, suhlas: true, web2: "spam" })).toThrow();
+  });
+});

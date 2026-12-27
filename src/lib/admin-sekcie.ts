@@ -42,7 +42,8 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   "manualy.functions.ts": VOLNE,
   "organizer-vyplaty.functions.ts": VOLNE,
   "burza.functions.ts": VOLNE,
-  "verejne-api.functions.ts": VOLNE,
+  // Kľúče organizátora sú jeho vlastné údaje; prehľad všetkých je Systém.
+  "verejne-api.functions.ts": { adminApiPrehlad: "system", "*": VOLNE },
   "organizer-onboarding.functions.ts": VOLNE,
   "stripe-connect.functions.ts": VOLNE,
   "skener/skener.functions.ts": VOLNE,
@@ -145,6 +146,7 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   "socialne-siete.functions.ts": "marketing",
   "hlavna-stranka.functions.ts": "marketing",
   "partneri-predaja.functions.ts": "marketing",
+  "whitelabel.functions.ts": "eticketo",
 
   "sales-reports.functions.ts": "reporty",
 };
@@ -167,6 +169,7 @@ const CESTY: Array<[string, Sekcia | null]> = [
   ["/admin/manualy", null],
   ["/admin/dochadzka", null],
   ["/admin/zmluvy", "eticketo"],
+  ["/admin/whitelabel", "eticketo"],
   ["/admin/google-disk", "eticketo"],
   ["/admin/eticketo", "eticketo"],
   ["/admin/events/marketing", "marketing"],

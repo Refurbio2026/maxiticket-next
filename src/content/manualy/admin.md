@@ -61,8 +61,15 @@ Podujatie sa predáva až vtedy, keď je **Publikované** a má aspoň jeden bud
 | Typ predaja | **Státie** (bez miest), **Sedenie** (bez mapy) alebo **Sedenie s mapou** (zákazník si vyberá sedadlo) |
 | Cena vstupenky, VIP cena | základná cena a cena pre VIP zónu |
 | Počet vstupeniek | celková kapacita. 0 = neobmedzené. |
+| Mena | EUR alebo CZK — pre celý predaj, platbu aj faktúru. Po prvej objednávke sa nedá zmeniť a vyúčtovací protokol za obdobie s dvomi menami nevznikne (urob ho za podujatie). |
+| Predáva permanentky | vstupenky platia na všetky podujatia skupiny, na každý termín raz. Vyžaduje vyplnenú Sériu / skupinu. |
+| Menné vstupenky | pri nákupe na webe sa zadáva meno pri každej vstupenke; je na PDF a skener ho ukáže. Pokladňa mená nevyžaduje. |
 
 **Typy vstupeniek** (sekcia vo formulári, tlačidlo **Pridať typ**): každý typ má Názov, Cenu a Kapacitu, napríklad Parter za 25 € a 300 kusov. Typy platia pri predaji bez mapy a v pokladni. Už predané vstupenky si názov aj cenu nechávajú, aj keď typ neskôr zmeníš.
+
+**Vlny podľa predaja (dynamická cena):** typy s vyplneným poľom **Vlna podľa predaja** (1, 2, 3…) sa predávajú postupne — vždy len prvá vlna, ktorá ešte nie je vypredaná v danom termíne. Po vypredaní kapacity sa sama otvorí ďalšia, drahšia. Server to stráži na webe aj v pokladni; zákazník na stránke vidí aktuálnu cenu a zostávajúci počet. Vlna bez kapacity sa nevypredá, preto patrí na koniec.
+
+Organizátor môže podujatie založiť aj cez **Sprievodcu založením** v portáli organizátora (päť krokov, bez mapy sály).
 
 Pri **Sedenie s mapou** pribudne pole **Rozloženie haly** a sekcia **Ceny zón sály**. Ak zóne nezadáš cenu, sedadlo sa predá za VIP cenu (vo VIP zóne), inak za základnú cenu. Cena, ktorú zákazník vidí v mape, je vždy tá, ktorú zaplatí.
 
@@ -246,6 +253,8 @@ V **Organizátori** sa nastavuje **predvolená provízia platformy**. Tlačidlom
 
 Nevyúčtovaný náklad sa odpočíta v najbližšom protokole. Náklad, ktorý je už v protokole (so zámkom), sa nedá zmeniť ani zmazať, lebo organizátor tie čísla odsúhlasil.
 
+Organizátor vidí svoje protokoly a stav výplat (vyplatené, na úhradu, v príprave, tržba mimo protokolov) v portáli organizátora v **Predaj → Výplaty**. Upozorní ho aj na chýbajúci IBAN.
+
 ### Vyúčtovanie: protokol → faktúra → výplata
 
 1. **Vyúčtovacie protokoly → Nový protokol**: vyber organizátora a obdobie Od a Do. Obdobie sa počíta v slovenskom čase.
@@ -341,6 +350,20 @@ Marketing → **Automatizácia** má štyri pravidlá, všetky sú predvolene vy
 
 E-maily idú len **potvrdeným odberateľom newslettera**. Jedna adresa dostane najviac 2 e-maily za 7 dní a medzi 20:00 a 8:00 nejde nič. Pred zapnutím pravidla si pošli ukážku tlačidlom **Poslať skúšobný e-mail mne**.
 
+### Partneri predaja (vlastný affiliate program)
+
+Marketing → **Partneri predaja → Nový partner**: názov, kód (objaví sa v odkaze), provízia v %, kontakt.
+
+1. Pri partnerovi zadaj cestu (napríklad `/podujatia/…`, alebo nechaj prázdne pre hlavnú stránku) a skopíruj **odkaz**. Partner ho dá na svoj web, sociálne siete alebo do newslettera.
+2. Objednávka sa partnerovi pripíše, ak bol jeho odkaz posledným nepriamym zdrojom pred nákupom.
+3. Tabuľka ukazuje objednávky, vstupenky, tržbu po refundáciách a **províziu na výplatu** za zvolené obdobie (zaplatené od – do).
+
+Provízia je evidencia, vypláca sa mimo systému. Kód partnera, cez ktorého sa už predávalo, sa nedá zmeniť a takého partnera nemožno zmazať — len vypnúť.
+
+### Sledovanie organizátora
+
+Na stránke organizátora je tlačidlo **Sledovať** (prihlásenie s potvrdením e-mailom). Pri každom novo zverejnenom podujatí dostanú sledujúci e-mail — posiela ho cron cez deň (nie 20:00–8:00), najviac 300 e-mailov za beh, s odhlásením jedným klikom. Podujatia spred spustenia funkcie sa neoznamovali.
+
 ### Newsletter
 
 Prihlásenie do newslettera v pätke webu je dvojkrokové: človek musí potvrdiť e-mail. Políčko pri nákupe je predvolene nezaškrtnuté. Odberatelia sa prenášajú do Breva a odhlásenie z Breva sa vracia späť. Odhláseného odberateľa nemaž, záznam je dôkaz, že súhlas odvolal.
@@ -407,6 +430,12 @@ Predvolená brána je **ComGate** a je v ostrej prevádzke. Každá brána má k
 - **Fakturácia**: predvolená sadzba DPH a fakturačný systém (SuperFaktúra alebo Faktero), tlačidlá **Používať tento** a **Otestovať spojenie**.
 - Register firiem, Asistent na webe, Doručenie poštou a meracie kódy s newsletterom.
 
+### Verejné API
+
+Systém → **Verejné API**: kto z organizátorov má API kľúče a webhooky, kedy sa kľúč naposledy použil a ktoré webhooky hlásia chybu doručenia. Po výbere organizátora mu môžeš vytvoriť alebo zrušiť kľúč a pridať či zmazať webhook (napríklad keď mu napojenie nastavuješ). Nový kľúč aj tajomstvo webhooku sa zobrazia **len raz** — odovzdaj ich organizátorovi bezpečne, nie v otvorenom e-maile.
+
+API vracia len podujatia daného organizátora a nikdy osobné údaje kupujúcich. Organizátor si kľúče spravuje sám v portáli v **API a webhooky**.
+
 ### Wallet a affiliate
 
 - **Wallet nastavenia**: certifikáty Apple Wallet a servisný účet Google Wallet, aby si zákazník mohol vstupenku uložiť do mobilu. Mení sa to len pri výmene certifikátu.
@@ -424,6 +453,7 @@ Systém → **Prevádzka** pozri aspoň raz denne. Keď je všetko v poriadku, u
 | Neodoslané e-maily | zákazníkovi pošli vstupenky znova z Predaja |
 | Nevystavené faktúry | vystav faktúru tlačidlom **Faktúra** vo Financie → Online platby |
 | Vrátenia prevodom čakajú | spracuj ich vo Vrátenia prevodom |
+| Burza: predávajúcemu sa nevrátili peniaze | vstupenka sa predala cez burzu, ale refund pôvodnej objednávky zlyhal. Vráť peniaze ručne v Predaj → Storno. |
 | Dopytovací sken nebežal | nahlás to programátorovi hneď, platby cez niektoré brány sa nedotiahnu |
 
 ## Časté situácie
@@ -436,6 +466,7 @@ Systém → **Prevádzka** pozri aspoň raz denne. Keď je všetko v poriadku, u
 | Zákazník zaplatil, ale objednávka stále čaká | Vo Financie → Online platby klikni pri platbe **Overiť**. Pri platbe prevodom hľadaj v Nespárované platby, často je zle zadaný variabilný symbol. |
 | Zákazník chce vrátiť peniaze | **Refund** pri objednávke s dôvodom z číselníka. Pri platbe prevodom dokonči vrátenie vo Vrátenia prevodom a zákazníkovi napíš sám. |
 | Zákazník chce vrátiť len časť vstupeniek | Čiastočný refund vráti sumu, ale **vstupenky ostanú platné**. Ak majú byť neplatné, rob plný refund a zákazník si zvyšok kúpi znova. |
+| Zákazník nemôže prísť a chce vstupenku predať | Nech ju ponúkne na **burze** vo svojom účte. Predáva sa len za pôvodnú cenu; po predaji dostane kupujúci novú vstupenku, pôvodná prestane platiť a predávajúcemu sa automaticky vrátia peniaze. Neplatí pre hotovosť a vstupenky zadarmo z pokladne. |
 
 ### Podujatia a vstup
 

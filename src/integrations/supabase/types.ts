@@ -47,6 +47,69 @@ export type Database = {
         };
         Relationships: [];
       };
+      whitelabel_ziadosti: {
+        Row: {
+          id: string;
+          created_at: string;
+          updated_at: string;
+          firma: string;
+          ico: string | null;
+          kontakt_meno: string;
+          email: string;
+          telefon: string | null;
+          web: string | null;
+          pozadovana_domena: string | null;
+          typ_organizacie: string | null;
+          podujatia_rocne: number | null;
+          vstupenky_rocne: number | null;
+          poznamka: string | null;
+          suhlas_text: string;
+          stav: string;
+          admin_poznamka: string | null;
+          vybavil: string | null;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          firma: string;
+          ico?: string | null;
+          kontakt_meno: string;
+          email: string;
+          telefon?: string | null;
+          web?: string | null;
+          pozadovana_domena?: string | null;
+          typ_organizacie?: string | null;
+          podujatia_rocne?: number | null;
+          vstupenky_rocne?: number | null;
+          poznamka?: string | null;
+          suhlas_text: string;
+          stav?: string;
+          admin_poznamka?: string | null;
+          vybavil?: string | null;
+        };
+        Update: {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          firma?: string;
+          ico?: string | null;
+          kontakt_meno?: string;
+          email?: string;
+          telefon?: string | null;
+          web?: string | null;
+          pozadovana_domena?: string | null;
+          typ_organizacie?: string | null;
+          podujatia_rocne?: number | null;
+          vstupenky_rocne?: number | null;
+          poznamka?: string | null;
+          suhlas_text?: string;
+          stav?: string;
+          admin_poznamka?: string | null;
+          vybavil?: string | null;
+        };
+        Relationships: [];
+      };
       sledovania_odoslane: {
         Row: {
           sledovanie_id: string;

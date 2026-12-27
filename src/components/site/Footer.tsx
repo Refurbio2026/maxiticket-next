@@ -21,6 +21,8 @@ const cols: Col[] = [
       { labelKey: "footer.byCity", to: "/vstupenky" },
       { labelKey: "footer.partners", to: "/partners" },
       { labelKey: "footer.forOrganizers", to: "/organizer" },
+      { labelKey: "footer.whitelabel", to: "/whitelabel" },
+      { labelKey: "footer.apiDocs", to: "/api-dokumentacia" },
     ],
   },
   {

@@ -8,7 +8,7 @@ export const MANUALY = {
     title: "Manuál pre adminov",
     description:
       "Ako v administrácii eTicketa založiť podujatie, vrátiť peniaze, vyúčtovať organizátora, nastaviť pokladňu a čo robiť, keď niečo nesedí.",
-    updated: "14. 12. 2026",
+    updated: "27. 12. 2026",
     pdfFilename: "eticketo-manual-pre-adminov.pdf",
   },
   organizator: {
@@ -16,7 +16,7 @@ export const MANUALY = {
     title: "Manuál pre organizátorov",
     description:
       "Ako na eTickete založiť a zverejniť podujatie, predávať na pokladni, púšťať ľudí skenerom, sledovať predaj a dostať peniaze.",
-    updated: "17. 12. 2026",
+    updated: "27. 12. 2026",
     pdfFilename: "eticketo-manual-pre-organizatorov.pdf",
   },
 } as const;

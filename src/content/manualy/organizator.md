@@ -54,6 +54,10 @@ Podujatie sa predáva, keď je **Publikované** a má budúci termín v predaji.
 
 ### Postup od nuly po predaj
 
+Najrýchlejšie je **Sprievodca založením** (tlačidlo v **Moje podujatia**). Prevedie ťa piatimi krokmi: podujatie, miesto, termín, vstupenky a kontrola. Na konci podujatie uložíš ako koncept alebo rovno zverejníš a spustíš predaj. Sprievodca stačí na podujatie bez mapy sály; mapu, galériu a ďalšie voľby doplníš neskôr cez **Upraviť**.
+
+Postup cez úplný formulár:
+
 1. Ak budeš predávať so sedadlami, priprav si najprv sálu (kapitola **Sály**).
 2. Klikni **Podujatia → Pridať podujatie**.
 3. Vyplň formulár, **Stav** nechaj **Koncept** a ulož.
@@ -76,6 +80,10 @@ Podujatie sa predáva, keď je **Publikované** a má budúci termín v predaji.
 | Popis                                      | text na stránku podujatia                                                                                                                                            |
 | Typ predaja                                | Státie, Sedenie alebo Sedenie s mapou (vtedy vyber aj **Rozloženie haly**)                                                                                           |
 | Cena vstupenky, VIP cena, Počet vstupeniek | základná cena, cena VIP miest a kapacita                                                                                                                             |
+| Mena                                       | EUR alebo CZK. Mena platí pre celý predaj, platbu aj faktúru. Po prvej objednávke sa už nedá zmeniť.                                                                 |
+| Skupina                                    | séria, festival alebo sezóna, do ktorej podujatie patrí                                                                                                              |
+| Predáva permanentky                        | vstupenky tohto podujatia platia na všetky podujatia jeho skupiny, na každý termín raz (kapitola **Permanentky**)                                                    |
+| Menné vstupenky                            | pri nákupe na webe sa zadáva meno pri každej vstupenke; meno je na vstupenke a skener ho ukáže pri vstupe                                                            |
 
 Pri predaji s mapou sa zobrazia aj **Ceny zón sály**. Zóna bez ceny sa predáva za VIP alebo základnú cenu.
 
@@ -89,6 +97,8 @@ Typy použiješ, keď nemá každý rovnakú cenu: dospelí, deti, študenti, Z�
 
 **Cenové vlny.** Pre každú vlnu (early bird, predpredaj, na mieste) založ samostatný typ a nastav mu **Predaj od** a **Predaj do**. Po skončení jednej vlny sa sama ponúkne ďalšia. Začiatok musí byť pred koncom.
 
+**Vlny podľa predaja (dynamická cena).** Ak má cena stúpať podľa toho, koľko sa predá, vyplň typom pole **Vlna podľa predaja** (1, 2, 3…) a každej vlne daj kapacitu. Predáva sa vždy len prvá nevypredaná vlna; keď sa vypredá, automaticky sa otvorí ďalšia. Príklad: vlna 1 „Early bird“ 10 € × 50 ks, vlna 2 „Štandard“ 12 € × 100 ks, vlna 3 „Na poslednú chvíľu“ 15 € bez kapacity. Zákazník na stránke vidí aktuálnu cenu aj to, koľko kusov za ňu ostáva. Pravidlo platí na webe aj v pokladni a pre každý termín zvlášť. Vlna bez kapacity sa nikdy nevypredá, preto ju daj ako poslednú.
+
 **Zľava pri sedadle.** Pri predaji s mapou sa typ ponúkne pri sedadle len vtedy, keď zaškrtneš **Ponúknuť aj pri sedadlách**. Zákazník aj pokladník si ho potom vyberú pri konkrétnom sedadle. Kapacita typu platí aj tu: ZŤP s kapacitou 10 sa predá najviac desaťkrát. Na vstupenke bude napríklad „A5 · ZŤP“, aby personál pri dverách vedel, komu skontrolovať preukaz.
 
 **Pozor pri úprave typov.** Zoznam typov sa ukladá celý naraz. Typ, ktorý odstrániš, zmizne z ponuky; už predané vstupenky si svoj názov a cenu nechajú.
@@ -100,6 +110,20 @@ Každá karta ukazuje stav (Koncept alebo Publikované) a tlačidlá **Zobraziť
 - **Podujatie, z ktorého sa už predalo, sa zmazať nedá.** Skry ho tlačidlom **Skryť**. Kupujúcim vstupenky ostanú platné.
 - Podujatie s viacerými termínmi (reprízy) ti založí eTicketo. Kým má podujatie viac termínov, dátum vo formulári nezmeníš.
 - Zľavové kupóny, zrušenie podujatia a vrátenie peňazí zákazníkom robí eTicketo. Napíš na podpora@eticketo.eu.
+
+### Permanentky
+
+Permanentka je vstupenka, ktorá platí na viac podujatí — napríklad celá divadelná sezóna alebo festival.
+
+1. Založ (alebo požiadaj eTicketo o založenie) **skupiny** podujatí, napríklad „Sezóna 2027“, a priraď do nej podujatia, na ktoré má permanentka platiť.
+2. Založ samostatné podujatie „Permanentka …“, priraď ho do tej istej skupiny a zaškrtni **Predáva permanentky**.
+3. Permanentky predávaš ako bežné vstupenky — na webe aj v pokladni.
+
+Pri dverách skener pustí permanentku na každé podujatie skupiny a na každý termín raz; ukáže „Permanentka — platná“. Funguje to aj v offline režime.
+
+### Menné vstupenky
+
+Pri podujatí so zapnutými **Mennými vstupenkami** zákazník pri nákupe na webe vyplní meno pri každej vstupenke. Meno je vytlačené na vstupenke a skener ho ukáže pri vstupe, takže personál ho môže porovnať s dokladom. Pomáha to proti priekupníkom pri vypredaných podujatiach. Pokladňa mená nevyžaduje.
 
 ## Sály
 
@@ -195,8 +219,9 @@ Vstupenky pri dverách kontroluje skener na adrese **eticketo.eu/scanner**. Fung
 | Vrátená    | peniaze za ňu sa vrátili alebo predaj bol stornovaný, nepúšťaj                                           |
 | Neplatná   | kód nepatrí k tomuto podujatiu                                                                           |
 | Iný deň    | vstupenka je na iný termín toho istého podujatia                                                         |
+| Permanentka — platná | permanentka zo skupiny podujatí, pusti dnu (na každý termín raz)                               |
 
-Skener odmietne aj vstupenky na zrušené podujatie alebo zrušený termín. Hore vidíš, koľko vstupeniek je predaných, použitých a koľko ešte zostáva.
+Pri menných vstupenkách skener ukáže aj **meno držiteľa** (v online režime). Skener odmietne aj vstupenky na zrušené podujatie alebo zrušený termín. Hore vidíš, koľko vstupeniek je predaných, použitých a koľko ešte zostáva.
 
 ## Predaj a štatistiky
 
@@ -235,9 +260,18 @@ Za vstupenky predané cez internet platia zákazníci eTicketu. eTicketo ti peni
 
 Provízia sa počíta z tržby, nie zo sumy po nákladoch. Ak hotovosti z pokladne bolo viac než vychádza výplata, rozdiel (províziu z hotovosti) doplácaš eTicketu.
 
-Vyúčtovanie (protokol) pripravuje eTicketo. V organizátorskom rozhraní ho zatiaľ nevidíš; ak ho potrebuješ, vyžiadaj si ho na podpora@eticketo.eu.
+Vyúčtovanie (protokol) pripravuje eTicketo. Prehľad nájdeš v **Predaj → Výplaty**:
 
-Stránka **Predaj → Výplaty** je pripravená na výplaty cez Stripe, ktoré na platforme zatiaľ nie sú zapnuté. Kým sú vypnuté, ukazuje „Platby cez Stripe zatiaľ nie sú na platforme zapnuté“ a nemusíš na nej nič robiť.
+| Dlaždica          | Čo znamená                                                                 |
+| ----------------- | -------------------------------------------------------------------------- |
+| Vyplatené         | protokoly, ktoré eTicketo už uhradilo                                      |
+| Na úhradu         | schválené protokoly, ktoré čakajú na odoslanie peňazí                       |
+| V príprave        | protokoly v koncepte, ešte neschválené                                     |
+| Mimo protokolov   | tržba, ktorá zatiaľ nie je v žiadnom protokole — príde do najbližšieho      |
+
+Pod dlaždicami je zoznam tvojich protokolov s obdobím, tržbou, províziou, nákladmi a sumou na výplatu. Ak v profile chýba **IBAN**, stránka na to upozorní — schválenú výplatu bez účtu nie je kam poslať.
+
+Časť **Príjem platieb cez Stripe** nižšie na tej istej stránke je pripravená pre budúcnosť; kým nie je na platforme zapnutá, nemusíš v nej nič robiť.
 
 ## Marketing a widget
 
@@ -265,6 +299,21 @@ Widget dá tvoje podujatia na tvoj vlastný web. Potrebuje vyplnenú **Adresu pr
 4. Skopíruj kód a vlož ho na svoj web. Vo WordPresse použi blok **Vlastné HTML**.
 
 Widget ukazuje len zverejnené podujatia a zmeny sa v ňom prejavia do minúty. Nákup sa otvorí na eticketo.eu v novej karte.
+
+### Sledovanie organizátora
+
+Na tvojej verejnej stránke (a subdoméne) je tlačidlo **Sledovať**. Zákazník zadá e-mail a potvrdí ho odkazom. Keď potom zverejníš nové podujatie, sledujúci dostanú e-mail s odkazom na nákup. E-maily odchádzajú cez deň, nie v noci, a v každom je odhlásenie jedným klikom. Nemusíš nič nastavovať — stačí podujatie zverejniť.
+
+## API a webhooky
+
+V **API a webhooky** (v ľavom menu) napojíš eTicketo na svoj web, CRM alebo účtovníctvo.
+
+### Kľúče a webhooky
+
+- **API kľúč** vytvoríš tlačidlom a zobrazí sa **len raz** — hneď si ho ulož. Najviac 5 aktívnych kľúčov; kľúč, ktorý už nepotrebuješ, zruš.
+- API vracia tvoje podujatia s termínmi, predaj podujatia (vstupenky, tržba) a objednávky **bez osobných údajov kupujúcich**. Cudzie podujatia neuvidíš.
+- **Webhook** je adresa na tvojom serveri (https), na ktorú eTicketo pošle správu pri každej zaplatenej objednávke. Správa je podpísaná tajomstvom, ktoré sa zobrazí raz pri pridaní webhooku.
+- Presná dokumentácia (adresy, príklad volania, overenie podpisu) je priamo na stránke.
 
 ## Časté situácie
 
@@ -297,3 +346,5 @@ Widget ukazuje len zverejnené podujatia a zmeny sa v ňom prejavia do minúty. 
 **Zákazníkovi neprišli vstupenky.** Nech skontroluje spam a priečinok Promo akcie. Vstupenky nájde aj vo svojom účte na eticketo.eu, ak nakupoval pod tým istým e-mailom. Inak nech napíše na podpora@eticketo.eu.
 
 **Zákazník chce vrátiť vstupenku.** Platia tvoje storno podmienky z profilu. Ak súhlasíš s vrátením peňazí, napíš eTicketu číslo objednávky.
+
+**Zákazník nemôže prísť a chce vstupenku predať.** Môže ju ponúknuť na **burze vstupeniek** vo svojom účte na eticketo.eu. Predáva sa len za pôvodnú cenu. Keď ju niekto kúpi, kupujúci dostane novú vstupenku s novým QR kódom, pôvodná prestane platiť a predávajúcemu sa vrátia peniaze. Kapacitu podujatia to nemení. Burza neplatí pre vstupenky kúpené v pokladni za hotovosť alebo zadarmo.

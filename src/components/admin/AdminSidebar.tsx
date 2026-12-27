@@ -46,6 +46,7 @@ import {
   Flame,
   Megaphone,
   Handshake,
+  KeyRound,
   HelpCircle,
   Banknote,
   History,
@@ -168,6 +169,7 @@ const groups: Group[] = [
     label: "Zmluvy",
     items: [
       { title: "Zmluvy", url: "/admin/zmluvy", icon: FileSignature },
+      { title: "Žiadosti o whitelabel", url: "/admin/whitelabel", icon: Palette },
       { title: "Google Disk", url: "/admin/google-disk", icon: HardDrive },
     ],
   },
@@ -236,6 +238,7 @@ const groups: Group[] = [
       { title: "Prevádzka", url: "/admin/system/health", icon: Activity },
       { title: "Affiliate partneri", url: "/admin/system/affiliate", icon: Globe },
       { title: "Platobné brány", url: "/admin/system/payments", icon: CreditCard },
+      { title: "Verejné API", url: "/admin/system/api", icon: KeyRound },
       { title: "Wallet nastavenia", url: "/admin/system/wallet", icon: Wallet },
       { title: "Emailové šablóny", url: "/admin/system/email-templates", icon: Mail },
       { title: "Používatelia", url: "/admin/system/users", icon: UserCog },

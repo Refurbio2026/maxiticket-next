@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ApiDokumentaciaRouteImport } from './routes/api-dokumentacia'
 import { Route as ArtistsRouteImport } from './routes/artists'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DopravaAPlatbaRouteImport } from './routes/doprava-a-platba'
@@ -27,6 +28,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ScannerRouteImport } from './routes/scanner'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as WhitelabelRouteImport } from './routes/whitelabel'
 import { Route as WidgetDotjsRouteImport } from './routes/widget[.]js'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminDochadzkaRouteImport } from './routes/admin.dochadzka'
@@ -36,6 +38,7 @@ import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMarketingAutomationRouteImport } from './routes/admin.marketing-automation'
 import { Route as AdminNewsletterRouteImport } from './routes/admin.newsletter'
 import { Route as AdminPartneriPredajaRouteImport } from './routes/admin.partneri-predaja'
+import { Route as AdminWhitelabelRouteImport } from './routes/admin.whitelabel'
 import { Route as AdminZmluvyRouteImport } from './routes/admin.zmluvy'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
@@ -115,6 +118,7 @@ import { Route as AdminSalesPaymentsRouteImport } from './routes/admin.sales.pay
 import { Route as AdminSalesPostaRouteImport } from './routes/admin.sales.posta'
 import { Route as AdminSalesSalesRouteImport } from './routes/admin.sales.sales'
 import { Route as AdminSystemAffiliateRouteImport } from './routes/admin.system.affiliate'
+import { Route as AdminSystemApiRouteImport } from './routes/admin.system.api'
 import { Route as AdminSystemEmailTemplatesRouteImport } from './routes/admin.system.email-templates'
 import { Route as AdminSystemHealthRouteImport } from './routes/admin.system.health'
 import { Route as AdminSystemPaymentsRouteImport } from './routes/admin.system.payments'
@@ -182,6 +186,11 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDokumentaciaRoute = ApiDokumentaciaRouteImport.update({
+  id: '/api-dokumentacia',
+  path: '/api-dokumentacia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArtistsRoute = ArtistsRouteImport.update({
@@ -259,6 +268,11 @@ const SupportRoute = SupportRouteImport.update({
   path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhitelabelRoute = WhitelabelRouteImport.update({
+  id: '/whitelabel',
+  path: '/whitelabel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WidgetDotjsRoute = WidgetDotjsRouteImport.update({
   id: '/widget.js',
   path: '/widget.js',
@@ -303,6 +317,11 @@ const AdminNewsletterRoute = AdminNewsletterRouteImport.update({
 const AdminPartneriPredajaRoute = AdminPartneriPredajaRouteImport.update({
   id: '/partneri-predaja',
   path: '/partneri-predaja',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWhitelabelRoute = AdminWhitelabelRouteImport.update({
+  id: '/whitelabel',
+  path: '/whitelabel',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminZmluvyRoute = AdminZmluvyRouteImport.update({
@@ -709,6 +728,11 @@ const AdminSystemAffiliateRoute = AdminSystemAffiliateRouteImport.update({
   path: '/system/affiliate',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSystemApiRoute = AdminSystemApiRouteImport.update({
+  id: '/system/api',
+  path: '/system/api',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSystemEmailTemplatesRoute =
   AdminSystemEmailTemplatesRouteImport.update({
     id: '/system/email-templates',
@@ -996,6 +1020,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
+  '/api-dokumentacia': typeof ApiDokumentaciaRoute
   '/artists': typeof ArtistsRoute
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
@@ -1011,6 +1036,7 @@ export interface FileRoutesByFullPath {
   '/scanner': typeof ScannerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
+  '/whitelabel': typeof WhitelabelRoute
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
@@ -1019,6 +1045,7 @@ export interface FileRoutesByFullPath {
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
+  '/admin/whitelabel': typeof AdminWhitelabelRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
@@ -1098,6 +1125,7 @@ export interface FileRoutesByFullPath {
   '/admin/sales/posta': typeof AdminSalesPostaRoute
   '/admin/sales/sales': typeof AdminSalesSalesRoute
   '/admin/system/affiliate': typeof AdminSystemAffiliateRoute
+  '/admin/system/api': typeof AdminSystemApiRoute
   '/admin/system/email-templates': typeof AdminSystemEmailTemplatesRoute
   '/admin/system/health': typeof AdminSystemHealthRoute
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
@@ -1156,6 +1184,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/api-dokumentacia': typeof ApiDokumentaciaRoute
   '/artists': typeof ArtistsRoute
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
@@ -1170,6 +1199,7 @@ export interface FileRoutesByTo {
   '/scanner': typeof ScannerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
+  '/whitelabel': typeof WhitelabelRoute
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
@@ -1178,6 +1208,7 @@ export interface FileRoutesByTo {
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
+  '/admin/whitelabel': typeof AdminWhitelabelRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
@@ -1255,6 +1286,7 @@ export interface FileRoutesByTo {
   '/admin/sales/posta': typeof AdminSalesPostaRoute
   '/admin/sales/sales': typeof AdminSalesSalesRoute
   '/admin/system/affiliate': typeof AdminSystemAffiliateRoute
+  '/admin/system/api': typeof AdminSystemApiRoute
   '/admin/system/email-templates': typeof AdminSystemEmailTemplatesRoute
   '/admin/system/health': typeof AdminSystemHealthRoute
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
@@ -1315,6 +1347,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
+  '/api-dokumentacia': typeof ApiDokumentaciaRoute
   '/artists': typeof ArtistsRoute
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
@@ -1330,6 +1363,7 @@ export interface FileRoutesById {
   '/scanner': typeof ScannerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
+  '/whitelabel': typeof WhitelabelRoute
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
@@ -1338,6 +1372,7 @@ export interface FileRoutesById {
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
+  '/admin/whitelabel': typeof AdminWhitelabelRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
@@ -1417,6 +1452,7 @@ export interface FileRoutesById {
   '/admin/sales/posta': typeof AdminSalesPostaRoute
   '/admin/sales/sales': typeof AdminSalesSalesRoute
   '/admin/system/affiliate': typeof AdminSystemAffiliateRoute
+  '/admin/system/api': typeof AdminSystemApiRoute
   '/admin/system/email-templates': typeof AdminSystemEmailTemplatesRoute
   '/admin/system/health': typeof AdminSystemHealthRoute
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
@@ -1478,6 +1514,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/api-dokumentacia'
     | '/artists'
     | '/contact'
     | '/doprava-a-platba'
@@ -1493,6 +1530,7 @@ export interface FileRouteTypes {
     | '/scanner'
     | '/sitemap.xml'
     | '/support'
+    | '/whitelabel'
     | '/widget.js'
     | '/admin/dochadzka'
     | '/admin/google-ads'
@@ -1501,6 +1539,7 @@ export interface FileRouteTypes {
     | '/admin/marketing-automation'
     | '/admin/newsletter'
     | '/admin/partneri-predaja'
+    | '/admin/whitelabel'
     | '/admin/zmluvy'
     | '/checkout/$orderId'
     | '/checkout/return'
@@ -1580,6 +1619,7 @@ export interface FileRouteTypes {
     | '/admin/sales/posta'
     | '/admin/sales/sales'
     | '/admin/system/affiliate'
+    | '/admin/system/api'
     | '/admin/system/email-templates'
     | '/admin/system/health'
     | '/admin/system/payments'
@@ -1638,6 +1678,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/api-dokumentacia'
     | '/artists'
     | '/contact'
     | '/doprava-a-platba'
@@ -1652,6 +1693,7 @@ export interface FileRouteTypes {
     | '/scanner'
     | '/sitemap.xml'
     | '/support'
+    | '/whitelabel'
     | '/widget.js'
     | '/admin/dochadzka'
     | '/admin/google-ads'
@@ -1660,6 +1702,7 @@ export interface FileRouteTypes {
     | '/admin/marketing-automation'
     | '/admin/newsletter'
     | '/admin/partneri-predaja'
+    | '/admin/whitelabel'
     | '/admin/zmluvy'
     | '/checkout/$orderId'
     | '/checkout/return'
@@ -1737,6 +1780,7 @@ export interface FileRouteTypes {
     | '/admin/sales/posta'
     | '/admin/sales/sales'
     | '/admin/system/affiliate'
+    | '/admin/system/api'
     | '/admin/system/email-templates'
     | '/admin/system/health'
     | '/admin/system/payments'
@@ -1796,6 +1840,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account'
     | '/admin'
+    | '/api-dokumentacia'
     | '/artists'
     | '/contact'
     | '/doprava-a-platba'
@@ -1811,6 +1856,7 @@ export interface FileRouteTypes {
     | '/scanner'
     | '/sitemap.xml'
     | '/support'
+    | '/whitelabel'
     | '/widget.js'
     | '/admin/dochadzka'
     | '/admin/google-ads'
@@ -1819,6 +1865,7 @@ export interface FileRouteTypes {
     | '/admin/marketing-automation'
     | '/admin/newsletter'
     | '/admin/partneri-predaja'
+    | '/admin/whitelabel'
     | '/admin/zmluvy'
     | '/checkout/$orderId'
     | '/checkout/return'
@@ -1898,6 +1945,7 @@ export interface FileRouteTypes {
     | '/admin/sales/posta'
     | '/admin/sales/sales'
     | '/admin/system/affiliate'
+    | '/admin/system/api'
     | '/admin/system/email-templates'
     | '/admin/system/health'
     | '/admin/system/payments'
@@ -1958,6 +2006,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ApiDokumentaciaRoute: typeof ApiDokumentaciaRoute
   ArtistsRoute: typeof ArtistsRoute
   ContactRoute: typeof ContactRoute
   DopravaAPlatbaRoute: typeof DopravaAPlatbaRoute
@@ -1973,6 +2022,7 @@ export interface RootRouteChildren {
   ScannerRoute: typeof ScannerRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SupportRoute: typeof SupportRoute
+  WhitelabelRoute: typeof WhitelabelRoute
   WidgetDotjsRoute: typeof WidgetDotjsRoute
   CheckoutOrderIdRoute: typeof CheckoutOrderIdRoute
   CheckoutReturnRoute: typeof CheckoutReturnRoute
@@ -2049,6 +2099,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api-dokumentacia': {
+      id: '/api-dokumentacia'
+      path: '/api-dokumentacia'
+      fullPath: '/api-dokumentacia'
+      preLoaderRoute: typeof ApiDokumentaciaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/artists': {
@@ -2156,6 +2213,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/whitelabel': {
+      id: '/whitelabel'
+      path: '/whitelabel'
+      fullPath: '/whitelabel'
+      preLoaderRoute: typeof WhitelabelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/widget.js': {
       id: '/widget.js'
       path: '/widget.js'
@@ -2217,6 +2281,13 @@ declare module '@tanstack/react-router' {
       path: '/partneri-predaja'
       fullPath: '/admin/partneri-predaja'
       preLoaderRoute: typeof AdminPartneriPredajaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/whitelabel': {
+      id: '/admin/whitelabel'
+      path: '/whitelabel'
+      fullPath: '/admin/whitelabel'
+      preLoaderRoute: typeof AdminWhitelabelRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/zmluvy': {
@@ -2772,6 +2843,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSystemAffiliateRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/system/api': {
+      id: '/admin/system/api'
+      path: '/system/api'
+      fullPath: '/admin/system/api'
+      preLoaderRoute: typeof AdminSystemApiRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/system/email-templates': {
       id: '/admin/system/email-templates'
       path: '/system/email-templates'
@@ -3166,6 +3244,7 @@ interface AdminRouteChildren {
   AdminMarketingAutomationRoute: typeof AdminMarketingAutomationRoute
   AdminNewsletterRoute: typeof AdminNewsletterRoute
   AdminPartneriPredajaRoute: typeof AdminPartneriPredajaRoute
+  AdminWhitelabelRoute: typeof AdminWhitelabelRoute
   AdminZmluvyRoute: typeof AdminZmluvyRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminDataCategoriesRoute: typeof AdminDataCategoriesRouteWithChildren
@@ -3214,6 +3293,7 @@ interface AdminRouteChildren {
   AdminSalesPostaRoute: typeof AdminSalesPostaRoute
   AdminSalesSalesRoute: typeof AdminSalesSalesRoute
   AdminSystemAffiliateRoute: typeof AdminSystemAffiliateRoute
+  AdminSystemApiRoute: typeof AdminSystemApiRoute
   AdminSystemEmailTemplatesRoute: typeof AdminSystemEmailTemplatesRoute
   AdminSystemHealthRoute: typeof AdminSystemHealthRoute
   AdminSystemPaymentsRoute: typeof AdminSystemPaymentsRoute
@@ -3230,6 +3310,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMarketingAutomationRoute: AdminMarketingAutomationRoute,
   AdminNewsletterRoute: AdminNewsletterRoute,
   AdminPartneriPredajaRoute: AdminPartneriPredajaRoute,
+  AdminWhitelabelRoute: AdminWhitelabelRoute,
   AdminZmluvyRoute: AdminZmluvyRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminDataCategoriesRoute: AdminDataCategoriesRouteWithChildren,
@@ -3278,6 +3359,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSalesPostaRoute: AdminSalesPostaRoute,
   AdminSalesSalesRoute: AdminSalesSalesRoute,
   AdminSystemAffiliateRoute: AdminSystemAffiliateRoute,
+  AdminSystemApiRoute: AdminSystemApiRoute,
   AdminSystemEmailTemplatesRoute: AdminSystemEmailTemplatesRoute,
   AdminSystemHealthRoute: AdminSystemHealthRoute,
   AdminSystemPaymentsRoute: AdminSystemPaymentsRoute,
@@ -3391,6 +3473,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
+  ApiDokumentaciaRoute: ApiDokumentaciaRoute,
   ArtistsRoute: ArtistsRoute,
   ContactRoute: ContactRoute,
   DopravaAPlatbaRoute: DopravaAPlatbaRoute,
@@ -3406,6 +3489,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScannerRoute: ScannerRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SupportRoute: SupportRoute,
+  WhitelabelRoute: WhitelabelRoute,
   WidgetDotjsRoute: WidgetDotjsRoute,
   CheckoutOrderIdRoute: CheckoutOrderIdRoute,
   CheckoutReturnRoute: CheckoutReturnRoute,
