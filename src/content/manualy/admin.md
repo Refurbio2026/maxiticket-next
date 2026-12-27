@@ -333,6 +333,14 @@ Marketing → **Reklamné kampane → Nová kampaň**:
 3. Odkaz s UTM, ktorý ti systém vytvorí, použi v reklame. Podľa neho sa nákupy z reklamy priradia ku kampani.
 4. Priebežne dopĺňaj výdavky, zobrazenia a kliky z reklamného účtu. Nákupy a tržbu dopočíta systém.
 
+### Meta Ads
+
+Marketing → **Meta Ads** ukazuje výsledky kampaní na Facebooku a Instagrame priamo z Meta Marketing API za 7, 30 alebo 90 dní: útratu, zobrazenia, kliky na odkaz, nákupy, ktoré Meta pripísala reklame, ich hodnotu a ROAS, útratu po dňoch a tabuľku kampaní. Je to len čítanie, kampane sa tu nemenia.
+
+Nastavenie: v Business Manageri vytvor systémového používateľa, pridaj mu reklamný účet a vygeneruj token s oprávnením `ads_read`. Token a ID reklamného účtu zadaj v **Systém → Platobné brány**, karta **Meta Ads — výsledky kampaní**.
+
+Čísla nákupov z Mety sa nemusia zhodovať s objednávkami eTicketa — Meta počíta podľa vlastného okna pripísania. Skutočný predaj podľa zdroja návštevy je v Reportoch predajov.
+
 ### Marketing podujatí
 
 Marketing → **Marketing podujatí**: vyber podujatie a v denníku zaznamenávaj príspevky, kampane, materiály, odkazy a plán (**Pridať záznam**). Súbory do 100 MB sa uložia k podujatiu. Pod denníkom vidíš nákupy podľa zdroja.

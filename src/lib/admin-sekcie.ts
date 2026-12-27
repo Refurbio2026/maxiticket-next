@@ -118,6 +118,7 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   "event-marketing.functions.ts": "marketing",
   "marketing-auto/automacie.functions.ts": "marketing",
   "google-ads-api/google-ads.functions.ts": "marketing",
+  "meta-ads-api/meta-ads.functions.ts": "marketing",
 
   "affiliate-admin.functions.ts": "system",
   "email-templates.functions.ts": "system",
@@ -181,6 +182,7 @@ const CESTY: Array<[string, Sekcia | null]> = [
   ["/admin/finance", "financie"],
   ["/admin/marketing", "marketing"],
   ["/admin/google-ads", "marketing"],
+  ["/admin/meta-ads", "marketing"],
   ["/admin/newsletter", "marketing"],
   ["/admin/partneri-predaja", "marketing"],
   ["/admin/system", "system"],

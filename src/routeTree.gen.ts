@@ -36,6 +36,7 @@ import { Route as AdminGoogleAdsRouteImport } from './routes/admin.google-ads'
 import { Route as AdminGoogleDiskRouteImport } from './routes/admin.google-disk'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMarketingAutomationRouteImport } from './routes/admin.marketing-automation'
+import { Route as AdminMetaAdsRouteImport } from './routes/admin.meta-ads'
 import { Route as AdminNewsletterRouteImport } from './routes/admin.newsletter'
 import { Route as AdminPartneriPredajaRouteImport } from './routes/admin.partneri-predaja'
 import { Route as AdminWhitelabelRouteImport } from './routes/admin.whitelabel'
@@ -309,6 +310,11 @@ const AdminMarketingAutomationRoute =
     path: '/marketing-automation',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminMetaAdsRoute = AdminMetaAdsRouteImport.update({
+  id: '/meta-ads',
+  path: '/meta-ads',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminNewsletterRoute = AdminNewsletterRouteImport.update({
   id: '/newsletter',
   path: '/newsletter',
@@ -1043,6 +1049,7 @@ export interface FileRoutesByFullPath {
   '/admin/google-disk': typeof AdminGoogleDiskRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
+  '/admin/meta-ads': typeof AdminMetaAdsRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
   '/admin/whitelabel': typeof AdminWhitelabelRoute
@@ -1206,6 +1213,7 @@ export interface FileRoutesByTo {
   '/admin/google-disk': typeof AdminGoogleDiskRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
+  '/admin/meta-ads': typeof AdminMetaAdsRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
   '/admin/whitelabel': typeof AdminWhitelabelRoute
@@ -1370,6 +1378,7 @@ export interface FileRoutesById {
   '/admin/google-disk': typeof AdminGoogleDiskRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
+  '/admin/meta-ads': typeof AdminMetaAdsRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
   '/admin/whitelabel': typeof AdminWhitelabelRoute
@@ -1537,6 +1546,7 @@ export interface FileRouteTypes {
     | '/admin/google-disk'
     | '/admin/marketing'
     | '/admin/marketing-automation'
+    | '/admin/meta-ads'
     | '/admin/newsletter'
     | '/admin/partneri-predaja'
     | '/admin/whitelabel'
@@ -1700,6 +1710,7 @@ export interface FileRouteTypes {
     | '/admin/google-disk'
     | '/admin/marketing'
     | '/admin/marketing-automation'
+    | '/admin/meta-ads'
     | '/admin/newsletter'
     | '/admin/partneri-predaja'
     | '/admin/whitelabel'
@@ -1863,6 +1874,7 @@ export interface FileRouteTypes {
     | '/admin/google-disk'
     | '/admin/marketing'
     | '/admin/marketing-automation'
+    | '/admin/meta-ads'
     | '/admin/newsletter'
     | '/admin/partneri-predaja'
     | '/admin/whitelabel'
@@ -2267,6 +2279,13 @@ declare module '@tanstack/react-router' {
       path: '/marketing-automation'
       fullPath: '/admin/marketing-automation'
       preLoaderRoute: typeof AdminMarketingAutomationRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/meta-ads': {
+      id: '/admin/meta-ads'
+      path: '/meta-ads'
+      fullPath: '/admin/meta-ads'
+      preLoaderRoute: typeof AdminMetaAdsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/newsletter': {
@@ -3242,6 +3261,7 @@ interface AdminRouteChildren {
   AdminGoogleDiskRoute: typeof AdminGoogleDiskRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminMarketingAutomationRoute: typeof AdminMarketingAutomationRoute
+  AdminMetaAdsRoute: typeof AdminMetaAdsRoute
   AdminNewsletterRoute: typeof AdminNewsletterRoute
   AdminPartneriPredajaRoute: typeof AdminPartneriPredajaRoute
   AdminWhitelabelRoute: typeof AdminWhitelabelRoute
@@ -3308,6 +3328,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminGoogleDiskRoute: AdminGoogleDiskRoute,
   AdminMarketingRoute: AdminMarketingRoute,
   AdminMarketingAutomationRoute: AdminMarketingAutomationRoute,
+  AdminMetaAdsRoute: AdminMetaAdsRoute,
   AdminNewsletterRoute: AdminNewsletterRoute,
   AdminPartneriPredajaRoute: AdminPartneriPredajaRoute,
   AdminWhitelabelRoute: AdminWhitelabelRoute,

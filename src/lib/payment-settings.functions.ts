@@ -28,6 +28,7 @@ import { ephKonfiguracia, ephStav } from "./posta/eph.server";
 import { meraniaKonfiguracia, meraniaStav } from "./merania/nastavenia.server";
 import { brevoKonfiguracia, brevoStav } from "./brevo/nastavenia.server";
 import { travelpayoutsKonfiguracia, travelpayoutsStav } from "./travelpayouts/nastavenia.server";
+import { metaAdsKonfiguracia, metaAdsStav } from "./meta-ads-api/nastavenia.server";
 import { siteUrl } from "./site-url.server";
 import { errorMessage } from "./error-message";
 import { jePovolenaSadzba, predvolenaSadzba, zabudniSadzbu } from "./dph.server";
@@ -87,6 +88,12 @@ function systemNaUlozenie(provider: string): { label: string; kluce: Set<string>
     return {
       label: "Travelpayouts (cestovanie k podujatiu)",
       kluce: new Set(travelpayoutsKonfiguracia().map((k) => k.premenna)),
+    };
+  }
+  if (provider === "meta_ads") {
+    return {
+      label: "Meta Ads (výsledky kampaní)",
+      kluce: new Set(metaAdsKonfiguracia().map((k) => k.premenna)),
     };
   }
   if (provider === "brevo") {
@@ -334,6 +341,8 @@ export const getPaymentGatewayOverview = createServerFn({ method: "POST" })
     const konfiguraciaBreva = brevoKonfiguracia();
     const konfiguraciaMerani = meraniaKonfiguracia();
     const stavTp = travelpayoutsStav();
+    const stavMetaAds = metaAdsStav();
+    const konfiguraciaMetaAds = metaAdsKonfiguracia();
     const konfiguraciaTp = travelpayoutsKonfiguracia();
     const merania: PrehladRegistra[] = [
       {
@@ -344,6 +353,15 @@ export const getPaymentGatewayOverview = createServerFn({ method: "POST" })
         stav: stavMerani.detail,
         konfiguracia: konfiguraciaMerani,
         chybaju: konfiguraciaMerani.filter((k) => k.povinna && !k.vyplnena).map((k) => k.premenna),
+      },
+      {
+        id: "meta_ads",
+        label: "Meta Ads — výsledky kampaní (Facebook, Instagram)",
+        hint: "Len čítanie cez Meta Marketing API: útrata, zobrazenia, kliky a nákupy kampaní na stránke Marketing → Meta Ads. Kampane sa odtiaľto nemenia. Stačí token systémového používateľa s oprávnením ads_read.",
+        nakonfigurovana: stavMetaAds.pripravene,
+        stav: stavMetaAds.detail,
+        konfiguracia: konfiguraciaMetaAds,
+        chybaju: konfiguraciaMetaAds.filter((k) => k.povinna && !k.vyplnena).map((k) => k.premenna),
       },
       {
         id: "brevo",
