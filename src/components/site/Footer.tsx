@@ -32,6 +32,7 @@ const cols: Col[] = [
       { labelKey: "nav.support", to: "/support" },
       { labelKey: "footer.payments", to: "/doprava-a-platba" },
       { labelKey: "footer.impressum", to: "/impressum" },
+      { labelKey: "footer.australia", to: "/australia" },
     ],
   },
   {
