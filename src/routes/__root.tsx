@@ -1,4 +1,7 @@
 import { odstranTokenSkript } from "@/lib/token-z-adresy";
+import { jazykDomeny } from "@/lib/jazyk-domeny";
+import { getJazykDomeny } from "@/lib/jazyk-domeny.functions";
+import type { Lang } from "@/lib/i18n";
 import type { QueryClient } from "@tanstack/react-query";
 import { SuhlasCookies } from "@/components/site/SuhlasCookies";
 import { Merania } from "@/components/site/Merania";
@@ -160,11 +163,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // Obsahové stránky do pätičky (obchodné podmienky, ochrana údajov…) už
   // v HTML zo servera — overovatelia (affiliate siete, brány) JS nespúšťajú.
   // Zlyhanie nesmie zhodiť stránku: pätička bez odkazov je menšie zlo.
-  loader: async (): Promise<{ footerPages: SitePageLink[] }> => {
+  loader: async (): Promise<{ footerPages: SitePageLink[]; predvolenyJazyk: Lang }> => {
+    // Predvolený jazyk podľa domény (eticketo.com = angličtina). V prehliadači
+    // ho poznáme z adresy, na serveri z hlavičky Host — výsledok je rovnaký,
+    // takže SSR a hydratácia sa zhodujú.
+    const predvolenyJazyk =
+      typeof window !== "undefined"
+        ? jazykDomeny(window.location.hostname)
+        : await getJazykDomeny().catch(() => "sk" as Lang);
     try {
-      return { footerPages: await listFooterPages() };
+      return { footerPages: await listFooterPages(), predvolenyJazyk };
     } catch {
-      return { footerPages: [] };
+      return { footerPages: [], predvolenyJazyk };
     }
   },
   staleTime: 10 * 60_000,
@@ -193,6 +203,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { predvolenyJazyk } = Route.useLoaderData();
 
   // Odkiaľ návštevník prišiel (UTM, Facebook, newsletter…) — zapamätá sa
   // k objednávke. Hneď pri príchode, kým je v adrese pôvodný odkaz.
@@ -201,7 +212,7 @@ function RootComponent() {
   }, []);
 
   return (
-    <Providers queryClient={queryClient}>
+    <Providers queryClient={queryClient} defaultLang={predvolenyJazyk}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       {/* Customer-support chat assistant (hidden on staff screens by the component). */}

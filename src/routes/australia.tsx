@@ -42,7 +42,11 @@ export const Route = createFileRoute("/australia")({
         property: "og:title",
         content: "Theatres and performing arts centres in Australia · eTicketo",
       },
+      { property: "og:url", content: "https://eticketo.com/australia" },
     ],
+    // Hlavná adresa pre Austráliu je eticketo.com (ET-159); kópia na eticketo.eu
+    // odkazuje na ňu, aby Google nevidel dve rovnaké stránky.
+    links: [{ rel: "canonical", href: "https://eticketo.com/australia" }],
   }),
   component: AustraliaPage,
 });

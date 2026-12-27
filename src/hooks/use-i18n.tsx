@@ -11,11 +11,18 @@ type Ctx = {
 
 const I18nContext = createContext<Ctx | null>(null);
 
-export function I18nProvider({ children }: { children: ReactNode }) {
+export function I18nProvider({
+  children,
+  defaultLang = "sk",
+}: {
+  children: ReactNode;
+  /** Jazyk bez uloženej voľby — podľa domény (eticketo.com = en). Rovnaký na SSR aj klientovi. */
+  defaultLang?: Lang;
+}) {
   // Start as "sk" on both SSR and the first client render so the React tree
   // matches the SSR HTML (no hydration mismatch). We read the saved language
   // from localStorage AFTER mount, exactly like ThemeProvider does.
-  const [lang, setLangState] = useState<Lang>("sk");
+  const [lang, setLangState] = useState<Lang>(defaultLang);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
