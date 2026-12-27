@@ -34,6 +34,7 @@ type ScanResult = "valid" | "duplicate" | "invalid" | "reentry" | "refunded";
 type ScannedTicket = {
   id?: string;
   seat_label?: string | null;
+  holder_name?: string | null;
   issued_at?: string | null;
   used_at?: string | null;
   scan_count?: number | null;
@@ -723,6 +724,14 @@ function ScannerPage() {
                               <>
                                 <dt className="text-muted-foreground">{tr("ui.sedadlo")}</dt>
                                 <dd className="font-medium">{last.ticket.seat_label}</dd>
+                              </>
+                            )}
+                            {last.ticket.holder_name && (
+                              <>
+                                <dt className="text-muted-foreground">Držiteľ</dt>
+                                <dd className="text-base font-semibold">
+                                  {last.ticket.holder_name}
+                                </dd>
                               </>
                             )}
                             {last.order?.customer_name && (

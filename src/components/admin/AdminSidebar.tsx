@@ -45,6 +45,7 @@ import {
   TrendingUp,
   Flame,
   Megaphone,
+  Handshake,
   HelpCircle,
   Banknote,
   History,
@@ -226,6 +227,7 @@ const groups: Group[] = [
       { title: "Automatizácia", url: "/admin/marketing-automation", icon: Wand2 },
       { title: "Google Ads", url: "/admin/google-ads", icon: TrendingUp },
       { title: "Newsletter", url: "/admin/newsletter", icon: Mail },
+      { title: "Partneri predaja", url: "/admin/partneri-predaja", icon: Handshake },
     ],
   },
   {

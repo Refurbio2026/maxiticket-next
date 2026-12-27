@@ -1,3 +1,4 @@
+import { vlnyPredaja } from "@/lib/vlny-predaja.functions";
 import { BurzaPodujatia } from "@/components/events/BurzaPodujatia";
 import { formatCena } from "@/lib/meny";
 import { Plagat } from "@/components/events/Plagat";
@@ -356,7 +357,20 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
   // sám. Podujatie bez typov sa správa ako doteraz: jedna vstupenka za základnú cenu.
   const typy = useMemo(() => event?.tickets ?? [], [event?.tickets]);
   const maTypy = !isMap && typy.length > 0;
-  const typyVPredaji = useMemo(() => typy.filter((t) => jeVPredaji(t)), [typy]);
+  // Dynamická cena: z radu vĺn podľa predaja sa ukáže len aktuálna vlna.
+  const maVlny = typy.some((t) => t.poradie_vlny != null);
+  const fetchVlny = useServerFn(vlnyPredaja);
+  const vlny = useQuery({
+    queryKey: ["vlny-predaja", dateId],
+    queryFn: () => fetchVlny({ data: { event_date_id: dateId } }),
+    enabled: maVlny && !!dateId,
+    staleTime: 30_000,
+  });
+  const skryteVlny = useMemo(() => new Set(vlny.data?.skryte ?? []), [vlny.data]);
+  const typyVPredaji = useMemo(
+    () => typy.filter((t) => jeVPredaji(t) && !skryteVlny.has(t.id)),
+    [typy, skryteVlny],
+  );
   const typyNeskor = useMemo(
     () =>
       typy
@@ -893,6 +907,12 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                                     <span className="text-primary">
                                       {" "}
                                       {tr("ui.tato_cena_do_x", { sale_to: casVlny(t.sale_to) })}
+                                    </span>
+                                  )}
+                                  {t.id === vlny.data?.aktivna && vlny.data.zostatok != null && (
+                                    <span className="text-primary">
+                                      {" "}
+                                      · za túto cenu ešte {vlny.data.zostatok} ks
                                     </span>
                                   )}
                                 </div>

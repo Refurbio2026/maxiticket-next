@@ -34,6 +34,8 @@ export type PdfTicket = {
   qr_code: string;
   /** Má vstupenka konkrétne miesto (sektor / rad / sedadlo)? Inak ide o státie či typ. */
   has_seat: boolean;
+  /** Menná vstupenka: meno držiteľa (prednosť pred menom kupujúceho). */
+  holder_name?: string | null;
 };
 
 export type PdfEventInfo = {
@@ -52,6 +54,7 @@ export type PdfSoldTicket = {
   customer_name: string | null;
   customer_email: string | null;
   used_at: string | null;
+  holder_name?: string | null;
 };
 
 type Rgb = { r: number; g: number; b: number };
@@ -484,7 +487,7 @@ export async function generateTicketsPdfBase64(opts: {
         hasSeat: t.has_seat,
         qrCode: t.qr_code,
         orderId,
-        holder,
+        holder: t.holder_name?.trim() || holder,
       },
       opts.branding,
     );
@@ -515,7 +518,7 @@ export async function generateEventTicketsPdfBase64(opts: {
         hasSeat: t.has_seat,
         qrCode: t.qr_code,
         orderId: t.order_id,
-        holder: t.customer_name?.trim() || null,
+        holder: t.holder_name?.trim() || t.customer_name?.trim() || null,
         extra: t.customer_email ? [["E-mail", t.customer_email]] : [],
         stamp: t.used_at ? `POUŽITÁ ${new Date(t.used_at).toLocaleString("sk-SK")}` : null,
       },

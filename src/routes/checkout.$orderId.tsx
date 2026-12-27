@@ -105,6 +105,9 @@ function CheckoutPage() {
   const secs = Math.max(0, Math.floor((expiresMs % 60000) / 1000));
 
   const [paying, setPaying] = useState(false);
+  // Menné vstupenky: meno držiteľa pre každú položku košíka (index = položka).
+  const [menaDrzitelov, setMenaDrzitelov] = useState<string[]>([]);
+  const menne = !!event?.menne_vstupenky;
   const submit = useServerFn(submitOrder);
   const createPayment = useServerFn(startPaymentForOrder);
 
@@ -213,6 +216,10 @@ function CheckoutPage() {
       toast.error(tr("ui.musis_suhlasit_s_obchodnymi_podmienkami"));
       return;
     }
+    if (menne && order.items.some((_, i) => (menaDrzitelov[i] ?? "").trim().length < 2)) {
+      toast.error("Vyplňte meno a priezvisko pri každej vstupenke.");
+      return;
+    }
     if (dorucenie === "posta") {
       // Tá istá kontrola beží aj na serveri — tu je len preto, aby zákazník
       // nemusel čakať na odpoveď, kým zistí, že mu chýba PSČ.
@@ -262,12 +269,13 @@ function CheckoutPage() {
                 }
               : undefined,
           // Ceny sa neposielajú — server si ich odvodí z databázy.
-          items: order.items.map((it) => ({
+          items: order.items.map((it, i) => ({
             ticket_type_id: it.ticket_type_id || undefined,
             seat_id: it.seat_id || undefined,
             seat_label: it.seat_id ? it.label : undefined,
             is_vip: it.is_vip ?? false,
             quantity: 1,
+            holder_names: menne ? [(menaDrzitelov[i] ?? "").trim()] : undefined,
           })),
           coupon_code: coupon?.code || undefined,
           // Sedadlá si tento košík podržal pri výbere; bez relácie by ich
@@ -493,6 +501,49 @@ function CheckoutPage() {
               <span className="text-muted-foreground">{t("checkout.newsletterSuhlas")}</span>
             </label>
           </Card>
+
+          {menne && order && (
+            <Card className="p-6 bg-card/60 border-border/50">
+              <h2 className="font-display font-semibold text-lg mb-1">Mená na vstupenkách</h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                Vstupenky na toto podujatie sú menné. Pri vstupe môže usporiadateľ meno skontrolovať
+                s dokladom totožnosti.
+              </p>
+              <div className="grid grid-cols-1 gap-3">
+                {order.items.map((it, i) => (
+                  <Field key={i} label={`${i + 1}. ${it.label}`}>
+                    <Input
+                      placeholder="Meno a priezvisko"
+                      value={menaDrzitelov[i] ?? ""}
+                      onChange={(e) =>
+                        setMenaDrzitelov((m) => {
+                          const n = [...m];
+                          n[i] = e.target.value;
+                          return n;
+                        })
+                      }
+                    />
+                  </Field>
+                ))}
+              </div>
+              {order.items.length > 0 && (
+                <button
+                  type="button"
+                  className="mt-3 text-xs text-primary underline"
+                  onClick={() =>
+                    setMenaDrzitelov((m) => {
+                      const n = [...m];
+                      if (!(n[0] ?? "").trim())
+                        n[0] = `${form.first_name} ${form.last_name}`.trim();
+                      return n;
+                    })
+                  }
+                >
+                  Doplniť moje meno pri prvej vstupenke
+                </button>
+              )}
+            </Card>
+          )}
 
           {postaMozna && (
             <Card className="p-6 bg-card/60 border-border/50">

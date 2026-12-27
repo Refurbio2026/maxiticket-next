@@ -26,6 +26,7 @@ import { stiahniZoZdrojov, upracOriginaly } from "@/lib/bank/ingest/index.server
 import { spustiUlohu, upracLogy } from "@/lib/job-runs.server";
 import { skontrolujRefundy } from "@/lib/refund-check.server";
 import { rozposliDavku } from "@/lib/newsletter/rozosielanie.server";
+import { oznamNovePodujatia } from "@/lib/sledovanie/oznamenia.server";
 import { oznacMimoVstupeniek } from "@/lib/bank/mimo-vstupenky.server";
 import { zrkadliPlatbyBran } from "@/lib/bank/brana-zrkadlenie.server";
 import { odsuhlasVyplaty } from "@/lib/bank/vyplaty-bran.server";
@@ -103,6 +104,10 @@ async function handler({ request }: { request: Request }) {
   const rozosielanie = await spustiUlohu("newsletter-rozosielanie", () => rozposliDavku(), {
     ttlMinut: 15,
   });
+  // Sledovanie organizátora: e-mail sledujúcim o novom zverejnenom podujatí.
+  const sledovanie = await spustiUlohu("sledovanie-oznamenia", () => oznamNovePodujatia(), {
+    ttlMinut: 15,
+  });
   // Brána môže vrátenie peňazí zamietnuť aj dodatočne; bez tohto kroku by
   // sme o tom nevedeli a zákazníkovi už tvrdili, že peniaze odišli.
   const refundy = await spustiUlohu("kontrola-refundov", () => skontrolujRefundy(7));
@@ -123,6 +128,7 @@ async function handler({ request }: { request: Request }) {
     cakacka,
     newsletter,
     marketing,
+    sledovanie,
     refundy,
     retencia,
     logy,

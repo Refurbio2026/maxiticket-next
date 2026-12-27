@@ -42,7 +42,7 @@ export const renderOrderTicketsPdf = createServerFn({ method: "POST" })
     const [{ data: tickets }, event, branding] = await Promise.all([
       supabaseAdmin
         .from("tickets")
-        .select("seat_label, seat_id, qr_code")
+        .select("seat_label, seat_id, qr_code, holder_name")
         .eq("order_id", order.id)
         .order("issued_at", { ascending: true }),
       // Dátum berieme z termínu objednávky, nie z podujatia.
@@ -64,6 +64,7 @@ export const renderOrderTicketsPdf = createServerFn({ method: "POST" })
         seat_label: t.seat_label ?? "Vstupenka",
         has_seat: Boolean(t.seat_id) && !jeMiestoPlochy(t.seat_id),
         qr_code: t.qr_code ?? "",
+        holder_name: t.holder_name ?? null,
       })),
     });
 
@@ -107,7 +108,7 @@ export const renderEventTicketsPdf = createServerFn({ method: "POST" })
     let ticketQuery = supabaseAdmin
       .from("tickets")
       .select(
-        "seat_label, seat_id, qr_code, order_id, used_at, orders ( customer_name, customer_email )",
+        "seat_label, seat_id, qr_code, holder_name, order_id, used_at, orders ( customer_name, customer_email )",
       )
       .eq("event_id", event.id);
     if (data.event_date_id) ticketQuery = ticketQuery.eq("event_date_id", data.event_date_id);
@@ -128,6 +129,7 @@ export const renderEventTicketsPdf = createServerFn({ method: "POST" })
         seat_label: t.seat_label ?? "Vstupenka",
         has_seat: Boolean(t.seat_id) && !jeMiestoPlochy(t.seat_id),
         qr_code: t.qr_code ?? "",
+        holder_name: t.holder_name ?? null,
         order_id: t.order_id,
         customer_name: t.orders?.customer_name ?? null,
         customer_email: t.orders?.customer_email ?? null,

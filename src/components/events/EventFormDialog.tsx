@@ -69,6 +69,8 @@ export type TicketRow = {
   zlava?: "price" | "pct";
   discount_pct?: string;
   for_seats?: boolean;
+  /** Dynamická cena: poradie vlny podľa predaja; prázdne = mimo radu. */
+  poradie_vlny?: string;
 };
 
 /** ISO → hodnota pre `<input type="datetime-local">` v miestnom čase. */
@@ -95,6 +97,7 @@ export type EventFormState = {
   vat_rate: string;
   currency: string;
   permanentka: boolean;
+  menne_vstupenky: boolean;
   /** Prázdne = bez vlastného stropu. */
   max_per_person: string;
   /** Odkaz na Facebook udalosť; prázdne = žiadna. */
@@ -151,6 +154,7 @@ const blankEventForm = (mode: "admin" | "organizer"): EventFormState => ({
   vat_rate: "",
   currency: "EUR",
   permanentka: false,
+  menne_vstupenky: false,
   max_per_person: "",
   facebook_event_url: "",
   slug: "",
@@ -186,6 +190,7 @@ function eventToForm(e: EventRecord): EventFormState {
     vat_rate: e.vat_rate != null ? String(e.vat_rate) : "",
     currency: e.currency || "EUR",
     permanentka: !!e.permanentka,
+    menne_vstupenky: !!e.menne_vstupenky,
     max_per_person: e.max_tickets_per_person != null ? String(e.max_tickets_per_person) : "",
     facebook_event_url: e.facebook_event_url ?? "",
     slug: e.slug ?? "",
@@ -221,6 +226,7 @@ function eventToForm(e: EventRecord): EventFormState {
       zlava: t.discount_pct ? "pct" : "price",
       discount_pct: t.discount_pct ? String(t.discount_pct) : "",
       for_seats: !!t.for_seats,
+      poradie_vlny: t.poradie_vlny != null ? String(t.poradie_vlny) : "",
     })),
     zone_prices: {},
     date_count: e.dates?.length ?? 0,
@@ -405,6 +411,7 @@ export function EventFormDialog({
         vat_rate: form.vat_rate.trim() === "" ? null : Number(form.vat_rate),
         currency: form.currency as MenaPodujatia,
         permanentka: form.permanentka,
+        menne_vstupenky: form.menne_vstupenky,
         max_tickets_per_person:
           form.max_per_person.trim() === "" ? null : Number(form.max_per_person),
         facebook_event_url: form.facebook_event_url.trim() || null,
@@ -437,6 +444,7 @@ export function EventFormDialog({
           sale_to: zVstupu(x.sale_to),
           discount_pct: x.zlava === "pct" ? Number(x.discount_pct) || null : null,
           for_seats: !!x.for_seats,
+          poradie_vlny: Number(x.poradie_vlny) >= 1 ? Math.floor(Number(x.poradie_vlny)) : null,
         })),
       });
       // Ceny zón sa ukladajú zvlášť — potrebujú id podujatia, ktoré pri
@@ -620,6 +628,19 @@ export function EventFormDialog({
                 <span className="block text-[11px] text-muted-foreground">
                   Vstupenky tohto podujatia platia na všetky podujatia skupiny, na každý termín raz.
                   {!form.group_id && " Najprv vyberte skupinu."}
+                </span>
+              </span>
+            </label>
+            <label className="mt-2 flex items-start gap-2 text-sm">
+              <Checkbox
+                checked={form.menne_vstupenky}
+                onCheckedChange={(v) => setForm({ ...form, menne_vstupenky: v === true })}
+              />
+              <span>
+                Menné vstupenky
+                <span className="block text-[11px] text-muted-foreground">
+                  Pri nákupe na webe sa zadáva meno pri každej vstupenke. Meno je na vstupenke a
+                  skener ho ukáže pri vstupe — proti priekupníkom.
                 </span>
               </span>
             </label>
@@ -1100,7 +1121,29 @@ export function EventFormDialog({
                           onChange={(e) => setTicket(i, { sale_to: e.target.value })}
                         />
                       </div>
+                      <div className="w-28 space-y-1">
+                        <Label
+                          className="text-[10px] text-muted-foreground"
+                          title="Typy s poradím sa predávajú postupne: vždy len prvý nevypredaný. Po vypredaní kapacity sa otvorí ďalší (napr. 1 = 10 €, 2 = 12 €)."
+                        >
+                          Vlna podľa predaja
+                        </Label>
+                        <Input
+                          type="number"
+                          min={1}
+                          max={99}
+                          step={1}
+                          placeholder="—"
+                          value={x.poradie_vlny ?? ""}
+                          onChange={(e) => setTicket(i, { poradie_vlny: e.target.value })}
+                        />
+                      </div>
                     </div>
+                    {Number(x.poradie_vlny) >= 1 && !(Number(x.quantity) > 0) && (
+                      <p className="text-[11px] text-muted-foreground">
+                        Vlna bez kapacity sa nikdy nevypredá — ďalšie vlny za ňou sa neotvoria.
+                      </p>
+                    )}
                     {form.sale_type === "seating_map" && (
                       <label className="flex items-start gap-2 text-xs">
                         <Checkbox

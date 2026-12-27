@@ -101,6 +101,7 @@ export function toEventInput(e: EventRecord, patch?: Partial<EventInputData>): E
     vat_rate: e.vat_rate,
     currency: (e.currency || "EUR") as "EUR" | "CZK",
     permanentka: !!e.permanentka,
+    menne_vstupenky: !!e.menne_vstupenky,
     max_tickets_per_person: e.max_tickets_per_person,
     facebook_event_url: e.facebook_event_url,
     media_links: e.media_links ?? [],

@@ -35,6 +35,7 @@ import { Route as AdminGoogleDiskRouteImport } from './routes/admin.google-disk'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMarketingAutomationRouteImport } from './routes/admin.marketing-automation'
 import { Route as AdminNewsletterRouteImport } from './routes/admin.newsletter'
+import { Route as AdminPartneriPredajaRouteImport } from './routes/admin.partneri-predaja'
 import { Route as AdminZmluvyRouteImport } from './routes/admin.zmluvy'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
@@ -61,6 +62,7 @@ import { Route as OrganizerWidgetRouteImport } from './routes/organizer.widget'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as PodujatiaSlugRouteImport } from './routes/podujatia.$slug'
 import { Route as SeriaSlugRouteImport } from './routes/seria.$slug'
+import { Route as SledovanieAkciaRouteImport } from './routes/sledovanie.$akcia'
 import { Route as VstupenkyIndexRouteImport } from './routes/vstupenky.index'
 import { Route as ZahranicieIndexRouteImport } from './routes/zahranicie.index'
 import { Route as ZahranicieIdRouteImport } from './routes/zahranicie.$id'
@@ -298,6 +300,11 @@ const AdminNewsletterRoute = AdminNewsletterRouteImport.update({
   path: '/newsletter',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPartneriPredajaRoute = AdminPartneriPredajaRouteImport.update({
+  id: '/partneri-predaja',
+  path: '/partneri-predaja',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminZmluvyRoute = AdminZmluvyRouteImport.update({
   id: '/zmluvy',
   path: '/zmluvy',
@@ -426,6 +433,11 @@ const PodujatiaSlugRoute = PodujatiaSlugRouteImport.update({
 const SeriaSlugRoute = SeriaSlugRouteImport.update({
   id: '/seria/$slug',
   path: '/seria/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SledovanieAkciaRoute = SledovanieAkciaRouteImport.update({
+  id: '/sledovanie/$akcia',
+  path: '/sledovanie/$akcia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VstupenkyIndexRoute = VstupenkyIndexRouteImport.update({
@@ -1006,6 +1018,7 @@ export interface FileRoutesByFullPath {
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
+  '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
@@ -1031,6 +1044,7 @@ export interface FileRoutesByFullPath {
   '/p/$slug': typeof PSlugRoute
   '/podujatia/$slug': typeof PodujatiaSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
+  '/sledovanie/$akcia': typeof SledovanieAkciaRoute
   '/zahranicie/$id': typeof ZahranicieIdRoute
   '/zazitky/$mesto': typeof ZazitkyMestoRoute
   '/admin/': typeof AdminIndexRoute
@@ -1163,6 +1177,7 @@ export interface FileRoutesByTo {
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
+  '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
@@ -1186,6 +1201,7 @@ export interface FileRoutesByTo {
   '/p/$slug': typeof PSlugRoute
   '/podujatia/$slug': typeof PodujatiaSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
+  '/sledovanie/$akcia': typeof SledovanieAkciaRoute
   '/zahranicie/$id': typeof ZahranicieIdRoute
   '/zazitky/$mesto': typeof ZazitkyMestoRoute
   '/admin': typeof AdminIndexRoute
@@ -1321,6 +1337,7 @@ export interface FileRoutesById {
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
+  '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
@@ -1346,6 +1363,7 @@ export interface FileRoutesById {
   '/p/$slug': typeof PSlugRoute
   '/podujatia/$slug': typeof PodujatiaSlugRoute
   '/seria/$slug': typeof SeriaSlugRoute
+  '/sledovanie/$akcia': typeof SledovanieAkciaRoute
   '/zahranicie/$id': typeof ZahranicieIdRoute
   '/zazitky/$mesto': typeof ZazitkyMestoRoute
   '/admin/': typeof AdminIndexRoute
@@ -1482,6 +1500,7 @@ export interface FileRouteTypes {
     | '/admin/marketing'
     | '/admin/marketing-automation'
     | '/admin/newsletter'
+    | '/admin/partneri-predaja'
     | '/admin/zmluvy'
     | '/checkout/$orderId'
     | '/checkout/return'
@@ -1507,6 +1526,7 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/podujatia/$slug'
     | '/seria/$slug'
+    | '/sledovanie/$akcia'
     | '/zahranicie/$id'
     | '/zazitky/$mesto'
     | '/admin/'
@@ -1639,6 +1659,7 @@ export interface FileRouteTypes {
     | '/admin/marketing'
     | '/admin/marketing-automation'
     | '/admin/newsletter'
+    | '/admin/partneri-predaja'
     | '/admin/zmluvy'
     | '/checkout/$orderId'
     | '/checkout/return'
@@ -1662,6 +1683,7 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/podujatia/$slug'
     | '/seria/$slug'
+    | '/sledovanie/$akcia'
     | '/zahranicie/$id'
     | '/zazitky/$mesto'
     | '/admin'
@@ -1796,6 +1818,7 @@ export interface FileRouteTypes {
     | '/admin/marketing'
     | '/admin/marketing-automation'
     | '/admin/newsletter'
+    | '/admin/partneri-predaja'
     | '/admin/zmluvy'
     | '/checkout/$orderId'
     | '/checkout/return'
@@ -1821,6 +1844,7 @@ export interface FileRouteTypes {
     | '/p/$slug'
     | '/podujatia/$slug'
     | '/seria/$slug'
+    | '/sledovanie/$akcia'
     | '/zahranicie/$id'
     | '/zazitky/$mesto'
     | '/admin/'
@@ -1963,6 +1987,7 @@ export interface RootRouteChildren {
   PSlugRoute: typeof PSlugRoute
   PodujatiaSlugRoute: typeof PodujatiaSlugRoute
   SeriaSlugRoute: typeof SeriaSlugRoute
+  SledovanieAkciaRoute: typeof SledovanieAkciaRoute
   ZahranicieIdRoute: typeof ZahranicieIdRoute
   ZazitkyMestoRoute: typeof ZazitkyMestoRoute
   VstupenkyIndexRoute: typeof VstupenkyIndexRoute
@@ -2187,6 +2212,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNewsletterRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/partneri-predaja': {
+      id: '/admin/partneri-predaja'
+      path: '/partneri-predaja'
+      fullPath: '/admin/partneri-predaja'
+      preLoaderRoute: typeof AdminPartneriPredajaRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/zmluvy': {
       id: '/admin/zmluvy'
       path: '/zmluvy'
@@ -2367,6 +2399,13 @@ declare module '@tanstack/react-router' {
       path: '/seria/$slug'
       fullPath: '/seria/$slug'
       preLoaderRoute: typeof SeriaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sledovanie/$akcia': {
+      id: '/sledovanie/$akcia'
+      path: '/sledovanie/$akcia'
+      fullPath: '/sledovanie/$akcia'
+      preLoaderRoute: typeof SledovanieAkciaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vstupenky/': {
@@ -3126,6 +3165,7 @@ interface AdminRouteChildren {
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminMarketingAutomationRoute: typeof AdminMarketingAutomationRoute
   AdminNewsletterRoute: typeof AdminNewsletterRoute
+  AdminPartneriPredajaRoute: typeof AdminPartneriPredajaRoute
   AdminZmluvyRoute: typeof AdminZmluvyRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminDataCategoriesRoute: typeof AdminDataCategoriesRouteWithChildren
@@ -3189,6 +3229,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMarketingRoute: AdminMarketingRoute,
   AdminMarketingAutomationRoute: AdminMarketingAutomationRoute,
   AdminNewsletterRoute: AdminNewsletterRoute,
+  AdminPartneriPredajaRoute: AdminPartneriPredajaRoute,
   AdminZmluvyRoute: AdminZmluvyRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminDataCategoriesRoute: AdminDataCategoriesRouteWithChildren,
@@ -3379,6 +3420,7 @@ const rootRouteChildren: RootRouteChildren = {
   PSlugRoute: PSlugRoute,
   PodujatiaSlugRoute: PodujatiaSlugRoute,
   SeriaSlugRoute: SeriaSlugRoute,
+  SledovanieAkciaRoute: SledovanieAkciaRoute,
   ZahranicieIdRoute: ZahranicieIdRoute,
   ZazitkyMestoRoute: ZazitkyMestoRoute,
   VstupenkyIndexRoute: VstupenkyIndexRoute,

@@ -5,6 +5,7 @@
 // skener, kapacita, štatistiky aj vyúčtovanie organizátorovi bez ďalšej vetvy.
 import { zapisZapornuPlatbu } from "./zaporna-platba.server";
 import { dovodMimoPredaja } from "./cenove-vlny";
+import { overVlnyPredaja } from "./vlny-predaja.server";
 import { cenaTypu } from "./typ-vstupenky";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -596,7 +597,9 @@ export const createPosSale = createServerFn({ method: "POST" })
 
     const { data: ticketTypes } = await supabaseAdmin
       .from("ticket_types")
-      .select("id, name, price, quantity, sale_from, sale_to, discount_pct, for_seats")
+      .select(
+        "id, name, price, quantity, sale_from, sale_to, discount_pct, for_seats, poradie_vlny",
+      )
       .eq("event_id", data.event_id);
     const typeById = new Map((ticketTypes || []).map((t) => [t.id, t]));
 
@@ -711,6 +714,13 @@ export const createPosSale = createServerFn({ method: "POST" })
     ) {
       throw new Error("Podujatie nemá nastavenú cenu vstupenky");
     }
+
+    // Dynamická cena: rovnaký rad vĺn ako na webe.
+    await overVlnyPredaja(
+      eventDate.id,
+      ticketTypes || [],
+      priced.map((p) => p.ticket_type_id).filter(Boolean) as string[],
+    );
 
     // Kapacita v rámci termínu — pokladňa nesmie prepredať sálu, ktorú
     // súbežne predáva web.

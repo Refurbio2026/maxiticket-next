@@ -8,6 +8,96 @@ export type Database = {
   };
   public: {
     Tables: {
+      partneri_predaja: {
+        Row: {
+          id: string;
+          kod: string;
+          nazov: string;
+          email: string | null;
+          kontakt: string | null;
+          provizia_pct: number;
+          aktivny: boolean;
+          poznamka: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          kod: string;
+          nazov: string;
+          email?: string | null;
+          kontakt?: string | null;
+          provizia_pct?: number;
+          aktivny?: boolean;
+          poznamka?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          kod?: string;
+          nazov?: string;
+          email?: string | null;
+          kontakt?: string | null;
+          provizia_pct?: number;
+          aktivny?: boolean;
+          poznamka?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      sledovania_odoslane: {
+        Row: {
+          sledovanie_id: string;
+          event_id: string;
+          odoslane_at: string;
+        };
+        Insert: {
+          sledovanie_id: string;
+          event_id: string;
+          odoslane_at?: string;
+        };
+        Update: {
+          sledovanie_id?: string;
+          event_id?: string;
+          odoslane_at?: string;
+        };
+        Relationships: [];
+      };
+      sledovania_organizatorov: {
+        Row: {
+          id: string;
+          organizer_id: string;
+          email: string;
+          suhlas_text: string;
+          confirm_sent_at: string | null;
+          potvrdene_at: string | null;
+          odhlasene_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organizer_id: string;
+          email: string;
+          suhlas_text: string;
+          confirm_sent_at?: string | null;
+          potvrdene_at?: string | null;
+          odhlasene_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          organizer_id?: string;
+          email?: string;
+          suhlas_text?: string;
+          confirm_sent_at?: string | null;
+          potvrdene_at?: string | null;
+          odhlasene_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       api_kluce: {
         Row: {
           id: string;
@@ -614,6 +704,8 @@ export type Database = {
       };
       events: {
         Row: {
+          sledujucim_oznamene_at: string | null;
+          menne_vstupenky: boolean;
           facebook_event_url: string | null;
           address: string | null;
           base_price: number | null;
@@ -652,6 +744,8 @@ export type Database = {
           vip_price: number | null;
         };
         Insert: {
+          sledujucim_oznamene_at?: string | null;
+          menne_vstupenky?: boolean;
           facebook_event_url?: string | null;
           address?: string | null;
           base_price?: number | null;
@@ -690,6 +784,8 @@ export type Database = {
           vip_price?: number | null;
         };
         Update: {
+          sledujucim_oznamene_at?: string | null;
+          menne_vstupenky?: boolean;
           facebook_event_url?: string | null;
           address?: string | null;
           base_price?: number | null;
@@ -731,6 +827,7 @@ export type Database = {
       };
       order_items: {
         Row: {
+          mena_drzitelov: string[] | null;
           created_at: string;
           id: string;
           label: string;
@@ -742,6 +839,7 @@ export type Database = {
           unit_price: number;
         };
         Insert: {
+          mena_drzitelov?: string[] | null;
           created_at?: string;
           id?: string;
           label: string;
@@ -753,6 +851,7 @@ export type Database = {
           unit_price?: number;
         };
         Update: {
+          mena_drzitelov?: string[] | null;
           created_at?: string;
           id?: string;
           label?: string;
@@ -1646,6 +1745,7 @@ export type Database = {
           id: string;
           discount_pct: number | null;
           for_seats: boolean;
+          poradie_vlny: number | null;
           name: string;
           price: number;
           quantity: number;
@@ -1658,6 +1758,7 @@ export type Database = {
           id?: string;
           discount_pct?: number | null;
           for_seats?: boolean;
+          poradie_vlny?: number | null;
           name: string;
           price?: number;
           quantity?: number;
@@ -1670,6 +1771,7 @@ export type Database = {
           id?: string;
           discount_pct?: number | null;
           for_seats?: boolean;
+          poradie_vlny?: number | null;
           name?: string;
           price?: number;
           quantity?: number;
@@ -1688,6 +1790,7 @@ export type Database = {
       };
       tickets: {
         Row: {
+          holder_name: string | null;
           allow_reentry: boolean;
           event_id: string;
           event_date_id: string;
@@ -1705,6 +1808,7 @@ export type Database = {
           used_at: string | null;
         };
         Insert: {
+          holder_name?: string | null;
           allow_reentry?: boolean;
           event_id: string;
           event_date_id: string;
@@ -1723,6 +1827,7 @@ export type Database = {
           used_at?: string | null;
         };
         Update: {
+          holder_name?: string | null;
           allow_reentry?: boolean;
           event_id?: string;
           event_date_id?: string;

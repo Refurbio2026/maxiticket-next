@@ -144,6 +144,7 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   // Profily na sieťach sa upravujú v Marketingu.
   "socialne-siete.functions.ts": "marketing",
   "hlavna-stranka.functions.ts": "marketing",
+  "partneri-predaja.functions.ts": "marketing",
 
   "sales-reports.functions.ts": "reporty",
 };
@@ -178,6 +179,7 @@ const CESTY: Array<[string, Sekcia | null]> = [
   ["/admin/marketing", "marketing"],
   ["/admin/google-ads", "marketing"],
   ["/admin/newsletter", "marketing"],
+  ["/admin/partneri-predaja", "marketing"],
   ["/admin/system", "system"],
   ["/admin/reports", "reporty"],
   ["/admin", "prehlad"],

@@ -103,7 +103,7 @@ export const Route = createFileRoute("/api/public/tickets/scan")({
         const query = supabaseAdmin
           .from("tickets")
           .select(
-            "id, event_id, event_date_id, order_id, seat_label, seat_id, qr_code, qr_token, scan_count, last_scan_at, used_at, refunded_at, allow_reentry, scanned_by, issued_at, event_dates(status)",
+            "id, event_id, event_date_id, order_id, seat_label, holder_name, seat_id, qr_code, qr_token, scan_count, last_scan_at, used_at, refunded_at, allow_reentry, scanned_by, issued_at, event_dates(status)",
           );
         const { data: ticket } = ticketId
           ? await query.eq("id", ticketId).maybeSingle()
@@ -337,6 +337,7 @@ export const Route = createFileRoute("/api/public/tickets/scan")({
           ticket: {
             id: ticket.id,
             seat_label: ticket.seat_label,
+            holder_name: ticket.holder_name,
             issued_at: ticket.issued_at,
             used_at: ticket.used_at,
             scan_count: ticket.scan_count,

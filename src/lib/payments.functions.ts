@@ -2,6 +2,7 @@
 // Keep this file thin: only createServerFn declarations and their imports.
 import { presnyLike } from "./like";
 import { dovodMimoPredaja } from "./cenove-vlny";
+import { overVlnyPredaja } from "./vlny-predaja.server";
 import { cenaTypu } from "./typ-vstupenky";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -153,6 +154,8 @@ const ItemSchema = z.object({
   seat_label: z.string().max(200).optional().nullable(),
   is_vip: z.boolean().optional().default(false),
   quantity: z.number().int().positive().max(50).default(1),
+  // Menné vstupenky: meno držiteľa pre každý kus položky (v poradí).
+  holder_names: z.array(z.string().trim().min(2).max(120)).max(50).optional().nullable(),
 });
 
 type PricedItem = {
@@ -287,7 +290,7 @@ export const submitOrder = createServerFn({ method: "POST" })
     const { data: event } = await supabaseAdmin
       .from("events")
       .select(
-        "id, status, base_price, vip_price, total_tickets, venue_layout_id, max_tickets_per_person, currency",
+        "id, status, base_price, vip_price, total_tickets, venue_layout_id, max_tickets_per_person, currency, menne_vstupenky",
       )
       .eq("id", data.event_id)
       .maybeSingle();
@@ -362,7 +365,9 @@ export const submitOrder = createServerFn({ method: "POST" })
 
     const { data: ticketTypes } = await supabaseAdmin
       .from("ticket_types")
-      .select("id, name, price, quantity, sale_from, sale_to, discount_pct, for_seats")
+      .select(
+        "id, name, price, quantity, sale_from, sale_to, discount_pct, for_seats, poradie_vlny",
+      )
       .eq("event_id", data.event_id);
     const typeById = new Map((ticketTypes || []).map((t) => [t.id, t]));
 
@@ -438,6 +443,26 @@ export const submitOrder = createServerFn({ method: "POST" })
     if (priced.some((p) => p.unit_price <= 0)) {
       throw new Error("Podujatie nemá nastavenú cenu vstupenky");
     }
+
+    // Menné vstupenky: pri takom podujatí musí mať každý kus meno držiteľa.
+    // Meno ide na vstupenku a skener ho ukáže pri vstupe (proti priekupníkom).
+    if (event.menne_vstupenky) {
+      data.items.forEach((it, i) => {
+        const mena = it.holder_names ?? [];
+        if (mena.length !== priced[i].quantity) {
+          throw new Error(
+            "Na toto podujatie sú vstupenky menné — vyplňte meno pri každej vstupenke.",
+          );
+        }
+      });
+    }
+
+    // Dynamická cena: z radu vĺn sa predáva len aktuálna (najlacnejšia nevypredaná).
+    await overVlnyPredaja(
+      eventDate.id,
+      ticketTypes || [],
+      priced.map((p) => p.ticket_type_id).filter(Boolean) as string[],
+    );
 
     // --- Rýchla kontrola kapacity pre položky bez sedadla ---
     // Sedadlové položky si kapacitu strážia samy (jedno sedadlo = jeden riadok).
@@ -617,13 +642,14 @@ export const submitOrder = createServerFn({ method: "POST" })
     }
 
     const { error: itemsErr } = await supabaseAdmin.from("order_items").insert(
-      priced.map((it) => ({
+      priced.map((it, i) => ({
         order_id: order.id,
         ticket_type_id: it.ticket_type_id,
         seat_id: it.seat_id,
         label: it.label,
         unit_price: it.unit_price,
         quantity: it.quantity,
+        mena_drzitelov: event.menne_vstupenky ? (data.items[i].holder_names ?? null) : null,
       })),
     );
     if (itemsErr) {

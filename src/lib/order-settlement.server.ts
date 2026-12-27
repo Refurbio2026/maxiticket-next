@@ -363,6 +363,7 @@ async function vydajVstupenky(order: Objednavka): Promise<number> {
         seat_label: it.label + ((it.quantity || 1) > 1 ? ` #${i + 1}` : ""),
         qr_code: token,
         qr_token: token,
+        holder_name: (it.mena_drzitelov as string[] | null)?.[i] ?? null,
       };
     }),
   );

@@ -339,14 +339,17 @@ async function rozhodni(
   const ticketId = verifyTicket(kod);
   const dotaz = supabaseAdmin
     .from("tickets")
-    .select("id, event_id, event_date_id, seat_label, used_at, refunded_at, scan_count");
+    .select(
+      "id, event_id, event_date_id, seat_label, holder_name, used_at, refunded_at, scan_count",
+    );
   const { data: v } = ticketId
     ? await dotaz.eq("id", ticketId).maybeSingle()
     : await dotaz.eq("qr_code", kod).maybeSingle();
 
   if (v) {
+    // Menná vstupenka: personál vidí meno držiteľa a môže ho porovnať s dokladom.
     const zaklad = {
-      miesto: v.seat_label,
+      miesto: v.holder_name ? `${v.seat_label ?? "Vstupenka"} · ${v.holder_name}` : v.seat_label,
       k: `T:${v.id}`,
       ticketId: v.id,
       source: "eticketo" as const,

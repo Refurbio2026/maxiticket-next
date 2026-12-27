@@ -9,6 +9,7 @@
 // Neschválený ani skrytý organizátor tu neexistuje: server ho nevráti (pozri
 // pohľad `public_organizers`), takže sa nedá nájsť ani uhádnutím adresy.
 import { Plagat } from "@/components/events/Plagat";
+import { SledovatOrganizatora } from "@/components/organizer/SledovatOrganizatora";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Calendar, ExternalLink, Globe, MapPin, ShieldQuestion } from "lucide-react";
 
@@ -162,6 +163,9 @@ export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
                   : t("ui.zatial_bez_vypisanych_podujati")}
                 {past_count > 0 ? t("ui.x_odohranych", { past_count: past_count }) : ""}
               </p>
+            </div>
+            <div className="pb-1">
+              <SledovatOrganizatora organizerId={o.id} meno={o.display_name} />
             </div>
           </div>
         </div>

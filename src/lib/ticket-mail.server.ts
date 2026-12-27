@@ -48,7 +48,7 @@ export async function sendTicketsEmail(
   const [{ data: tickets }, event, branding] = await Promise.all([
     supabaseAdmin
       .from("tickets")
-      .select("seat_label, seat_id, qr_code")
+      .select("seat_label, seat_id, qr_code, holder_name")
       .eq("order_id", orderId)
       .order("issued_at", { ascending: true }),
     // Dátum patrí termínu objednávky, nie podujatiu — repríza nesmie prepísať
@@ -74,6 +74,7 @@ export async function sendTicketsEmail(
         seat_label: t.seat_label ?? "Vstupenka",
         has_seat: Boolean(t.seat_id) && !jeMiestoPlochy(t.seat_id),
         qr_code: t.qr_code ?? "",
+        holder_name: t.holder_name ?? null,
       })),
     });
     attachments = [{ filename: `vstupenky-${order.id.slice(0, 8)}.pdf`, content: pdf }];

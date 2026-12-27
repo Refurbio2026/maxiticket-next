@@ -263,6 +263,8 @@ export const kupitZBurzy = createServerFn({ method: "POST" })
       label: p.label,
       unit_price: Number(p.cena),
       quantity: 1,
+      // Pri mennom podujatí ide na novú vstupenku meno kupujúceho z burzy.
+      mena_drzitelov: [`${data.customer.first_name} ${data.customer.last_name}`.trim()],
     });
     if (chybaPolozky) {
       await supabaseAdmin.from("orders").update({ status: "cancelled" }).eq("id", order.id);

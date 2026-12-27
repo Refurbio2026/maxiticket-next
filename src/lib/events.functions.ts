@@ -18,7 +18,7 @@ import { MAX_DLZKA_SLUGU, SLUG_PODUJATIA } from "./adresa-podujatia";
 // `scanner_token` je zdieľané tajomstvo, ktoré autorizuje skenovanie vstupeniek —
 // nesmie sa dostať do odpovede pre verejnosť. Nikdy tu nepoužívaj select("*").
 const EVENT_COLUMNS =
-  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, currency, permanentka, max_tickets_per_person, facebook_event_url, media_links, gallery, slug, created_at, updated_at";
+  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, currency, permanentka, menne_vstupenky, max_tickets_per_person, facebook_event_url, media_links, gallery, slug, created_at, updated_at";
 
 export type EventTicketType = {
   id: string;
@@ -32,6 +32,8 @@ export type EventTicketType = {
   discount_pct: number | null;
   /** Ponúka sa aj pri sedadlách (ZŤP, dôchodca…). */
   for_seats: boolean;
+  /** Dynamická cena: poradie v rade vĺn podľa predaja (NULL = mimo radu). */
+  poradie_vlny: number | null;
 };
 
 /** Termín podujatia tak, ako ho potrebuje katalóg a výber dátumu pri nákupe. */
@@ -59,6 +61,8 @@ export type EventRecord = {
   currency: string;
   /** Vstupenky platia ako permanentka na všetky podujatia skupiny. */
   permanentka: boolean;
+  /** Menné vstupenky: pri nákupe sa zadáva meno držiteľa každej vstupenky. */
+  menne_vstupenky: boolean;
   /** Strop vstupeniek na osobu; `null` = bez vlastného stropu. */
   max_tickets_per_person: number | null;
   /** Odkaz na Facebook udalosť; ukazuje sa na stránke podujatia. */
@@ -113,6 +117,7 @@ function mapEvent(
     vat_rate: row.vat_rate === null || row.vat_rate === undefined ? null : Number(row.vat_rate),
     currency: (row.currency as string | null) || "EUR",
     permanentka: row.permanentka === true,
+    menne_vstupenky: row.menne_vstupenky === true,
     max_tickets_per_person:
       row.max_tickets_per_person === null || row.max_tickets_per_person === undefined
         ? null
@@ -163,7 +168,9 @@ async function loadTicketTypes(eventIds: string[]): Promise<Map<string, EventTic
   if (eventIds.length === 0) return byEvent;
   const { data } = await supabaseAdmin
     .from("ticket_types")
-    .select("id, event_id, name, price, quantity, sale_from, sale_to, discount_pct, for_seats")
+    .select(
+      "id, event_id, name, price, quantity, sale_from, sale_to, discount_pct, for_seats, poradie_vlny",
+    )
     .in("event_id", eventIds)
     .order("created_at", { ascending: true });
   for (const t of data || []) {
@@ -177,6 +184,7 @@ async function loadTicketTypes(eventIds: string[]): Promise<Map<string, EventTic
       sale_to: t.sale_to,
       discount_pct: t.discount_pct === null ? null : Number(t.discount_pct),
       for_seats: !!t.for_seats,
+      poradie_vlny: t.poradie_vlny ?? null,
     });
     byEvent.set(t.event_id, list);
   }
@@ -440,6 +448,7 @@ const TicketTypeInput = z
     sale_to: z.string().datetime({ offset: true }).optional().nullable(),
     discount_pct: z.number().gt(0).max(100).optional().nullable(),
     for_seats: z.boolean().optional(),
+    poradie_vlny: z.number().int().min(1).max(99).optional().nullable(),
   })
   .refine(
     (t) => !t.sale_from || !t.sale_to || Date.parse(t.sale_from) < Date.parse(t.sale_to),
@@ -474,6 +483,7 @@ const EventInput = z.object({
   currency: z.enum(MENY_PODUJATIA).optional(),
   /** Neposlané = bez zmeny. Permanentka potrebuje skupinu podujatí. */
   permanentka: z.boolean().optional(),
+  menne_vstupenky: z.boolean().optional(),
   /** Strop vstupeniek na jednu e-mailovú adresu; NULL = bez vlastného stropu. */
   max_tickets_per_person: z.number().int().positive().max(1000).optional().nullable(),
   /** Len https odkaz na facebook.com / fb.me — rovnaké pravidlo stráži aj databáza. */
@@ -595,6 +605,7 @@ export const upsertEvent = createServerFn({ method: "POST" })
       vat_rate: data.vat_rate ?? null,
       ...(data.currency ? { currency: data.currency } : {}),
       ...(data.permanentka !== undefined ? { permanentka: data.permanentka } : {}),
+      ...(data.menne_vstupenky !== undefined ? { menne_vstupenky: data.menne_vstupenky } : {}),
       max_tickets_per_person: data.max_tickets_per_person ?? null,
       facebook_event_url: data.facebook_event_url ?? null,
       // Neposlané pole (starší klient) odkazy nemaže.
@@ -693,6 +704,7 @@ export const upsertEvent = createServerFn({ method: "POST" })
         sale_to: t.sale_to ?? null,
         discount_pct: t.discount_pct ?? null,
         for_seats: !!t.for_seats,
+        poradie_vlny: t.poradie_vlny ?? null,
       };
       // BEZPEČNOSŤ: typ sa mení len v rámci tohto podujatia. Predtým stačilo
       // poslať id typu z cudzieho podujatia a presunul sa sem.
