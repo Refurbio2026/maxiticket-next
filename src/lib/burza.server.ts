@@ -9,6 +9,7 @@
 // ho vynechávajú), nahrádza už predanú vstupenku.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { vratPeniaze } from "./refunds.server";
+import { PREDVOLENE_NASTAVENIE_BURZY, poplatokBurzy, type NastavenieBurzy } from "./burza-poplatok";
 
 export const REZERVACIA_MIN = 15;
 
@@ -23,6 +24,21 @@ export type PonukaVerejna = {
   cena: number;
   mena: string;
 };
+
+/** Poplatok burzy z nastavení platformy (Admin → Predaj → Burza). */
+export async function nastavenieBurzy(): Promise<NastavenieBurzy> {
+  const { data } = await supabaseAdmin
+    .from("platform_settings")
+    .select("burza_poplatok_pct, burza_poplatok_min")
+    .eq("id", true)
+    .maybeSingle();
+  const pct = Number(data?.burza_poplatok_pct);
+  const min = Number(data?.burza_poplatok_min);
+  return {
+    pct: Number.isFinite(pct) ? pct : PREDVOLENE_NASTAVENIE_BURZY.pct,
+    min: Number.isFinite(min) ? min : PREDVOLENE_NASTAVENIE_BURZY.min,
+  };
+}
 
 /** Nominálna cena vstupenky = cena jej položky v pôvodnej objednávke. */
 export async function nominalnaCena(ticket: {
@@ -107,10 +123,16 @@ export async function dokoncBurzu(order: { id: string; channel?: unknown }): Pro
     if (!p.predavajuci_id)
       throw new Error("Účet predávajúceho už neexistuje — vráťte peniaze ručne.");
     const suma = await sumaPrePredavajuceho(p.order_id, Number(p.cena));
-    if (suma > 0) {
+    // Poplatok sa zafixoval pri ponuke (predávajúci ho videl a odsúhlasil);
+    // staršie ponuky bez neho dostanú výpočet podľa dnešného nastavenia.
+    const ulozeny = p.poplatok == null ? null : Number(p.poplatok);
+    const poplatok = r2(Math.min(suma, ulozeny ?? poplatokBurzy(suma, await nastavenieBurzy())));
+    const vyplata = r2(suma - poplatok);
+    await supabaseAdmin.from("burza_ponuky").update({ poplatok, vyplata }).eq("id", p.id);
+    if (vyplata > 0) {
       await vratPeniaze({
         order_id: p.order_id,
-        amount: suma,
+        amount: vyplata,
         reason: "Vstupenka predaná cez burzu vstupeniek",
         notifyCustomer: true,
         // refunded_by je cudzí kľúč na účet — refund „spustil“ predávajúci ponukou.
@@ -118,6 +140,7 @@ export async function dokoncBurzu(order: { id: string; channel?: unknown }): Pro
         dovodUlohy: "customer_request",
       });
     }
+    if (poplatok > 0) await zapisPoplatokOrganizatorovi(p, poplatok);
   } catch (e) {
     const sprava = e instanceof Error ? e.message : String(e);
     console.error("Burza: vrátenie predávajúcemu zlyhalo", p.id, sprava);
@@ -126,4 +149,36 @@ export async function dokoncBurzu(order: { id: string; channel?: unknown }): Pro
       .update({ refund_chyba: sprava.slice(0, 500) })
       .eq("id", p.id);
   }
+}
+
+/**
+ * Poplatok ostane v pôvodnej objednávke ako nevrátená suma, ktorú by
+ * vyúčtovanie pripísalo organizátorovi. Náklad organizátora (odpočíta sa
+ * z výplaty) ho presunie platforme — organizátor dostane rovnako ako pri
+ * predaji z burzy bez poplatku.
+ */
+async function zapisPoplatokOrganizatorovi(
+  p: { id: string; event_id: string; order_id: string },
+  poplatok: number,
+): Promise<void> {
+  const { data: ev } = await supabaseAdmin
+    .from("events")
+    .select("organizer_id")
+    .eq("id", p.event_id)
+    .maybeSingle();
+  if (!ev?.organizer_id) throw new Error("Podujatie nemá organizátora — poplatok zapíšte ručne.");
+  const { data: naklad, error } = await supabaseAdmin
+    .from("organizer_costs")
+    .insert({
+      organizer_id: ev.organizer_id,
+      event_id: p.event_id,
+      title: "Poplatok burzy vstupeniek",
+      amount: poplatok,
+      category: "burza",
+      note: `Zrazený predávajúcemu z vrátenej sumy. Ponuka ${p.id.slice(0, 8)}, objednávka ${p.order_id.slice(0, 8)}.`,
+    })
+    .select("id")
+    .single();
+  if (error || !naklad) throw new Error(`Poplatok sa nepodarilo zapísať: ${error?.message ?? ""}`);
+  await supabaseAdmin.from("burza_ponuky").update({ poplatok_naklad_id: naklad.id }).eq("id", p.id);
 }

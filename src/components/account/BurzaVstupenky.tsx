@@ -25,9 +25,22 @@ export function BurzaVstupenky({
   const obnov = () => qc.invalidateQueries({ queryKey: ["moje-ponuky"] });
   const chyba = (e: unknown) => toast.error(e instanceof Error ? e.message : "Nepodarilo sa.");
   const mPonukni = useMutation({
-    mutationFn: () => ponukni({ data: { ticket_id: ticketId } }),
+    // Najprv náhľad zo servera (cena, poplatok, výplata), až po súhlase ponuka.
+    mutationFn: async () => {
+      const n = await ponukni({ data: { ticket_id: ticketId, nahlad: true } });
+      const text =
+        `Ponúknuť vstupenku na burze za ${formatCena(n.cena, n.mena)}?\n\n` +
+        (n.poplatok > 0
+          ? `Po predaji vám vrátime ${formatCena(n.vyplata, n.mena)} ` +
+            `(${formatCena(n.suma, n.mena)} mínus poplatok burzy ${formatCena(n.poplatok, n.mena)}).\n\n`
+          : `Po predaji vám vrátime ${formatCena(n.vyplata, n.mena)}.\n\n`) +
+        "Kým ju niekto nekúpi, vstupenka platí ďalej. Po predaji ju zneplatníme.";
+      if (!confirm(text)) return null;
+      return ponukni({ data: { ticket_id: ticketId } });
+    },
     onSuccess: (p) => {
-      toast.success(`Vstupenka je na burze za ${formatCena(Number(p.cena), p.mena)}.`);
+      if (!p) return;
+      toast.success(`Vstupenka je na burze za ${formatCena(p.cena, p.mena)}.`);
       obnov();
     },
     onError: chyba,
@@ -45,7 +58,11 @@ export function BurzaVstupenky({
   if (p?.stav === "sold")
     return (
       <span className="text-xs text-muted-foreground">
-        Predaná cez burzu — peniaze vraciame na váš účet.
+        {p.refund_chyba
+          ? "Predaná cez burzu — vrátenie peňazí rieši podpora, ozveme sa vám."
+          : p.vyplata != null
+            ? `Predaná cez burzu — vraciame vám ${formatCena(p.vyplata, p.mena)}.`
+            : "Predaná cez burzu — peniaze vraciame na váš účet."}
       </span>
     );
   if (vratena || pouzita) return null;
@@ -55,7 +72,15 @@ export function BurzaVstupenky({
     return (
       <span className="inline-flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         Na burze za {formatCena(p.cena, p.mena)}
-        <Button size="sm" variant="ghost" onClick={() => mStiahni.mutate()} disabled={mStiahni.isPending}>
+        {p.vyplata != null && p.poplatok
+          ? ` · po predaji dostanete ${formatCena(p.vyplata, p.mena)}`
+          : ""}
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => mStiahni.mutate()}
+          disabled={mStiahni.isPending}
+        >
           Stiahnuť
         </Button>
       </span>
@@ -66,11 +91,7 @@ export function BurzaVstupenky({
       variant="ghost"
       className="gap-1.5"
       disabled={mPonukni.isPending || q.isLoading}
-      onClick={() =>
-        confirm(
-          "Ponúknuť vstupenku na burze za nominálnu cenu? Kým ju niekto nekúpi, platí ďalej. Po predaji ju zneplatníme a peniaze vám vrátime.",
-        ) && mPonukni.mutate()
-      }
+      onClick={() => mPonukni.mutate()}
     >
       <Repeat className="size-3.5" /> Ponúknuť na burze
     </Button>

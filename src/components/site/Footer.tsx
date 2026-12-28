@@ -19,6 +19,7 @@ const cols: Col[] = [
       { labelKey: "nav.events", to: "/events" },
       { labelKey: "nav.artists", to: "/artists" },
       { labelKey: "footer.byCity", to: "/vstupenky" },
+      { labelKey: "footer.exchange", to: "/burza" },
       { labelKey: "footer.partners", to: "/partners" },
       { labelKey: "footer.forOrganizers", to: "/organizer" },
       { labelKey: "footer.whitelabel", to: "/whitelabel" },

@@ -65,7 +65,7 @@ export function BurzaPodujatia({ eventId }: { eventId: string }) {
   };
 
   return (
-    <Card className="space-y-3 p-5">
+    <Card id="burza" className="scroll-mt-24 space-y-3 p-5">
       <div>
         <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
           <Repeat className="size-5" /> Burza vstupeniek

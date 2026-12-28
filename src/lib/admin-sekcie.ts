@@ -91,6 +91,7 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   "waitlist.functions.ts": "podujatia",
 
   "cancellations.functions.ts": "predaj",
+  "burza-admin.functions.ts": "predaj",
   "order-notes.functions.ts": "predaj",
   "posta/zasielky.functions.ts": "predaj",
   // Refund aj z párovania banky; faktúra aj z Financií → Online platby.
