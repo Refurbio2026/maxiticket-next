@@ -65,9 +65,13 @@ export type TicketRow = {
   /** Cenová vlna — `datetime-local` v čase prehliadača; prázdne = bez obmedzenia. */
   sale_from?: string;
   sale_to?: string;
-  /** „price“ = pevná cena, „pct“ = zľava v % z ceny sedadla / základnej ceny. */
-  zlava?: "price" | "pct";
+  /**
+   * „price“ = pevná cena, „pct“ = zľava v % z ceny sedadla / základnej ceny,
+   * „suma“ = zľava o pevnú sumu (napr. −3 €) z tej istej ceny.
+   */
+  zlava?: "price" | "pct" | "suma";
   discount_pct?: string;
+  discount_amount?: string;
   for_seats?: boolean;
   /** Dynamická cena: poradie vlny podľa predaja; prázdne = mimo radu. */
   poradie_vlny?: string;
@@ -223,8 +227,9 @@ function eventToForm(e: EventRecord): EventFormState {
       quantity: String(t.quantity),
       sale_from: doVstupu(t.sale_from),
       sale_to: doVstupu(t.sale_to),
-      zlava: t.discount_pct ? "pct" : "price",
+      zlava: t.discount_pct ? "pct" : t.discount_amount ? "suma" : "price",
       discount_pct: t.discount_pct ? String(t.discount_pct) : "",
+      discount_amount: t.discount_amount ? String(t.discount_amount) : "",
       for_seats: !!t.for_seats,
       poradie_vlny: t.poradie_vlny != null ? String(t.poradie_vlny) : "",
     })),
@@ -437,12 +442,13 @@ export function EventFormDialog({
         tickets: form.tickets.map((x) => ({
           id: x.id,
           name: x.name.trim(),
-          // Pri zľave v % sa pevná cena nepoužíva; stĺpec je povinný, tak 0.
-          price: x.zlava === "pct" ? 0 : Number(x.price) || 0,
+          // Pri zľave sa pevná cena nepoužíva; stĺpec je povinný, tak 0.
+          price: x.zlava === "pct" || x.zlava === "suma" ? 0 : Number(x.price) || 0,
           quantity: Number(x.quantity) || 0,
           sale_from: zVstupu(x.sale_from),
           sale_to: zVstupu(x.sale_to),
           discount_pct: x.zlava === "pct" ? Number(x.discount_pct) || null : null,
+          discount_amount: x.zlava === "suma" ? Number(x.discount_amount) || null : null,
           for_seats: !!x.for_seats,
           poradie_vlny: Number(x.poradie_vlny) >= 1 ? Math.floor(Number(x.poradie_vlny)) : null,
         })),
@@ -1046,7 +1052,9 @@ export function EventFormDialog({
                         <Label className="text-[10px] text-muted-foreground">
                           {x.zlava === "pct"
                             ? t("eventForm.ticketDiscount")
-                            : t("eventForm.ticketPrice")}
+                            : x.zlava === "suma"
+                              ? t("eventForm.ticketDiscountAmount")
+                              : t("eventForm.ticketPrice")}
                         </Label>
                         <div className="flex">
                           <Input
@@ -1055,13 +1063,21 @@ export function EventFormDialog({
                             max={x.zlava === "pct" ? 100 : undefined}
                             step={x.zlava === "pct" ? 1 : 0.5}
                             className="rounded-r-none"
-                            value={x.zlava === "pct" ? (x.discount_pct ?? "") : x.price}
+                            value={
+                              x.zlava === "pct"
+                                ? (x.discount_pct ?? "")
+                                : x.zlava === "suma"
+                                  ? (x.discount_amount ?? "")
+                                  : x.price
+                            }
                             onChange={(e) =>
                               setTicket(
                                 i,
                                 x.zlava === "pct"
                                   ? { discount_pct: e.target.value }
-                                  : { price: e.target.value },
+                                  : x.zlava === "suma"
+                                    ? { discount_amount: e.target.value }
+                                    : { price: e.target.value },
                               )
                             }
                           />
@@ -1070,11 +1086,12 @@ export function EventFormDialog({
                             className="h-9 rounded-r-md border border-l-0 border-input bg-muted/40 px-1.5 text-sm"
                             value={x.zlava ?? "price"}
                             onChange={(e) =>
-                              setTicket(i, { zlava: e.target.value as "price" | "pct" })
+                              setTicket(i, { zlava: e.target.value as "price" | "pct" | "suma" })
                             }
                           >
                             <option value="price">€</option>
                             <option value="pct">%</option>
+                            <option value="suma">−€</option>
                           </select>
                         </div>
                       </div>
@@ -1165,6 +1182,18 @@ export function EventFormDialog({
                           {t("eventForm.ticketDiscountInvalid")}
                         </p>
                       )}
+                    {x.zlava === "suma" && !(Number(x.discount_amount) > 0) && (
+                      <p className="text-[11px] text-destructive">
+                        {t("eventForm.ticketDiscountAmountInvalid")}
+                      </p>
+                    )}
+                    {x.zlava === "suma" && Number(x.discount_amount) > 0 && (
+                      <p className="text-[11px] text-muted-foreground">
+                        {t("eventForm.ticketDiscountAmountHint", {
+                          suma: Number(x.discount_amount).toFixed(2),
+                        })}
+                      </p>
+                    )}
                     {x.sale_from && x.sale_to && x.sale_from >= x.sale_to && (
                       <p className="text-[11px] text-destructive">
                         {tr("ui.zaciatok_predaja_musi_byt_pred_jeho_koncom")}

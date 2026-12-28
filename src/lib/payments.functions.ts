@@ -366,7 +366,7 @@ export const submitOrder = createServerFn({ method: "POST" })
     const { data: ticketTypes } = await supabaseAdmin
       .from("ticket_types")
       .select(
-        "id, name, price, quantity, sale_from, sale_to, discount_pct, for_seats, poradie_vlny",
+        "id, name, price, quantity, sale_from, sale_to, discount_pct, discount_amount, for_seats, poradie_vlny",
       )
       .eq("event_id", data.event_id);
     const typeById = new Map((ticketTypes || []).map((t) => [t.id, t]));

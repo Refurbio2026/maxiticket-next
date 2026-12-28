@@ -77,6 +77,7 @@ export function SprievodcaPodujatia() {
           sale_from: null,
           sale_to: null,
           discount_pct: null,
+          discount_amount: null,
           for_seats: false,
         })),
       });

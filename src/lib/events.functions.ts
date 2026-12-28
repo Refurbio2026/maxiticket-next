@@ -30,6 +30,8 @@ export type EventTicketType = {
   sale_to: string | null;
   /** Zľava v % z ceny sedadla / základnej ceny; `null` = pevná cena `price`. */
   discount_pct: number | null;
+  /** Zľava o pevnú sumu (napr. −3 €), odpočíta sa od ceny zóny. */
+  discount_amount: number | null;
   /** Ponúka sa aj pri sedadlách (ZŤP, dôchodca…). */
   for_seats: boolean;
   /** Dynamická cena: poradie v rade vĺn podľa predaja (NULL = mimo radu). */
@@ -169,7 +171,7 @@ async function loadTicketTypes(eventIds: string[]): Promise<Map<string, EventTic
   const { data } = await supabaseAdmin
     .from("ticket_types")
     .select(
-      "id, event_id, name, price, quantity, sale_from, sale_to, discount_pct, for_seats, poradie_vlny",
+      "id, event_id, name, price, quantity, sale_from, sale_to, discount_pct, discount_amount, for_seats, poradie_vlny",
     )
     .in("event_id", eventIds)
     .order("created_at", { ascending: true });
@@ -183,6 +185,10 @@ async function loadTicketTypes(eventIds: string[]): Promise<Map<string, EventTic
       sale_from: t.sale_from,
       sale_to: t.sale_to,
       discount_pct: t.discount_pct === null ? null : Number(t.discount_pct),
+      discount_amount:
+        t.discount_amount === null || t.discount_amount === undefined
+          ? null
+          : Number(t.discount_amount),
       for_seats: !!t.for_seats,
       poradie_vlny: t.poradie_vlny ?? null,
     });
@@ -447,6 +453,7 @@ const TicketTypeInput = z
     sale_from: z.string().datetime({ offset: true }).optional().nullable(),
     sale_to: z.string().datetime({ offset: true }).optional().nullable(),
     discount_pct: z.number().gt(0).max(100).optional().nullable(),
+    discount_amount: z.number().gt(0).max(100000).optional().nullable(),
     for_seats: z.boolean().optional(),
     poradie_vlny: z.number().int().min(1).max(99).optional().nullable(),
   })
@@ -703,6 +710,8 @@ export const upsertEvent = createServerFn({ method: "POST" })
         sale_from: t.sale_from ?? null,
         sale_to: t.sale_to ?? null,
         discount_pct: t.discount_pct ?? null,
+        // Typ má najviac jeden druh zľavy (stráži aj databáza).
+        discount_amount: t.discount_pct ? null : (t.discount_amount ?? null),
         for_seats: !!t.for_seats,
         poradie_vlny: t.poradie_vlny ?? null,
       };

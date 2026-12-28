@@ -1807,6 +1807,7 @@ export type Database = {
           event_id: string;
           id: string;
           discount_pct: number | null;
+          discount_amount: number | null;
           for_seats: boolean;
           poradie_vlny: number | null;
           name: string;
@@ -1820,6 +1821,7 @@ export type Database = {
           event_id: string;
           id?: string;
           discount_pct?: number | null;
+          discount_amount?: number | null;
           for_seats?: boolean;
           poradie_vlny?: number | null;
           name: string;
@@ -1833,6 +1835,7 @@ export type Database = {
           event_id?: string;
           id?: string;
           discount_pct?: number | null;
+          discount_amount?: number | null;
           for_seats?: boolean;
           poradie_vlny?: number | null;
           name?: string;

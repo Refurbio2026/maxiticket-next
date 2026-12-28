@@ -28,6 +28,8 @@ export type Ticket = {
   quantity: number;
   /** Zľava v % z ceny sedadla / základnej ceny (pozri `cenaTypu`). */
   discount_pct?: number | null;
+  /** Zľava o pevnú sumu (pozri `cenaTypu`). */
+  discount_amount?: number | null;
   /** Ponúka sa aj pri sedadlách. */
   for_seats?: boolean;
   sale_from?: string | null;
