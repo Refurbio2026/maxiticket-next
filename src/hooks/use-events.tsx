@@ -100,6 +100,7 @@ export function toEventInput(e: EventRecord, patch?: Partial<EventInputData>): E
     // `upsertEvent` zapisuje chýbajúce pole ako NULL.
     vat_rate: e.vat_rate,
     currency: (e.currency || "EUR") as "EUR" | "CZK",
+    country: e.country || "SK",
     permanentka: !!e.permanentka,
     menne_vstupenky: !!e.menne_vstupenky,
     max_tickets_per_person: e.max_tickets_per_person,

@@ -778,6 +778,7 @@ export type Database = {
           category: string;
           v_exporte: boolean;
           city: string;
+          country: string;
           created_at: string;
           description: string | null;
           event_date: string;
@@ -818,6 +819,7 @@ export type Database = {
           category: string;
           v_exporte?: boolean;
           city: string;
+          country?: string;
           created_at?: string;
           description?: string | null;
           event_date: string;
@@ -858,6 +860,7 @@ export type Database = {
           category?: string;
           v_exporte?: boolean;
           city?: string;
+          country?: string;
           created_at?: string;
           description?: string | null;
           event_date?: string;
@@ -4171,6 +4174,7 @@ export type Database = {
           lng: number | null;
           address: string | null;
           city: string;
+          country: string;
           created_at: string;
           default_layout_id: string | null;
           id: string;
@@ -4185,6 +4189,7 @@ export type Database = {
           lng?: number | null;
           address?: string | null;
           city: string;
+          country?: string;
           created_at?: string;
           default_layout_id?: string | null;
           id?: string;
@@ -4199,6 +4204,7 @@ export type Database = {
           lng?: number | null;
           address?: string | null;
           city?: string;
+          country?: string;
           created_at?: string;
           default_layout_id?: string | null;
           id?: string;

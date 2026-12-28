@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { KRAJINY } from "@/lib/krajina";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
@@ -47,6 +48,7 @@ type Form = {
   id?: string;
   name: string;
   city: string;
+  country: string;
   address: string;
   note: string;
   default_layout_id: string;
@@ -55,6 +57,7 @@ type Form = {
 const emptyForm: Form = {
   name: "",
   city: "",
+  country: "SK",
   address: "",
   note: "",
   default_layout_id: NO_LAYOUT,
@@ -85,6 +88,7 @@ function Page() {
           id: editing.id,
           name: editing.name,
           city: editing.city,
+          country: editing.country,
           address: editing.address || null,
           note: editing.note || null,
           default_layout_id:
@@ -228,6 +232,7 @@ function Page() {
                             id: v.id,
                             name: v.name,
                             city: v.city,
+                            country: v.country,
                             address: v.address ?? "",
                             note: v.note ?? "",
                             default_layout_id: v.default_layout_id ?? NO_LAYOUT,
@@ -317,6 +322,25 @@ function Page() {
                   value={editing.address}
                   onChange={(e) => setEditing({ ...editing, address: e.target.value })}
                 />
+              </div>
+              <div className="space-y-2">
+                <Label>{t("ui.krajina")}</Label>
+                <Select
+                  value={editing.country}
+                  onValueChange={(v) => setEditing({ ...editing, country: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {KRAJINY.map((k) => (
+                      <SelectItem key={k.kod} value={k.kod}>
+                        {k.nazov} ({k.kod})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">{t("ui.krajina_napoveda")}</p>
               </div>
               <div className="space-y-2 sm:col-span-2">
                 <Label>{t("ui.predvolena_sala")}</Label>

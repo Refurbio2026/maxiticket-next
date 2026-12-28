@@ -11,6 +11,8 @@ export type VenueRecord = {
   id: string;
   name: string;
   city: string;
+  /** Krajina (ISO 3166-1 alpha-2), prenáša sa do podujatí (ET-160). */
+  country: string;
   address: string | null;
   note: string | null;
   default_layout_id: string | null;
@@ -34,7 +36,7 @@ export const listVenues = createServerFn({ method: "POST" }).handler(
     const [{ data: venues, error }, { data: layouts }, { data: events }] = await Promise.all([
       supabaseAdmin
         .from("venues")
-        .select("id, name, city, address, note, default_layout_id")
+        .select("id, name, city, country, address, note, default_layout_id")
         .order("name", { ascending: true }),
       supabaseAdmin.from("venue_layouts").select("id, name"),
       supabaseAdmin.from("events").select("venue_id"),
@@ -52,6 +54,7 @@ export const listVenues = createServerFn({ method: "POST" }).handler(
       id: v.id,
       name: v.name,
       city: v.city,
+      country: (v.country as string | null) || "SK",
       address: v.address,
       note: v.note,
       default_layout_id: v.default_layout_id,
@@ -67,6 +70,11 @@ const VenueInput = z.object({
   id: z.string().uuid().optional(),
   name: z.string().min(1).max(300),
   city: z.string().min(1).max(200),
+  country: z
+    .string()
+    .regex(/^[A-Za-z]{2}$/)
+    .transform((v) => v.toUpperCase())
+    .default("SK"),
   address: z.string().max(400).optional().nullable(),
   note: z.string().max(2000).optional().nullable(),
   default_layout_id: z.string().uuid().optional().nullable(),
@@ -82,6 +90,7 @@ export const upsertVenue = createServerFn({ method: "POST" })
     const row = {
       name: data.name.trim(),
       city: data.city.trim(),
+      country: data.country,
       address: data.address?.trim() || null,
       note: data.note?.trim() || null,
       default_layout_id: data.default_layout_id || null,
@@ -95,7 +104,7 @@ export const upsertVenue = createServerFn({ method: "POST" })
       // ostali s pôvodným názvom a katalóg by ukazoval dva rôzne údaje.
       await supabaseAdmin
         .from("events")
-        .update({ venue: row.name, city: row.city, address: row.address })
+        .update({ venue: row.name, city: row.city, country: row.country, address: row.address })
         .eq("venue_id", data.id);
       return { id: data.id };
     }

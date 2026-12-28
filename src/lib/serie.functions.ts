@@ -4,6 +4,7 @@
 // každé s miestom, mestom, časom a cenou, aby si kupujúci vybral mesto
 // a klikol priamo na to svoje. Tak to robí aj Ticketportal; u nás je každé
 // predstavenie vlastné podujatie, lebo `event_dates` nemá miesto.
+import { krajinyZPoziadavky } from "./krajina.server";
 import { createServerFn } from "@tanstack/react-start";
 import { viditelnyTermin } from "./stav-terminu";
 import { z } from "zod";
@@ -46,13 +47,17 @@ export const serieBySlug = createServerFn({ method: "GET" })
     // Vypnutá séria sa verejne nezobrazuje — rovnako ako nezverejnené podujatie.
     if (!skupina || !skupina.active) return null;
 
-    const { data: podujatia, error: chyba } = await supabaseAdmin
+    let dotaz = supabaseAdmin
       .from("events")
       .select(
         "id, slug, title, category, venue, city, event_date, event_time, base_price, status, event_dates(event_date, event_time, status), ticket_types(price)",
       )
       .eq("group_id", skupina.id)
       .eq("status", "published");
+    // eticketo.eu len SK/CZ, eticketo.com všetko (ET-160).
+    const krajiny = krajinyZPoziadavky();
+    if (krajiny) dotaz = dotaz.in("country", [...krajiny]);
+    const { data: podujatia, error: chyba } = await dotaz;
     if (chyba) throw new Error(chyba.message);
 
     const dnes = new Date().toISOString().slice(0, 10);

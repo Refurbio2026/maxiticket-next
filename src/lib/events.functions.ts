@@ -1,5 +1,6 @@
 // Server funkcie pre katalóg podujatí (fáza 2 — presun z localStorage do Supabase).
 // Drž tento súbor tenký: len createServerFn deklarácie a mapovanie riadkov.
+import { krajinyZPoziadavky } from "./krajina.server";
 import { MAX_GALERIA, vycistiGaleriu } from "./galeria";
 import { createServerFn } from "@tanstack/react-start";
 import { MAX_ODKAZOV, vycistiOdkazy, type OdkazPodujatia } from "./odkazy-podujatia";
@@ -18,7 +19,7 @@ import { MAX_DLZKA_SLUGU, SLUG_PODUJATIA } from "./adresa-podujatia";
 // `scanner_token` je zdieľané tajomstvo, ktoré autorizuje skenovanie vstupeniek —
 // nesmie sa dostať do odpovede pre verejnosť. Nikdy tu nepoužívaj select("*").
 const EVENT_COLUMNS =
-  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, currency, permanentka, menne_vstupenky, max_tickets_per_person, facebook_event_url, media_links, gallery, slug, created_at, updated_at";
+  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, currency, country, permanentka, menne_vstupenky, max_tickets_per_person, facebook_event_url, media_links, gallery, slug, created_at, updated_at";
 
 export type EventTicketType = {
   id: string;
@@ -59,6 +60,8 @@ export type EventRecord = {
   vat_rate: number | null;
   /** Mena cien podujatia (ISO 4217): EUR alebo CZK. */
   currency: string;
+  /** Krajina podujatia (ISO 3166-1 alpha-2); SK/CZ = katalóg eticketo.eu, ostatné len eticketo.com. */
+  country: string;
   /** Vstupenky platia ako permanentka na všetky podujatia skupiny. */
   permanentka: boolean;
   /** Menné vstupenky: pri nákupe sa zadáva meno držiteľa každej vstupenky. */
@@ -116,6 +119,7 @@ function mapEvent(
     category: row.category as string,
     vat_rate: row.vat_rate === null || row.vat_rate === undefined ? null : Number(row.vat_rate),
     currency: (row.currency as string | null) || "EUR",
+    country: (row.country as string | null) || "SK",
     permanentka: row.permanentka === true,
     menne_vstupenky: row.menne_vstupenky === true,
     max_tickets_per_person:
@@ -288,6 +292,7 @@ export const listEvents = createServerFn({ method: "POST" })
     // miesto pred tými, čo sú v predaji (radí sa od najstaršieho).
     const buduce = [...(await podujatiaSBuducimTerminom())];
     if (buduce.length === 0) return [];
+    const krajiny = krajinyZPoziadavky();
     const rows = await vsetkyPreHodnoty<EventRow, string>(buduce, (davka, od, d) => {
       let q = supabaseAdmin
         .from("events")
@@ -295,6 +300,8 @@ export const listEvents = createServerFn({ method: "POST" })
         .eq("status", "published")
         .in("id", davka);
       if (data.organizer_id) q = q.eq("organizer_id", data.organizer_id);
+      // eticketo.eu ukazuje len SK/CZ, eticketo.com všetko (ET-160).
+      if (krajiny) q = q.in("country", [...krajiny]);
       return q.order("id").range(od, d) as unknown as PromiseLike<{
         data: EventRow[] | null;
         error: { message: string } | null;
@@ -481,6 +488,12 @@ const EventInput = z.object({
   vat_rate: z.number().nonnegative().max(100).optional().nullable(),
   /** Mena podujatia; neposlaná = bez zmeny (pri založení EUR). */
   currency: z.enum(MENY_PODUJATIA).optional(),
+  /** Krajina (ISO 3166-1 alpha-2); neposlaná = z miesta konania, inak bez zmeny (pri založení SK). */
+  country: z
+    .string()
+    .regex(/^[A-Za-z]{2}$/)
+    .transform((v) => v.toUpperCase())
+    .optional(),
   /** Neposlané = bez zmeny. Permanentka potrebuje skupinu podujatí. */
   permanentka: z.boolean().optional(),
   menne_vstupenky: z.boolean().optional(),
@@ -583,16 +596,19 @@ export const upsertEvent = createServerFn({ method: "POST" })
     let venue = data.venue;
     let city = data.city;
     let address = data.address ?? null;
+    let country = data.country;
     if (data.venue_id) {
       const { data: place } = await supabaseAdmin
         .from("venues")
-        .select("name, city, address")
+        .select("name, city, address, country")
         .eq("id", data.venue_id)
         .maybeSingle();
       if (place) {
         venue = place.name;
         city = place.city;
         address = place.address;
+        // Krajina z miesta konania, ak ju formulár výslovne nezmenil.
+        if (!country && place.country) country = place.country as string;
       }
     }
 
@@ -604,6 +620,7 @@ export const upsertEvent = createServerFn({ method: "POST" })
       category: data.category,
       vat_rate: data.vat_rate ?? null,
       ...(data.currency ? { currency: data.currency } : {}),
+      ...(country ? { country } : {}),
       ...(data.permanentka !== undefined ? { permanentka: data.permanentka } : {}),
       ...(data.menne_vstupenky !== undefined ? { menne_vstupenky: data.menne_vstupenky } : {}),
       max_tickets_per_person: data.max_tickets_per_person ?? null,

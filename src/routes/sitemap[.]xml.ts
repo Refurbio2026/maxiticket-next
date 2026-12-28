@@ -12,6 +12,7 @@ import { adresaSubdomeny } from "@/lib/subdomena";
 import { podujatiaSBuducimTerminom } from "@/lib/podujatia-v-predaji.server";
 import { externalEventsEnabled } from "@/lib/affiliate/index.ts";
 import { cestaPodujatia } from "@/lib/adresa-podujatia";
+import { COM_ORIGIN, KRAJINY_EU, jeComHost } from "@/lib/krajina";
 import { listEvents } from "@/lib/events.functions";
 import { MIN_PRE_INDEX, prehlad } from "@/lib/landing";
 
@@ -44,6 +45,48 @@ function mapaSubdomeny(subdomena: string): Response {
   });
 }
 
+/**
+ * Mapa pre eticketo.com (ET-160): úvod, stránka o Austrálii, katalóg a
+ * podujatia mimo SK/CZ — tie majú kanonickú adresu na .com.
+ */
+async function mapaCom(): Promise<Response> {
+  const { data: podujatia } = await supabaseAdmin
+    .from("events")
+    .select("id, slug, updated_at, image_url, title")
+    .eq("status", "published")
+    .not("country", "in", `(${KRAJINY_EU.join(",")})`)
+    .order("updated_at", { ascending: false })
+    .limit(5000);
+  const buduce = await podujatiaSBuducimTerminom();
+  const polozky = [
+    ...["", "/australia", "/events"].map(
+      (cesta) => `  <url><loc>${xml(COM_ORIGIN + cesta)}</loc><changefreq>daily</changefreq></url>`,
+    ),
+    ...(podujatia || [])
+      .filter((e) => buduce.has(e.id))
+      .map(
+        (e) =>
+          `  <url><loc>${xml(`${COM_ORIGIN}${cestaPodujatia(e)}`)}</loc>` +
+          `<lastmod>${new Date(e.updated_at).toISOString().slice(0, 10)}</lastmod>` +
+          `<changefreq>daily</changefreq></url>`,
+      ),
+  ];
+  return new Response(
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${polozky.join("\n")}
+</urlset>
+`,
+    {
+      status: 200,
+      headers: {
+        "content-type": "application/xml; charset=utf-8",
+        "cache-control": "public, max-age=3600",
+      },
+    },
+  );
+}
+
 async function handler({ request }: { request: Request }) {
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
   const kontext = await kontextZHosta(host).catch(() => null);
@@ -51,6 +94,7 @@ async function handler({ request }: { request: Request }) {
     if (!kontext.organizer_id) return new Response("Not found", { status: 404 });
     return mapaSubdomeny(kontext.subdomena);
   }
+  if (jeComHost(host)) return mapaCom();
   const origin = siteUrl();
   const certifikovane = await subdomenySCertifikatom();
 
@@ -65,7 +109,6 @@ async function handler({ request }: { request: Request }) {
     "/doprava-a-platba",
     "/partners",
     "/impressum",
-    "/australia",
     "/vstupenky",
     // Zahraničné podujatia: len zoznam (detaily sú noindex) a len pri zapnutej sekcii.
     ...(externalEventsEnabled(process.env) ? ["/zahranicie", "/zazitky"] : []),
@@ -88,6 +131,8 @@ async function handler({ request }: { request: Request }) {
     .from("events")
     .select("id, slug, updated_at, image_url, title")
     .eq("status", "published")
+    // Na eticketo.eu len SK/CZ; zahraničné majú kanonickú adresu na eticketo.com (ET-160).
+    .in("country", [...KRAJINY_EU])
     .order("updated_at", { ascending: false })
     .limit(5000);
   // Odohrané podujatia do mapy nepatria — vyhľadávač by posielal ľudí na

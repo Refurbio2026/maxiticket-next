@@ -3,6 +3,7 @@
 // Adresu vytvára databáza (migrácia 20261217160000). Keď ju niekto v admine
 // zmení, stará adresa sa zapíše do `event_slug_redirects` a odtiaľto sa trvalo
 // presmeruje (301) na novú. Stará cesta `/events/<uuid>` presmeruje sem.
+import { originPodujatia } from "@/lib/krajina";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { EventDetail } from "@/components/events/DetailPodujatia";
 import { Navbar } from "@/components/site/Navbar";
@@ -52,7 +53,14 @@ export const Route = createFileRoute("/podujatia/$slug")({
   head: ({ loaderData }) => {
     const e = loaderData?.event ?? null;
     if (!e) return { meta: [{ title: "Podujatie · eticketo.eu" }] };
-    return hlavickaPodujatia(e, loaderData?.origin ?? "", loaderData?.dnes ?? dnesSk());
+    // Kanonická adresa na domovskej doméne podujatia: SK/CZ eticketo.eu,
+    // zahraničné eticketo.com (ET-160).
+    const origin = loaderData?.origin ?? "";
+    return hlavickaPodujatia(
+      e,
+      origin ? originPodujatia(e.country, origin) : "",
+      loaderData?.dnes ?? dnesSk(),
+    );
   },
   component: StrankaPodujatia,
 });

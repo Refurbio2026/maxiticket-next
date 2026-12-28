@@ -5,6 +5,7 @@
 // nemal kde doplniť. Tento dialóg je ten istý formulár ako v adminovi; režim
 // `organizer` z neho len uberá to, na čo organizátor nemá právo ani stránku:
 // výber vlastníka a odkazy do administrácie.
+import { KRAJINY } from "@/lib/krajina";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -96,6 +97,8 @@ export type EventFormState = {
   /** Prázdne = predvolená sadzba platformy. */
   vat_rate: string;
   currency: string;
+  /** Krajina podujatia (ISO 2); SK/CZ = katalóg eticketo.eu, ostatné len eticketo.com. */
+  country: string;
   permanentka: boolean;
   menne_vstupenky: boolean;
   /** Prázdne = bez vlastného stropu. */
@@ -153,6 +156,7 @@ const blankEventForm = (mode: "admin" | "organizer"): EventFormState => ({
   category: "Koncert",
   vat_rate: "",
   currency: "EUR",
+  country: "SK",
   permanentka: false,
   menne_vstupenky: false,
   max_per_person: "",
@@ -189,6 +193,7 @@ function eventToForm(e: EventRecord): EventFormState {
     category: e.category,
     vat_rate: e.vat_rate != null ? String(e.vat_rate) : "",
     currency: e.currency || "EUR",
+    country: e.country || "SK",
     permanentka: !!e.permanentka,
     menne_vstupenky: !!e.menne_vstupenky,
     max_per_person: e.max_tickets_per_person != null ? String(e.max_tickets_per_person) : "",
@@ -410,6 +415,7 @@ export function EventFormDialog({
         category: form.category,
         vat_rate: form.vat_rate.trim() === "" ? null : Number(form.vat_rate),
         currency: form.currency as MenaPodujatia,
+        country: form.country,
         permanentka: form.permanentka,
         menne_vstupenky: form.menne_vstupenky,
         max_tickets_per_person:
@@ -534,6 +540,21 @@ export function EventFormDialog({
             <p className="text-[11px] text-muted-foreground mt-1">
               Ceny vstupeniek zadávate v tejto mene. Po prvej objednávke sa mena nedá zmeniť.
             </p>
+          </Field>
+          <Field label={tr("ui.krajina")}>
+            <Select value={form.country} onValueChange={(v) => setForm({ ...form, country: v })}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {KRAJINY.map((k) => (
+                  <SelectItem key={k.kod} value={k.kod}>
+                    {k.nazov} ({k.kod})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-[11px] text-muted-foreground mt-1">{tr("ui.krajina_napoveda")}</p>
           </Field>
           <Field label={tr("ui.limit_vstupeniek_na_osobu")}>
             <Input
@@ -731,6 +752,7 @@ export function EventFormDialog({
                   venue_manual: false,
                   venue: place?.name ?? form.venue,
                   city: place?.city ?? form.city,
+                  country: place?.country ?? form.country,
                   venue_layout_id: place?.default_layout_id ?? form.venue_layout_id,
                   sale_type: place?.default_layout_id ? "seating_map" : form.sale_type,
                 });

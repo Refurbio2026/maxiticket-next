@@ -9,6 +9,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { cachuj } from "./cache.server";
+import { krajinyZPoziadavky } from "./krajina.server";
 
 export type PublicOrganizer = {
   id: string;
@@ -51,7 +52,10 @@ export type PublicOrganizerPage = {
   past_count: number;
 };
 
-async function nacitaj(subdomena: string): Promise<PublicOrganizerPage | null> {
+async function nacitaj(
+  subdomena: string,
+  krajiny: readonly string[] | null,
+): Promise<PublicOrganizerPage | null> {
   const { data: org } = await supabaseAdmin
     .from("public_organizers")
     // Jediný reťazec, nie spojenie `+` — inak supabase-js neodvodí tvar riadku.
@@ -69,16 +73,19 @@ async function nacitaj(subdomena: string): Promise<PublicOrganizerPage | null> {
       .select("platform, url")
       .eq("organizer_id", org.id)
       .order("sort_order", { ascending: true }),
-    supabaseAdmin
-      .from("events")
-      .select(
-        "id, slug, title, category, event_date, event_time, venue, city, image_url, base_price",
-      )
-      .eq("organizer_id", org.id)
-      .eq("status", "published")
-      .gte("event_date", dnes)
-      .order("event_date", { ascending: true })
-      .limit(60),
+    (() => {
+      let q = supabaseAdmin
+        .from("events")
+        .select(
+          "id, slug, title, category, event_date, event_time, venue, city, image_url, base_price",
+        )
+        .eq("organizer_id", org.id)
+        .eq("status", "published")
+        .gte("event_date", dnes);
+      // eticketo.eu len SK/CZ, eticketo.com všetko (ET-160).
+      if (krajiny) q = q.in("country", [...krajiny]);
+      return q.order("event_date", { ascending: true }).limit(60);
+    })(),
     supabaseAdmin
       .from("events")
       .select("id", { count: "exact", head: true })
@@ -120,5 +127,11 @@ export const getPublicOrganizer = createServerFn({ method: "POST" })
     const subdomena = data.subdomena.trim().toLowerCase();
     // Rovnaká pamäť ako u podujatia: pri spustení predaja sedí na stránke
     // organizátora celý jeho e-mailový zoznam naraz.
-    return cachuj(`organizator:${subdomena}`, 30_000, () => nacitaj(subdomena));
+    // Cache podľa domény — eticketo.eu a eticketo.com ukazujú iné podujatia.
+    const krajiny = krajinyZPoziadavky();
+    return cachuj(
+      `organizator:${subdomena}:${krajiny ? krajiny.join(",") : "vsetky"}`,
+      30_000,
+      () => nacitaj(subdomena, krajiny),
+    );
   });
