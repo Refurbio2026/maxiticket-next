@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ApiDokumentaciaRouteImport } from './routes/api-dokumentacia'
 import { Route as ArtistsRouteImport } from './routes/artists'
 import { Route as AustraliaRouteImport } from './routes/australia'
+import { Route as AustriaRouteImport } from './routes/austria'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DopravaAPlatbaRouteImport } from './routes/doprava-a-platba'
 import { Route as EventsRouteImport } from './routes/events'
@@ -203,6 +204,11 @@ const ArtistsRoute = ArtistsRouteImport.update({
 const AustraliaRoute = AustraliaRouteImport.update({
   id: '/australia',
   path: '/australia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AustriaRoute = AustriaRouteImport.update({
+  id: '/austria',
+  path: '/austria',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -1035,6 +1041,7 @@ export interface FileRoutesByFullPath {
   '/api-dokumentacia': typeof ApiDokumentaciaRoute
   '/artists': typeof ArtistsRoute
   '/australia': typeof AustraliaRoute
+  '/austria': typeof AustriaRoute
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
   '/events': typeof EventsRouteWithChildren
@@ -1201,6 +1208,7 @@ export interface FileRoutesByTo {
   '/api-dokumentacia': typeof ApiDokumentaciaRoute
   '/artists': typeof ArtistsRoute
   '/australia': typeof AustraliaRoute
+  '/austria': typeof AustriaRoute
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
   '/events': typeof EventsRouteWithChildren
@@ -1366,6 +1374,7 @@ export interface FileRoutesById {
   '/api-dokumentacia': typeof ApiDokumentaciaRoute
   '/artists': typeof ArtistsRoute
   '/australia': typeof AustraliaRoute
+  '/austria': typeof AustriaRoute
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
   '/events': typeof EventsRouteWithChildren
@@ -1535,6 +1544,7 @@ export interface FileRouteTypes {
     | '/api-dokumentacia'
     | '/artists'
     | '/australia'
+    | '/austria'
     | '/contact'
     | '/doprava-a-platba'
     | '/events'
@@ -1701,6 +1711,7 @@ export interface FileRouteTypes {
     | '/api-dokumentacia'
     | '/artists'
     | '/australia'
+    | '/austria'
     | '/contact'
     | '/doprava-a-platba'
     | '/events'
@@ -1865,6 +1876,7 @@ export interface FileRouteTypes {
     | '/api-dokumentacia'
     | '/artists'
     | '/australia'
+    | '/austria'
     | '/contact'
     | '/doprava-a-platba'
     | '/events'
@@ -2033,6 +2045,7 @@ export interface RootRouteChildren {
   ApiDokumentaciaRoute: typeof ApiDokumentaciaRoute
   ArtistsRoute: typeof ArtistsRoute
   AustraliaRoute: typeof AustraliaRoute
+  AustriaRoute: typeof AustriaRoute
   ContactRoute: typeof ContactRoute
   DopravaAPlatbaRoute: typeof DopravaAPlatbaRoute
   EventsRoute: typeof EventsRouteWithChildren
@@ -2145,6 +2158,13 @@ declare module '@tanstack/react-router' {
       path: '/australia'
       fullPath: '/australia'
       preLoaderRoute: typeof AustraliaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/austria': {
+      id: '/austria'
+      path: '/austria'
+      fullPath: '/austria'
+      preLoaderRoute: typeof AustriaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -3517,6 +3537,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDokumentaciaRoute: ApiDokumentaciaRoute,
   ArtistsRoute: ArtistsRoute,
   AustraliaRoute: AustraliaRoute,
+  AustriaRoute: AustriaRoute,
   ContactRoute: ContactRoute,
   DopravaAPlatbaRoute: DopravaAPlatbaRoute,
   EventsRoute: EventsRouteWithChildren,
