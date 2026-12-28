@@ -2574,6 +2574,84 @@ export type Database = {
           },
         ];
       };
+      socialne_prispevky: {
+        Row: {
+          id: string;
+          text: string;
+          odkaz: string | null;
+          obrazok_url: string | null;
+          video_cesta: string | null;
+          video_nazov: string | null;
+          platformy: string[];
+          stav: string;
+          naplanovane_na: string | null;
+          schvalil: string | null;
+          schvalene_at: string | null;
+          schvalil_user_id: string | null;
+          vysledky: Json;
+          chyba: string | null;
+          zdroj: string;
+          telegram_chat_id: number | null;
+          telegram_message_id: number | null;
+          event_id: string | null;
+          vytvoril_user_id: string | null;
+          vytvoril: string | null;
+          zverejnene_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          text?: string;
+          odkaz?: string | null;
+          obrazok_url?: string | null;
+          video_cesta?: string | null;
+          video_nazov?: string | null;
+          platformy?: string[];
+          stav?: string;
+          naplanovane_na?: string | null;
+          schvalil?: string | null;
+          schvalene_at?: string | null;
+          schvalil_user_id?: string | null;
+          vysledky?: Json;
+          chyba?: string | null;
+          zdroj?: string;
+          telegram_chat_id?: number | null;
+          telegram_message_id?: number | null;
+          event_id?: string | null;
+          vytvoril_user_id?: string | null;
+          vytvoril?: string | null;
+          zverejnene_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          text?: string;
+          odkaz?: string | null;
+          obrazok_url?: string | null;
+          video_cesta?: string | null;
+          video_nazov?: string | null;
+          platformy?: string[];
+          stav?: string;
+          naplanovane_na?: string | null;
+          schvalil?: string | null;
+          schvalene_at?: string | null;
+          schvalil_user_id?: string | null;
+          vysledky?: Json;
+          chyba?: string | null;
+          zdroj?: string;
+          telegram_chat_id?: number | null;
+          telegram_message_id?: number | null;
+          event_id?: string | null;
+          vytvoril_user_id?: string | null;
+          vytvoril?: string | null;
+          zverejnene_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       telegram_skupiny: {
         Row: {
           aktivna: boolean;

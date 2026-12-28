@@ -27,6 +27,7 @@ import { spustiUlohu, upracLogy } from "@/lib/job-runs.server";
 import { skontrolujRefundy } from "@/lib/refund-check.server";
 import { rozposliDavku } from "@/lib/newsletter/rozosielanie.server";
 import { oznamNovePodujatia } from "@/lib/sledovanie/oznamenia.server";
+import { zverejniNaplanovane } from "@/lib/socialne/publikovanie.server";
 import { oznacMimoVstupeniek } from "@/lib/bank/mimo-vstupenky.server";
 import { zrkadliPlatbyBran } from "@/lib/bank/brana-zrkadlenie.server";
 import { odsuhlasVyplaty } from "@/lib/bank/vyplaty-bran.server";
@@ -108,6 +109,10 @@ async function handler({ request }: { request: Request }) {
   const sledovanie = await spustiUlohu("sledovanie-oznamenia", () => oznamNovePodujatia(), {
     ttlMinut: 15,
   });
+  // Príspevky na sociálne siete: len schválené človekom, najviac 5 za beh.
+  const socialne = await spustiUlohu("socialne-prispevky", () => zverejniNaplanovane(), {
+    ttlMinut: 20,
+  });
   // Brána môže vrátenie peňazí zamietnuť aj dodatočne; bez tohto kroku by
   // sme o tom nevedeli a zákazníkovi už tvrdili, že peniaze odišli.
   const refundy = await spustiUlohu("kontrola-refundov", () => skontrolujRefundy(7));
@@ -129,6 +134,7 @@ async function handler({ request }: { request: Request }) {
     newsletter,
     marketing,
     sledovanie,
+    socialne,
     refundy,
     retencia,
     logy,

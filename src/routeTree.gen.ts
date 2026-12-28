@@ -43,6 +43,7 @@ import { Route as AdminMarketingAutomationRouteImport } from './routes/admin.mar
 import { Route as AdminMetaAdsRouteImport } from './routes/admin.meta-ads'
 import { Route as AdminNewsletterRouteImport } from './routes/admin.newsletter'
 import { Route as AdminPartneriPredajaRouteImport } from './routes/admin.partneri-predaja'
+import { Route as AdminSocialnePrispevkyRouteImport } from './routes/admin.socialne-prispevky'
 import { Route as AdminWhitelabelRouteImport } from './routes/admin.whitelabel'
 import { Route as AdminZmluvyRouteImport } from './routes/admin.zmluvy'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
@@ -160,6 +161,7 @@ import { Route as VstupenkyMestoKategoriaRouteImport } from './routes/vstupenky.
 import { Route as ApiPublicBrevoWebhookRouteImport } from './routes/api.public.brevo.webhook'
 import { Route as ApiPublicEventsByTokenRouteImport } from './routes/api.public.events.by-token'
 import { Route as ApiPublicGoogleDiskCallbackRouteImport } from './routes/api.public.google-disk.callback'
+import { Route as ApiPublicGoogleMarketingCallbackRouteImport } from './routes/api.public.google-marketing.callback'
 import { Route as ApiPublicMarketingKlikRouteImport } from './routes/api.public.marketing.klik'
 import { Route as ApiPublicNewsletterOdhlasitRouteImport } from './routes/api.public.newsletter.odhlasit'
 import { Route as ApiPublicPaymentsReconcileRouteImport } from './routes/api.public.payments.reconcile'
@@ -348,6 +350,11 @@ const AdminNewsletterRoute = AdminNewsletterRouteImport.update({
 const AdminPartneriPredajaRoute = AdminPartneriPredajaRouteImport.update({
   id: '/partneri-predaja',
   path: '/partneri-predaja',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSocialnePrispevkyRoute = AdminSocialnePrispevkyRouteImport.update({
+  id: '/socialne-prispevky',
+  path: '/socialne-prispevky',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminWhitelabelRoute = AdminWhitelabelRouteImport.update({
@@ -948,6 +955,12 @@ const ApiPublicGoogleDiskCallbackRoute =
     path: '/api/public/google-disk/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicGoogleMarketingCallbackRoute =
+  ApiPublicGoogleMarketingCallbackRouteImport.update({
+    id: '/api/public/google-marketing/callback',
+    path: '/api/public/google-marketing/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMarketingKlikRoute = ApiPublicMarketingKlikRouteImport.update({
   id: '/api/public/marketing/klik',
   path: '/api/public/marketing/klik',
@@ -1086,6 +1099,7 @@ export interface FileRoutesByFullPath {
   '/admin/meta-ads': typeof AdminMetaAdsRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
+  '/admin/socialne-prispevky': typeof AdminSocialnePrispevkyRoute
   '/admin/whitelabel': typeof AdminWhitelabelRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
@@ -1204,6 +1218,7 @@ export interface FileRoutesByFullPath {
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/google-disk/callback': typeof ApiPublicGoogleDiskCallbackRoute
+  '/api/public/google-marketing/callback': typeof ApiPublicGoogleMarketingCallbackRoute
   '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
   '/api/public/newsletter/odhlasit': typeof ApiPublicNewsletterOdhlasitRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
@@ -1255,6 +1270,7 @@ export interface FileRoutesByTo {
   '/admin/meta-ads': typeof AdminMetaAdsRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
+  '/admin/socialne-prispevky': typeof AdminSocialnePrispevkyRoute
   '/admin/whitelabel': typeof AdminWhitelabelRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
@@ -1371,6 +1387,7 @@ export interface FileRoutesByTo {
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/google-disk/callback': typeof ApiPublicGoogleDiskCallbackRoute
+  '/api/public/google-marketing/callback': typeof ApiPublicGoogleMarketingCallbackRoute
   '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
   '/api/public/newsletter/odhlasit': typeof ApiPublicNewsletterOdhlasitRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
@@ -1425,6 +1442,7 @@ export interface FileRoutesById {
   '/admin/meta-ads': typeof AdminMetaAdsRoute
   '/admin/newsletter': typeof AdminNewsletterRoute
   '/admin/partneri-predaja': typeof AdminPartneriPredajaRoute
+  '/admin/socialne-prispevky': typeof AdminSocialnePrispevkyRoute
   '/admin/whitelabel': typeof AdminWhitelabelRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
@@ -1543,6 +1561,7 @@ export interface FileRoutesById {
   '/api/public/brevo/webhook': typeof ApiPublicBrevoWebhookRoute
   '/api/public/events/by-token': typeof ApiPublicEventsByTokenRoute
   '/api/public/google-disk/callback': typeof ApiPublicGoogleDiskCallbackRoute
+  '/api/public/google-marketing/callback': typeof ApiPublicGoogleMarketingCallbackRoute
   '/api/public/marketing/klik': typeof ApiPublicMarketingKlikRoute
   '/api/public/newsletter/odhlasit': typeof ApiPublicNewsletterOdhlasitRoute
   '/api/public/payments/reconcile': typeof ApiPublicPaymentsReconcileRoute
@@ -1598,6 +1617,7 @@ export interface FileRouteTypes {
     | '/admin/meta-ads'
     | '/admin/newsletter'
     | '/admin/partneri-predaja'
+    | '/admin/socialne-prispevky'
     | '/admin/whitelabel'
     | '/admin/zmluvy'
     | '/checkout/$orderId'
@@ -1716,6 +1736,7 @@ export interface FileRouteTypes {
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/google-disk/callback'
+    | '/api/public/google-marketing/callback'
     | '/api/public/marketing/klik'
     | '/api/public/newsletter/odhlasit'
     | '/api/public/payments/reconcile'
@@ -1767,6 +1788,7 @@ export interface FileRouteTypes {
     | '/admin/meta-ads'
     | '/admin/newsletter'
     | '/admin/partneri-predaja'
+    | '/admin/socialne-prispevky'
     | '/admin/whitelabel'
     | '/admin/zmluvy'
     | '/checkout/$orderId'
@@ -1883,6 +1905,7 @@ export interface FileRouteTypes {
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/google-disk/callback'
+    | '/api/public/google-marketing/callback'
     | '/api/public/marketing/klik'
     | '/api/public/newsletter/odhlasit'
     | '/api/public/payments/reconcile'
@@ -1936,6 +1959,7 @@ export interface FileRouteTypes {
     | '/admin/meta-ads'
     | '/admin/newsletter'
     | '/admin/partneri-predaja'
+    | '/admin/socialne-prispevky'
     | '/admin/whitelabel'
     | '/admin/zmluvy'
     | '/checkout/$orderId'
@@ -2054,6 +2078,7 @@ export interface FileRouteTypes {
     | '/api/public/brevo/webhook'
     | '/api/public/events/by-token'
     | '/api/public/google-disk/callback'
+    | '/api/public/google-marketing/callback'
     | '/api/public/marketing/klik'
     | '/api/public/newsletter/odhlasit'
     | '/api/public/payments/reconcile'
@@ -2137,6 +2162,7 @@ export interface RootRouteChildren {
   ApiPublicBrevoWebhookRoute: typeof ApiPublicBrevoWebhookRoute
   ApiPublicEventsByTokenRoute: typeof ApiPublicEventsByTokenRoute
   ApiPublicGoogleDiskCallbackRoute: typeof ApiPublicGoogleDiskCallbackRoute
+  ApiPublicGoogleMarketingCallbackRoute: typeof ApiPublicGoogleMarketingCallbackRoute
   ApiPublicMarketingKlikRoute: typeof ApiPublicMarketingKlikRoute
   ApiPublicNewsletterOdhlasitRoute: typeof ApiPublicNewsletterOdhlasitRoute
   ApiPublicPaymentsReconcileRoute: typeof ApiPublicPaymentsReconcileRoute
@@ -2392,6 +2418,13 @@ declare module '@tanstack/react-router' {
       path: '/partneri-predaja'
       fullPath: '/admin/partneri-predaja'
       preLoaderRoute: typeof AdminPartneriPredajaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/socialne-prispevky': {
+      id: '/admin/socialne-prispevky'
+      path: '/socialne-prispevky'
+      fullPath: '/admin/socialne-prispevky'
+      preLoaderRoute: typeof AdminSocialnePrispevkyRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/whitelabel': {
@@ -3213,6 +3246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGoogleDiskCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/google-marketing/callback': {
+      id: '/api/public/google-marketing/callback'
+      path: '/api/public/google-marketing/callback'
+      fullPath: '/api/public/google-marketing/callback'
+      preLoaderRoute: typeof ApiPublicGoogleMarketingCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/marketing/klik': {
       id: '/api/public/marketing/klik'
       path: '/api/public/marketing/klik'
@@ -3363,6 +3403,7 @@ interface AdminRouteChildren {
   AdminMetaAdsRoute: typeof AdminMetaAdsRoute
   AdminNewsletterRoute: typeof AdminNewsletterRoute
   AdminPartneriPredajaRoute: typeof AdminPartneriPredajaRoute
+  AdminSocialnePrispevkyRoute: typeof AdminSocialnePrispevkyRoute
   AdminWhitelabelRoute: typeof AdminWhitelabelRoute
   AdminZmluvyRoute: typeof AdminZmluvyRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -3431,6 +3472,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMetaAdsRoute: AdminMetaAdsRoute,
   AdminNewsletterRoute: AdminNewsletterRoute,
   AdminPartneriPredajaRoute: AdminPartneriPredajaRoute,
+  AdminSocialnePrispevkyRoute: AdminSocialnePrispevkyRoute,
   AdminWhitelabelRoute: AdminWhitelabelRoute,
   AdminZmluvyRoute: AdminZmluvyRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -3654,6 +3696,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBrevoWebhookRoute: ApiPublicBrevoWebhookRoute,
   ApiPublicEventsByTokenRoute: ApiPublicEventsByTokenRoute,
   ApiPublicGoogleDiskCallbackRoute: ApiPublicGoogleDiskCallbackRoute,
+  ApiPublicGoogleMarketingCallbackRoute: ApiPublicGoogleMarketingCallbackRoute,
   ApiPublicMarketingKlikRoute: ApiPublicMarketingKlikRoute,
   ApiPublicNewsletterOdhlasitRoute: ApiPublicNewsletterOdhlasitRoute,
   ApiPublicPaymentsReconcileRoute: ApiPublicPaymentsReconcileRoute,

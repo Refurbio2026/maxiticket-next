@@ -120,6 +120,7 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   "marketing-auto/automacie.functions.ts": "marketing",
   "google-ads-api/google-ads.functions.ts": "marketing",
   "meta-ads-api/meta-ads.functions.ts": "marketing",
+  "socialne/socialne.functions.ts": "marketing",
 
   "affiliate-admin.functions.ts": "system",
   "email-templates.functions.ts": "system",

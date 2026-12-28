@@ -29,6 +29,8 @@ import { meraniaKonfiguracia, meraniaStav } from "./merania/nastavenia.server";
 import { brevoKonfiguracia, brevoStav } from "./brevo/nastavenia.server";
 import { travelpayoutsKonfiguracia, travelpayoutsStav } from "./travelpayouts/nastavenia.server";
 import { metaAdsKonfiguracia, metaAdsStav } from "./meta-ads-api/nastavenia.server";
+import { metaSocialKonfiguracia, metaSocialStav } from "./socialne/meta.server";
+import { googleMarketingKonfiguracia, stavGoogleMarketing } from "./socialne/google.server";
 import { siteUrl } from "./site-url.server";
 import { errorMessage } from "./error-message";
 import { jePovolenaSadzba, predvolenaSadzba, zabudniSadzbu } from "./dph.server";
@@ -45,7 +47,14 @@ const ID_ASISTENTA = z.enum(["asistent"]);
 // Doručenie poštou — ePodací hárok Slovenskej pošty.
 const ID_DOPRAVY = z.enum(["posta"]);
 // Meracie kódy Google a Meta. Tajné nie sú, ale ukladajú sa rovnako.
-const ID_MERANI = z.enum(["merania", "brevo", "travelpayouts"]);
+const ID_MERANI = z.enum([
+  "merania",
+  "brevo",
+  "travelpayouts",
+  "meta_ads",
+  "meta_social",
+  "google_marketing",
+]);
 const ID_SYSTEMU = z.union([
   ID_BRANY,
   ID_FAKTURACIE,
@@ -94,6 +103,18 @@ function systemNaUlozenie(provider: string): { label: string; kluce: Set<string>
     return {
       label: "Meta Ads (výsledky kampaní)",
       kluce: new Set(metaAdsKonfiguracia().map((k) => k.premenna)),
+    };
+  }
+  if (provider === "meta_social") {
+    return {
+      label: "Meta — zverejňovanie príspevkov",
+      kluce: new Set(metaSocialKonfiguracia().map((k) => k.premenna)),
+    };
+  }
+  if (provider === "google_marketing") {
+    return {
+      label: "Google — marketing (Firemný profil, YouTube, Analytics)",
+      kluce: new Set(googleMarketingKonfiguracia().map((k) => k.premenna)),
     };
   }
   if (provider === "brevo") {
@@ -343,6 +364,10 @@ export const getPaymentGatewayOverview = createServerFn({ method: "POST" })
     const stavTp = travelpayoutsStav();
     const stavMetaAds = metaAdsStav();
     const konfiguraciaMetaAds = metaAdsKonfiguracia();
+    const stavMetaSocial = metaSocialStav();
+    const konfiguraciaMetaSocial = metaSocialKonfiguracia();
+    const stavGoogle = await stavGoogleMarketing();
+    const konfiguraciaGoogle = googleMarketingKonfiguracia();
     const konfiguraciaTp = travelpayoutsKonfiguracia();
     const merania: PrehladRegistra[] = [
       {
@@ -362,6 +387,30 @@ export const getPaymentGatewayOverview = createServerFn({ method: "POST" })
         stav: stavMetaAds.detail,
         konfiguracia: konfiguraciaMetaAds,
         chybaju: konfiguraciaMetaAds.filter((k) => k.povinna && !k.vyplnena).map((k) => k.premenna),
+      },
+      {
+        id: "meta_social",
+        label: "Meta — zverejňovanie príspevkov (Facebook, Instagram)",
+        hint: "Príspevky z Marketing → Príspevky na Facebook stránku a Instagram eTicketa. Zverejní sa len príspevok, ktorý schváli človek. Token stránky systémového používateľa s oprávneniami pages_manage_posts, pages_read_engagement, instagram_basic a instagram_content_publish.",
+        nakonfigurovana: stavMetaSocial.pripravene,
+        stav: stavMetaSocial.detail,
+        konfiguracia: konfiguraciaMetaSocial,
+        chybaju: konfiguraciaMetaSocial
+          .filter((k) => k.povinna && !k.vyplnena)
+          .map((k) => k.premenna),
+      },
+      {
+        id: "google_marketing",
+        label: "Google — marketing (Firemný profil, YouTube, Analytics)",
+        hint: "OAuth klient firemného účtu Google. Po uložení kliknite v Marketing → Príspevky na „Pripojiť Google“. Príspevky do Firemného profilu a videá na YouTube idú len po schválení človekom; Analytics sa len číta.",
+        nakonfigurovana: stavGoogle.pripojeny,
+        stav: stavGoogle.pripojeny
+          ? `Pripojené${stavGoogle.ucet ? ` (${stavGoogle.ucet})` : ""}.`
+          : stavGoogle.klientNastaveny
+            ? "OAuth klient je zadaný, účet ešte nie je pripojený."
+            : "Nenastavené.",
+        konfiguracia: konfiguraciaGoogle,
+        chybaju: konfiguraciaGoogle.filter((k) => k.povinna && !k.vyplnena).map((k) => k.premenna),
       },
       {
         id: "brevo",
