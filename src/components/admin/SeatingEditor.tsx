@@ -59,6 +59,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useI18n } from "@/hooks/use-i18n";
+import { popisyRadov } from "@/lib/miesta-saly";
 
 // three.js je samostatný balík — načíta sa až po kliknutí na 3D náhľad.
 const Sala3D = lazy(() => import("@/components/Sala3D"));
@@ -277,6 +278,7 @@ export function SeatingEditor({
     () => [...new Set(layout.shapes.map((sh) => sh.priceCategory).filter(Boolean))] as string[],
     [layout.shapes],
   );
+  const popisyRadovEditora = useMemo(() => popisyRadov(layout.shapes), [layout.shapes]);
   const priceCategories = usePriceCategoryNames(layoutZoneNames);
   const [tool, setTool] = useState<Tool>("select");
   const [nahlad3d, setNahlad3d] = useState(false);
@@ -988,6 +990,22 @@ export function SeatingEditor({
               <Layer ref={layerRef}>
                 {/* grid */}
                 <GridLayer width={4000} height={3000} step={20} />
+
+                {/* Čísla radov samostatných sedadiel (importované sály) — rovnaké
+                    ako na zákazníckej mape; len zobrazenie, nedajú sa vybrať. */}
+                {popisyRadovEditora.map((p) => (
+                  <KText
+                    key={`rad-${p.key}`}
+                    x={p.x}
+                    y={p.y}
+                    width={p.sirka}
+                    text={p.text}
+                    align={p.zarovnanie}
+                    fontSize={p.velkost}
+                    fill="#64748b"
+                    listening={false}
+                  />
+                ))}
 
                 {(layout.curveGroups ?? []).map((group) => {
                   const seats = layout.shapes.filter((shape) => shape.curveGroupId === group.id);
