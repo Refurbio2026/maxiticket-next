@@ -59,6 +59,7 @@ import {
   FileSignature,
   HardDrive,
   Palette,
+  Building2,
 } from "lucide-react";
 import {
   Sidebar,
@@ -171,6 +172,7 @@ const groups: Group[] = [
     items: [
       { title: "Zmluvy", url: "/admin/zmluvy", icon: FileSignature },
       { title: "Žiadosti o whitelabel", url: "/admin/whitelabel", icon: Palette },
+      { title: "Whitelabel tenanti", url: "/admin/whitelabel/tenanti", icon: Building2 },
       { title: "Google Disk", url: "/admin/google-disk", icon: HardDrive },
     ],
   },

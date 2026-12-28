@@ -150,6 +150,8 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
   "hlavna-stranka.functions.ts": "marketing",
   "partneri-predaja.functions.ts": "marketing",
   "whitelabel.functions.ts": "eticketo",
+  // Tenanti (whitelabel) menia, kto smie predávať pod akou doménou — len Systém.
+  "tenanty.functions.ts": "system",
 
   "sales-reports.functions.ts": "reporty",
 };
@@ -172,6 +174,7 @@ const CESTY: Array<[string, Sekcia | null]> = [
   ["/admin/manualy", null],
   ["/admin/dochadzka", null],
   ["/admin/zmluvy", "eticketo"],
+  ["/admin/whitelabel/tenanti", "system"],
   ["/admin/whitelabel", "eticketo"],
   ["/admin/google-disk", "eticketo"],
   ["/admin/eticketo", "eticketo"],
