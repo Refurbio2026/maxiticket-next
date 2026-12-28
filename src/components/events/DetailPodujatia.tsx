@@ -414,8 +414,12 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
   // POZOR na `?? 1`: sála naimportovaná zo starého systému drží každé sedadlo
   // ako samostatný tvar bez `rows`/`cols`. S nulou by kapacita takej sály vyšla
   // na nula a stránka by hlásila vypredané.
+  // Kapacitu sály berieme LEN pri predaji s mapou. Podujatie bez sedadiel
+  // (voľné sedenie, státie) si sálu dohľadá podľa názvu miesta, ale predáva sa
+  // do kapacity termínu — inak by stránka hlásila počet sedadiel sály
+  // (Katherine, Kino Záhoran: 159 namiesto 157 z termínu).
   const totalCapacity =
-    (layout ? kapacitaMapy(layout.shapes) : undefined) ??
+    (isMap && layout ? kapacitaMapy(layout.shapes) : undefined) ??
     activeDate?.total_tickets ??
     event?.total_tickets ??
     0;
