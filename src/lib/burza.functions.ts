@@ -33,10 +33,13 @@ async function terminVPredaji(eventDateId: string) {
 /** Ponúknuť vlastnú zaplatenú vstupenku na burzu. */
 export const ponukniNaBurzu = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ ticket_id: z.string().uuid() }).parse(i))
+  .inputValidator((i) =>
+    z.object({ ticket_id: z.string().uuid(), nahlad: z.boolean().optional() }).parse(i),
+  )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { nominalnaCena } = await import("./burza.server");
+    const { nominalnaCena, nastavenieBurzy, sumaPrePredavajuceho } = await import("./burza.server");
+    const { vyplataZBurzy } = await import("./burza-poplatok");
     const email = await emailPouzivatela(context.userId, context.claims);
     if (!email) throw new Error("Účet nemá e-mail.");
 
@@ -65,6 +68,15 @@ export const ponukniNaBurzu = createServerFn({ method: "POST" })
     }
     const nom = await nominalnaCena(t);
     if (!nom) throw new Error("K vstupenke sa nenašla cena — kontaktujte podporu.");
+    // Predávajúci vidí pred ponukou, koľko mu po predaji vrátime; poplatok sa
+    // zafixuje k ponuke, neskoršia zmena nastavenia ho už nezmení.
+    const rozpis = vyplataZBurzy(
+      await sumaPrePredavajuceho(t.order_id, nom.cena),
+      await nastavenieBurzy(),
+    );
+    if (data.nahlad) {
+      return { id: null, cena: nom.cena, mena: o.currency || "EUR", ...rozpis };
+    }
 
     const { data: p, error } = await supabaseAdmin
       .from("burza_ponuky")
@@ -79,12 +91,21 @@ export const ponukniNaBurzu = createServerFn({ method: "POST" })
         cena: nom.cena,
         mena: o.currency || "EUR",
         predavajuci_id: context.userId,
+        poplatok: rozpis.poplatok,
+        vyplata: rozpis.vyplata,
       })
-      .select("id, cena, mena")
+      .select("id, cena, mena, poplatok, vyplata")
       .single();
     if (error?.code === "23505") throw new Error("Vstupenka už na burze je.");
-    if (error) throw new Error("Ponuku sa nepodarilo uložiť.");
-    return p;
+    if (error || !p) throw new Error("Ponuku sa nepodarilo uložiť.");
+    return {
+      id: p.id as string | null,
+      cena: Number(p.cena),
+      mena: p.mena,
+      suma: rozpis.suma,
+      poplatok: Number(p.poplatok ?? 0),
+      vyplata: Number(p.vyplata ?? 0),
+    };
   });
 
 /** Stiahnuť vlastnú ponuku (len kým ju nikto nekupuje). */
@@ -113,7 +134,9 @@ export const mojePonukyNaBurze = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await supabaseAdmin
       .from("burza_ponuky")
-      .select("id, ticket_id, stav, cena, mena, rezervovane_do, sold_at")
+      .select(
+        "id, ticket_id, stav, cena, mena, rezervovane_do, sold_at, poplatok, vyplata, refund_chyba",
+      )
       .eq("predavajuci_id", context.userId)
       .neq("stav", "withdrawn")
       .order("created_at", { ascending: false })
@@ -122,6 +145,10 @@ export const mojePonukyNaBurze = createServerFn({ method: "POST" })
     return (data ?? []).map((p) => ({
       ...p,
       cena: Number(p.cena),
+      poplatok: p.poplatok == null ? null : Number(p.poplatok),
+      vyplata: p.vyplata == null ? null : Number(p.vyplata),
+      // Text chyby je pre admina; predávajúci vie len, že vrátenie rieši podpora.
+      refund_chyba: Boolean(p.refund_chyba),
       // Prepadnutá rezervácia je pre predávajúceho znova „ponúknutá“.
       stav:
         p.stav === "reserved" && p.rezervovane_do && Date.parse(p.rezervovane_do) < teraz
@@ -167,6 +194,76 @@ export const burzaPodujatia = createServerFn({ method: "POST" })
       .filter((r) => r.datum >= dnes && r.stav_terminu === "on_sale")
       .map(({ stav_terminu: _s, ...r }) => r);
   });
+
+/**
+ * Verejná stránka /burza: podujatia s aktívnymi ponukami (zverejnené, termín
+ * v predaji a v budúcnosti), zoskupené po podujatiach — bez osobných údajov.
+ */
+export const burzaVsetky = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const teraz = new Date().toISOString();
+  const dnes = teraz.slice(0, 10);
+  const { data: rows } = await supabaseAdmin
+    .from("burza_ponuky")
+    .select(
+      "event_id, cena, mena, event_dates!inner(event_date, event_time, status), events!inner(id, slug, title, city, venue, image_url, status)",
+    )
+    .or(`stav.eq.offered,and(stav.eq.reserved,rezervovane_do.lt.${teraz})`)
+    .gte("event_dates.event_date", dnes)
+    .eq("event_dates.status", "on_sale")
+    .eq("events.status", "published")
+    .limit(1000);
+  type Riadok = {
+    id: string;
+    slug: string | null;
+    title: string;
+    city: string | null;
+    venue: string | null;
+    image_url: string | null;
+    pocet: number;
+    od: number;
+    mena: string;
+    najblizsi: string;
+    cas: string | null;
+  };
+  const mapa = new Map<string, Riadok>();
+  for (const r of rows ?? []) {
+    const d = r.event_dates as unknown as { event_date: string; event_time: string | null };
+    const e = r.events as unknown as {
+      id: string;
+      slug: string | null;
+      title: string;
+      city: string | null;
+      venue: string | null;
+      image_url: string | null;
+    };
+    const cena = Number(r.cena);
+    const x = mapa.get(e.id);
+    if (!x) {
+      mapa.set(e.id, {
+        id: e.id,
+        slug: e.slug,
+        title: e.title,
+        city: e.city,
+        venue: e.venue,
+        image_url: e.image_url,
+        pocet: 1,
+        od: cena,
+        mena: r.mena,
+        najblizsi: d.event_date,
+        cas: d.event_time,
+      });
+    } else {
+      x.pocet += 1;
+      x.od = Math.min(x.od, cena);
+      if (d.event_date < x.najblizsi) {
+        x.najblizsi = d.event_date;
+        x.cas = d.event_time;
+      }
+    }
+  }
+  return [...mapa.values()].sort((a, b) => a.najblizsi.localeCompare(b.najblizsi));
+});
 
 /** Kúpiť vstupenku z burzy: rezervuje ponuku na 15 minút a založí objednávku na zaplatenie. */
 export const kupitZBurzy = createServerFn({ method: "POST" })

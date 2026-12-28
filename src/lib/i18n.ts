@@ -97,6 +97,21 @@ const sk: Dict = {
   "footer.apiDocs": "API dokumentácia",
   "footer.impressum": "Impressum",
   "footer.australia": "Divadlá v Austrálii",
+  "footer.exchange": "Burza vstupeniek",
+  "burza.title": "Burza vstupeniek",
+  "burza.description":
+    "Vstupenky, ktoré ponúkli iní kupujúci, za pôvodnú cenu. Po zaplatení dostanete novú vstupenku s vlastným QR kódom.",
+  "burza.empty":
+    "Na burze teraz nie sú žiadne vstupenky. Skúste to neskôr alebo si pozrite bežný predaj.",
+  "burza.allEvents": "Všetky podujatia",
+  "burza.offers": "Ponúk na burze: {{n}}",
+  "burza.from": "od {{cena}}",
+  "burza.show": "Zobraziť ponuky",
+  "burza.howTitle": "Ako burza funguje",
+  "burza.how1": "Cena je vždy pôvodná, za akú vstupenku kúpil predávajúci. Viac zaplatiť nemôžete.",
+  "burza.how2": "Po zaplatení dostanete novú vstupenku e-mailom, pôvodná prestane platiť.",
+  "burza.how3":
+    "Svoju vstupenku ponúknete v Môj účet. Po predaji vám vrátime cenu mínus poplatok burzy, výšku uvidíte pred ponukou.",
   "footer.byCity": "Podľa miest a kategórií",
   "footer.terms": "Obchodné podmienky",
   "impressum.title": "Impressum",
@@ -516,6 +531,22 @@ const en: Dict = {
   "footer.apiDocs": "API documentation",
   "footer.impressum": "Imprint",
   "footer.australia": "Theatres in Australia",
+  "footer.exchange": "Ticket exchange",
+  "burza.title": "Ticket exchange",
+  "burza.description":
+    "Tickets offered by other buyers at their original price. After payment you get a new ticket with its own QR code.",
+  "burza.empty":
+    "There are no tickets on the exchange right now. Try again later or check regular sales.",
+  "burza.allEvents": "All events",
+  "burza.offers": "Offers on the exchange: {{n}}",
+  "burza.from": "from {{cena}}",
+  "burza.show": "Show offers",
+  "burza.howTitle": "How the exchange works",
+  "burza.how1": "The price is always the original price the seller paid. You can never pay more.",
+  "burza.how2":
+    "After payment you get a new ticket by e-mail and the original one stops being valid.",
+  "burza.how3":
+    "Offer your own ticket in My account. After the sale we refund the price minus the exchange fee, shown before you list it.",
   "footer.byCity": "By city and category",
   "footer.terms": "Terms and conditions",
   "impressum.title": "Imprint",
@@ -937,6 +968,23 @@ const de: Dict = {
   "footer.apiDocs": "API-Dokumentation",
   "footer.impressum": "Impressum",
   "footer.australia": "Theater in Australien",
+  "footer.exchange": "Ticketbörse",
+  "burza.title": "Ticketbörse",
+  "burza.description":
+    "Tickets anderer Käufer zum Originalpreis. Nach der Zahlung erhalten Sie ein neues Ticket mit eigenem QR-Code.",
+  "burza.empty":
+    "Derzeit sind keine Tickets in der Börse. Versuchen Sie es später oder schauen Sie im regulären Verkauf.",
+  "burza.allEvents": "Alle Veranstaltungen",
+  "burza.offers": "Angebote in der Börse: {{n}}",
+  "burza.from": "ab {{cena}}",
+  "burza.show": "Angebote anzeigen",
+  "burza.howTitle": "So funktioniert die Börse",
+  "burza.how1":
+    "Der Preis ist immer der Originalpreis, den der Verkäufer bezahlt hat. Mehr zahlen Sie nie.",
+  "burza.how2":
+    "Nach der Zahlung erhalten Sie ein neues Ticket per E-Mail, das ursprüngliche wird ungültig.",
+  "burza.how3":
+    "Ihr eigenes Ticket bieten Sie in Mein Konto an. Nach dem Verkauf erstatten wir den Preis abzüglich der Börsengebühr, die Sie vorher sehen.",
   "footer.byCity": "Nach Stadt und Kategorie",
   "footer.terms": "AGB",
   "impressum.title": "Impressum",
@@ -1362,6 +1410,21 @@ const hu: Dict = {
   "footer.apiDocs": "API-dokumentáció",
   "footer.impressum": "Impresszum",
   "footer.australia": "Ausztráliai színházak",
+  "footer.exchange": "Jegybörze",
+  "burza.title": "Jegybörze",
+  "burza.description":
+    "Más vásárlók által felkínált jegyek eredeti áron. Fizetés után új jegyet kap saját QR-kóddal.",
+  "burza.empty":
+    "Jelenleg nincs jegy a börzén. Próbálja később, vagy nézze meg a rendes jegyértékesítést.",
+  "burza.allEvents": "Összes esemény",
+  "burza.offers": "Ajánlatok a börzén: {{n}}",
+  "burza.from": "{{cena}}-tól",
+  "burza.show": "Ajánlatok megtekintése",
+  "burza.howTitle": "Hogyan működik a börze",
+  "burza.how1": "Az ár mindig az eredeti ár, amennyiért az eladó vette. Többet soha nem fizet.",
+  "burza.how2": "Fizetés után új jegyet kap e-mailben, az eredeti érvényét veszti.",
+  "burza.how3":
+    "Saját jegyét a Fiókom oldalon kínálhatja fel. Eladás után visszatérítjük az árat a börzedíj levonásával, amelyet előre lát.",
   "footer.byCity": "Városok és kategóriák szerint",
   "footer.terms": "Általános szerződési feltételek",
   "impressum.title": "Impresszum",

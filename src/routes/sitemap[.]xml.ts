@@ -68,6 +68,7 @@ async function handler({ request }: { request: Request }) {
     "/australia",
     "/austria",
     "/paraguay",
+    "/burza",
     "/vstupenky",
     // Zahraničné podujatia: len zoznam (detaily sú noindex) a len pri zapnutej sekcii.
     ...(externalEventsEnabled(process.env) ? ["/zahranicie", "/zazitky"] : []),

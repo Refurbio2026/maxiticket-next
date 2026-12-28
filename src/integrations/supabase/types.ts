@@ -213,6 +213,9 @@ export type Database = {
           created_at: string;
           sold_at: string | null;
           refund_chyba: string | null;
+          poplatok: number | null;
+          poplatok_naklad_id: string | null;
+          vyplata: number | null;
         };
         Insert: {
           id?: string;
@@ -232,6 +235,9 @@ export type Database = {
           created_at?: string;
           sold_at?: string | null;
           refund_chyba?: string | null;
+          poplatok?: number | null;
+          poplatok_naklad_id?: string | null;
+          vyplata?: number | null;
         };
         Update: {
           id?: string;
@@ -251,6 +257,9 @@ export type Database = {
           created_at?: string;
           sold_at?: string | null;
           refund_chyba?: string | null;
+          poplatok?: number | null;
+          poplatok_naklad_id?: string | null;
+          vyplata?: number | null;
         };
         Relationships: [];
       };
@@ -1305,6 +1314,8 @@ export type Database = {
           transfer_seated_allowed: boolean;
           default_commission_rate: number;
           default_vat_rate: number;
+          burza_poplatok_min: number;
+          burza_poplatok_pct: number;
           id: boolean;
           updated_at: string;
         };
@@ -1322,6 +1333,8 @@ export type Database = {
           transfer_seated_allowed?: boolean;
           default_commission_rate?: number;
           default_vat_rate?: number;
+          burza_poplatok_min?: number;
+          burza_poplatok_pct?: number;
           id?: boolean;
           updated_at?: string;
         };
@@ -1339,6 +1352,8 @@ export type Database = {
           transfer_seated_allowed?: boolean;
           default_commission_rate?: number;
           default_vat_rate?: number;
+          burza_poplatok_min?: number;
+          burza_poplatok_pct?: number;
           id?: boolean;
           updated_at?: string;
         };

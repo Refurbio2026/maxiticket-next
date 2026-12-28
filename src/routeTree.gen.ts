@@ -16,6 +16,7 @@ import { Route as ApiDokumentaciaRouteImport } from './routes/api-dokumentacia'
 import { Route as ArtistsRouteImport } from './routes/artists'
 import { Route as AustraliaRouteImport } from './routes/australia'
 import { Route as AustriaRouteImport } from './routes/austria'
+import { Route as BurzaRouteImport } from './routes/burza'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DopravaAPlatbaRouteImport } from './routes/doprava-a-platba'
 import { Route as EventsRouteImport } from './routes/events'
@@ -116,6 +117,7 @@ import { Route as AdminPosFiscalRouteImport } from './routes/admin.pos.fiscal'
 import { Route as AdminPosSalesRouteImport } from './routes/admin.pos.sales'
 import { Route as AdminPosTerminalsRouteImport } from './routes/admin.pos.terminals'
 import { Route as AdminReportsSalesRouteImport } from './routes/admin.reports.sales'
+import { Route as AdminSalesBurzaRouteImport } from './routes/admin.sales.burza'
 import { Route as AdminSalesCancellationsRouteImport } from './routes/admin.sales.cancellations'
 import { Route as AdminSalesNotesRouteImport } from './routes/admin.sales.notes'
 import { Route as AdminSalesPaymentsRouteImport } from './routes/admin.sales.payments'
@@ -210,6 +212,11 @@ const AustraliaRoute = AustraliaRouteImport.update({
 const AustriaRoute = AustriaRouteImport.update({
   id: '/austria',
   path: '/austria',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BurzaRoute = BurzaRouteImport.update({
+  id: '/burza',
+  path: '/burza',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -722,6 +729,11 @@ const AdminReportsSalesRoute = AdminReportsSalesRouteImport.update({
   path: '/reports/sales',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSalesBurzaRoute = AdminSalesBurzaRouteImport.update({
+  id: '/sales/burza',
+  path: '/sales/burza',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSalesCancellationsRoute = AdminSalesCancellationsRouteImport.update({
   id: '/sales/cancellations',
   path: '/sales/cancellations',
@@ -1048,6 +1060,7 @@ export interface FileRoutesByFullPath {
   '/artists': typeof ArtistsRoute
   '/australia': typeof AustraliaRoute
   '/austria': typeof AustriaRoute
+  '/burza': typeof BurzaRoute
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
   '/events': typeof EventsRouteWithChildren
@@ -1147,6 +1160,7 @@ export interface FileRoutesByFullPath {
   '/admin/pos/sales': typeof AdminPosSalesRoute
   '/admin/pos/terminals': typeof AdminPosTerminalsRoute
   '/admin/reports/sales': typeof AdminReportsSalesRoute
+  '/admin/sales/burza': typeof AdminSalesBurzaRoute
   '/admin/sales/cancellations': typeof AdminSalesCancellationsRoute
   '/admin/sales/notes': typeof AdminSalesNotesRoute
   '/admin/sales/payments': typeof AdminSalesPaymentsRoute
@@ -1216,6 +1230,7 @@ export interface FileRoutesByTo {
   '/artists': typeof ArtistsRoute
   '/australia': typeof AustraliaRoute
   '/austria': typeof AustriaRoute
+  '/burza': typeof BurzaRoute
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
   '/events': typeof EventsRouteWithChildren
@@ -1312,6 +1327,7 @@ export interface FileRoutesByTo {
   '/admin/pos/sales': typeof AdminPosSalesRoute
   '/admin/pos/terminals': typeof AdminPosTerminalsRoute
   '/admin/reports/sales': typeof AdminReportsSalesRoute
+  '/admin/sales/burza': typeof AdminSalesBurzaRoute
   '/admin/sales/cancellations': typeof AdminSalesCancellationsRoute
   '/admin/sales/notes': typeof AdminSalesNotesRoute
   '/admin/sales/payments': typeof AdminSalesPaymentsRoute
@@ -1383,6 +1399,7 @@ export interface FileRoutesById {
   '/artists': typeof ArtistsRoute
   '/australia': typeof AustraliaRoute
   '/austria': typeof AustriaRoute
+  '/burza': typeof BurzaRoute
   '/contact': typeof ContactRoute
   '/doprava-a-platba': typeof DopravaAPlatbaRoute
   '/events': typeof EventsRouteWithChildren
@@ -1482,6 +1499,7 @@ export interface FileRoutesById {
   '/admin/pos/sales': typeof AdminPosSalesRoute
   '/admin/pos/terminals': typeof AdminPosTerminalsRoute
   '/admin/reports/sales': typeof AdminReportsSalesRoute
+  '/admin/sales/burza': typeof AdminSalesBurzaRoute
   '/admin/sales/cancellations': typeof AdminSalesCancellationsRoute
   '/admin/sales/notes': typeof AdminSalesNotesRoute
   '/admin/sales/payments': typeof AdminSalesPaymentsRoute
@@ -1554,6 +1572,7 @@ export interface FileRouteTypes {
     | '/artists'
     | '/australia'
     | '/austria'
+    | '/burza'
     | '/contact'
     | '/doprava-a-platba'
     | '/events'
@@ -1653,6 +1672,7 @@ export interface FileRouteTypes {
     | '/admin/pos/sales'
     | '/admin/pos/terminals'
     | '/admin/reports/sales'
+    | '/admin/sales/burza'
     | '/admin/sales/cancellations'
     | '/admin/sales/notes'
     | '/admin/sales/payments'
@@ -1722,6 +1742,7 @@ export interface FileRouteTypes {
     | '/artists'
     | '/australia'
     | '/austria'
+    | '/burza'
     | '/contact'
     | '/doprava-a-platba'
     | '/events'
@@ -1818,6 +1839,7 @@ export interface FileRouteTypes {
     | '/admin/pos/sales'
     | '/admin/pos/terminals'
     | '/admin/reports/sales'
+    | '/admin/sales/burza'
     | '/admin/sales/cancellations'
     | '/admin/sales/notes'
     | '/admin/sales/payments'
@@ -1888,6 +1910,7 @@ export interface FileRouteTypes {
     | '/artists'
     | '/australia'
     | '/austria'
+    | '/burza'
     | '/contact'
     | '/doprava-a-platba'
     | '/events'
@@ -1987,6 +2010,7 @@ export interface FileRouteTypes {
     | '/admin/pos/sales'
     | '/admin/pos/terminals'
     | '/admin/reports/sales'
+    | '/admin/sales/burza'
     | '/admin/sales/cancellations'
     | '/admin/sales/notes'
     | '/admin/sales/payments'
@@ -2058,6 +2082,7 @@ export interface RootRouteChildren {
   ArtistsRoute: typeof ArtistsRoute
   AustraliaRoute: typeof AustraliaRoute
   AustriaRoute: typeof AustriaRoute
+  BurzaRoute: typeof BurzaRoute
   ContactRoute: typeof ContactRoute
   DopravaAPlatbaRoute: typeof DopravaAPlatbaRoute
   EventsRoute: typeof EventsRouteWithChildren
@@ -2178,6 +2203,13 @@ declare module '@tanstack/react-router' {
       path: '/austria'
       fullPath: '/austria'
       preLoaderRoute: typeof AustriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/burza': {
+      id: '/burza'
+      path: '/burza'
+      fullPath: '/burza'
+      preLoaderRoute: typeof BurzaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -2880,6 +2912,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminReportsSalesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/sales/burza': {
+      id: '/admin/sales/burza'
+      path: '/sales/burza'
+      fullPath: '/admin/sales/burza'
+      preLoaderRoute: typeof AdminSalesBurzaRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/sales/cancellations': {
       id: '/admin/sales/cancellations'
       path: '/sales/cancellations'
@@ -3367,6 +3406,7 @@ interface AdminRouteChildren {
   AdminPosSalesRoute: typeof AdminPosSalesRoute
   AdminPosTerminalsRoute: typeof AdminPosTerminalsRoute
   AdminReportsSalesRoute: typeof AdminReportsSalesRoute
+  AdminSalesBurzaRoute: typeof AdminSalesBurzaRoute
   AdminSalesCancellationsRoute: typeof AdminSalesCancellationsRoute
   AdminSalesNotesRoute: typeof AdminSalesNotesRoute
   AdminSalesPaymentsRoute: typeof AdminSalesPaymentsRoute
@@ -3434,6 +3474,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPosSalesRoute: AdminPosSalesRoute,
   AdminPosTerminalsRoute: AdminPosTerminalsRoute,
   AdminReportsSalesRoute: AdminReportsSalesRoute,
+  AdminSalesBurzaRoute: AdminSalesBurzaRoute,
   AdminSalesCancellationsRoute: AdminSalesCancellationsRoute,
   AdminSalesNotesRoute: AdminSalesNotesRoute,
   AdminSalesPaymentsRoute: AdminSalesPaymentsRoute,
@@ -3558,6 +3599,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArtistsRoute: ArtistsRoute,
   AustraliaRoute: AustraliaRoute,
   AustriaRoute: AustriaRoute,
+  BurzaRoute: BurzaRoute,
   ContactRoute: ContactRoute,
   DopravaAPlatbaRoute: DopravaAPlatbaRoute,
   EventsRoute: EventsRouteWithChildren,
