@@ -49,7 +49,8 @@ function riadok(s) {
     )
     .join(" ");
   const uprava = s.upravena_at ? " (upravená)" : "";
-  return `TG ${cas} ${jedenRiadok(s.autor_meno ?? "?", 60)}${uprava} [${s.chat_id}/${s.message_id}]: ${jedenRiadok(s.text, 1500)}${prilohy ? " " + prilohy : ""}`;
+  const skupina = nazvySkupin.get(String(s.chat_id));
+  return `TG ${cas}${skupina ? ` «${jedenRiadok(skupina, 60)}»` : ""} ${jedenRiadok(s.autor_meno ?? "?", 60)}${uprava} [${s.chat_id}/${s.message_id}]: ${jedenRiadok(s.text, 1500)}${prilohy ? " " + prilohy : ""}`;
 }
 
 let posledny = nacitajStav();
@@ -58,7 +59,15 @@ if (!posledny) {
   ulozStav(posledny);
 }
 
+// Názvy spárovaných skupín, aby bolo pri každej správe vidieť, odkiaľ prišla.
+const nazvySkupin = new Map();
+async function nacitajSkupiny() {
+  const { data } = await sb.from("telegram_skupiny").select("chat_id, nazov");
+  for (const g of data || []) if (g.nazov) nazvySkupin.set(String(g.chat_id), g.nazov);
+}
+
 async function prechod() {
+  await nacitajSkupiny();
   const { data, error } = await sb
     .from("telegram_skupiny_spravy")
     .select("chat_id, message_id, autor_meno, text, odoslana_at, upravena_at, prilohy, updated_at")
