@@ -24,6 +24,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as OrganizerRouteImport } from './routes/organizer'
+import { Route as ParaguayRouteImport } from './routes/paraguay'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -249,6 +250,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const OrganizerRoute = OrganizerRouteImport.update({
   id: '/organizer',
   path: '/organizer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParaguayRoute = ParaguayRouteImport.update({
+  id: '/paraguay',
+  path: '/paraguay',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartnersRoute = PartnersRouteImport.update({
@@ -1050,6 +1056,7 @@ export interface FileRoutesByFullPath {
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/onboarding': typeof OnboardingRoute
   '/organizer': typeof OrganizerRouteWithChildren
+  '/paraguay': typeof ParaguayRoute
   '/partners': typeof PartnersRoute
   '/register': typeof RegisterRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -1216,6 +1223,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/onboarding': typeof OnboardingRoute
+  '/paraguay': typeof ParaguayRoute
   '/partners': typeof PartnersRoute
   '/register': typeof RegisterRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -1383,6 +1391,7 @@ export interface FileRoutesById {
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/onboarding': typeof OnboardingRoute
   '/organizer': typeof OrganizerRouteWithChildren
+  '/paraguay': typeof ParaguayRoute
   '/partners': typeof PartnersRoute
   '/register': typeof RegisterRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -1553,6 +1562,7 @@ export interface FileRouteTypes {
     | '/manifest.webmanifest'
     | '/onboarding'
     | '/organizer'
+    | '/paraguay'
     | '/partners'
     | '/register'
     | '/robots.txt'
@@ -1719,6 +1729,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/manifest.webmanifest'
     | '/onboarding'
+    | '/paraguay'
     | '/partners'
     | '/register'
     | '/robots.txt'
@@ -1885,6 +1896,7 @@ export interface FileRouteTypes {
     | '/manifest.webmanifest'
     | '/onboarding'
     | '/organizer'
+    | '/paraguay'
     | '/partners'
     | '/register'
     | '/robots.txt'
@@ -2054,6 +2066,7 @@ export interface RootRouteChildren {
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   OnboardingRoute: typeof OnboardingRoute
   OrganizerRoute: typeof OrganizerRouteWithChildren
+  ParaguayRoute: typeof ParaguayRoute
   PartnersRoute: typeof PartnersRoute
   RegisterRoute: typeof RegisterRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -2221,6 +2234,13 @@ declare module '@tanstack/react-router' {
       path: '/organizer'
       fullPath: '/organizer'
       preLoaderRoute: typeof OrganizerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paraguay': {
+      id: '/paraguay'
+      path: '/paraguay'
+      fullPath: '/paraguay'
+      preLoaderRoute: typeof ParaguayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/partners': {
@@ -3546,6 +3566,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   OnboardingRoute: OnboardingRoute,
   OrganizerRoute: OrganizerRouteWithChildren,
+  ParaguayRoute: ParaguayRoute,
   PartnersRoute: PartnersRoute,
   RegisterRoute: RegisterRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
