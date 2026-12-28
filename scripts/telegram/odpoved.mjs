@@ -6,13 +6,13 @@
 //   message_id 0 = samostatná správa (nie odpoveď) — napr. súhrn k starším
 //   správam, ktoré bot nikdy nedostal a nepozná ich číslo.
 //
-// Pridá podpis „— Odpoveď od AI agenta eTicketo" a pošle ako odpoveď
+// Pridá podpis „— eTai, AI asistent eTicketa" a pošle ako odpoveď
 // (reply_parameters). Do nespárovanej skupiny nepošle nič. Odoslaná správa
 // sa uloží do histórie s je_bot = true (sledovanie ju nevypisuje).
 import fs from "node:fs";
 import { db, tg } from "./spolocne.mjs";
 
-const PODPIS = "— Odpoveď od AI agenta eTicketo";
+const PODPIS = "— eTai, AI asistent eTicketa";
 const [chatArg, msgArg, textArg] = process.argv.slice(2);
 const chatId = Number(chatArg);
 const messageId = Number(msgArg);
