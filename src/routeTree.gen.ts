@@ -126,6 +126,7 @@ import { Route as AdminSystemHealthRouteImport } from './routes/admin.system.hea
 import { Route as AdminSystemPaymentsRouteImport } from './routes/admin.system.payments'
 import { Route as AdminSystemUsersRouteImport } from './routes/admin.system.users'
 import { Route as AdminSystemWalletRouteImport } from './routes/admin.system.wallet'
+import { Route as AdminWhitelabelTenantiRouteImport } from './routes/admin.whitelabel_.tenanti'
 import { Route as ApiAppPodujatiaRouteImport } from './routes/api.app.podujatia'
 import { Route as ApiAppVstupenkyRouteImport } from './routes/api.app.vstupenky'
 import { Route as ApiPublicCspReportRouteImport } from './routes/api.public.csp-report'
@@ -771,6 +772,11 @@ const AdminSystemWalletRoute = AdminSystemWalletRouteImport.update({
   path: '/system/wallet',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminWhitelabelTenantiRoute = AdminWhitelabelTenantiRouteImport.update({
+  id: '/whitelabel_/tenanti',
+  path: '/whitelabel/tenanti',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiAppPodujatiaRoute = ApiAppPodujatiaRouteImport.update({
   id: '/api/app/podujatia',
   path: '/api/app/podujatia',
@@ -1145,6 +1151,7 @@ export interface FileRoutesByFullPath {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
+  '/admin/whitelabel/tenanti': typeof AdminWhitelabelTenantiRoute
   '/api/app/podujatia': typeof ApiAppPodujatiaRoute
   '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
@@ -1308,6 +1315,7 @@ export interface FileRoutesByTo {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
+  '/admin/whitelabel/tenanti': typeof AdminWhitelabelTenantiRoute
   '/api/app/podujatia': typeof ApiAppPodujatiaRoute
   '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
@@ -1476,6 +1484,7 @@ export interface FileRoutesById {
   '/admin/system/payments': typeof AdminSystemPaymentsRoute
   '/admin/system/users': typeof AdminSystemUsersRoute
   '/admin/system/wallet': typeof AdminSystemWalletRoute
+  '/admin/whitelabel_/tenanti': typeof AdminWhitelabelTenantiRoute
   '/api/app/podujatia': typeof ApiAppPodujatiaRoute
   '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
@@ -1645,6 +1654,7 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
+    | '/admin/whitelabel/tenanti'
     | '/api/app/podujatia'
     | '/api/app/vstupenky'
     | '/api/public/csp-report'
@@ -1808,6 +1818,7 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
+    | '/admin/whitelabel/tenanti'
     | '/api/app/podujatia'
     | '/api/app/vstupenky'
     | '/api/public/csp-report'
@@ -1975,6 +1986,7 @@ export interface FileRouteTypes {
     | '/admin/system/payments'
     | '/admin/system/users'
     | '/admin/system/wallet'
+    | '/admin/whitelabel_/tenanti'
     | '/api/app/podujatia'
     | '/api/app/vstupenky'
     | '/api/public/csp-report'
@@ -2924,6 +2936,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSystemWalletRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/whitelabel_/tenanti': {
+      id: '/admin/whitelabel_/tenanti'
+      path: '/whitelabel/tenanti'
+      fullPath: '/admin/whitelabel/tenanti'
+      preLoaderRoute: typeof AdminWhitelabelTenantiRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/app/podujatia': {
       id: '/api/app/podujatia'
       path: '/api/app/podujatia'
@@ -3339,6 +3358,7 @@ interface AdminRouteChildren {
   AdminSystemPaymentsRoute: typeof AdminSystemPaymentsRoute
   AdminSystemUsersRoute: typeof AdminSystemUsersRoute
   AdminSystemWalletRoute: typeof AdminSystemWalletRoute
+  AdminWhitelabelTenantiRoute: typeof AdminWhitelabelTenantiRoute
   AdminManualyIndexRoute: typeof AdminManualyIndexRoute
 }
 
@@ -3406,6 +3426,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSystemPaymentsRoute: AdminSystemPaymentsRoute,
   AdminSystemUsersRoute: AdminSystemUsersRoute,
   AdminSystemWalletRoute: AdminSystemWalletRoute,
+  AdminWhitelabelTenantiRoute: AdminWhitelabelTenantiRoute,
   AdminManualyIndexRoute: AdminManualyIndexRoute,
 }
 

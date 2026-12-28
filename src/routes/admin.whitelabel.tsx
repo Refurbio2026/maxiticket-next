@@ -1,9 +1,9 @@
 // Žiadosti o whitelabel z verejnej stránky /whitelabel — prehľad a vybavovanie.
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Palette } from "lucide-react";
+import { Building2, Palette } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -207,17 +207,33 @@ function WhitelabelAdmin() {
                 </div>
               </div>
             ) : (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setOtvorena(z.id);
-                  setStav(z.stav as StavZiadosti);
-                  setPoznamka(z.admin_poznamka ?? "");
-                }}
-              >
-                Vybaviť
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setOtvorena(z.id);
+                    setStav(z.stav as StavZiadosti);
+                    setPoznamka(z.admin_poznamka ?? "");
+                  }}
+                >
+                  Vybaviť
+                </Button>
+                {z.stav !== "zamietnuta" && (
+                  <Button size="sm" variant="outline" asChild>
+                    <Link
+                      to="/admin/whitelabel/tenanti"
+                      search={{
+                        ziadost: z.id,
+                        nazov: z.firma,
+                        domena: z.pozadovana_domena ?? undefined,
+                      }}
+                    >
+                      <Building2 className="mr-1 size-4" /> Založiť tenanta
+                    </Link>
+                  </Button>
+                )}
+              </div>
             )}
           </Card>
         ))}
