@@ -12,6 +12,10 @@ export type VenueRecord = {
   name: string;
   city: string;
   address: string | null;
+  /** Kraj / región; `null` = nezistený. Zdroj štítku pre Meta katalóg. */
+  region: string | null;
+  /** Krajina; `null` = nezistená. */
+  country: string | null;
   note: string | null;
   default_layout_id: string | null;
   default_layout_name: string | null;
@@ -34,7 +38,7 @@ export const listVenues = createServerFn({ method: "POST" }).handler(
     const [{ data: venues, error }, { data: layouts }, { data: events }] = await Promise.all([
       supabaseAdmin
         .from("venues")
-        .select("id, name, city, address, note, default_layout_id")
+        .select("id, name, city, address, region, country, note, default_layout_id")
         .order("name", { ascending: true }),
       supabaseAdmin.from("venue_layouts").select("id, name"),
       supabaseAdmin.from("events").select("venue_id"),
@@ -53,6 +57,8 @@ export const listVenues = createServerFn({ method: "POST" }).handler(
       name: v.name,
       city: v.city,
       address: v.address,
+      region: v.region,
+      country: v.country,
       note: v.note,
       default_layout_id: v.default_layout_id,
       default_layout_name: v.default_layout_id
@@ -68,6 +74,8 @@ const VenueInput = z.object({
   name: z.string().min(1).max(300),
   city: z.string().min(1).max(200),
   address: z.string().max(400).optional().nullable(),
+  region: z.string().max(120).optional().nullable(),
+  country: z.string().max(120).optional().nullable(),
   note: z.string().max(2000).optional().nullable(),
   default_layout_id: z.string().uuid().optional().nullable(),
 });
@@ -83,6 +91,8 @@ export const upsertVenue = createServerFn({ method: "POST" })
       name: data.name.trim(),
       city: data.city.trim(),
       address: data.address?.trim() || null,
+      ...(data.region !== undefined ? { region: data.region?.trim() || null } : {}),
+      ...(data.country !== undefined ? { country: data.country?.trim() || null } : {}),
       note: data.note?.trim() || null,
       default_layout_id: data.default_layout_id || null,
     };

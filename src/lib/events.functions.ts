@@ -18,7 +18,7 @@ import { MAX_DLZKA_SLUGU, SLUG_PODUJATIA } from "./adresa-podujatia";
 // `scanner_token` je zdieľané tajomstvo, ktoré autorizuje skenovanie vstupeniek —
 // nesmie sa dostať do odpovede pre verejnosť. Nikdy tu nepoužívaj select("*").
 const EVENT_COLUMNS =
-  "id, organizer_id, title, category, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, currency, permanentka, menne_vstupenky, max_tickets_per_person, facebook_event_url, media_links, gallery, slug, created_at, updated_at";
+  "id, organizer_id, title, category, genre, event_date, event_time, venue, city, address, description, image_url, status, sale_type, venue_id, venue_layout_id, group_id, base_price, total_tickets, vip_price, vat_rate, currency, permanentka, menne_vstupenky, max_tickets_per_person, facebook_event_url, media_links, gallery, slug, created_at, updated_at";
 
 export type EventTicketType = {
   id: string;
@@ -57,6 +57,8 @@ export type EventRecord = {
   /** Textová adresa `/podujatia/<slug>`; chýba len pri podujatí spred migrácie. */
   slug?: string;
   category: string;
+  /** Žáner (voľný text); `null` = nevyplnený. */
+  genre: string | null;
   /** Sadzba DPH pre vstupné v percentách; `null` = predvolená sadzba platformy. */
   vat_rate: number | null;
   /** Mena cien podujatia (ISO 4217): EUR alebo CZK. */
@@ -116,6 +118,7 @@ function mapEvent(
     title: row.title as string,
     slug: opt<string>(row.slug),
     category: row.category as string,
+    genre: (row.genre as string | null) || null,
     vat_rate: row.vat_rate === null || row.vat_rate === undefined ? null : Number(row.vat_rate),
     currency: (row.currency as string | null) || "EUR",
     permanentka: row.permanentka === true,
@@ -469,6 +472,7 @@ const EventInput = z.object({
   organizer_id: z.string().uuid().optional(),
   title: z.string().min(1).max(300),
   category: z.string().min(1).max(120),
+  genre: z.string().trim().max(120).optional().nullable(),
   event_date: z.string().min(1),
   event_time: z.string().min(1),
   venue: z.string().min(1).max(300),
@@ -609,6 +613,7 @@ export const upsertEvent = createServerFn({ method: "POST" })
     const row = {
       title: data.title,
       category: data.category,
+      ...(data.genre !== undefined ? { genre: data.genre || null } : {}),
       vat_rate: data.vat_rate ?? null,
       ...(data.currency ? { currency: data.currency } : {}),
       ...(data.permanentka !== undefined ? { permanentka: data.permanentka } : {}),

@@ -88,6 +88,7 @@ export function toEventInput(e: EventRecord, patch?: Partial<EventInputData>): E
     id: e.id,
     title: e.title,
     category: e.category,
+    genre: e.genre ?? null,
     event_date: e.event_date,
     event_time: e.event_time,
     venue: e.venue,

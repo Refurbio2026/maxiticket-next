@@ -24,13 +24,62 @@ export type PolozkaKatalogu = {
   price: string;
   brand: string;
   product_type: string;
-  /** Najbližší termín v predaji (YYYY-MM-DD HH:MM). */
+  /** Kategória podujatia v tvare z číselníka (Koncert, Divadlo…). */
   custom_label_0: string;
-  /** Mesto. */
+  /** Žáner (podujatia, inak účinkujúcich); prázdne = nevyplnený. */
   custom_label_1: string;
-  /** Miesto konania. */
+  /** Mesto bez mestskej časti („Bratislava - Rača" → „Bratislava"). */
   custom_label_2: string;
+  /** Kraj / región miesta konania; prázdne = nezistený. */
+  custom_label_3: string;
+  /** Krajina miesta konania; prázdne = nezistená. */
+  custom_label_4: string;
 };
+
+/** Údaje pre štítky, ktoré `listEvents` nevracia (miesto konania, účinkujúci). */
+export type DoplnokKatalogu = {
+  /** Žánre účinkujúcich podujatia. */
+  zanreUcinkujucich?: string[];
+  kraj?: string | null;
+  krajina?: string | null;
+};
+
+/**
+ * Kategória v tvare z číselníka — „divadlo" aj „Divadlo" musia skončiť
+ * v tej istej produktovej skupine. Mimo číselníka ostane, ako je.
+ */
+export function jednotnaKategoria(k: string | null | undefined, ciselnik: string[]): string {
+  const c = cistyText(k, 100);
+  if (!c) return "";
+  const n = c.toLocaleLowerCase("sk");
+  return ciselnik.find((x) => x.toLocaleLowerCase("sk") === n) ?? c;
+}
+
+/** Mesto bez mestskej časti: „Bratislava - Rača", „Košice – Juh" → „Bratislava", „Košice". */
+export function hlavneMesto(m: string | null | undefined): string {
+  return cistyText(m, 100)
+    .split(/\s+[-–—]\s+/)[0]
+    .trim();
+}
+
+/**
+ * Žáner podujatia; keď nie je vyplnený, najčastejší žáner jeho účinkujúcich
+ * (pri zhode prvý podľa abecedy, nech sa štítok medzi stiahnutiami nemení).
+ */
+export function zanerPodujatia(
+  vlastny: string | null | undefined,
+  ucinkujuci: string[] = [],
+): string {
+  const v = cistyText(vlastny, 100);
+  if (v) return v;
+  const pocty = new Map<string, number>();
+  for (const z of ucinkujuci.map((x) => cistyText(x, 100)).filter(Boolean)) {
+    pocty.set(z, (pocty.get(z) ?? 0) + 1);
+  }
+  return (
+    [...pocty.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "sk"))[0]?.[0] ?? ""
+  );
+}
 
 function xml(text: string): string {
   return text
@@ -87,6 +136,8 @@ export function polozkyKatalogu(
   origin: string,
   dnes: string,
   nahradnyObrazok: string,
+  doplnky: Map<string, DoplnokKatalogu> = new Map(),
+  kategorie: string[] = [],
 ): PolozkaKatalogu[] {
   const r: PolozkaKatalogu[] = [];
   for (const e of podujatia) {
@@ -94,6 +145,7 @@ export function polozkyKatalogu(
     const terminy = buduce(e, dnes);
     if (terminy.length === 0) continue;
     const najblizsi = terminy[0];
+    const doplnok = doplnky.get(e.id) ?? {};
     // Online sa predáva len termín `on_sale`; vypredaný alebo „iba na
     // pokladni" sa v reklame nesmie tváriť ako dostupný.
     const dostupne = terminy.some((d) => d.status === "on_sale");
@@ -112,10 +164,12 @@ export function polozkyKatalogu(
       availability: dostupne ? "in stock" : "out of stock",
       price: `${najnizsiaCena(e).toFixed(2)} ${mena}`,
       brand: "eTicketo",
-      product_type: cistyText(e.category, 100) || "Podujatie",
-      custom_label_0: `${najblizsi.event_date} ${(najblizsi.event_time ?? "").slice(0, 5)}`.trim(),
-      custom_label_1: cistyText(e.city, 100),
-      custom_label_2: cistyText(e.venue, 100),
+      product_type: jednotnaKategoria(e.category, kategorie) || "Podujatie",
+      custom_label_0: jednotnaKategoria(e.category, kategorie),
+      custom_label_1: zanerPodujatia(e.genre, doplnok.zanreUcinkujucich),
+      custom_label_2: hlavneMesto(e.city),
+      custom_label_3: cistyText(doplnok.kraj, 100),
+      custom_label_4: cistyText(doplnok.krajina, 100),
     });
   }
   return r;
@@ -141,6 +195,8 @@ export function xmlKatalogu(polozky: PolozkaKatalogu[], origin: string): string 
         pole("custom_label_0", p.custom_label_0) +
         pole("custom_label_1", p.custom_label_1) +
         pole("custom_label_2", p.custom_label_2) +
+        pole("custom_label_3", p.custom_label_3) +
+        pole("custom_label_4", p.custom_label_4) +
         "    </item>",
     )
     .join("\n");

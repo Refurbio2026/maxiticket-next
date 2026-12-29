@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { EventRecord } from "./events.functions";
-import { cistyText, najnizsiaCena, polozkyKatalogu, xmlKatalogu } from "./meta-katalog";
+import {
+  cistyText,
+  hlavneMesto,
+  jednotnaKategoria,
+  najnizsiaCena,
+  polozkyKatalogu,
+  xmlKatalogu,
+  zanerPodujatia,
+} from "./meta-katalog";
 
 const O = "https://eticketo.eu";
 const IMG = `${O}/og.png`;
@@ -37,7 +45,7 @@ describe("Meta katalóg", () => {
     const [p] = polozkyKatalogu([ev({})], O, "2026-12-29", IMG);
     expect(p.id).toBe("e1");
     expect(p.link).toBe(`${O}/podujatia/koncert-bratislava-2027`);
-    expect(p.custom_label_0).toBe("2027-02-01 19:00");
+    expect(p.custom_label_0).toBe("Koncert");
     expect(p.availability).toBe("in stock");
   });
 
@@ -106,5 +114,54 @@ describe("Meta katalóg", () => {
   it("čistý text skráti a odstráni značky", () => {
     expect(cistyText("<b>Ahoj</b>\n\n## svet", 100)).toBe("Ahoj svet");
     expect(cistyText("abcdef", 4)).toBe("abc…");
+  });
+
+  it("štítky: kategória z číselníka, žáner, mesto, kraj a krajina", () => {
+    const [p] = polozkyKatalogu(
+      [ev({ category: "divadlo", genre: null, city: "Bratislava - Rača", venue_id: "v1" })],
+      O,
+      "2026-12-29",
+      IMG,
+      new Map([
+        [
+          "e1",
+          {
+            zanreUcinkujucich: ["Detské", "Činohra", "Detské"],
+            kraj: "Bratislavský kraj",
+            krajina: "Slovensko",
+          },
+        ],
+      ]),
+      ["Koncert", "Divadlo"],
+    );
+    expect(p.custom_label_0).toBe("Divadlo");
+    expect(p.product_type).toBe("Divadlo");
+    expect(p.custom_label_1).toBe("Detské");
+    expect(p.custom_label_2).toBe("Bratislava");
+    expect(p.custom_label_3).toBe("Bratislavský kraj");
+    expect(p.custom_label_4).toBe("Slovensko");
+    expect(xmlKatalogu([p], O)).toContain("<g:custom_label_4>Slovensko</g:custom_label_4>");
+  });
+
+  it("chýbajúci údaj ostane prázdny a vo feede sa pole nevypíše", () => {
+    const [p] = polozkyKatalogu([ev({ genre: null })], O, "2026-12-29", IMG);
+    expect(p.custom_label_1).toBe("");
+    expect(p.custom_label_3).toBe("");
+    const x = xmlKatalogu([p], O);
+    expect(x).not.toContain("custom_label_1");
+    expect(x).not.toContain("custom_label_3");
+  });
+
+  it("vlastný žáner podujatia má prednosť, pri zhode rozhodne abeceda", () => {
+    expect(zanerPodujatia(" Rock ", ["Pop"])).toBe("Rock");
+    expect(zanerPodujatia(null, ["Pop", "Jazz"])).toBe("Jazz");
+    expect(zanerPodujatia("", [])).toBe("");
+  });
+
+  it("mesto bez mestskej časti, kategória mimo číselníka ostane", () => {
+    expect(hlavneMesto("Košice – Juh")).toBe("Košice");
+    expect(hlavneMesto("Frýdek-Místek")).toBe("Frýdek-Místek");
+    expect(jednotnaKategoria("Opera", ["Koncert"])).toBe("Opera");
+    expect(jednotnaKategoria("", ["Koncert"])).toBe("");
   });
 });

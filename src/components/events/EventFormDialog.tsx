@@ -97,6 +97,8 @@ export type EventFormState = {
   id?: string;
   title: string;
   category: string;
+  /** Žáner (voľný text); prázdne = nevyplnený. */
+  genre: string;
   /** Prázdne = predvolená sadzba platformy. */
   vat_rate: string;
   currency: string;
@@ -152,9 +154,32 @@ const OWN_ACCOUNT = "__me__";
 // publikuje rovno; organizátor mal doteraz vlastný formulár bez typu predaja
 // (server ho ukladal ako státie) a s konceptom, aby si podujatie nezverejnil
 // omylom — to mu tu ostáva.
+const NAVRHY_ZANROV = [
+  "Rock",
+  "Metal",
+  "Pop",
+  "Jazz",
+  "Blues",
+  "Folk",
+  "Country",
+  "Hip-hop",
+  "Elektronická hudba",
+  "Klasická hudba",
+  "Dychovka",
+  "Činohra",
+  "Komédia",
+  "Muzikál",
+  "Opera",
+  "Balet",
+  "Detské",
+  "Bábkové divadlo",
+  "Stand-up",
+];
+
 const blankEventForm = (mode: "admin" | "organizer"): EventFormState => ({
   title: "",
   category: "Koncert",
+  genre: "",
   vat_rate: "",
   currency: "EUR",
   permanentka: false,
@@ -191,6 +216,7 @@ function eventToForm(e: EventRecord): EventFormState {
     id: e.id,
     title: e.title,
     category: e.category,
+    genre: e.genre ?? "",
     vat_rate: e.vat_rate != null ? String(e.vat_rate) : "",
     currency: e.currency || "EUR",
     permanentka: !!e.permanentka,
@@ -413,6 +439,7 @@ export function EventFormDialog({
         organizer_id: isAdmin && form.organizer_id !== OWN_ACCOUNT ? form.organizer_id : undefined,
         title: form.title.trim(),
         category: form.category,
+        genre: form.genre.trim() || null,
         vat_rate: form.vat_rate.trim() === "" ? null : Number(form.vat_rate),
         currency: form.currency as MenaPodujatia,
         permanentka: form.permanentka,
@@ -502,6 +529,22 @@ export function EventFormDialog({
                 )}
               </SelectContent>
             </Select>
+          </Field>
+          <Field label={tr("ui.zaner")}>
+            <Input
+              list="zanre-podujatia"
+              value={form.genre}
+              maxLength={120}
+              placeholder={tr("ui.zaner_napr_rock_pop_detske")}
+              onChange={(e) => setForm({ ...form, genre: e.target.value })}
+            />
+            {/* Len návrhy, aby sa ten istý žáner nepísal zakaždým inak —
+                Meta katalóg z neho skladá produktové skupiny. */}
+            <datalist id="zanre-podujatia">
+              {NAVRHY_ZANROV.map((z) => (
+                <option key={z} value={z} />
+              ))}
+            </datalist>
           </Field>
           <Field label={tr("ui.sadzba_dph")}>
             <Select

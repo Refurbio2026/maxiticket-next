@@ -52,6 +52,7 @@ import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as FeedPodujatiaDoticsRouteImport } from './routes/feed.podujatia[.]ics'
 import { Route as FeedPodujatiaDotjsonRouteImport } from './routes/feed.podujatia[.]json'
 import { Route as FeedPodujatiaDotxmlRouteImport } from './routes/feed.podujatia[.]xml'
+import { Route as FeedsMetaCatalogDotxmlRouteImport } from './routes/feeds.meta-catalog[.]xml'
 import { Route as KategoriaKategoriaRouteImport } from './routes/kategoria.$kategoria'
 import { Route as MiestoMiestoRouteImport } from './routes/miesto.$miesto'
 import { Route as NewsletterOdhlasitRouteImport } from './routes/newsletter.odhlasit'
@@ -395,6 +396,11 @@ const FeedPodujatiaDotjsonRoute = FeedPodujatiaDotjsonRouteImport.update({
 const FeedPodujatiaDotxmlRoute = FeedPodujatiaDotxmlRouteImport.update({
   id: '/feed/podujatia.xml',
   path: '/feed/podujatia.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedsMetaCatalogDotxmlRoute = FeedsMetaCatalogDotxmlRouteImport.update({
+  id: '/feeds/meta-catalog.xml',
+  path: '/feeds/meta-catalog.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KategoriaKategoriaRoute = KategoriaKategoriaRouteImport.update({
@@ -1108,6 +1114,7 @@ export interface FileRoutesByFullPath {
   '/feed/podujatia.ics': typeof FeedPodujatiaDoticsRoute
   '/feed/podujatia.json': typeof FeedPodujatiaDotjsonRoute
   '/feed/podujatia.xml': typeof FeedPodujatiaDotxmlRoute
+  '/feeds/meta-catalog.xml': typeof FeedsMetaCatalogDotxmlRoute
   '/kategoria/$kategoria': typeof KategoriaKategoriaRoute
   '/miesto/$miesto': typeof MiestoMiestoRoute
   '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
@@ -1279,6 +1286,7 @@ export interface FileRoutesByTo {
   '/feed/podujatia.ics': typeof FeedPodujatiaDoticsRoute
   '/feed/podujatia.json': typeof FeedPodujatiaDotjsonRoute
   '/feed/podujatia.xml': typeof FeedPodujatiaDotxmlRoute
+  '/feeds/meta-catalog.xml': typeof FeedsMetaCatalogDotxmlRoute
   '/kategoria/$kategoria': typeof KategoriaKategoriaRoute
   '/miesto/$miesto': typeof MiestoMiestoRoute
   '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
@@ -1451,6 +1459,7 @@ export interface FileRoutesById {
   '/feed/podujatia.ics': typeof FeedPodujatiaDoticsRoute
   '/feed/podujatia.json': typeof FeedPodujatiaDotjsonRoute
   '/feed/podujatia.xml': typeof FeedPodujatiaDotxmlRoute
+  '/feeds/meta-catalog.xml': typeof FeedsMetaCatalogDotxmlRoute
   '/kategoria/$kategoria': typeof KategoriaKategoriaRoute
   '/miesto/$miesto': typeof MiestoMiestoRoute
   '/newsletter/odhlasit': typeof NewsletterOdhlasitRoute
@@ -1626,6 +1635,7 @@ export interface FileRouteTypes {
     | '/feed/podujatia.ics'
     | '/feed/podujatia.json'
     | '/feed/podujatia.xml'
+    | '/feeds/meta-catalog.xml'
     | '/kategoria/$kategoria'
     | '/miesto/$miesto'
     | '/newsletter/odhlasit'
@@ -1797,6 +1807,7 @@ export interface FileRouteTypes {
     | '/feed/podujatia.ics'
     | '/feed/podujatia.json'
     | '/feed/podujatia.xml'
+    | '/feeds/meta-catalog.xml'
     | '/kategoria/$kategoria'
     | '/miesto/$miesto'
     | '/newsletter/odhlasit'
@@ -1968,6 +1979,7 @@ export interface FileRouteTypes {
     | '/feed/podujatia.ics'
     | '/feed/podujatia.json'
     | '/feed/podujatia.xml'
+    | '/feeds/meta-catalog.xml'
     | '/kategoria/$kategoria'
     | '/miesto/$miesto'
     | '/newsletter/odhlasit'
@@ -2130,6 +2142,7 @@ export interface RootRouteChildren {
   FeedPodujatiaDoticsRoute: typeof FeedPodujatiaDoticsRoute
   FeedPodujatiaDotjsonRoute: typeof FeedPodujatiaDotjsonRoute
   FeedPodujatiaDotxmlRoute: typeof FeedPodujatiaDotxmlRoute
+  FeedsMetaCatalogDotxmlRoute: typeof FeedsMetaCatalogDotxmlRoute
   KategoriaKategoriaRoute: typeof KategoriaKategoriaRoute
   MiestoMiestoRoute: typeof MiestoMiestoRoute
   NewsletterOdhlasitRoute: typeof NewsletterOdhlasitRoute
@@ -2481,6 +2494,13 @@ declare module '@tanstack/react-router' {
       path: '/feed/podujatia.xml'
       fullPath: '/feed/podujatia.xml'
       preLoaderRoute: typeof FeedPodujatiaDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feeds/meta-catalog.xml': {
+      id: '/feeds/meta-catalog.xml'
+      path: '/feeds/meta-catalog.xml'
+      fullPath: '/feeds/meta-catalog.xml'
+      preLoaderRoute: typeof FeedsMetaCatalogDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kategoria/$kategoria': {
@@ -3664,6 +3684,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeedPodujatiaDoticsRoute: FeedPodujatiaDoticsRoute,
   FeedPodujatiaDotjsonRoute: FeedPodujatiaDotjsonRoute,
   FeedPodujatiaDotxmlRoute: FeedPodujatiaDotxmlRoute,
+  FeedsMetaCatalogDotxmlRoute: FeedsMetaCatalogDotxmlRoute,
   KategoriaKategoriaRoute: KategoriaKategoriaRoute,
   MiestoMiestoRoute: MiestoMiestoRoute,
   NewsletterOdhlasitRoute: NewsletterOdhlasitRoute,

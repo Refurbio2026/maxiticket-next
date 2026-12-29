@@ -48,6 +48,8 @@ type Form = {
   name: string;
   city: string;
   address: string;
+  region: string;
+  country: string;
   note: string;
   default_layout_id: string;
 };
@@ -56,6 +58,8 @@ const emptyForm: Form = {
   name: "",
   city: "",
   address: "",
+  region: "",
+  country: "",
   note: "",
   default_layout_id: NO_LAYOUT,
 };
@@ -86,6 +90,8 @@ function Page() {
           name: editing.name,
           city: editing.city,
           address: editing.address || null,
+          region: editing.region || null,
+          country: editing.country || null,
           note: editing.note || null,
           default_layout_id:
             editing.default_layout_id === NO_LAYOUT ? null : editing.default_layout_id,
@@ -229,6 +235,8 @@ function Page() {
                             name: v.name,
                             city: v.city,
                             address: v.address ?? "",
+                            region: v.region ?? "",
+                            country: v.country ?? "",
                             note: v.note ?? "",
                             default_layout_id: v.default_layout_id ?? NO_LAYOUT,
                           })
@@ -316,6 +324,22 @@ function Page() {
                 <Input
                   value={editing.address}
                   onChange={(e) => setEditing({ ...editing, address: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>{t("ui.kraj_region")}</Label>
+                <Input
+                  value={editing.region}
+                  placeholder={t("ui.napr_bratislavsky_kraj")}
+                  onChange={(e) => setEditing({ ...editing, region: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>{t("ui.krajina")}</Label>
+                <Input
+                  value={editing.country}
+                  placeholder={t("ui.napr_slovensko")}
+                  onChange={(e) => setEditing({ ...editing, country: e.target.value })}
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
