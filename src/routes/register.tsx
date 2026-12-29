@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { Wordmark } from "@/components/site/Wordmark";
 import { track } from "@/lib/merania/prehliadac";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -8,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
-import { Flame } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/register")({
@@ -70,13 +70,7 @@ function RegisterPage() {
       <Toaster />
       <Card className="w-full max-w-xl p-8 bg-card/60 backdrop-blur-xl border-border/50">
         <Link to="/" className="flex items-center gap-2 mb-6">
-          <div className="size-9 rounded-xl bg-gradient-flame grid place-items-center shadow-glow">
-            <Flame className="size-5 text-primary-foreground" />
-          </div>
-          <span className="font-display text-xl font-bold">
-            {tr("ui.eticketo")}
-            <span className="text-gradient-flame">{tr("ui.eu")}</span>
-          </span>
+          <Wordmark className="h-10" />
         </Link>
         <h1 className="font-display text-2xl font-bold mb-1">{tr("ui.vytvor_si_ucet")}</h1>
         <p className="text-sm text-muted-foreground mb-6">

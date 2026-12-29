@@ -4,6 +4,7 @@
 // takže žiadateľ by sa do tej časti aplikácie ešte nedostal. Zároveň je
 // prerušiteľný — každý krok sa ukladá, takže sa dá dokončiť o dva dni z iného
 // zariadenia a človek nestratí, čo už vyplnil.
+import { Wordmark } from "@/components/site/Wordmark";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,7 +16,6 @@ import {
   BadgeCheck,
   CheckCircle2,
   Clock,
-  Flame,
   Loader2,
   Send,
   TriangleAlert,
@@ -60,13 +60,7 @@ function Hlavicka({ children }: { children: React.ReactNode }) {
       <Toaster />
       <div className="mx-auto w-full max-w-3xl">
         <Link to="/" className="mb-8 flex items-center gap-2">
-          <div className="grid size-9 place-items-center rounded-xl bg-gradient-flame shadow-glow">
-            <Flame className="size-5 text-primary-foreground" />
-          </div>
-          <span className="font-display text-xl font-bold">
-            {t("ui.eticketo")}
-            <span className="text-gradient-flame">{t("ui.eu")}</span>
-          </span>
+          <Wordmark className="h-10" />
         </Link>
         {children}
       </div>

@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { Wordmark } from "@/components/site/Wordmark";
 import { useAdminSekcie } from "@/hooks/use-admin-sekcie";
 import { sekciaCesty, smieDoSekcie } from "@/lib/admin-sekcie";
 import {
@@ -44,7 +45,6 @@ import {
   FileBarChart,
   Truck,
   TrendingUp,
-  Flame,
   Megaphone,
   Handshake,
   KeyRound,
@@ -292,14 +292,17 @@ export function AdminSidebar() {
     <Sidebar collapsible="icon" className="border-r border-border/40">
       <SidebarHeader className="border-b border-border/40 px-4 py-4">
         <Link to="/admin" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-flame shadow-glow">
-            <Flame className="h-5 w-5 text-primary-foreground" />
-          </div>
-          {!collapsed && (
-            <div className="flex flex-col leading-tight">
-              <span className="font-display text-base font-bold tracking-tight">
-                {t("ui.eticketo_eu_eb57")}
-              </span>
+          {collapsed ? (
+            <img
+              src="/brand/eticketo-ikona.svg"
+              alt={t("ui.eticketo_eu_eb57")}
+              width={512}
+              height={512}
+              className="h-9 w-9 shrink-0"
+            />
+          ) : (
+            <div className="flex flex-col gap-1 leading-tight">
+              <Wordmark className="h-7" />
               <span className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
                 {t("ui.admin_console")}
               </span>

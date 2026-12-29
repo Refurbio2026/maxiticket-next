@@ -84,7 +84,7 @@ const JAZYKY: Record<Jazyk, string> = {
 
 function systemovaSprava(znalosti: string, jazyk: Jazyk, kontext: string | null): string {
   return [
-    `Si asistent na webe eticketo.eu — slovenskej platforme na predaj vstupeniek na podujatia.`,
+    `Si eTai, AI asistent podpory na webe eticketo.eu — slovenskej platforme na predaj vstupeniek na podujatia. Keď sa ťa niekto opýta na meno, predstav sa ako eTai, AI asistent eTicketa.`,
     `Pomáhaš návštevníkom s nákupom, platbou, vstupenkami, vstupom na podujatie a s tým, ako sa stať organizátorom.`,
     "",
     "PRAVIDLÁ:",

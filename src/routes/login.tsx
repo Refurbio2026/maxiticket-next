@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { Wordmark } from "@/components/site/Wordmark";
 import { useEffect, useState } from "react";
 import { useAuth, type AppRole } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -7,14 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
-import {
-  Flame,
-  User as UserIcon,
-  Building2,
-  ShoppingCart,
-  Shield,
-  ChevronLeft,
-} from "lucide-react";
+import { User as UserIcon, Building2, ShoppingCart, Shield, ChevronLeft } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 
 type Section = "user" | "organizer" | "cashier" | "admin";
@@ -111,13 +105,7 @@ function LoginPage() {
       <Toaster />
       <div className="w-full max-w-3xl">
         <Link to="/" className="flex items-center gap-2 mb-8 justify-center">
-          <div className="size-9 rounded-xl bg-gradient-flame grid place-items-center shadow-glow">
-            <Flame className="size-5 text-primary-foreground" />
-          </div>
-          <span className="font-display text-xl font-bold">
-            {t("ui.eticketo")}
-            <span className="text-gradient-flame">{t("ui.eu")}</span>
-          </span>
+          <Wordmark className="h-10" />
         </Link>
 
         {!section ? (
