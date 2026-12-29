@@ -21,8 +21,11 @@ export function Wordmark({ className = "h-8" }: { className?: string }) {
     );
   }
   const rozmer = znacka ? {} : { width: 1815, height: 390 };
+  // Logo tenanta býva vyššie (napr. s nápisom „Powered by eTicketo“), preto
+  // o stupeň väčšie, aby bol aj podnadpis čitateľný.
+  const trieda = znacka ? zvacsi(className) : className;
   return (
-    <span className={`inline-flex select-none items-center ${className}`}>
+    <span className={`inline-flex select-none items-center ${trieda}`}>
       <img
         src={svetle ?? tmave ?? ""}
         alt={popis}
@@ -38,5 +41,19 @@ export function Wordmark({ className = "h-8" }: { className?: string }) {
         decoding="async"
       />
     </span>
+  );
+}
+
+const VACSIE: Record<string, string> = {
+  "h-7": "h-10",
+  "h-8": "h-11",
+  "h-9": "h-12",
+  "h-10": "h-14",
+};
+
+function zvacsi(trieda: string): string {
+  return trieda.replace(
+    /(^|\s|:)(h-(?:7|8|9|10))(?=\s|$)/g,
+    (_, p: string, h: string) => p + VACSIE[h],
   );
 }
