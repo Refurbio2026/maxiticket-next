@@ -2559,5 +2559,10 @@
   "ui.ztp_dieta_student_pokladnik_ich_vyberie_pri_": "ZŤP, dieťa, študent… Pokladník ich vyberie pri vstupenke na ktorékoľvek tvoje podujatie. Zľava sa počíta z ceny miesta, resp. základnej ceny podujatia.",
   "ui.zuzka_p": "Zuzka P.",
   "ui.zverejnene": "Zverejnené",
-  "ui.zvolen": "Zvolen"
+  "ui.zvolen": "Zvolen",
+  "ui.umelec_sa_nenasiel": "Umelec sa nenašiel",
+  "ui.spat_na_umelcov": "Späť na umelcov",
+  "ui.najblizsie_vystupenia": "Najbližšie vystúpenia",
+  "ui.z_wikipedie": "Z Wikipédie",
+  "ui.zdroj_wikipedia": "Zdroj: Wikipédia, článok"
 }

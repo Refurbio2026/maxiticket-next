@@ -46,6 +46,7 @@ import { Route as AdminPartneriPredajaRouteImport } from './routes/admin.partner
 import { Route as AdminSocialnePrispevkyRouteImport } from './routes/admin.socialne-prispevky'
 import { Route as AdminWhitelabelRouteImport } from './routes/admin.whitelabel'
 import { Route as AdminZmluvyRouteImport } from './routes/admin.zmluvy'
+import { Route as ArtistsSlugRouteImport } from './routes/artists_.$slug'
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as CheckoutReturnRouteImport } from './routes/checkout.return'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
@@ -368,6 +369,11 @@ const AdminZmluvyRoute = AdminZmluvyRouteImport.update({
   id: '/zmluvy',
   path: '/zmluvy',
   getParentRoute: () => AdminRoute,
+} as any)
+const ArtistsSlugRoute = ArtistsSlugRouteImport.update({
+  id: '/artists_/$slug',
+  path: '/artists/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutOrderIdRoute = CheckoutOrderIdRouteImport.update({
   id: '/checkout/$orderId',
@@ -1114,6 +1120,7 @@ export interface FileRoutesByFullPath {
   '/admin/socialne-prispevky': typeof AdminSocialnePrispevkyRoute
   '/admin/whitelabel': typeof AdminWhitelabelRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
+  '/artists/$slug': typeof ArtistsSlugRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/events/$id': typeof EventsIdRoute
@@ -1287,6 +1294,7 @@ export interface FileRoutesByTo {
   '/admin/socialne-prispevky': typeof AdminSocialnePrispevkyRoute
   '/admin/whitelabel': typeof AdminWhitelabelRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
+  '/artists/$slug': typeof ArtistsSlugRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/events/$id': typeof EventsIdRoute
@@ -1461,6 +1469,7 @@ export interface FileRoutesById {
   '/admin/socialne-prispevky': typeof AdminSocialnePrispevkyRoute
   '/admin/whitelabel': typeof AdminWhitelabelRoute
   '/admin/zmluvy': typeof AdminZmluvyRoute
+  '/artists_/$slug': typeof ArtistsSlugRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/events/$id': typeof EventsIdRoute
@@ -1638,6 +1647,7 @@ export interface FileRouteTypes {
     | '/admin/socialne-prispevky'
     | '/admin/whitelabel'
     | '/admin/zmluvy'
+    | '/artists/$slug'
     | '/checkout/$orderId'
     | '/checkout/return'
     | '/events/$id'
@@ -1811,6 +1821,7 @@ export interface FileRouteTypes {
     | '/admin/socialne-prispevky'
     | '/admin/whitelabel'
     | '/admin/zmluvy'
+    | '/artists/$slug'
     | '/checkout/$orderId'
     | '/checkout/return'
     | '/events/$id'
@@ -1984,6 +1995,7 @@ export interface FileRouteTypes {
     | '/admin/socialne-prispevky'
     | '/admin/whitelabel'
     | '/admin/zmluvy'
+    | '/artists_/$slug'
     | '/checkout/$orderId'
     | '/checkout/return'
     | '/events/$id'
@@ -2149,6 +2161,7 @@ export interface RootRouteChildren {
   SupportRoute: typeof SupportRoute
   WhitelabelRoute: typeof WhitelabelRoute
   WidgetDotjsRoute: typeof WidgetDotjsRoute
+  ArtistsSlugRoute: typeof ArtistsSlugRoute
   CheckoutOrderIdRoute: typeof CheckoutOrderIdRoute
   CheckoutReturnRoute: typeof CheckoutReturnRoute
   FeedPodujatiaDoticsRoute: typeof FeedPodujatiaDoticsRoute
@@ -2465,6 +2478,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/zmluvy'
       preLoaderRoute: typeof AdminZmluvyRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/artists_/$slug': {
+      id: '/artists_/$slug'
+      path: '/artists/$slug'
+      fullPath: '/artists/$slug'
+      preLoaderRoute: typeof ArtistsSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/checkout/$orderId': {
       id: '/checkout/$orderId'
@@ -3700,6 +3720,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportRoute: SupportRoute,
   WhitelabelRoute: WhitelabelRoute,
   WidgetDotjsRoute: WidgetDotjsRoute,
+  ArtistsSlugRoute: ArtistsSlugRoute,
   CheckoutOrderIdRoute: CheckoutOrderIdRoute,
   CheckoutReturnRoute: CheckoutReturnRoute,
   FeedPodujatiaDoticsRoute: FeedPodujatiaDoticsRoute,

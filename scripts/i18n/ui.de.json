@@ -2559,5 +2559,10 @@
   "ui.ztp_dieta_student_pokladnik_ich_vyberie_pri_": "ZŤP, Kind, Student… Der Kassierer wählt sie beim Ticket für jede deiner Veranstaltungen. Der Rabatt wird vom Platzpreis bzw. Grundpreis der Veranstaltung berechnet.",
   "ui.zuzka_p": "Zuzka P.",
   "ui.zverejnene": "Veröffentlicht",
-  "ui.zvolen": "Zvolen"
+  "ui.zvolen": "Zvolen",
+  "ui.umelec_sa_nenasiel": "Künstler nicht gefunden",
+  "ui.spat_na_umelcov": "Zurück zu den Künstlern",
+  "ui.najblizsie_vystupenia": "Nächste Auftritte",
+  "ui.z_wikipedie": "Aus Wikipedia",
+  "ui.zdroj_wikipedia": "Quelle: Wikipedia, Artikel"
 }

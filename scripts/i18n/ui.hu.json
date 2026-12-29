@@ -2559,5 +2559,10 @@
   "ui.ztp_dieta_student_pokladnik_ich_vyberie_pri_": "ZŤP, gyermek, diák… A pénztáros bármelyik eseményed jegyéhez kiválaszthatja. A kedvezmény a hely árából, illetve az esemény alapárából számolódik.",
   "ui.zuzka_p": "Zuzka P.",
   "ui.zverejnene": "Közzétéve",
-  "ui.zvolen": "Zvolen"
+  "ui.zvolen": "Zvolen",
+  "ui.umelec_sa_nenasiel": "Az előadó nem található",
+  "ui.spat_na_umelcov": "Vissza az előadókhoz",
+  "ui.najblizsie_vystupenia": "Közelgő fellépések",
+  "ui.z_wikipedie": "A Wikipédiából",
+  "ui.zdroj_wikipedia": "Forrás: Wikipédia, cikk"
 }

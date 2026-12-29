@@ -303,3 +303,95 @@ export const deletePerformer = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true, deactivated: false, events_count: 0 };
   });
+
+export type PerformerDetail = {
+  id: string;
+  name: string;
+  slug: string;
+  genre: string | null;
+  city: string | null;
+  bio: string | null;
+  image_url: string | null;
+  website: string | null;
+  /** Úvod článku z Wikipédie — zobrazuje sa len s odkazom a licenciou. */
+  wiki: { title: string; lang: string; url: string; extract: string } | null;
+  /** Len publikované podujatia; najprv budúce, potom odohrané. */
+  upcoming: PerformerEventRef[];
+  past: PerformerEventRef[];
+};
+
+/**
+ * Verejný detail účinkujúceho podľa slugu. Skrytého (active = false) nevráti
+ * a koncepty podujatí do neho nepatria.
+ */
+export const getPerformerBySlug = createServerFn({ method: "GET" })
+  .inputValidator((input) =>
+    z
+      .object({
+        slug: z
+          .string()
+          .trim()
+          .min(1)
+          .max(200)
+          .regex(/^[a-z0-9-]+$/),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }): Promise<PerformerDetail | null> => {
+    // select("*"): stĺpce wiki_* existujú až po migrácii 20261230090000.
+    const { data: p, error } = await supabaseAdmin
+      .from("performers")
+      .select("*")
+      .eq("slug", data.slug)
+      .eq("active", true)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!p) return null;
+    const r = p as typeof p & {
+      wiki_title?: string | null;
+      wiki_lang?: string | null;
+      wiki_url?: string | null;
+      wiki_extract?: string | null;
+    };
+
+    const { data: links } = await supabaseAdmin
+      .from("event_performers")
+      .select("event_id")
+      .eq("performer_id", r.id);
+    const refs = await loadEventRefs([...new Set((links || []).map((l) => l.event_id))]);
+    const published = [...refs.values()].filter((e) => e.status === "published");
+    const upcoming = published
+      .filter((e) => e.upcoming)
+      .sort((a, b) => a.event_date.localeCompare(b.event_date));
+    const past = published
+      .filter((e) => !e.upcoming)
+      .sort((a, b) => b.event_date.localeCompare(a.event_date))
+      .slice(0, 12);
+
+    const wikiOk =
+      r.wiki_title &&
+      r.wiki_lang &&
+      r.wiki_extract &&
+      r.wiki_url &&
+      /^https:\/\/(sk|cs|en)\.wikipedia\.org\/wiki\//.test(r.wiki_url);
+    return {
+      id: r.id,
+      name: r.name,
+      slug: r.slug,
+      genre: r.genre,
+      city: r.city,
+      bio: r.bio,
+      image_url: r.image_url,
+      website: r.website,
+      wiki: wikiOk
+        ? {
+            title: r.wiki_title!,
+            lang: r.wiki_lang!,
+            url: r.wiki_url!,
+            extract: r.wiki_extract!,
+          }
+        : null,
+      upcoming,
+      past,
+    };
+  });

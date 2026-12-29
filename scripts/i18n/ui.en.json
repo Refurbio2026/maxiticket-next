@@ -2559,5 +2559,10 @@
   "ui.ztp_dieta_student_pokladnik_ich_vyberie_pri_": "ZŤP, child, student… The cashier selects them for a ticket to any of your events. The discount is calculated from the seat price, or the event's base price.",
   "ui.zuzka_p": "Zuzka P.",
   "ui.zverejnene": "Published",
-  "ui.zvolen": "Zvolen"
+  "ui.zvolen": "Zvolen",
+  "ui.umelec_sa_nenasiel": "Artist not found",
+  "ui.spat_na_umelcov": "Back to artists",
+  "ui.najblizsie_vystupenia": "Upcoming performances",
+  "ui.z_wikipedie": "From Wikipedia",
+  "ui.zdroj_wikipedia": "Source: Wikipedia, article"
 }

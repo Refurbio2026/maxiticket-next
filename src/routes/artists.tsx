@@ -209,7 +209,12 @@ function ArtistCard({ artist }: { artist: PerformerRecord }) {
 
   return (
     <Card className="group overflow-hidden bg-card/60 border-border/60 hover:border-primary/50 transition-all hover:-translate-y-0.5">
-      <div className={`relative h-44 bg-gradient-to-br ${gradientFor(artist.slug)}`}>
+      <Link
+        to="/artists/$slug"
+        params={{ slug: artist.slug }}
+        aria-label={artist.name}
+        className={`relative block h-44 bg-gradient-to-br ${gradientFor(artist.slug)}`}
+      >
         {artist.image_url && (
           <img
             src={artist.image_url}
@@ -237,7 +242,7 @@ function ArtistCard({ artist }: { artist: PerformerRecord }) {
             {artist.genre && <span>{artist.genre}</span>}
           </div>
         </div>
-      </div>
+      </Link>
       <div className="p-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
           <CalendarDays className="size-3.5 shrink-0" />

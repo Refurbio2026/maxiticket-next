@@ -6,7 +6,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { LANGS, LANG_LABELS, LANG_FLAGS } from "@/lib/i18n";
+import { LANGS, LANG_LABELS } from "@/lib/i18n";
+import { VlajkaJazyka } from "@/components/VlajkaJazyka";
 import { useI18n } from "@/hooks/use-i18n";
 
 export function LanguageSwitcher({
@@ -25,10 +26,11 @@ export function LanguageSwitcher({
         {pill ? (
           <button
             type="button"
-            className={`inline-flex h-9 items-center gap-1 rounded-full border border-foreground/10 px-3 text-xs font-semibold uppercase text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground ${className ?? ""}`}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-full border border-foreground/10 px-3 text-xs font-semibold uppercase text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground ${className ?? ""}`}
             aria-label={t("common.language")}
             title={t("common.language")}
           >
+            <VlajkaJazyka lang={lang} />
             {lang}
             <ChevronDown className="size-3.5 opacity-60" />
           </button>
@@ -47,7 +49,7 @@ export function LanguageSwitcher({
       <DropdownMenuContent align="end" className="min-w-40">
         {LANGS.map((l) => (
           <DropdownMenuItem key={l} onClick={() => setLang(l)} className="gap-2 cursor-pointer">
-            <span aria-hidden>{LANG_FLAGS[l]}</span>
+            <VlajkaJazyka lang={l} />
             <span className="flex-1">{LANG_LABELS[l]}</span>
             {lang === l && <Check className="size-3.5 text-primary" />}
           </DropdownMenuItem>
