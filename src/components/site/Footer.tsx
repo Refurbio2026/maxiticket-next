@@ -91,7 +91,7 @@ export function Footer() {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-10">
           <div className="lg:col-span-2">
             <Link to="/" className="flex items-center gap-2">
-              <Wordmark />
+              <Wordmark className="h-9" />
             </Link>
 
             <p className="mt-5 text-sm text-muted-foreground max-w-sm">{t("footer.tagline")}</p>

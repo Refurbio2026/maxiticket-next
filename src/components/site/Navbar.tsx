@@ -94,7 +94,7 @@ export function Navbar() {
           onClick={zavri}
           aria-label={t("ui.eticketo_eu_eb57")}
         >
-          <Wordmark />
+          <Wordmark className="h-7 sm:h-8" />
         </Link>
 
         <nav

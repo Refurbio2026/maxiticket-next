@@ -1,20 +1,29 @@
-import { useI18n } from "@/hooks/use-i18n"; // Textová značka v hlavičke a pätičke.
-//
-// Pôvodne tu bol obrázok `assets/logo.png`, ktorý ešte niesol starý názov
-// vipky.sk — pri premenovaní na eticketo.eu sa naň zabudlo, lebo grep po texte
-// obrázok nenájde. Kým bude hotová vlastná grafika, značka sa vysádza písmom
-// aplikácie: nesie správny názov, škáluje sa a v tmavom režime nepotrebuje
-// prevracať farby.
+import { useI18n } from "@/hooks/use-i18n";
 
-export function Wordmark({ className = "" }: { className?: string }) {
+// Logo eTicketo.eu v hlavičke a pätičke (grafika z public/brand).
+// Svetlá verzia má čierny text, tmavá biely — prepína ich trieda `dark`
+// na <html>, takže netreba čakať na JavaScript a nič nebliká.
+export function Wordmark({ className = "h-8" }: { className?: string }) {
   const { t } = useI18n();
+  const popis = t("ui.eticketo_eu_eb57");
   return (
-    <span
-      className={`select-none text-2xl font-bold tracking-tight leading-none ${className}`}
-      aria-label={t("ui.eticketo_eu_eb57")}
-    >
-      <span className="text-foreground">{t("ui.eticketo")}</span>
-      <span className="text-primary">{t("ui.eu")}</span>
+    <span className={`inline-flex select-none items-center ${className}`}>
+      <img
+        src="/brand/eticketo-light.svg"
+        alt={popis}
+        width={1815}
+        height={390}
+        className="block h-full w-auto dark:hidden"
+        decoding="async"
+      />
+      <img
+        src="/brand/eticketo-dark.svg"
+        alt={popis}
+        width={1815}
+        height={390}
+        className="hidden h-full w-auto dark:block"
+        decoding="async"
+      />
     </span>
   );
 }
