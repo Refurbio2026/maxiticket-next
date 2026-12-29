@@ -1,5 +1,8 @@
 import { odstranTokenSkript } from "@/lib/token-z-adresy";
 import { jazykDomeny } from "@/lib/jazyk-domeny";
+import { getZnackaDomeny } from "@/lib/znacka/znacka.functions";
+import { cssZnacky, type Znacka } from "@/lib/znacka/znacka";
+import { ZnackaKontext } from "@/components/site/znacka-kontext";
 import { getJazykDomeny } from "@/lib/jazyk-domeny.functions";
 import type { Lang } from "@/lib/i18n";
 import type { QueryClient } from "@tanstack/react-query";
@@ -164,7 +167,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // Obsahové stránky do pätičky (obchodné podmienky, ochrana údajov…) už
   // v HTML zo servera — overovatelia (affiliate siete, brány) JS nespúšťajú.
   // Zlyhanie nesmie zhodiť stránku: pätička bez odkazov je menšie zlo.
-  loader: async (): Promise<{ footerPages: SitePageLink[]; predvolenyJazyk: Lang }> => {
+  loader: async (): Promise<{
+    footerPages: SitePageLink[];
+    predvolenyJazyk: Lang;
+    znacka: Znacka | null;
+  }> => {
     // Predvolený jazyk podľa domény (eticketo.com = angličtina). V prehliadači
     // ho poznáme z adresy, na serveri z hlavičky Host — výsledok je rovnaký,
     // takže SSR a hydratácia sa zhodujú.
@@ -172,10 +179,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       typeof window !== "undefined"
         ? jazykDomeny(window.location.hostname)
         : await getJazykDomeny().catch(() => "sk" as Lang);
+    // Whitelabel: logo a farby tenanta podľa domény (null = eTicketo).
+    const znacka = await getZnackaDomeny().catch(() => null);
     try {
-      return { footerPages: await listFooterPages(), predvolenyJazyk };
+      return { footerPages: await listFooterPages(), predvolenyJazyk, znacka };
     } catch {
-      return { footerPages: [], predvolenyJazyk };
+      return { footerPages: [], predvolenyJazyk, znacka };
     }
   },
   staleTime: 10 * 60_000,
@@ -204,7 +213,8 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const { predvolenyJazyk } = Route.useLoaderData();
+  const { predvolenyJazyk, znacka } = Route.useLoaderData();
+  const css = cssZnacky(znacka);
 
   // Odkiaľ návštevník prišiel (UTM, Facebook, newsletter…) — zapamätá sa
   // k objednávke. Hneď pri príchode, kým je v adrese pôvodný odkaz.
@@ -213,16 +223,22 @@ function RootComponent() {
   }, []);
 
   return (
-    <Providers queryClient={queryClient} defaultLang={predvolenyJazyk}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      {/* Customer-support chat assistant (hidden on staff screens by the component). */}
-      <SupportChat />
-      {/* Súhlas s cookies a vkladanie meracích kódov. V tomto poradí:
+    <ZnackaKontext.Provider value={znacka}>
+      <Providers queryClient={queryClient} defaultLang={predvolenyJazyk}>
+        {/* Whitelabel: farby a ikona tenanta. CSS skladá cssZnacky len z overených
+          farieb; React <link> presunie do <head>. */}
+        {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
+        {znacka?.favicon && <link rel="icon" href={znacka.favicon} />}
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        {/* Customer-support chat assistant (hidden on staff screens by the component). */}
+        <SupportChat />
+        {/* Súhlas s cookies a vkladanie meracích kódov. V tomto poradí:
           kým sa návštevník nerozhodne, `Merania` nevloží ani jeden
           cudzí skript. */}
-      <SuhlasCookies />
-      <Merania />
-    </Providers>
+        <SuhlasCookies />
+        <Merania />
+      </Providers>
+    </ZnackaKontext.Provider>
   );
 }

@@ -563,6 +563,8 @@ function VzhladTenanta({ data }: { data: Detail }) {
   const [f, setF] = useState({
     nazov_znacky: n?.nazov_znacky ?? t.nazov,
     logo_url: n?.logo_url ?? "",
+    logo_tmave_url: n?.logo_tmave_url ?? "",
+    favicon_url: n?.favicon_url ?? "",
     farba_primarna: n?.farba_primarna ?? "",
     farba_akcent: n?.farba_akcent ?? "",
     email_odosielatel: n?.email_odosielatel ?? "",
@@ -586,6 +588,8 @@ function VzhladTenanta({ data }: { data: Detail }) {
           tenant_id: t.id,
           nazov_znacky: f.nazov_znacky || null,
           logo_url: f.logo_url || null,
+          logo_tmave_url: f.logo_tmave_url || null,
+          favicon_url: f.favicon_url || null,
           farba_primarna: f.farba_primarna || null,
           farba_akcent: f.farba_akcent || null,
           email_odosielatel: f.email_odosielatel || null,
@@ -634,8 +638,24 @@ function VzhladTenanta({ data }: { data: Detail }) {
           <Input value={f.nazov_znacky} onChange={set("nazov_znacky")} />
         </div>
         <div className="space-y-1">
-          <Label>Logo (adresa https://)</Label>
+          <Label>Logo na svetlé pozadie (adresa https://)</Label>
           <Input placeholder="https://…/logo.svg" value={f.logo_url} onChange={set("logo_url")} />
+        </div>
+        <div className="space-y-1">
+          <Label>Logo na tmavé pozadie (adresa https://)</Label>
+          <Input
+            placeholder="https://…/logo-tmave.svg"
+            value={f.logo_tmave_url}
+            onChange={set("logo_tmave_url")}
+          />
+        </div>
+        <div className="space-y-1">
+          <Label>Ikona v karte prehliadača (adresa https://)</Label>
+          <Input
+            placeholder="https://…/favicon.svg"
+            value={f.favicon_url}
+            onChange={set("favicon_url")}
+          />
         </div>
         <div className="grid grid-cols-2 gap-3">
           {farba("farba_primarna", "Hlavná farba")}

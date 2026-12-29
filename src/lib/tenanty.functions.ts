@@ -7,6 +7,7 @@
 // (resolveTenant podľa Host). Dovtedy je to register: kto je tenant, aké má
 // domény, vzhľad a správcov. Prístupy k platobnej bráne a fakturácii sem
 // nepatria — prídu šifrované vo fáze 4.
+import { vymazCacheZnacky } from "./znacka/znacka.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -47,6 +48,8 @@ export type TenantNastavenia = {
   tenant_id: string;
   nazov_znacky: string | null;
   logo_url: string | null;
+  logo_tmave_url: string | null;
+  favicon_url: string | null;
   farba_primarna: string | null;
   farba_akcent: string | null;
   email_odosielatel: string | null;
@@ -274,6 +277,20 @@ export const ulozNastaveniaTenanta = createServerFn({ method: "POST" })
           .refine((v) => !v || /^https:\/\//.test(v), "Logo musí byť adresa https://")
           .nullable()
           .optional(),
+        logo_tmave_url: z
+          .string()
+          .trim()
+          .max(1000)
+          .refine((v) => !v || /^https:\/\//.test(v), "Tmavé logo musí byť adresa https://")
+          .nullable()
+          .optional(),
+        favicon_url: z
+          .string()
+          .trim()
+          .max(1000)
+          .refine((v) => !v || /^https:\/\//.test(v), "Ikona musí byť adresa https://")
+          .nullable()
+          .optional(),
         farba_primarna: Farba,
         farba_akcent: Farba,
         email_odosielatel: z
@@ -331,6 +348,8 @@ export const ulozNastaveniaTenanta = createServerFn({ method: "POST" })
         tenant_id: data.tenant_id,
         nazov_znacky: prazdne(data.nazov_znacky),
         logo_url: prazdne(data.logo_url),
+        logo_tmave_url: prazdne(data.logo_tmave_url),
+        favicon_url: prazdne(data.favicon_url),
         farba_primarna: prazdne(data.farba_primarna),
         farba_akcent: prazdne(data.farba_akcent),
         email_odosielatel: prazdne(data.email_odosielatel),
@@ -346,6 +365,7 @@ export const ulozNastaveniaTenanta = createServerFn({ method: "POST" })
     );
     if (error) throw new Error("Nastavenia sa nepodarilo uložiť.");
     await audit(context.userId, "tenant.settings_updated", data.tenant_id, { ...data, affiliate });
+    vymazCacheZnacky();
     return { ok: true };
   });
 
@@ -376,6 +396,7 @@ export const pridajDomenuTenanta = createServerFn({ method: "POST" })
       .insert({ tenant_id: data.tenant_id, domena, primarna: !count });
     if (error) throw new Error(hlaska(error, "Doménu sa nepodarilo pridať."));
     await audit(context.userId, "tenant.domain_added", data.tenant_id, { domena });
+    vymazCacheZnacky();
     return { ok: true, domena };
   });
 
@@ -400,6 +421,7 @@ export const odoberDomenuTenanta = createServerFn({ method: "POST" })
     await audit(context.userId, "tenant.domain_removed", d.tenant_id as string, {
       domena: d.domena,
     });
+    vymazCacheZnacky();
     return { ok: true };
   });
 
@@ -430,6 +452,7 @@ export const nastavPrimarnuDomenu = createServerFn({ method: "POST" })
     await audit(context.userId, "tenant.domain_primary", d.tenant_id as string, {
       domena: d.domena,
     });
+    vymazCacheZnacky();
     return { ok: true };
   });
 
@@ -503,6 +526,7 @@ export const pridajClenaTenanta = createServerFn({ method: "POST" })
       email: data.email,
       rola: data.rola,
     });
+    vymazCacheZnacky();
     return { ok: true };
   });
 
@@ -521,5 +545,6 @@ export const odoberClenaTenanta = createServerFn({ method: "POST" })
       .eq("user_id", data.user_id);
     if (error) throw new Error("Správcu sa nepodarilo odobrať.");
     await audit(context.userId, "tenant.member_removed", data.tenant_id, { user_id: data.user_id });
+    vymazCacheZnacky();
     return { ok: true };
   });

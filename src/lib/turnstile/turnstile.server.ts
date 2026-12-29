@@ -6,6 +6,7 @@
 //
 // Mobilné appky sa prihlasujú priamo cez Supabase a overením neprechádzajú
 // (rozhodnutie 29. 12. 2026) — ochrana je na webových formulároch.
+import { domenyTenantov } from "@/lib/znacka/znacka.server";
 import { hodnota, polozka, pripravPristupy } from "@/lib/pristupy.server";
 import type { PolozkaKonfiguracie } from "@/lib/payment-gateways/types";
 import { overOdpoved, type OdpovedTurnstile } from "./turnstile";
@@ -19,7 +20,7 @@ export function turnstileKonfiguracia(): PolozkaKonfiguracie[] {
       premenna: "TURNSTILE_SITE_KEY",
       nazov: "Site key (verejný)",
       popis:
-        "Cloudflare → Turnstile → Add widget: doména eticketo.eu (a eticketo.com), režim Managed. Site key je verejný, ukazuje sa v prehliadači.",
+        "Cloudflare → Turnstile → Add widget: doména eticketo.eu (a eticketo.com, domény whitelabel tenantov), režim Managed. Site key je verejný, ukazuje sa v prehliadači.",
       povinna: true,
     }),
     polozka(PROVIDER_TURNSTILE, {
@@ -72,7 +73,8 @@ export async function overTurnstile(
       signal: AbortSignal.timeout(8000),
     });
     const o = (await r.json()) as OdpovedTurnstile;
-    const v = overOdpoved(o, akcia, DOMENY);
+    // Whitelabel: aj domény aktívnych tenantov (napr. maxiticket.sk).
+    const v = overOdpoved(o, akcia, [...DOMENY, ...(await domenyTenantov())]);
     if (v.ok) return { ok: true };
     console.warn(`[turnstile] zamietnuté (${akcia}): ${v.dovod}`);
     return { ok: false, chyba: "Overenie „nie som robot“ neprešlo. Skús to znova." };
