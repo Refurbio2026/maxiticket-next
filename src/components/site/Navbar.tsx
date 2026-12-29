@@ -87,10 +87,10 @@ export function Navbar() {
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-x-0 top-2 z-50 px-3 sm:top-3 sm:px-4 print:hidden"
     >
-      <div className="mx-auto flex max-w-[1180px] items-center gap-2 rounded-full border border-foreground/[0.09] bg-background/70 py-1.5 pl-4 pr-1.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-[14px] supports-[backdrop-filter]:bg-background/55 sm:gap-4 sm:py-2 sm:pl-5 sm:pr-2">
+      <div className="mx-auto flex max-w-[1280px] items-center gap-2 rounded-full border border-foreground/[0.09] bg-background/70 py-1.5 pl-4 pr-1.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-[14px] supports-[backdrop-filter]:bg-background/55 sm:gap-4 sm:py-2 sm:pl-5 sm:pr-2">
         <Link
           to="/"
-          className="flex shrink-0 items-center"
+          className="flex min-w-0 shrink items-center"
           onClick={zavri}
           aria-label={t("ui.eticketo_eu_eb57")}
         >
@@ -99,7 +99,7 @@ export function Navbar() {
 
         <nav
           aria-label={t("ui.hlavne_menu")}
-          className="hidden flex-1 items-center justify-center gap-0.5 text-sm lg:flex"
+          className="hidden flex-1 items-center justify-center gap-0.5 text-sm xl:flex"
         >
           <Rozbalovacie
             nazov={t("nav.events")}
@@ -136,9 +136,9 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 xl:ml-0">
           <LanguageSwitcher pill />
-          <ThemeToggle className={cn(KRUH, "hidden sm:grid")} />
+          <ThemeToggle className={cn(KRUH, "hidden sm:grid xl:hidden 2xl:grid")} />
           <CartButton className="!rounded-full" />
           <HladanieVMenu className={cn(KRUH, "hidden sm:grid")} />
 
@@ -200,7 +200,7 @@ export function Navbar() {
 
           <button
             type="button"
-            className={cn(KRUH, "lg:hidden")}
+            className={cn(KRUH, "xl:hidden")}
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? t("common.closeMenu") : t("common.openMenu")}
@@ -217,7 +217,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="mx-auto mt-2 max-h-[calc(100dvh-5rem)] max-w-[1180px] overflow-y-auto rounded-3xl border border-foreground/[0.09] bg-background/95 p-2 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] backdrop-blur-[14px] lg:hidden"
+            className="mx-auto mt-2 max-h-[calc(100dvh-5rem)] max-w-[1280px] overflow-y-auto rounded-3xl border border-foreground/[0.09] bg-background/95 p-2 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] backdrop-blur-[14px] xl:hidden"
           >
             <MobilHladanie onHladaj={zavri} />
             <MobilOdkaz to="/events" onClick={zavri}>

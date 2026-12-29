@@ -25,19 +25,19 @@ export function Wordmark({ className = "h-8" }: { className?: string }) {
   // o stupeň väčšie, aby bol aj podnadpis čitateľný.
   const trieda = znacka ? zvacsi(className) : className;
   return (
-    <span className={`inline-flex select-none items-center ${trieda}`}>
+    <span className={`inline-flex min-w-0 select-none items-center ${trieda}`}>
       <img
         src={svetle ?? tmave ?? ""}
         alt={popis}
         {...rozmer}
-        className="block h-full w-auto dark:hidden"
+        className="block h-full w-auto max-w-full object-contain object-left dark:hidden"
         decoding="async"
       />
       <img
         src={tmave ?? svetle ?? ""}
         alt={popis}
         {...rozmer}
-        className="hidden h-full w-auto dark:block"
+        className="hidden h-full w-auto max-w-full object-contain object-left dark:block"
         decoding="async"
       />
     </span>
