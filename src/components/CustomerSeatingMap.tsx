@@ -83,6 +83,28 @@ export function CustomerSeatingMap({
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 800, h: 520 });
+  // Lišta s ovládaním hore a legenda dole ležia nad mapou — sedadlá pod nimi
+  // by sa nedali kliknúť. Mapa sa preto zmestí len do pásu medzi nimi.
+  const listaRef = useRef<HTMLDivElement | null>(null);
+  const legendaRef = useRef<HTMLDivElement | null>(null);
+  const [okraje, setOkraje] = useState({ hore: 64, dole: 48 });
+  useEffect(() => {
+    const zmeraj = () => {
+      const l = listaRef.current;
+      const g = legendaRef.current;
+      const c = containerRef.current;
+      if (!l || !g || !c) return;
+      const hore = l.offsetTop + l.offsetHeight + 6;
+      const dole = c.clientHeight - g.offsetTop + 6;
+      setOkraje((o) => (o.hore === hore && o.dole === dole ? o : { hore, dole }));
+    };
+    zmeraj();
+    const ro = new ResizeObserver(zmeraj);
+    if (listaRef.current) ro.observe(listaRef.current);
+    if (legendaRef.current) ro.observe(legendaRef.current);
+    if (containerRef.current) ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, []);
   const [scale, setScale] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [panMode, setPanMode] = useState(false);
@@ -150,25 +172,27 @@ export function CustomerSeatingMap({
 
       const boundAxis = (
         value: number,
+        start: number,
         containerSize: number,
         contentSize: number,
         minContent: number,
         maxContent: number,
       ) => {
         if (contentSize + pad * 2 <= containerSize) {
-          return (containerSize - contentSize) / 2 - minContent * targetScale;
+          return start + (containerSize - contentSize) / 2 - minContent * targetScale;
         }
-        const min = containerSize - pad - maxContent * targetScale;
-        const max = pad - minContent * targetScale;
+        const min = start + containerSize - pad - maxContent * targetScale;
+        const max = start + pad - minContent * targetScale;
         return Math.min(max, Math.max(min, value));
       };
 
+      const vyska = Math.max(120, size.h - okraje.hore - okraje.dole);
       return {
-        x: boundAxis(next.x, size.w, contentW, bounds.minX, bounds.maxX),
-        y: boundAxis(next.y, size.h, contentH, bounds.minY, bounds.maxY),
+        x: boundAxis(next.x, 0, size.w, contentW, bounds.minX, bounds.maxX),
+        y: boundAxis(next.y, okraje.hore, vyska, contentH, bounds.minY, bounds.maxY),
       };
     },
-    [bounds, size.h, size.w],
+    [bounds, size.h, size.w, okraje.hore, okraje.dole],
   );
 
   const fitView = useCallback(() => {
@@ -176,12 +200,18 @@ export function CustomerSeatingMap({
     const pad = 48;
     const cw = bounds.maxX - bounds.minX + pad * 2;
     const ch = bounds.maxY - bounds.minY + pad * 2;
-    const k = Math.min(size.w / cw, size.h / ch, 1.5);
+    const vyska = Math.max(120, size.h - okraje.hore - okraje.dole);
+    const k = Math.min(size.w / cw, vyska / ch, 1.5);
     const centerX = (bounds.minX + bounds.maxX) / 2;
     const centerY = (bounds.minY + bounds.maxY) / 2;
     setScale(k);
-    setPos(getBoundedPosition({ x: size.w / 2 - centerX * k, y: size.h / 2 - centerY * k }, k));
-  }, [bounds, getBoundedPosition, size.h, size.w]);
+    setPos(
+      getBoundedPosition(
+        { x: size.w / 2 - centerX * k, y: okraje.hore + vyska / 2 - centerY * k },
+        k,
+      ),
+    );
+  }, [bounds, getBoundedPosition, size.h, size.w, okraje.hore, okraje.dole]);
 
   useEffect(() => {
     fitView();
@@ -260,7 +290,10 @@ export function CustomerSeatingMap({
       ref={containerRef}
       className="relative w-full h-[520px] rounded-xl overflow-hidden border border-border/40 bg-[#f8fafc]"
     >
-      <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-2 rounded-lg border border-border/50 bg-background/95 p-2 shadow-sm backdrop-blur">
+      <div
+        ref={listaRef}
+        className="absolute left-3 top-3 z-10 flex flex-wrap gap-2 rounded-lg border border-border/50 bg-background/95 p-2 shadow-sm backdrop-blur"
+      >
         <MapControlButton onClick={() => zoomBy(1.18)}>+</MapControlButton>
         <MapControlButton onClick={() => zoomBy(0.85)}>−</MapControlButton>
         <button
@@ -638,7 +671,10 @@ export function CustomerSeatingMap({
       </Stage>
 
       {/* Legend overlay */}
-      <div className="absolute bottom-2 left-2 right-2 flex flex-wrap gap-3 rounded-lg bg-background/90 backdrop-blur px-3 py-2 text-[11px] border border-border/40">
+      <div
+        ref={legendaRef}
+        className="absolute bottom-2 left-2 right-2 flex flex-wrap gap-3 rounded-lg bg-background/90 backdrop-blur px-3 py-2 text-[11px] border border-border/40"
+      >
         <LegendDot color={COLORS.available} label={t("ui.volne")} />
         <LegendDot color={COLORS.selected} label={popisVybranych} />
         <LegendDot color={COLORS.reserved} label={t("ui.rezervovane")} />
