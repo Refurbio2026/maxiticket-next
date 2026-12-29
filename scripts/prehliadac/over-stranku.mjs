@@ -65,8 +65,12 @@ try {
     );
     const v = { url, ok: true, dovod: null, nadpis: null, konzola, vynimky };
     try {
-      const r = await stranka.goto(url, { waitUntil: "networkidle", timeout: 30_000 });
+      // Čaká sa na načítanie, potom najviac 10 s na utíchnutie siete. Niektoré
+      // stránky (prihlásenie s Cloudflare Turnstile) sa ozývajú stále — tie by
+      // pri čistom „networkidle" vždy skončili timeoutom, hoci fungujú.
+      const r = await stranka.goto(url, { waitUntil: "load", timeout: 30_000 });
       if (!r || r.status() >= 500) throw new Error(`HTTP ${r?.status() ?? "bez odpovede"}`);
+      await stranka.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
       await stranka.waitForTimeout(1500); // hydratácia a prvé dotazy
       v.nadpis =
         (
