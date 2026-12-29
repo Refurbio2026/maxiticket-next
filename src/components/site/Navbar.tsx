@@ -53,7 +53,7 @@ function spocitaj(hodnoty: (string | null | undefined)[]): Polozka[] {
 }
 
 const ODKAZ =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-foreground/70 transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 2xl:px-3 text-foreground/70 transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
 const AKTIVNY = "bg-foreground/[0.06] text-foreground";
 const KRUH =
   "grid size-9 place-items-center rounded-full border border-foreground/10 text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground";
