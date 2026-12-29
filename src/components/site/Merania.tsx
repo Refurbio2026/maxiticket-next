@@ -10,7 +10,8 @@
 //
 // Rozhodnutie sa prejaví BEZ obnovenia stránky — komponent čaká na udalosť
 // z lišty súhlasu.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { verejneMerania } from "@/lib/merania/merania.functions";
@@ -28,6 +29,8 @@ import {
 } from "@/lib/merania/kody";
 import { googleConsent, smieSa, type Suhlas } from "@/lib/merania/suhlas";
 import {
+  metaPixelNacitany,
+  metaPixelUdalost,
   nacitajSuhlas,
   nastavMeraniaPreTrack,
   UDALOST_ZMENY,
@@ -92,6 +95,9 @@ export function Merania() {
 
     if (marketing && ids.metaPixel) {
       vlozSkript("meta-pixel", { kod: metaSkript(ids.metaPixel) });
+      // Udalosti z prvých chvíľ návštevy (ViewContent detailu podujatia)
+      // čakali, kým sa pixel nenačíta.
+      metaPixelNacitany();
     }
     if (marketing && ids.tiktokPixel) {
       vlozSkript("tiktok-pixel", { kod: tiktokSkript(ids.tiktokPixel) });
@@ -106,6 +112,20 @@ export function Merania() {
       el.remove();
     }
   }, [data, suhlas]);
+
+  // PageView pri prechode na inú stránku webu bez nového načítania. Prvé
+  // zobrazenie posiela už samotný kód pixelu (`metaSkript`).
+  const cesta = useRouterState({ select: (s) => s.location.pathname });
+  const predosla = useRef<string | null>(null);
+  useEffect(() => {
+    if (predosla.current === null) {
+      predosla.current = cesta;
+      return;
+    }
+    if (predosla.current === cesta) return;
+    predosla.current = cesta;
+    metaPixelUdalost("PageView");
+  }, [cesta]);
 
   return null;
 }

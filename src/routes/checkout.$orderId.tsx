@@ -40,6 +40,7 @@ import { errorMessage } from "@/lib/error-message";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
 import { konverziaPreObjednavku, zdrojPreObjednavku } from "@/lib/zdroj/prehliadac";
+import { metaPixelUdalost } from "@/lib/merania/prehliadac";
 
 /** Hodnota v prepínači platby, ktorá neznamená bránu, ale prevod na účet. */
 const PREVOD = "prevod";
@@ -103,6 +104,23 @@ function CheckoutPage() {
   const expired = !!order && expiresMs <= 0 && order.status === "pending";
   const mins = Math.max(0, Math.floor(expiresMs / 60000));
   const secs = Math.max(0, Math.floor((expiresMs % 60000) / 1000));
+
+  // Meta Pixel: začatie objednávky, raz na objednávku.
+  useEffect(() => {
+    if (!order || order.status !== "pending") return;
+    metaPixelUdalost(
+      "InitiateCheckout",
+      {
+        content_ids: [order.event_id],
+        content_type: "product",
+        num_items: order.items?.length,
+        value: order.total_amount,
+        currency: (event?.currency || "EUR").toUpperCase(),
+      },
+      { kluc: `InitiateCheckout:${order.id}` },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id, event?.currency]);
 
   const [paying, setPaying] = useState(false);
   // Menné vstupenky: meno držiteľa pre každú položku košíka (index = položka).

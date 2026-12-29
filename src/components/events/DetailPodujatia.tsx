@@ -75,6 +75,7 @@ import {
 import { ZdielatPodujatie } from "@/components/events/ZdielatPodujatie";
 import { toast } from "sonner";
 import { useI18n } from "@/hooks/use-i18n";
+import { metaPixelUdalost } from "@/lib/merania/prehliadac";
 
 const CustomerSeatingMap = lazy(() =>
   import("@/components/CustomerSeatingMap").then((m) => ({ default: m.CustomerSeatingMap })),
@@ -212,6 +213,22 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
     if (!publikovane || !prvyRaz(id)) return;
     zapocitaj({ data: { event_id: id } }).catch(() => {});
   }, [id, publikovane, zapocitaj]);
+  // Meta Pixel: zobrazenie detailu podujatia (raz za načítanie stránky).
+  const nazovPodujatia = event?.title;
+  useEffect(() => {
+    if (!publikovane) return;
+    metaPixelUdalost(
+      "ViewContent",
+      {
+        content_ids: [id],
+        content_type: "product",
+        content_name: nazovPodujatia,
+        content_category: event?.category ?? undefined,
+      },
+      { kluc: `ViewContent:${id}` },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, publikovane]);
   // Zoznam sál sa ťahá len vtedy, keď podujatie nemá priradenú sálu a treba ju
   // dohľadať podľa názvu miesta — je to stovky položiek a na detaile podujatia
   // by to bola zbytočná záťaž. Samotný plán prichádza cez `useLayout` nižšie.
@@ -592,6 +609,18 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
         items,
         total_amount: total,
       });
+      metaPixelUdalost(
+        "AddToCart",
+        {
+          content_ids: [event.id],
+          content_type: "product",
+          content_name: event.title,
+          num_items: items.length,
+          value: total,
+          currency: (event.currency || "EUR").toUpperCase(),
+        },
+        { kluc: `AddToCart:${order.id}` },
+      );
       if (isMap) {
         // Sedadlá už držíme v databáze od chvíle, keď na ne človek klikol.
         // Pred odchodom do pokladne im len predĺžime platnosť, nech stihne

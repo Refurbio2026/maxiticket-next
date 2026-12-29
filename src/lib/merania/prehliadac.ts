@@ -5,6 +5,14 @@
 import { KLUC_SUHLASU, precitajSuhlas, smieSa, zapisSuhlas, type Suhlas } from "./suhlas";
 import type { Merania as MeraniaIds } from "./kody";
 import { track as trackCisto, type Vlastnosti } from "./google-ads";
+import {
+  metaUdalost,
+  novyMetaStav,
+  vyprazdniFrontu,
+  type MetaParametre,
+  type MetaUdalost as MetaUdalostNazov,
+  type OknoSFbq,
+} from "./meta-udalosti";
 
 /** Udalosť, na ktorú čaká vkladanie meracích kódov. */
 export const UDALOST_ZMENY = "eticketo:suhlas-zmeneny";
@@ -87,6 +95,44 @@ export function track(udalost: string, props: Vlastnosti = {}): string | null {
     meraniaPreTrack,
     udalost,
     props,
+    smieSa(nacitajSuhlas(), "marketing"),
+  );
+}
+
+// --- Štandardné udalosti Meta Pixelu ---------------------------------------
+
+const metaStav = novyMetaStav();
+
+/**
+ * ViewContent, AddToCart, InitiateCheckout a PageView pri prechode po webe.
+ * Len po súhlase s marketingom a len keď je v admine nastavený Meta Pixel.
+ * Opakovanie s rovnakým `kluc` sa za načítanie stránky nepošle druhý raz.
+ */
+export function metaPixelUdalost(
+  nazov: MetaUdalostNazov,
+  parametre: MetaParametre = {},
+  opts: { kluc?: string; eventId?: string } = {},
+): void {
+  if (typeof window === "undefined") return;
+  if (!/^https?:$/.test(window.location.protocol)) return;
+  metaUdalost(
+    window as unknown as OknoSFbq,
+    metaStav,
+    meraniaPreTrack.metaPixel,
+    smieSa(nacitajSuhlas(), "marketing"),
+    nazov,
+    parametre,
+    opts,
+  );
+}
+
+/** Volá komponent `Merania` hneď po vložení Meta Pixelu. */
+export function metaPixelNacitany(): void {
+  if (typeof window === "undefined") return;
+  vyprazdniFrontu(
+    window as unknown as OknoSFbq,
+    metaStav,
+    meraniaPreTrack.metaPixel,
     smieSa(nacitajSuhlas(), "marketing"),
   );
 }
