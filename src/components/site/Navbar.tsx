@@ -124,6 +124,7 @@ export function Navbar() {
           {(
             [
               ["nav.artists", "/artists"],
+              ["nav.exchange", "/burza"],
               ["nav.support", "/support"],
               ["nav.partners", "/partners"],
               ["nav.contact", "/contact"],
@@ -255,6 +256,9 @@ export function Navbar() {
             <MobilOdkaz to="/artists" onClick={zavri}>
               {t("nav.artists")}
             </MobilOdkaz>
+            <MobilOdkaz to="/burza" onClick={zavri}>
+              {t("nav.exchange")}
+            </MobilOdkaz>
             <MobilOdkaz to="/support" onClick={zavri}>
               {t("nav.support")}
             </MobilOdkaz>
@@ -384,6 +388,7 @@ function MobilOdkaz({
   to:
     | "/events"
     | "/artists"
+    | "/burza"
     | "/support"
     | "/partners"
     | "/contact"

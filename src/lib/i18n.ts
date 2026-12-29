@@ -98,6 +98,7 @@ const sk: Dict = {
   "footer.impressum": "Impressum",
   "footer.australia": "Divadlá v Austrálii",
   "footer.exchange": "Burza vstupeniek",
+  "nav.exchange": "Burza",
   "burza.title": "Burza vstupeniek",
   "burza.description":
     "Vstupenky, ktoré ponúkli iní kupujúci, za pôvodnú cenu. Po zaplatení dostanete novú vstupenku s vlastným QR kódom.",
@@ -532,6 +533,7 @@ const en: Dict = {
   "footer.impressum": "Imprint",
   "footer.australia": "Theatres in Australia",
   "footer.exchange": "Ticket exchange",
+  "nav.exchange": "Resale",
   "burza.title": "Ticket exchange",
   "burza.description":
     "Tickets offered by other buyers at their original price. After payment you get a new ticket with its own QR code.",
@@ -969,6 +971,7 @@ const de: Dict = {
   "footer.impressum": "Impressum",
   "footer.australia": "Theater in Australien",
   "footer.exchange": "Ticketbörse",
+  "nav.exchange": "Ticketbörse",
   "burza.title": "Ticketbörse",
   "burza.description":
     "Tickets anderer Käufer zum Originalpreis. Nach der Zahlung erhalten Sie ein neues Ticket mit eigenem QR-Code.",
@@ -1411,6 +1414,7 @@ const hu: Dict = {
   "footer.impressum": "Impresszum",
   "footer.australia": "Ausztráliai színházak",
   "footer.exchange": "Jegybörze",
+  "nav.exchange": "Jegybörze",
   "burza.title": "Jegybörze",
   "burza.description":
     "Más vásárlók által felkínált jegyek eredeti áron. Fizetés után új jegyet kap saját QR-kóddal.",
