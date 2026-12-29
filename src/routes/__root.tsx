@@ -124,11 +124,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // Náhľad pri zdieľaní. Predtým to bol screenshot starého webu na cudzom
       // CDN — bola na ňom značka „maxiticket", takže každý zdieľaný odkaz
       // ukazoval starý názov. Obrázok je odteraz náš, v `public/og.png`.
-      // Adresa musí byť absolútna, inak si ju sociálne siete nedotiahnu.
-      { property: "og:image", content: "https://eticketo.eu/og.png" },
+      // Adresa musí byť absolútna, inak si ju sociálne siete nedotiahnu. `?v=` zvýš
+      // pri novom obrázku — Facebook si starý drží podľa adresy.
+      { property: "og:image", content: "https://eticketo.eu/og.png?v=2" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: "https://eticketo.eu/og.png" },
+      { name: "twitter:image", content: "https://eticketo.eu/og.png?v=2" },
     ],
     links: [
       {
