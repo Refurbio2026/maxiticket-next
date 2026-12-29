@@ -55,6 +55,7 @@ const ID_MERANI = z.enum([
   "meta_ads",
   "meta_social",
   "google_marketing",
+  "cloudflare_turnstile",
 ]);
 const ID_SYSTEMU = z.union([
   ID_BRANY,
