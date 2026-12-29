@@ -11,6 +11,10 @@ export type Znacka = {
   favicon: string | null;
   farbaPrimarna: string | null;
   farbaAkcent: string | null;
+  /** Logá v pätke (napr. financovanie z EÚ). */
+  pataLoga: { src: string; alt: string }[];
+  /** Text práv v pätke (už s doplneným rokom), alebo null = text eTicketa. */
+  pataText: string | null;
   /** Náhľad na inej doméne (eticketo.eu?nahlad=slug), nie ostrá doména tenanta. */
   nahlad?: boolean;
 };
@@ -24,6 +28,27 @@ const URL_OBRAZKA = /^https:\/\/[^\s"'<>()]+$|^\/[^\s"'<>()]*$/;
 export function bezpecnaAdresa(u: string | null | undefined): string | null {
   const v = (u ?? "").trim();
   return v && URL_OBRAZKA.test(v) ? v : null;
+}
+
+/** Logá do pätky z JSONB stĺpca — len bezpečné adresy, najviac 6. */
+export function pataLogaZDb(v: unknown): { src: string; alt: string }[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .map((x) => {
+      const o = (x ?? {}) as { src?: unknown; alt?: unknown };
+      const src = bezpecnaAdresa(typeof o.src === "string" ? o.src : null);
+      const alt = typeof o.alt === "string" ? o.alt.trim().slice(0, 120) : "";
+      return src ? { src, alt } : null;
+    })
+    .filter((x): x is { src: string; alt: string } => x !== null)
+    .slice(0, 6);
+}
+
+/** Text práv do pätky: orezaný, {rok} = aktuálny rok. */
+export function pataTextZDb(v: unknown, rok = new Date().getFullYear()): string | null {
+  if (typeof v !== "string") return null;
+  const t = v.trim().slice(0, 200);
+  return t ? t.replaceAll("{rok}", String(rok)) : null;
 }
 
 /** Biely alebo tmavý text na danom pozadí (podľa jasu). */

@@ -1,4 +1,5 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
+import { useZnacka } from "./znacka-kontext";
 import { UDALOST_OTVOR } from "@/lib/merania/prehliadac";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -54,6 +55,8 @@ export function Footer() {
   // Prvý zoznam prichádza z loadera koreňovej routy, teda už v HTML zo
   // servera; dotaz ho potom len obnovuje.
   const { footerPages } = getRouteApi("__root__").useLoaderData();
+  // Whitelabel: logá v pätke len na doméne tenanta (napr. EÚ na maxiticket.sk).
+  const znacka = useZnacka();
   const fetchPages = useServerFn(listFooterPages);
   const { data: pages = [] } = useQuery({
     queryKey: ["footer-pages"],
@@ -145,6 +148,21 @@ export function Footer() {
           stránku, nielen do podmienok — vyžaduje to aj platobná brána pri
           schvaľovaní platby kartou.
         */}
+        {znacka && znacka.pataLoga.length > 0 && (
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+            {znacka.pataLoga.map((l) => (
+              <img
+                key={l.src}
+                src={l.src}
+                alt={l.alt}
+                className="h-10 w-auto rounded-sm"
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </div>
+        )}
+
         <div className="mt-16 pt-8 border-t border-border space-y-3 text-xs text-muted-foreground">
           <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2">
             <span>
@@ -162,8 +180,8 @@ export function Footer() {
             </span>
           </div>
           <div className="flex flex-col md:flex-row justify-between gap-2">
-            <div>{t("footer.rights")}</div>
-            <div>{t("footer.builtWith")}</div>
+            <div>{znacka?.pataText ?? t("footer.rights")}</div>
+            <div>{znacka ? `${znacka.nazov} powered by eTicketo` : t("footer.builtWith")}</div>
           </div>
         </div>
       </div>

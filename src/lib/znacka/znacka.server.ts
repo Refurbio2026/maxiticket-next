@@ -2,7 +2,7 @@
 // každá stránka nešla do databázy. Neznáma doména = eTicketo (null).
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { SLUG_ETICKETO, normalizujDomenu } from "@/lib/tenanty";
-import { bezpecnaAdresa, type Znacka } from "./znacka";
+import { bezpecnaAdresa, pataLogaZDb, pataTextZDb, type Znacka } from "./znacka";
 
 const PLATNOST_MS = 60_000;
 const cache = new Map<string, { hodnota: Znacka | null; do: number }>();
@@ -33,10 +33,10 @@ async function nacitajTenanta(tenantId: string): Promise<Znacka | null> {
   if (!tenant || tenant.stav !== "aktivny" || tenant.slug === SLUG_ETICKETO) return null;
   const { data: s } = await supabaseAdmin
     .from("tenant_settings" as never)
-    .select("nazov_znacky, logo_url, logo_tmave_url, favicon_url, farba_primarna, farba_akcent")
+    .select("*")
     .eq("tenant_id", tenantId)
     .maybeSingle();
-  const n = (s ?? {}) as Record<string, string | null>;
+  const n = (s ?? {}) as Record<string, string | null> & { pata_loga?: unknown };
   return {
     slug: tenant.slug,
     nazov: n.nazov_znacky?.trim() || tenant.nazov,
@@ -45,6 +45,8 @@ async function nacitajTenanta(tenantId: string): Promise<Znacka | null> {
     favicon: bezpecnaAdresa(n.favicon_url),
     farbaPrimarna: n.farba_primarna ?? null,
     farbaAkcent: n.farba_akcent ?? null,
+    pataLoga: pataLogaZDb(n.pata_loga),
+    pataText: pataTextZDb(n.pata_text),
   };
 }
 

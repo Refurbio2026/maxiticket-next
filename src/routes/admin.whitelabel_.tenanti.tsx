@@ -565,6 +565,8 @@ function VzhladTenanta({ data }: { data: Detail }) {
     logo_url: n?.logo_url ?? "",
     logo_tmave_url: n?.logo_tmave_url ?? "",
     favicon_url: n?.favicon_url ?? "",
+    pata_text: n?.pata_text ?? "",
+    pata_loga: (n?.pata_loga ?? []).map((l) => `${l.src} | ${l.alt}`).join("\n"),
     farba_primarna: n?.farba_primarna ?? "",
     farba_akcent: n?.farba_akcent ?? "",
     email_odosielatel: n?.email_odosielatel ?? "",
@@ -590,6 +592,15 @@ function VzhladTenanta({ data }: { data: Detail }) {
           logo_url: f.logo_url || null,
           logo_tmave_url: f.logo_tmave_url || null,
           favicon_url: f.favicon_url || null,
+          pata_text: f.pata_text || null,
+          pata_loga: f.pata_loga
+            .split("\n")
+            .map((r) => r.trim())
+            .filter(Boolean)
+            .map((r) => {
+              const [src, ...alt] = r.split("|");
+              return { src: src.trim(), alt: alt.join("|").trim() };
+            }),
           farba_primarna: f.farba_primarna || null,
           farba_akcent: f.farba_akcent || null,
           email_odosielatel: f.email_odosielatel || null,
@@ -656,6 +667,29 @@ function VzhladTenanta({ data }: { data: Detail }) {
             value={f.favicon_url}
             onChange={set("favicon_url")}
           />
+        </div>
+        <div className="space-y-1">
+          <Label>Text práv v pätke ({"{rok}"} = aktuálny rok)</Label>
+          <Input
+            placeholder="©2004–{rok} Firma s.r.o. | Všetky práva vyhradené"
+            value={f.pata_text}
+            onChange={set("pata_text")}
+          />
+          <p className="text-xs text-muted-foreground">
+            Vedľa neho sa vždy zobrazí „{f.nazov_znacky || t.nazov} powered by eTicketo“.
+          </p>
+        </div>
+        <div className="space-y-1">
+          <Label>Logá v pätke (jedno na riadok: adresa https:// | popis)</Label>
+          <Textarea
+            rows={3}
+            placeholder="https://…/eu.jpeg | Financované Európskou úniou"
+            value={f.pata_loga}
+            onChange={(e) => setF((x) => ({ ...x, pata_loga: e.target.value }))}
+          />
+          <p className="text-xs text-muted-foreground">
+            Zobrazia sa len na doméne tohto tenanta, napr. povinné logá financovania z EÚ.
+          </p>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {farba("farba_primarna", "Hlavná farba")}

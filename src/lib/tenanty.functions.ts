@@ -50,6 +50,8 @@ export type TenantNastavenia = {
   logo_url: string | null;
   logo_tmave_url: string | null;
   favicon_url: string | null;
+  pata_loga: { src: string; alt: string }[];
+  pata_text: string | null;
   farba_primarna: string | null;
   farba_akcent: string | null;
   email_odosielatel: string | null;
@@ -291,6 +293,20 @@ export const ulozNastaveniaTenanta = createServerFn({ method: "POST" })
           .refine((v) => !v || /^https:\/\//.test(v), "Ikona musí byť adresa https://")
           .nullable()
           .optional(),
+        pata_loga: z
+          .array(
+            z.object({
+              src: z
+                .string()
+                .trim()
+                .max(1000)
+                .refine((v) => /^https:\/\//.test(v), "Logo v pätke musí byť adresa https://"),
+              alt: z.string().trim().max(120),
+            }),
+          )
+          .max(6, "Najviac 6 log v pätke")
+          .optional(),
+        pata_text: z.string().trim().max(200).nullable().optional(),
         farba_primarna: Farba,
         farba_akcent: Farba,
         email_odosielatel: z
@@ -350,6 +366,8 @@ export const ulozNastaveniaTenanta = createServerFn({ method: "POST" })
         logo_url: prazdne(data.logo_url),
         logo_tmave_url: prazdne(data.logo_tmave_url),
         favicon_url: prazdne(data.favicon_url),
+        ...(data.pata_loga ? { pata_loga: data.pata_loga } : {}),
+        ...(data.pata_text !== undefined ? { pata_text: prazdne(data.pata_text) } : {}),
         farba_primarna: prazdne(data.farba_primarna),
         farba_akcent: prazdne(data.farba_akcent),
         email_odosielatel: prazdne(data.email_odosielatel),

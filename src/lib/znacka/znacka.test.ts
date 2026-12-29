@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { bezpecnaAdresa, cssZnacky, textNaFarbe, type Znacka } from "./znacka";
+import {
+  bezpecnaAdresa,
+  cssZnacky,
+  pataLogaZDb,
+  pataTextZDb,
+  textNaFarbe,
+  type Znacka,
+} from "./znacka";
 
 const z = (o: Partial<Znacka>): Znacka => ({
   slug: "maxiticket",
@@ -9,6 +16,8 @@ const z = (o: Partial<Znacka>): Znacka => ({
   favicon: null,
   farbaPrimarna: null,
   farbaAkcent: null,
+  pataLoga: [],
+  pataText: null,
   ...o,
 });
 
@@ -32,6 +41,24 @@ describe("Whitelabel — vzhľad", () => {
     expect(bezpecnaAdresa("/brand/x.svg")).toBe("/brand/x.svg");
     expect(bezpecnaAdresa("javascript:alert(1)")).toBeNull();
     expect(bezpecnaAdresa('https://x.sk/a"onerror="x')).toBeNull();
+  });
+  it("logá v pätke len s bezpečnou adresou, najviac 6", () => {
+    expect(pataLogaZDb(null)).toEqual([]);
+    expect(
+      pataLogaZDb([
+        { src: "https://eticketo.eu/brand/eu.jpeg", alt: "EÚ" },
+        { src: "javascript:alert(1)", alt: "x" },
+        { alt: "bez adresy" },
+      ]),
+    ).toEqual([{ src: "https://eticketo.eu/brand/eu.jpeg", alt: "EÚ" }]);
+    expect(pataLogaZDb(Array(9).fill({ src: "/a.png", alt: "" }))).toHaveLength(6);
+  });
+  it("text práv v pätke s aktuálnym rokom", () => {
+    expect(pataTextZDb("©2004–{rok} MaxiTicket s.r.o. | Všetky práva vyhradené", 2027)).toBe(
+      "©2004–2027 MaxiTicket s.r.o. | Všetky práva vyhradené",
+    );
+    expect(pataTextZDb("  ")).toBeNull();
+    expect(pataTextZDb(null)).toBeNull();
   });
   it("text na farbe podľa jasu", () => {
     expect(textNaFarbe("#FFCC00")).toBe("#111111");
