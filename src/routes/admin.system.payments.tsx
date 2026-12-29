@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/select";
 import { POVOLENE_SADZBY, POPIS_SADZIEB } from "@/lib/dph";
 import { cn } from "@/lib/utils";
+import { sedi } from "@/lib/hladanie";
 import { errorMessage } from "@/lib/error-message";
 import { useI18n } from "@/hooks/use-i18n";
 
@@ -60,6 +61,15 @@ export const Route = createFileRoute("/admin/system/payments")({
 type IdBrany = GatewayId;
 
 type IdFakturacie = "superfaktura" | "faktero";
+
+type Oblast = "vsetko" | "platby" | "fakturacia" | "registre" | "asistent" | "doprava" | "marketing";
+type Karta = {
+  id: string;
+  label: string;
+  hint: string;
+  nakonfigurovana: boolean;
+  konfiguracia?: { premenna: string; nazov?: string }[];
+};
 
 type Form = {
   [K in `${GatewayId}_enabled`]: boolean;
@@ -80,6 +90,9 @@ function PaymentGatewaysPage() {
   const [form, setForm] = useState<Form | null>(null);
   const [testy, setTesty] = useState<Record<string, { ok: boolean; detail: string }>>({});
   const [testuje, setTestuje] = useState<string | null>(null);
+  const [hladaj, setHladaj] = useState("");
+  const [stav, setStav] = useState<"vsetko" | "nastavene" | "nenastavene">("vsetko");
+  const [oblast, setOblast] = useState<Oblast>("vsetko");
 
   const prehlad = useQuery({
     queryKey: ["payment-gateways"],
@@ -145,6 +158,42 @@ function PaymentGatewaysPage() {
   const jeZapnuta = (id: string) => form[kluc(id)] as boolean;
   const vPonukePoUlozeni = data.brany.filter((b) => b.nakonfigurovana && jeZapnuta(b.id));
 
+  // Hľadanie a filter: názov, popis, id aj názvy polí (napr. „token“, „IBAN“).
+  const filtrujeSa = hladaj.trim() !== "" || stav !== "vsetko";
+  const ukaz = <T extends Karta>(o: Oblast, zoznam: T[]): T[] =>
+    oblast !== "vsetko" && oblast !== o
+      ? []
+      : zoznam.filter(
+          (k) =>
+            (stav === "vsetko" || (stav === "nastavene") === k.nakonfigurovana) &&
+            sedi(hladaj, [
+              k.label,
+              k.hint,
+              k.id,
+              ...(k.konfiguracia ?? []).flatMap((x) => [x.premenna, x.nazov]),
+            ]),
+        );
+  const brany = ukaz("platby", data.brany);
+  const fakturacia = ukaz("fakturacia", data.fakturacia);
+  const registre = ukaz("registre", data.registre);
+  const asistent = ukaz("asistent", data.asistent);
+  const doprava = ukaz("doprava", data.doprava);
+  const merania = ukaz("marketing", data.merania);
+  // Karty bez stavu „nastavené“ (prevod, sadzba DPH) len bez filtra stavu.
+  const ukazPevnu = (o: Oblast, slova: string[]) =>
+    (oblast === "vsetko" || oblast === o) && stav === "vsetko" && sedi(hladaj, slova);
+  const ukazPrevod = ukazPevnu("platby", [t("ui.platba_prevodom"), "IBAN prevod banka"]);
+  const ukazDph = ukazPevnu("fakturacia", [t("ui.predvolena_sadzba_dph"), "DPH"]);
+  const nic =
+    !brany.length &&
+    !fakturacia.length &&
+    !registre.length &&
+    !asistent.length &&
+    !doprava.length &&
+    !merania.length &&
+    !ukazPrevod &&
+    !ukazDph;
+
   return (
     <div className="space-y-5">
       <div>
@@ -155,6 +204,63 @@ function PaymentGatewaysPage() {
           {t("ui.pristupy_sa_daju_zadat_rovno_tu_do_databazy_")}
         </p>
       </div>
+
+      <Card className="bg-card/60 border-border/50 p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={hladaj}
+              onChange={(e) => setHladaj(e.target.value)}
+              placeholder={t("ui.hladat_integraciu")}
+              className="pl-8"
+            />
+          </div>
+          <Select value={oblast} onValueChange={(v) => setOblast(v as Oblast)}>
+            <SelectTrigger className="w-[200px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="vsetko">{t("ui.vsetky_oblasti")}</SelectItem>
+              <SelectItem value="platby">{t("ui.platobne_brany")}</SelectItem>
+              <SelectItem value="fakturacia">{t("ui.fakturacia")}</SelectItem>
+              <SelectItem value="registre">{t("ui.register_firiem")}</SelectItem>
+              <SelectItem value="asistent">{t("ui.asistent_na_webe")}</SelectItem>
+              <SelectItem value="doprava">{t("ui.dorucenie_postou")}</SelectItem>
+              <SelectItem value="marketing">{t("ui.marketing_meracie_kody_a_newsletter")}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={stav} onValueChange={(v) => setStav(v as typeof stav)}>
+            <SelectTrigger className="w-[170px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="vsetko">{t("ui.kazdy_stav")}</SelectItem>
+              <SelectItem value="nastavene">{t("ui.nastavene")}</SelectItem>
+              <SelectItem value="nenastavene">{t("ui.nenastavene")}</SelectItem>
+            </SelectContent>
+          </Select>
+          {(filtrujeSa || oblast !== "vsetko") && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setHladaj("");
+                setStav("vsetko");
+                setOblast("vsetko");
+              }}
+            >
+              {t("ui.zrusit_filter")}
+            </Button>
+          )}
+        </div>
+      </Card>
+
+      {nic && (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          {t("ui.ziadna_integracia_nezodpoveda_filtru")}
+        </p>
+      )}
 
       {data.adresaWebuChyba && (
         <Card className="border-destructive/50 bg-destructive/5 p-4">
@@ -204,7 +310,7 @@ function PaymentGatewaysPage() {
       </Card>
 
       <div className="space-y-4">
-        {data.brany.map((b) => (
+        {brany.map((b) => (
           <BranaKarta
             key={b.id}
             brana={b}
@@ -234,24 +340,31 @@ function PaymentGatewaysPage() {
         ))}
       </div>
 
-      <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">
-          {t("ui.platba_prevodom")}
-        </h2>
-        <p className="text-muted-foreground text-sm mt-1">
-          {t("ui.zakaznik_dostane_variabilny_symbol_a_zaplati")}
-        </p>
-      </div>
+      {ukazPrevod && (
+        <>
+          <div>
+            <h2 className="font-display text-xl font-bold tracking-tight mt-6">
+              {t("ui.platba_prevodom")}
+            </h2>
+            <p className="text-muted-foreground text-sm mt-1">
+              {t("ui.zakaznik_dostane_variabilny_symbol_a_zaplati")}
+            </p>
+          </div>
 
-      <TransferCard />
+          <TransferCard />
+        </>
+      )}
 
+      {(ukazDph || fakturacia.length > 0) && (
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight mt-6">{t("ui.fakturacia")}</h2>
         <p className="text-muted-foreground text-sm mt-1">
           {t("ui.ktory_system_vystavuje_faktury_k_objednavkam")}
         </p>
       </div>
+      )}
 
+      {ukazDph && (
       <Card className="bg-card/60 border-border/50 p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -277,9 +390,10 @@ function PaymentGatewaysPage() {
           </Select>
         </div>
       </Card>
+      )}
 
       <div className="space-y-4">
-        {data.fakturacia.map((f) => (
+        {fakturacia.map((f) => (
           <FakturacnaKarta
             key={f.id}
             system={f}
@@ -295,6 +409,7 @@ function PaymentGatewaysPage() {
         ))}
       </div>
 
+      {registre.length > 0 && (
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight mt-6">
           {t("ui.register_firiem")}
@@ -303,13 +418,15 @@ function PaymentGatewaysPage() {
           {t("ui.doplna_udaje_ked_zakaznik_kupuje_na_firmu_be")}
         </p>
       </div>
+      )}
 
       <div className="space-y-4">
-        {data.registre.map((r) => (
+        {registre.map((r) => (
           <RegisterKarta key={r.id} register={r} onUlozPristupy={(v) => ulozPristupy(r.id, v)} />
         ))}
       </div>
 
+      {asistent.length > 0 && (
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight mt-6">
           {t("ui.asistent_na_webe")}
@@ -318,13 +435,15 @@ function PaymentGatewaysPage() {
           {t("ui.bublina_s_otazkami_pre_navstevnikov_bez_kluc")}
         </p>
       </div>
+      )}
 
       <div className="space-y-4">
-        {data.asistent.map((a) => (
+        {asistent.map((a) => (
           <RegisterKarta key={a.id} register={a} onUlozPristupy={(v) => ulozPristupy(a.id, v)} />
         ))}
       </div>
 
+      {doprava.length > 0 && (
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight mt-6">
           {t("ui.dorucenie_postou")}
@@ -333,13 +452,15 @@ function PaymentGatewaysPage() {
           {t("ui.epodaci_harok_slovenskej_posty_zasielky_poda")}
         </p>
       </div>
+      )}
 
       <div className="space-y-4">
-        {data.doprava.map((d) => (
+        {doprava.map((d) => (
           <RegisterKarta key={d.id} register={d} onUlozPristupy={(v) => ulozPristupy(d.id, v)} />
         ))}
       </div>
 
+      {merania.length > 0 && (
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight mt-6">
           {t("ui.marketing_meracie_kody_a_newsletter")}
@@ -351,9 +472,10 @@ function PaymentGatewaysPage() {
           {t("ui.pole_na_vlastny_uryvok_kodu_tu_zamerne_nie_j")}
         </p>
       </div>
+      )}
 
       <div className="space-y-4">
-        {data.merania.map((m) => (
+        {merania.map((m) => (
           <RegisterKarta key={m.id} register={m} onUlozPristupy={(v) => ulozPristupy(m.id, v)} />
         ))}
       </div>
