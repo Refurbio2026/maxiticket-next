@@ -258,5 +258,21 @@ export async function spusti({ dryRun = false, log }) {
   });
 
   log.info("hotovo", { planov: idPlanov.length, nezhod: opravenych, zmiznutych: chybajuce.length });
-  return { planov: idPlanov.length, nezhod: opravenych, zmiznutych: chybajuce.length };
+  // Nové plány dostanú návrh väzby na podujatie eTicketa (zhoda názvu, dátumu,
+  // prípadne času). Je to len návrh — skener ho neprijme, kým ho admin
+  // nepotvrdí v Starý systém. Zlyhanie nesmie zhodiť kontrolu počtov.
+  let novychNavrhov = 0;
+  if (!dryRun) {
+    const { data, error } = await ciel().rpc("om_navrhni_mapovanie");
+    if (error) log.warn("návrhy väzieb zlyhali", { chyba: error.message });
+    else novychNavrhov = Number(data) || 0;
+    if (novychNavrhov) log.info("nové návrhy väzieb", { pocet: novychNavrhov });
+  }
+
+  return {
+    planov: idPlanov.length,
+    nezhod: opravenych,
+    zmiznutych: chybajuce.length,
+    novych_navrhov: novychNavrhov,
+  };
 }
