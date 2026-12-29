@@ -7,14 +7,27 @@
 // HOW TO EXTEND: add the key to every language object below. Missing keys fall
 // back to Slovak, then to the raw key, so the app never shows blank text.
 
-export const LANGS = ["sk", "en", "de", "hu"] as const;
+export const LANGS = ["sk", "en", "de", "hu", "uk", "pl", "fr"] as const;
 export type Lang = (typeof LANGS)[number];
+
+/**
+ * Jazyky, ktorých slovník sa načíta až pri výbere (`nacitajJazyk`) — inak by si
+ * každý návštevník sťahoval stovky kB textov, ktoré nepoužije. Kým slovník nie je
+ * načítaný alebo mu kľúč chýba, ukáže sa anglický text.
+ */
+export const NESKORE_JAZYKY = ["uk", "pl", "fr"] as const;
+type NeskoryJazyk = (typeof NESKORE_JAZYKY)[number];
+export const jeNeskoryJazyk = (l: string): l is NeskoryJazyk =>
+  (NESKORE_JAZYKY as readonly string[]).includes(l);
 
 export const LANG_LABELS: Record<Lang, string> = {
   sk: "Slovenčina",
   en: "English",
   de: "Deutsch",
   hu: "Magyar",
+  uk: "Українська",
+  pl: "Polski",
+  fr: "Français",
 };
 
 export const LANG_FLAGS: Record<Lang, string> = {
@@ -22,6 +35,9 @@ export const LANG_FLAGS: Record<Lang, string> = {
   en: "🇬🇧",
   de: "🇩🇪",
   hu: "🇭🇺",
+  uk: "🇺🇦",
+  pl: "🇵🇱",
+  fr: "🇫🇷",
 };
 
 type Dict = Record<string, string>;
@@ -1790,7 +1806,42 @@ export const translations: Record<Lang, Dict> = {
   en: { ...en, ...generated.en, ...uiPreklady.en },
   de: { ...de, ...generated.de, ...uiPreklady.de },
   hu: { ...hu, ...generated.hu, ...uiPreklady.hu },
+  uk: {},
+  pl: {},
+  fr: {},
 };
+
+// Texty definované mimo komponentov (slovenské znenie → preklad) pre neskoré jazyky.
+const textyNeskorych: Partial<Record<NeskoryJazyk, Record<string, string>>> = {};
+const nacitavanie: Partial<Record<NeskoryJazyk, Promise<void>>> = {};
+
+const SLOVNIKY: Record<
+  NeskoryJazyk,
+  () => Promise<{ kluce: Record<string, string>; texty: Record<string, string> }>
+> = {
+  uk: () => import("./i18n-jazyky/uk").then((m) => m.slovnik),
+  pl: () => import("./i18n-jazyky/pl").then((m) => m.slovnik),
+  fr: () => import("./i18n-jazyky/fr").then((m) => m.slovnik),
+};
+
+export function jeNacitany(lang: Lang): boolean {
+  return !jeNeskoryJazyk(lang) || textyNeskorych[lang] !== undefined;
+}
+
+/** Načíta slovník neskorého jazyka (na klientovi aj na serveri). Opakované volanie nič nerobí. */
+export function nacitajJazyk(lang: Lang): Promise<void> {
+  if (!jeNeskoryJazyk(lang) || textyNeskorych[lang]) return Promise.resolve();
+  nacitavanie[lang] ??= SLOVNIKY[lang]()
+    .then((d) => {
+      translations[lang] = d.kluce;
+      textyNeskorych[lang] = d.texty;
+    })
+    .catch((e) => {
+      delete nacitavanie[lang];
+      throw e;
+    });
+  return nacitavanie[lang]!;
+}
 
 // Premenné smú byť aj null/undefined — volajúci často posiela hodnotu z
 // voliteľného objektu (napr. `detail?.receipt_number`). Odovzdaný kľúč s
@@ -1803,7 +1854,9 @@ export type TranslateVars = Record<string, string | number | null | undefined>;
 let podlaZnenia: Map<string, string> | null = null;
 function textPodlaZnenia(lang: Lang, text: string): string | undefined {
   if (lang === "sk") return undefined;
-  const priamo = (uiTexty as Record<string, Record<string, string>>)[lang]?.[text];
+  const priamo = jeNeskoryJazyk(lang)
+    ? textyNeskorych[lang]?.[text]
+    : (uiTexty as Record<string, Record<string, string>>)[lang]?.[text];
   if (priamo) return priamo;
   if (!podlaZnenia) {
     podlaZnenia = new Map();
@@ -1815,11 +1868,23 @@ function textPodlaZnenia(lang: Lang, text: string): string | undefined {
 }
 
 export function translate(lang: Lang, key: string, vars?: TranslateVars): string {
+  // Neskorý jazyk bez slovníka alebo bez tohto kľúča: radšej angličtina než slovenčina.
+  if (jeNeskoryJazyk(lang)) {
+    const vlastny =
+      translations[lang]?.[key] ??
+      (translations.sk[key] === undefined ? textPodlaZnenia(lang, key) : undefined);
+    if (vlastny === undefined) return translate("en", key, vars);
+    return dopln(vlastny, vars);
+  }
   const raw =
     translations[lang]?.[key] ??
     (translations.sk[key] === undefined ? textPodlaZnenia(lang, key) : undefined) ??
     translations.sk[key] ??
     key;
+  return dopln(raw, vars);
+}
+
+function dopln(raw: string, vars?: TranslateVars): string {
   if (!vars) return raw;
   return raw.replace(/\{\{(\w+)\}\}/g, (_, k: string) => {
     if (!(k in vars)) return `{{${k}}}`;

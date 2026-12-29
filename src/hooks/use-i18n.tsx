@@ -1,5 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { LANGS, translate, type Lang, type TranslateVars } from "@/lib/i18n";
+import {
+  LANGS,
+  jeNacitany,
+  nacitajJazyk,
+  translate,
+  type Lang,
+  type TranslateVars,
+} from "@/lib/i18n";
 
 const STORAGE_KEY = "lang";
 
@@ -24,11 +31,23 @@ export function I18nProvider({
   // from localStorage AFTER mount, exactly like ThemeProvider does.
   const [lang, setLangState] = useState<Lang>(defaultLang);
   const [mounted, setMounted] = useState(false);
+  // Zvýši sa po načítaní slovníka neskorého jazyka, aby sa texty prekreslili.
+  const [verzia, setVerzia] = useState(0);
 
   useEffect(() => {
     try {
       const v = localStorage.getItem(STORAGE_KEY);
-      if (v && (LANGS as readonly string[]).includes(v)) setLangState(v as Lang);
+      if (v && (LANGS as readonly string[]).includes(v)) {
+        const l = v as Lang;
+        if (jeNacitany(l)) setLangState(l);
+        else {
+          // Kým sa slovník načíta, texty idú po anglicky (fallback v translate).
+          setLangState(l);
+          nacitajJazyk(l)
+            .then(() => setVerzia((x) => x + 1))
+            .catch(() => {});
+        }
+      }
     } catch {
       /* localStorage môže byť zakázané (súkromné okno) — ostane predvolený jazyk. */
     }
@@ -45,8 +64,24 @@ export function I18nProvider({
     if (typeof document !== "undefined") document.documentElement.lang = lang;
   }, [lang, mounted]);
 
-  const setLang = useCallback((l: Lang) => setLangState(l), []);
-  const t = useCallback((key: string, vars?: TranslateVars) => translate(lang, key, vars), [lang]);
+  const setLang = useCallback((l: Lang) => {
+    if (jeNacitany(l)) {
+      setLangState(l);
+      return;
+    }
+    // Prepnúť až s načítaným slovníkom; keď zlyhá, aspoň po anglicky.
+    nacitajJazyk(l)
+      .catch(() => {})
+      .finally(() => {
+        setLangState(l);
+        setVerzia((x) => x + 1);
+      });
+  }, []);
+  const t = useCallback(
+    (key: string, vars?: TranslateVars) => translate(lang, key, vars),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- verzia: nový slovník
+    [lang, verzia],
+  );
 
   return <I18nContext.Provider value={{ lang, setLang, t }}>{children}</I18nContext.Provider>;
 }

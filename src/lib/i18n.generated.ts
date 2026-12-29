@@ -92,7 +92,7 @@ export const generated: { sk: GenDict; en: GenDict; de: GenDict; hu: GenDict } =
     "eventForm.ticketDiscount": "Zľava",
     "eventForm.ticketDiscountAmount": "Zľava (−€)",
     "eventForm.ticketDiscountAmountInvalid": "Zľava o sumu musí byť väčšia ako 0 €.",
-    "eventForm.ticketDiscountAmountHint": "Od ceny každej zóny sa odpočíta {{suma}} € (napr. 25 € → {{suma}} € menej). Cena neklesne pod 0.",
+    "eventForm.ticketDiscountAmountHint": "Od ceny každej zóny sa odpočíta {{suma}} €. Cena neklesne pod 0.",
     "eventForm.ticketPriceMode": "Pevná cena (€), zľava v % alebo zľava −€",
     "eventForm.ticketDiscountInvalid": "Zľava musí byť od 1 do 100 %.",
     "eventForm.ticketForSeats": "Ponúknuť aj pri sedadlách",

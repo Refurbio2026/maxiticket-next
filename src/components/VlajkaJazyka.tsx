@@ -60,6 +60,28 @@ export function VlajkaJazyka({
           <rect y="13.33" width="30" height="6.67" fill="#477050" />
         </svg>
       );
+    case "uk":
+      return (
+        <svg {...spolocne}>
+          <rect width="30" height="10" fill="#0057b7" />
+          <rect y="10" width="30" height="10" fill="#ffd700" />
+        </svg>
+      );
+    case "pl":
+      return (
+        <svg {...spolocne}>
+          <rect width="30" height="10" fill="#fff" />
+          <rect y="10" width="30" height="10" fill="#dc143c" />
+        </svg>
+      );
+    case "fr":
+      return (
+        <svg {...spolocne}>
+          <rect width="10" height="20" fill="#002395" />
+          <rect x="10" width="10" height="20" fill="#fff" />
+          <rect x="20" width="10" height="20" fill="#ed2939" />
+        </svg>
+      );
     default:
       return null;
   }

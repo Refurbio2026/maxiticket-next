@@ -40,7 +40,7 @@ import { cenaDorucenia, normalizujPsc, prvaChyba, skontrolujDorucenie } from "./
 import { stlpceZdroja } from "./zdroj/zdroj";
 import { getRequest } from "@tanstack/react-start/server";
 import { ulozSuhlasNewsletter } from "./brevo/odberatelia.server";
-import { translate } from "./i18n";
+import { LANGS, nacitajJazyk, translate } from "./i18n";
 
 /**
  * Súhlas a údaje na spárovanie nákupu s reklamou. Bez súhlasu sa neuloží
@@ -225,7 +225,7 @@ export const submitOrder = createServerFn({ method: "POST" })
         // Výslovný súhlas s newsletterom (pole pri nákupe je predvolene
         // prázdne). Jazyk určuje, aké presné znenie súhlasu sa uloží.
         newsletter: z.boolean().optional(),
-        jazyk: z.enum(["sk", "en", "de", "hu"]).optional(),
+        jazyk: z.enum(LANGS).optional(),
         konverzia: z
           .object({
             fbp: z.string().max(200).nullable().optional(),
@@ -732,7 +732,10 @@ export const submitOrder = createServerFn({ method: "POST" })
           email: data.customer.email,
           first_name: data.customer.first_name.trim() || null,
           last_name: data.customer.last_name.trim() || null,
-          consent_text: translate(data.jazyk ?? "sk", "checkout.newsletterSuhlas"),
+          consent_text: await nacitajJazyk(data.jazyk ?? "sk").then(
+            () => translate(data.jazyk ?? "sk", "checkout.newsletterSuhlas"),
+            () => translate(data.jazyk ?? "sk", "checkout.newsletterSuhlas"),
+          ),
           orderId: order.id,
         });
       } catch (e) {

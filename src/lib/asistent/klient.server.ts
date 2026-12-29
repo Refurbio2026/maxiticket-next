@@ -80,6 +80,9 @@ const JAZYKY: Record<Jazyk, string> = {
   en: "in English",
   de: "auf Deutsch",
   hu: "magyarul",
+  uk: "українською",
+  pl: "po polsku",
+  fr: "en français",
 };
 
 function systemovaSprava(znalosti: string, jazyk: Jazyk, kontext: string | null): string {

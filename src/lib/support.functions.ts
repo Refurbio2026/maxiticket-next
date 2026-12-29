@@ -14,8 +14,9 @@ import { pripravPristupy } from "./pristupy.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { ipBucket } from "./client-ip.server";
 import { PREVADZKOVATEL } from "@/lib/kontakt";
+import { LANGS } from "@/lib/i18n";
 
-const JAZYKY = ["sk", "en", "de", "hu"] as const;
+const JAZYKY = LANGS;
 
 export const askSupport = createServerFn({ method: "POST" })
   .inputValidator((input) =>

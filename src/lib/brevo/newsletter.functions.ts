@@ -8,7 +8,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { ipBucket } from "@/lib/client-ip.server";
 import { sendMail } from "@/lib/mailer.server";
-import { translate, type Lang } from "@/lib/i18n";
+import { LANGS, nacitajJazyk, translate, type Lang } from "@/lib/i18n";
 import { overPotvrdenie, podpisPotvrdenia } from "./potvrdenie.server";
 
 const ROVNAKA_ODPOVED = { ok: true };
@@ -31,11 +31,13 @@ export const prihlasitNewsletter = createServerFn({ method: "POST" })
     z
       .object({
         email: z.string().trim().toLowerCase().email().max(254),
-        jazyk: z.enum(["sk", "en", "de", "hu"]).default("sk"),
+        jazyk: z.enum(LANGS).default("sk"),
       })
       .parse(input),
   )
   .handler(async ({ data }): Promise<{ ok: boolean; chyba?: string }> => {
+    // Súhlas sa ukladá v znení, ktoré videl návštevník — aj v neskorom jazyku.
+    await nacitajJazyk(data.jazyk).catch(() => {});
     const ip = ipBucket("nl:ip:");
     if (ip && !(await brzda(ip, 10, 3600))) {
       return { ok: false, chyba: translate(data.jazyk as Lang, "newsletter.privelaPokusov") };

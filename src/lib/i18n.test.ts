@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LANGS, translate, translations, type Lang } from "./i18n";
+import { LANGS, NESKORE_JAZYKY, nacitajJazyk, translate, translations, type Lang } from "./i18n";
 
 describe("úplnosť prekladov", () => {
   // Najcennejší test v tomto súbore: zachytí ten raz, keď niekto pridá
@@ -89,5 +89,30 @@ describe("preklad podľa slovenského znenia (texty mimo komponentov)", () => {
   });
   it("neznámy text (napr. názov podujatia) sa vráti bez zmeny", () => {
     expect(translate("hu", "Tučniak s červenou čiapočkou")).toBe("Tučniak s červenou čiapočkou");
+  });
+});
+
+describe("neskoré jazyky (uk, pl, fr)", () => {
+  for (const lang of NESKORE_JAZYKY) {
+    it(`${lang}: po načítaní nemá kľúč navyše a premenné sedia so slovenčinou`, async () => {
+      await nacitajJazyk(lang);
+      const zle: string[] = [];
+      const premenne = (t: string) => (t.match(/\{\{\w+\}\}/g) || []).sort().join(",");
+      for (const [k, v] of Object.entries(translations[lang])) {
+        if (!(k in translations.sk)) zle.push(`${k}: navyše`);
+        else if (premenne(v) !== premenne(translations.sk[k])) zle.push(`${k}: premenné`);
+      }
+      expect(zle).toEqual([]);
+    });
+  }
+
+  it("chýbajúci kľúč v neskorom jazyku ide po anglicky, nie po slovensky", () => {
+    const k = Object.keys(translations.en).find((x) => !(x in translations.uk))!;
+    if (k) expect(translate("uk", k)).toBe(translations.en[k]);
+  });
+
+  it("ukrajinčina po načítaní prekladá", async () => {
+    await nacitajJazyk("uk");
+    expect(translate("uk", "nav.events")).not.toBe(translations.en["nav.events"]);
   });
 });
