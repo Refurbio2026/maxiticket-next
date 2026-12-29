@@ -181,7 +181,7 @@ export function Footer() {
           </div>
           <div className="flex flex-col md:flex-row justify-between gap-2">
             <div>{znacka?.pataText ?? t("footer.rights")}</div>
-            <div>{znacka ? `${znacka.nazov} powered by eTicketo` : t("footer.builtWith")}</div>
+            {znacka && <div>{znacka.nazov} powered by eTicketo</div>}
           </div>
         </div>
       </div>

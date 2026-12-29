@@ -9,9 +9,10 @@ export const SIETE = {
   facebook: { nazov: "Facebook", domeny: ["facebook.com", "fb.com"] },
   instagram: { nazov: "Instagram", domeny: ["instagram.com"] },
   tiktok: { nazov: "TikTok", domeny: ["tiktok.com"] },
+  linkedin: { nazov: "LinkedIn", domeny: ["linkedin.com"] },
+  telegram: { nazov: "Telegram", domeny: ["t.me", "telegram.me"] },
   youtube: { nazov: "YouTube", domeny: ["youtube.com", "youtu.be"] },
   x: { nazov: "X (Twitter)", domeny: ["x.com", "twitter.com"] },
-  linkedin: { nazov: "LinkedIn", domeny: ["linkedin.com"] },
 } as const;
 export type Siet = keyof typeof SIETE;
 

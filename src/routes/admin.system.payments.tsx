@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SocialneSieteAdmin } from "@/components/marketing/SocialneSieteAdmin";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -186,6 +187,10 @@ function PaymentGatewaysPage() {
     (oblast === "vsetko" || oblast === o) && stav === "vsetko" && sedi(hladaj, slova);
   const ukazPrevod = ukazPevnu("platby", [t("ui.platba_prevodom"), "IBAN prevod banka"]);
   const ukazDph = ukazPevnu("fakturacia", [t("ui.predvolena_sadzba_dph"), "DPH"]);
+  const ukazSiete = ukazPevnu("marketing", [
+    "Sociálne siete",
+    "Facebook Instagram TikTok LinkedIn Telegram YouTube pätka",
+  ]);
   const nic =
     !brany.length &&
     !fakturacia.length &&
@@ -194,7 +199,8 @@ function PaymentGatewaysPage() {
     !doprava.length &&
     !merania.length &&
     !ukazPrevod &&
-    !ukazDph;
+    !ukazDph &&
+    !ukazSiete;
 
   return (
     <div className="space-y-5">
@@ -485,6 +491,9 @@ function PaymentGatewaysPage() {
           <RegisterKarta key={m.id} register={m} onUlozPristupy={(v) => ulozPristupy(m.id, v)} />
         ))}
       </div>
+
+      {/* Odkazy na profily sociálnych sietí — ikony v pätke webu. */}
+      {ukazSiete && <SocialneSieteAdmin />}
 
       <div className="flex items-center justify-between gap-4">
         <p className="text-xs text-muted-foreground">

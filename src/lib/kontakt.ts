@@ -32,10 +32,10 @@ export const PREVADZKOVATEL = {
   /** Adresa, na ktorú chodia dopyty zákazníkov. Rovnaká je v právnych stránkach. */
   email: "podpora@eticketo.eu",
 
-  /** Skutočné číslo (doplnené 19. 10. 2026). Predtým tu bolo vymyslené +421 2 22 333 444. */
-  telefon: "+421 907 702 422",
+  /** Kontaktné číslo (zmenené 29. 12. 2026 na pokyn prevádzkovateľa). */
+  telefon: "+421 911 888 024",
   /** To isté bez mezier — do odkazu `tel:`. */
-  telefonLink: "+421907702422",
+  telefonLink: "+421911888024",
 
   web: "eticketo.eu",
 
