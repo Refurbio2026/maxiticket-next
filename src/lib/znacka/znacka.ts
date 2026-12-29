@@ -11,7 +11,11 @@ export type Znacka = {
   favicon: string | null;
   farbaPrimarna: string | null;
   farbaAkcent: string | null;
+  /** Náhľad na inej doméne (eticketo.eu?nahlad=slug), nie ostrá doména tenanta. */
+  nahlad?: boolean;
 };
+
+export const COOKIE_NAHLADU = "znacka_nahlad";
 
 const FARBA = /^#[0-9a-fA-F]{6}$/;
 const URL_OBRAZKA = /^https:\/\/[^\s"'<>()]+$|^\/[^\s"'<>()]*$/;

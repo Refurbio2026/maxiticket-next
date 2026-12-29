@@ -20,6 +20,10 @@ async function nacitaj(domena: string): Promise<Znacka | null> {
   if (error) throw new Error(error.message);
   const tenantId = (d as unknown as { tenant_id: string }[] | null)?.[0]?.tenant_id;
   if (!tenantId) return null;
+  return nacitajTenanta(tenantId);
+}
+
+async function nacitajTenanta(tenantId: string): Promise<Znacka | null> {
   const { data: t } = await supabaseAdmin
     .from("tenants" as never)
     .select("slug, nazov, stav")
@@ -85,5 +89,33 @@ export async function domenyTenantov(): Promise<string[]> {
     console.error("[znacka] domény tenantov:", e instanceof Error ? e.message : e);
     domenyCache = { hodnota: domenyCache?.hodnota ?? [], do: Date.now() + PLATNOST_MS };
     return domenyCache.hodnota;
+  }
+}
+
+const TVAR_SLUGU = /^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/;
+
+/**
+ * Náhľad vzhľadu tenanta na eticketo.eu (cookie znacka_nahlad, nastavuje
+ * odkaz ?nahlad=<slug>). Len aktívny tenant; nič okrem vzhľadu nemení.
+ */
+export async function znackaPreNahlad(slug: string | null | undefined): Promise<Znacka | null> {
+  if (!slug || !TVAR_SLUGU.test(slug) || slug === SLUG_ETICKETO) return null;
+  const kluc = `nahlad:${slug}`;
+  const c = cache.get(kluc);
+  if (c && c.do > Date.now()) return c.hodnota;
+  try {
+    const { data } = await supabaseAdmin
+      .from("tenants" as never)
+      .select("id")
+      .eq("slug", slug)
+      .maybeSingle();
+    const id = (data as unknown as { id: string } | null)?.id;
+    const z = id ? await nacitajTenanta(id) : null;
+    const hodnota = z ? { ...z, nahlad: true } : null;
+    cache.set(kluc, { hodnota, do: Date.now() + PLATNOST_MS });
+    return hodnota;
+  } catch (e) {
+    console.error("[znacka] náhľad:", e instanceof Error ? e.message : e);
+    return null;
   }
 }

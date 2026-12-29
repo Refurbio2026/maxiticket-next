@@ -1,7 +1,7 @@
 import { odstranTokenSkript } from "@/lib/token-z-adresy";
 import { jazykDomeny } from "@/lib/jazyk-domeny";
 import { getZnackaDomeny } from "@/lib/znacka/znacka.functions";
-import { cssZnacky, type Znacka } from "@/lib/znacka/znacka";
+import { COOKIE_NAHLADU, cssZnacky, type Znacka } from "@/lib/znacka/znacka";
 import { ZnackaKontext } from "@/components/site/znacka-kontext";
 import { getJazykDomeny } from "@/lib/jazyk-domeny.functions";
 import type { Lang } from "@/lib/i18n";
@@ -222,6 +222,18 @@ function RootComponent() {
     zachytZdroj();
   }, []);
 
+  // Náhľad vzhľadu whitelabel tenanta: ?nahlad=<slug> zapne, ?nahlad=0 vypne.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const n = url.searchParams.get("nahlad");
+    if (n === null) return;
+    document.cookie = /^[a-z0-9-]{3,32}$/.test(n)
+      ? `${COOKIE_NAHLADU}=${n}; path=/; max-age=86400; samesite=lax; secure`
+      : `${COOKIE_NAHLADU}=; path=/; max-age=0; samesite=lax; secure`;
+    url.searchParams.delete("nahlad");
+    window.location.replace(url.toString());
+  }, []);
+
   return (
     <ZnackaKontext.Provider value={znacka}>
       <Providers queryClient={queryClient} defaultLang={predvolenyJazyk}>
@@ -229,6 +241,14 @@ function RootComponent() {
           farieb; React <link> presunie do <head>. */}
         {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
         {znacka?.favicon && <link rel="icon" href={znacka.favicon} />}
+        {znacka?.nahlad && (
+          <div className="fixed bottom-3 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-black/85 px-4 py-2 text-xs text-white shadow-lg">
+            Náhľad vzhľadu {znacka.nazov} ·{" "}
+            <a href="?nahlad=0" className="font-semibold underline">
+              Ukončiť náhľad
+            </a>
+          </div>
+        )}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         {/* Customer-support chat assistant (hidden on staff screens by the component). */}
