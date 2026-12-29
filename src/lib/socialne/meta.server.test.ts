@@ -19,6 +19,9 @@ function odpovede(
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
+      // Výmena za token stránky: test zadáva priamo token stránky, Meta by
+      // vrátila ten istý — bez `access_token` sa použije zadaný.
+      if (String(url).includes("fields=access_token")) return new Response("{}", { status: 200 });
       const h = new Headers(init?.headers);
       volania.push({
         url,
@@ -119,5 +122,25 @@ describe("Meta — Instagram", () => {
       false,
     );
     expect(volania).toHaveLength(0);
+  });
+});
+
+describe("Meta — token stránky", () => {
+  it("z tokenu systémového používateľa si vypýta token stránky a zverejňuje ním", async () => {
+    hodnoty.META_SOCIAL_PAGE_TOKEN = "systemovy-token";
+    const auth: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        auth.push(new Headers(init?.headers).get("authorization") ?? "");
+        if (String(url).includes("fields=access_token"))
+          return new Response(JSON.stringify({ access_token: "token-stranky" }), { status: 200 });
+        return new Response(JSON.stringify({ id: "1234567890_1" }), { status: 200 });
+      }),
+    );
+    const r = await zverejniNaFacebooku({ text: "Ahoj", odkaz: null, obrazokUrl: null });
+    expect(r.ok).toBe(true);
+    expect(auth[0]).toBe("Bearer systemovy-token");
+    expect(auth[1]).toBe("Bearer token-stranky");
   });
 });
