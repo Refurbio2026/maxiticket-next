@@ -34,6 +34,7 @@ import {
   KeyRound,
   Loader2,
   Plug,
+  Search,
   Star,
   Trash2,
   X,
@@ -62,7 +63,8 @@ type IdBrany = GatewayId;
 
 type IdFakturacie = "superfaktura" | "faktero";
 
-type Oblast = "vsetko" | "platby" | "fakturacia" | "registre" | "asistent" | "doprava" | "marketing";
+type Oblast =
+  "vsetko" | "platby" | "fakturacia" | "registre" | "asistent" | "doprava" | "marketing";
 type Karta = {
   id: string;
   label: string;
@@ -227,7 +229,9 @@ function PaymentGatewaysPage() {
               <SelectItem value="registre">{t("ui.register_firiem")}</SelectItem>
               <SelectItem value="asistent">{t("ui.asistent_na_webe")}</SelectItem>
               <SelectItem value="doprava">{t("ui.dorucenie_postou")}</SelectItem>
-              <SelectItem value="marketing">{t("ui.marketing_meracie_kody_a_newsletter")}</SelectItem>
+              <SelectItem value="marketing">
+                {t("ui.marketing_meracie_kody_a_newsletter")}
+              </SelectItem>
             </SelectContent>
           </Select>
           <Select value={stav} onValueChange={(v) => setStav(v as typeof stav)}>
@@ -237,7 +241,7 @@ function PaymentGatewaysPage() {
             <SelectContent>
               <SelectItem value="vsetko">{t("ui.kazdy_stav")}</SelectItem>
               <SelectItem value="nastavene">{t("ui.nastavene")}</SelectItem>
-              <SelectItem value="nenastavene">{t("ui.nenastavene")}</SelectItem>
+              <SelectItem value="nenastavene">{t("ui.nenastavene_stav")}</SelectItem>
             </SelectContent>
           </Select>
           {(filtrujeSa || oblast !== "vsetko") && (
@@ -356,40 +360,42 @@ function PaymentGatewaysPage() {
       )}
 
       {(ukazDph || fakturacia.length > 0) && (
-      <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">{t("ui.fakturacia")}</h2>
-        <p className="text-muted-foreground text-sm mt-1">
-          {t("ui.ktory_system_vystavuje_faktury_k_objednavkam")}
-        </p>
-      </div>
+        <div>
+          <h2 className="font-display text-xl font-bold tracking-tight mt-6">
+            {t("ui.fakturacia")}
+          </h2>
+          <p className="text-muted-foreground text-sm mt-1">
+            {t("ui.ktory_system_vystavuje_faktury_k_objednavkam")}
+          </p>
+        </div>
       )}
 
       {ukazDph && (
-      <Card className="bg-card/60 border-border/50 p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <Label className="text-sm">{t("ui.predvolena_sadzba_dph")}</Label>
-            <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-              {t("ui.pouzije_sa_ked_podujatie_nema_vlastnu_sadzbu")}
-            </p>
+        <Card className="bg-card/60 border-border/50 p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <Label className="text-sm">{t("ui.predvolena_sadzba_dph")}</Label>
+              <p className="text-xs text-muted-foreground mt-1 max-w-xl">
+                {t("ui.pouzije_sa_ked_podujatie_nema_vlastnu_sadzbu")}
+              </p>
+            </div>
+            <Select
+              value={String(form.default_vat_rate)}
+              onValueChange={(v) => setForm((f) => (f ? { ...f, default_vat_rate: Number(v) } : f))}
+            >
+              <SelectTrigger className="w-[420px] max-w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {POVOLENE_SADZBY.map((x) => (
+                  <SelectItem key={x} value={String(x)}>
+                    {x} % — {POPIS_SADZIEB[x]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-          <Select
-            value={String(form.default_vat_rate)}
-            onValueChange={(v) => setForm((f) => (f ? { ...f, default_vat_rate: Number(v) } : f))}
-          >
-            <SelectTrigger className="w-[420px] max-w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {POVOLENE_SADZBY.map((x) => (
-                <SelectItem key={x} value={String(x)}>
-                  {x} % — {POPIS_SADZIEB[x]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </Card>
+        </Card>
       )}
 
       <div className="space-y-4">
@@ -410,14 +416,14 @@ function PaymentGatewaysPage() {
       </div>
 
       {registre.length > 0 && (
-      <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">
-          {t("ui.register_firiem")}
-        </h2>
-        <p className="text-muted-foreground text-sm mt-1">
-          {t("ui.doplna_udaje_ked_zakaznik_kupuje_na_firmu_be")}
-        </p>
-      </div>
+        <div>
+          <h2 className="font-display text-xl font-bold tracking-tight mt-6">
+            {t("ui.register_firiem")}
+          </h2>
+          <p className="text-muted-foreground text-sm mt-1">
+            {t("ui.doplna_udaje_ked_zakaznik_kupuje_na_firmu_be")}
+          </p>
+        </div>
       )}
 
       <div className="space-y-4">
@@ -427,14 +433,14 @@ function PaymentGatewaysPage() {
       </div>
 
       {asistent.length > 0 && (
-      <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">
-          {t("ui.asistent_na_webe")}
-        </h2>
-        <p className="text-muted-foreground text-sm mt-1">
-          {t("ui.bublina_s_otazkami_pre_navstevnikov_bez_kluc")}
-        </p>
-      </div>
+        <div>
+          <h2 className="font-display text-xl font-bold tracking-tight mt-6">
+            {t("ui.asistent_na_webe")}
+          </h2>
+          <p className="text-muted-foreground text-sm mt-1">
+            {t("ui.bublina_s_otazkami_pre_navstevnikov_bez_kluc")}
+          </p>
+        </div>
       )}
 
       <div className="space-y-4">
@@ -444,14 +450,14 @@ function PaymentGatewaysPage() {
       </div>
 
       {doprava.length > 0 && (
-      <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">
-          {t("ui.dorucenie_postou")}
-        </h2>
-        <p className="text-muted-foreground text-sm mt-1">
-          {t("ui.epodaci_harok_slovenskej_posty_zasielky_poda")}
-        </p>
-      </div>
+        <div>
+          <h2 className="font-display text-xl font-bold tracking-tight mt-6">
+            {t("ui.dorucenie_postou")}
+          </h2>
+          <p className="text-muted-foreground text-sm mt-1">
+            {t("ui.epodaci_harok_slovenskej_posty_zasielky_poda")}
+          </p>
+        </div>
       )}
 
       <div className="space-y-4">
@@ -461,17 +467,17 @@ function PaymentGatewaysPage() {
       </div>
 
       {merania.length > 0 && (
-      <div>
-        <h2 className="font-display text-xl font-bold tracking-tight mt-6">
-          {t("ui.marketing_meracie_kody_a_newsletter")}
-        </h2>
-        <p className="text-muted-foreground text-sm mt-1">
-          {t("ui.analytics_google_ads_tag_manager_meta_a_tikt")}
-        </p>
-        <p className="text-muted-foreground text-xs mt-2">
-          {t("ui.pole_na_vlastny_uryvok_kodu_tu_zamerne_nie_j")}
-        </p>
-      </div>
+        <div>
+          <h2 className="font-display text-xl font-bold tracking-tight mt-6">
+            {t("ui.marketing_meracie_kody_a_newsletter")}
+          </h2>
+          <p className="text-muted-foreground text-sm mt-1">
+            {t("ui.analytics_google_ads_tag_manager_meta_a_tikt")}
+          </p>
+          <p className="text-muted-foreground text-xs mt-2">
+            {t("ui.pole_na_vlastny_uryvok_kodu_tu_zamerne_nie_j")}
+          </p>
+        </div>
       )}
 
       <div className="space-y-4">
