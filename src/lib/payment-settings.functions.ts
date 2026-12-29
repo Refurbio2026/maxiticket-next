@@ -30,6 +30,7 @@ import { brevoKonfiguracia, brevoStav } from "./brevo/nastavenia.server";
 import { travelpayoutsKonfiguracia, travelpayoutsStav } from "./travelpayouts/nastavenia.server";
 import { metaAdsKonfiguracia, metaAdsStav } from "./meta-ads-api/nastavenia.server";
 import { metaSocialKonfiguracia, metaSocialStav } from "./socialne/meta.server";
+import { turnstileKonfiguracia, turnstileStav } from "./turnstile/turnstile.server";
 import { googleMarketingKonfiguracia, stavGoogleMarketing } from "./socialne/google.server";
 import { siteUrl } from "./site-url.server";
 import { errorMessage } from "./error-message";
@@ -103,6 +104,12 @@ function systemNaUlozenie(provider: string): { label: string; kluce: Set<string>
     return {
       label: "Meta Ads (výsledky kampaní)",
       kluce: new Set(metaAdsKonfiguracia().map((k) => k.premenna)),
+    };
+  }
+  if (provider === "cloudflare_turnstile") {
+    return {
+      label: "Cloudflare Turnstile (overenie pri prihlásení)",
+      kluce: new Set(turnstileKonfiguracia().map((k) => k.premenna)),
     };
   }
   if (provider === "meta_social") {
@@ -366,6 +373,8 @@ export const getPaymentGatewayOverview = createServerFn({ method: "POST" })
     const konfiguraciaMetaAds = metaAdsKonfiguracia();
     const stavMetaSocial = metaSocialStav();
     const konfiguraciaMetaSocial = metaSocialKonfiguracia();
+    const stavTurnstile = turnstileStav();
+    const konfiguraciaTurnstile = turnstileKonfiguracia();
     const stavGoogle = await stavGoogleMarketing();
     const konfiguraciaGoogle = googleMarketingKonfiguracia();
     const konfiguraciaTp = travelpayoutsKonfiguracia();
@@ -396,6 +405,17 @@ export const getPaymentGatewayOverview = createServerFn({ method: "POST" })
         stav: stavMetaSocial.detail,
         konfiguracia: konfiguraciaMetaSocial,
         chybaju: konfiguraciaMetaSocial
+          .filter((k) => k.povinna && !k.vyplnena)
+          .map((k) => k.premenna),
+      },
+      {
+        id: "cloudflare_turnstile",
+        label: "Cloudflare Turnstile — overenie „nie som robot“",
+        hint: "Overenie pri prihlásení a registrácii na webe proti robotom. Kým nie sú zadané oba kľúče, prihlásenie funguje bez overenia. Mobilné appky ním neprechádzajú.",
+        nakonfigurovana: stavTurnstile.pripravene,
+        stav: stavTurnstile.detail,
+        konfiguracia: konfiguraciaTurnstile,
+        chybaju: konfiguraciaTurnstile
           .filter((k) => k.povinna && !k.vyplnena)
           .map((k) => k.premenna),
       },

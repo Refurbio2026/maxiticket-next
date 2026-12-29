@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { TurnstileWidget, useTurnstile } from "@/components/auth/Turnstile";
 import { Wordmark } from "@/components/site/Wordmark";
 import { useEffect, useState } from "react";
 import { useAuth, type AppRole } from "@/hooks/use-auth";
@@ -72,6 +73,9 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const turnstile = useTurnstile();
+  const [overenie, setOverenie] = useState<string | null>(null);
+  const [resetOverenia, setResetOverenia] = useState(0);
 
   useEffect(() => {
     if (loading || !user || !section) return;
@@ -84,10 +88,20 @@ function LoginPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!section) return;
+    if (turnstile.zapnute && !overenie) {
+      toast.error(t("ui.potvrd_ze_nie_si_robot"));
+      return;
+    }
     setBusy(true);
-    const res = await signIn(email, password);
+    const res = await signIn(
+      email,
+      password,
+      turnstile.zapnute ? { turnstile: overenie } : undefined,
+    );
     setBusy(false);
     if (!res.ok) {
+      // Token z Turnstile platí na jeden pokus.
+      if (turnstile.zapnute) setResetOverenia((n) => n + 1);
       toast.error(res.error);
       return;
     }
@@ -149,9 +163,17 @@ function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
+              {turnstile.siteKey && (
+                <TurnstileWidget
+                  siteKey={turnstile.siteKey}
+                  akcia="login"
+                  onToken={setOverenie}
+                  resetKluc={resetOverenia}
+                />
+              )}
               <Button
                 type="submit"
-                disabled={busy}
+                disabled={busy || turnstile.nacitava || (turnstile.zapnute && !overenie)}
                 className="w-full bg-gradient-flame text-primary-foreground shadow-glow"
               >
                 {busy ? t("ui.prihlasujem") : t("ui.prihlasit_sa")}

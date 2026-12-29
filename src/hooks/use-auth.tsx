@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureSeed, type Role } from "@/lib/local-db";
+import { prihlasitSOverenim, registrovatSOverenim } from "@/lib/turnstile.functions";
 
 // AUTH — now backed by Supabase Auth (was localStorage demo before).
 // The public interface (user/roles/loading/isAdmin/isOrganizer/signIn/signUp/
@@ -34,14 +35,20 @@ type SignUpInput = {
 
 type AuthResult = { ok: true; user: AuthUser } | { ok: false; error: string };
 
+export type Overenie = { turnstile: string | null };
+
 type AuthCtx = {
   user: AuthUser | null;
   roles: AppRole[];
   loading: boolean;
   isAdmin: boolean;
   isOrganizer: boolean;
-  signIn: (email: string, password: string) => Promise<AuthResult>;
-  signUp: (input: SignUpInput) => Promise<AuthResult>;
+  /**
+   * `overenie` = Cloudflare Turnstile je zapnutý: prihlásenie ide cez server,
+   * ktorý najprv overí token z widgetu (`turnstile`).
+   */
+  signIn: (email: string, password: string, overenie?: Overenie) => Promise<AuthResult>;
+  signUp: (input: SignUpInput, overenie?: Overenie) => Promise<AuthResult>;
   signOut: () => Promise<void>;
 };
 
@@ -147,8 +154,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signIn: AuthCtx["signIn"] = async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const signIn: AuthCtx["signIn"] = async (email, password, overenie) => {
+    const { data, error } = overenie
+      ? await prihlasenieCezServer(email, password, overenie)
+      : await supabase.auth.signInWithPassword({ email, password });
     if (error || !data.user) {
       return { ok: false, error: translateAuthError(error?.message ?? "Prihlásenie zlyhalo") };
     }
@@ -158,25 +167,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { ok: true, user: au };
   };
 
-  const signUp: AuthCtx["signUp"] = async (input) => {
-    const { data, error } = await supabase.auth.signUp({
-      email: input.email,
-      password: input.password,
-      options: {
-        data: {
-          full_name: `${input.first_name} ${input.last_name}`.trim(),
-          first_name: input.first_name,
-          last_name: input.last_name,
-          requested_role: input.role, // organizer requests need admin approval
-          company_name: input.company_name,
-          ico: input.ico,
-          dic: input.dic,
-          ic_dph: input.ic_dph,
-          billing_address: input.billing_address,
-          phone: input.phone,
-        },
-      },
-    });
+  const signUp: AuthCtx["signUp"] = async (input, overenie) => {
+    const meta = {
+      full_name: `${input.first_name} ${input.last_name}`.trim(),
+      first_name: input.first_name,
+      last_name: input.last_name,
+      requested_role: input.role, // organizer requests need admin approval
+      company_name: input.company_name,
+      ico: input.ico,
+      dic: input.dic,
+      ic_dph: input.ic_dph,
+      billing_address: input.billing_address,
+      phone: input.phone,
+    };
+    const { data, error } = overenie
+      ? await registraciaCezServer(input.email, input.password, meta, overenie)
+      : await supabase.auth.signUp({
+          email: input.email,
+          password: input.password,
+          options: { data: meta },
+        });
     if (error) return { ok: false, error: translateAuthError(error.message) };
 
     // Email-confirmation ON → no session yet; user must confirm before login.
@@ -209,3 +219,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export const useAuth = () => useContext(Ctx);
+
+/** Prihlásenie cez server s overením Turnstile; relácia sa potom nastaví v prehliadači. */
+async function prihlasenieCezServer(email: string, password: string, o: Overenie) {
+  const r = await prihlasitSOverenim({ data: { email, password, token: o.turnstile } });
+  if (!r.relacia)
+    return { data: { user: null }, error: { message: r.chyba ?? "Prihlásenie zlyhalo" } };
+  const { data, error } = await supabase.auth.setSession(r.relacia);
+  return { data: { user: data.user }, error };
+}
+
+async function registraciaCezServer(
+  email: string,
+  password: string,
+  meta: Record<string, string | null | undefined>,
+  o: Overenie,
+) {
+  const r = await registrovatSOverenim({ data: { email, password, meta, token: o.turnstile } });
+  if (r.chyba) return { data: { user: null, session: null }, error: { message: r.chyba } };
+  if (!r.relacia) return { data: { user: null, session: null }, error: null };
+  const { data, error } = await supabase.auth.setSession(r.relacia);
+  return { data: { user: data.user, session: data.session }, error };
+}

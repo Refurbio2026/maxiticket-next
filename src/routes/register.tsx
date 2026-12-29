@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { TurnstileWidget, useTurnstile } from "@/components/auth/Turnstile";
 import { Wordmark } from "@/components/site/Wordmark";
 import { track } from "@/lib/merania/prehliadac";
 import { useState } from "react";
@@ -31,6 +32,9 @@ function RegisterPage() {
     confirm: "",
   });
   const [busy, setBusy] = useState(false);
+  const turnstile = useTurnstile();
+  const [overenie, setOverenie] = useState<string | null>(null);
+  const [resetOverenia, setResetOverenia] = useState(0);
 
   const upd = <K extends keyof typeof form>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -44,16 +48,24 @@ function RegisterPage() {
       toast.error(tr("ui.hesla_sa_nezhoduju"));
       return;
     }
+    if (turnstile.zapnute && !overenie) {
+      toast.error(tr("ui.potvrd_ze_nie_si_robot"));
+      return;
+    }
     setBusy(true);
-    const res = await signUp({
-      email: form.email,
-      password: form.password,
-      first_name: form.first_name,
-      last_name: form.last_name,
-      role: accountType,
-    });
+    const res = await signUp(
+      {
+        email: form.email,
+        password: form.password,
+        first_name: form.first_name,
+        last_name: form.last_name,
+        role: accountType,
+      },
+      turnstile.zapnute ? { turnstile: overenie } : undefined,
+    );
     setBusy(false);
     if (!res.ok) {
+      if (turnstile.zapnute) setResetOverenia((n) => n + 1);
       toast.error(res.error);
       return;
     }
@@ -174,9 +186,17 @@ function RegisterPage() {
             </div>
           )}
 
+          {turnstile.siteKey && (
+            <TurnstileWidget
+              siteKey={turnstile.siteKey}
+              akcia="signup"
+              onToken={setOverenie}
+              resetKluc={resetOverenia}
+            />
+          )}
           <Button
             type="submit"
-            disabled={busy}
+            disabled={busy || turnstile.nacitava || (turnstile.zapnute && !overenie)}
             className="w-full bg-gradient-flame text-primary-foreground shadow-glow"
           >
             {busy ? tr("ui.registrujem") : tr("ui.vytvorit_ucet")}

@@ -86,12 +86,33 @@ export function metaSocialStav(): {
   };
 }
 
+/**
+ * Zverejňovať na stránku sa dá len tokenom stránky. Keď je v admine token
+ * systémového používateľa (so stránkou priradenou v Business Manageri),
+ * token stránky si z neho vypýtame a na pár minút si ho zapamätáme. Ak už je
+ * zadaný priamo token stránky, Meta vráti ten istý — funguje oboje.
+ */
+let tokenStrankyCache: { zdroj: string; stranka: string; token: string; do: number } | null = null;
+
+async function tokenStranky(p: Pristup): Promise<string> {
+  const c = tokenStrankyCache;
+  if (c && c.zdroj === p.token && c.stranka === p.stranka && c.do > Date.now()) return c.token;
+  const r = await fetch(`https://graph.facebook.com/${p.verzia}/${p.stranka}?fields=access_token`, {
+    headers: { authorization: `Bearer ${p.token}` },
+    signal: AbortSignal.timeout(30_000),
+  });
+  const j = (await r.json().catch(() => null)) as { access_token?: string } | null;
+  const token = j?.access_token || p.token;
+  tokenStrankyCache = { zdroj: p.token, stranka: p.stranka, token, do: Date.now() + 10 * 60_000 };
+  return token;
+}
+
 async function graf<T>(p: Pristup, cesta: string, telo?: Record<string, string>): Promise<T> {
   const url = `https://graph.facebook.com/${p.verzia}/${cesta}`;
   const r = await fetch(url, {
     method: telo ? "POST" : "GET",
     headers: {
-      authorization: `Bearer ${p.token}`,
+      authorization: `Bearer ${await tokenStranky(p)}`,
       "content-type": "application/x-www-form-urlencoded",
     },
     body: telo ? new URLSearchParams(telo) : undefined,

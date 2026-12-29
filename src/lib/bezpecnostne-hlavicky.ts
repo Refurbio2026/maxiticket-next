@@ -76,6 +76,8 @@ export function cspPravidla(supabaseUrl: string | undefined): string {
       "https://connect.facebook.net",
       "https://analytics.tiktok.com",
       "https://widget.getyourguide.com",
+      // Cloudflare Turnstile pri prihlásení a registrácii.
+      "https://challenges.cloudflare.com",
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "font-src": ["'self'", "data:"],
@@ -105,6 +107,7 @@ export function cspPravidla(supabaseUrl: string | undefined): string {
       "https://www.googletagmanager.com",
       "https://td.doubleclick.net",
       "https://www.facebook.com",
+      "https://challenges.cloudflare.com",
     ],
     "worker-src": ["'self'", "blob:"],
     "media-src": ["'self'", "data:", "blob:", "https:"],
