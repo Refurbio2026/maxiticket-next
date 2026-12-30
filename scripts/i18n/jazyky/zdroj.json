@@ -14551,10 +14551,10 @@
    "hu": "Alapjegy"
   },
   "ui.klikni_na_volne_miesto": {
-   "sk": "Klikni na voľné (zelené) miesto v mape.",
-   "en": "Click a free (green) seat on the map.",
-   "de": "Klicke auf einen freien (grünen) Platz in der Karte.",
-   "hu": "Kattints egy szabad (zöld) helyre a térképen."
+   "sk": "Klikni na voľné miesto v mape.",
+   "en": "Click an available seat on the map.",
+   "de": "Klicke auf einen freien Platz im Plan.",
+   "hu": "Kattints egy szabad helyre a térképen."
   },
   "ui.od_cena": {
    "sk": "od {{cena}}",

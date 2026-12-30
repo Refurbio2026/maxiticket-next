@@ -2589,7 +2589,7 @@
   "ui.vybrane_miesta": "Kiválasztott helyek",
   "ui.ceny": "Árak",
   "ui.zakladne_vstupne": "Alapjegy",
-  "ui.klikni_na_volne_miesto": "Kattints egy szabad (zöld) helyre a térképen.",
+  "ui.klikni_na_volne_miesto": "Kattints egy szabad helyre a térképen.",
   "ui.od_cena": "{{cena}}-tól",
   "ui.mapa_dotyk_napoveda": "Húzd az ujjaddal, két ujjal nagyíts",
   "ui.vyber_si_miesta": "Válaszd ki a helyeket",

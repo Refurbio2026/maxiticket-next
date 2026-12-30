@@ -2589,7 +2589,7 @@
   "ui.vybrane_miesta": "Gewählte Plätze",
   "ui.ceny": "Preise",
   "ui.zakladne_vstupne": "Normaler Eintritt",
-  "ui.klikni_na_volne_miesto": "Klicke auf einen freien (grünen) Platz in der Karte.",
+  "ui.klikni_na_volne_miesto": "Klicke auf einen freien Platz im Plan.",
   "ui.od_cena": "ab {{cena}}",
   "ui.mapa_dotyk_napoveda": "Mit dem Finger verschieben, mit zwei Fingern zoomen",
   "ui.vyber_si_miesta": "Plätze auswählen",

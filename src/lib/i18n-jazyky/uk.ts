@@ -3625,7 +3625,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
   "ui.vybrane_miesta": "Обрані місця",
   "ui.ceny": "Ціни",
   "ui.zakladne_vstupne": "Стандартний вхід",
-  "ui.klikni_na_volne_miesto": "Натисни на вільне (зелене) місце на мапі.",
+  "ui.klikni_na_volne_miesto": "Натисніть на вільне місце на схемі.",
   "ui.od_cena": "від {{cena}}",
   "ui.mapa_dotyk_napoveda": "Перетягуй пальцем, масштабуй двома пальцями",
   "ui.vyber_si_miesta": "Оберіть місця",
