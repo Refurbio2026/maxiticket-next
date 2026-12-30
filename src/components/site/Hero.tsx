@@ -168,19 +168,22 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
 
   return (
     <>
-      <section className="dark relative overflow-hidden bg-[#05060f] text-white">
-        <img
-          src={hero}
-          alt=""
-          aria-hidden
-          width={1920}
-          height={1080}
-          className="absolute inset-x-0 top-0 h-[760px] w-full object-cover object-[50%_40%]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-x-0 top-0 h-[762px] bg-[linear-gradient(180deg,rgba(5,6,15,.62)_0%,rgba(5,6,15,.66)_45%,rgba(5,6,15,.86)_75%,#05060f_100%)]"
-        />
+      <section className="dark relative z-10 bg-[#05060f] text-white">
+        {/* Fotka a prekrytie sú orezané zvlášť, aby otvorený kalendár či zoznam miest mohol presahovať pod hero. */}
+        <div aria-hidden className="absolute inset-x-0 top-0 h-[762px] overflow-hidden">
+          <img
+            src={hero}
+            alt=""
+            aria-hidden
+            width={1920}
+            height={1080}
+            className="absolute inset-x-0 top-0 h-[760px] w-full object-cover object-[50%_40%]"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-[762px] bg-[linear-gradient(180deg,rgba(5,6,15,.62)_0%,rgba(5,6,15,.66)_45%,rgba(5,6,15,.86)_75%,#05060f_100%)]"
+          />
+        </div>
 
         <div className="relative mx-auto flex max-w-[1088px] flex-col items-center px-6 pb-14 pt-32 md:pt-[188px]">
           <h1 className="text-balance text-center font-display text-[clamp(40px,5.2vw,76px)] font-bold leading-[1.05] tracking-[-0.025em] lg:whitespace-nowrap">
@@ -581,7 +584,7 @@ function Kalendar({
         }}
       >
         {dniTyzdna.map((w) => (
-          <span key={w} className="py-1.5 text-[13px] text-[#b9b4c6]">
+          <span key={w} className="py-1.5 text-[13px] capitalize text-[#b9b4c6]">
             {w}
           </span>
         ))}
