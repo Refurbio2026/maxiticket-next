@@ -265,7 +265,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
               </button>
               <button
                 type="submit"
-                className="col-span-2 mt-2 flex h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-[image:var(--hero-tlacidlo,linear-gradient(100deg,#ff6a2b,#ffb612))] px-5 text-base font-semibold md:mt-0 md:h-auto md:min-h-[68px] md:flex-[0_1_150px] md:text-[17px] text-[var(--hero-na-tlacidle,#140a02)] transition-opacity hover:opacity-90"
+                className="col-span-2 mt-2 flex h-[52px] items-center justify-center gap-2.5 rounded-[16px] md:rounded-2xl bg-[image:var(--hero-tlacidlo,linear-gradient(100deg,#ff6a2b,#ffb612))] px-5 text-base font-semibold md:mt-0 md:h-auto md:min-h-[68px] md:flex-[0_1_150px] md:text-[17px] text-[var(--hero-na-tlacidle,#140a02)] transition-opacity hover:opacity-90"
               >
                 <Search className="size-[18px] md:size-5" strokeWidth={2.4} aria-hidden />
                 {t("ui.hladat")}
