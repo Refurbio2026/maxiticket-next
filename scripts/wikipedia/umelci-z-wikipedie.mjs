@@ -25,18 +25,52 @@ const sb = createClient(env.SUPABASE_URL || env.VITE_SUPABASE_URL, env.SUPABASE_
 const UA = "eTicketoBot/1.0 (https://eticketo.eu/contact)";
 const JAZYKY = ["sk", "cs"];
 const PRIPONY = {
-  sk: ["", " (skupina)", " (hudobná skupina)", " (spevák)", " (speváčka)", " (raper)", " (hudobník)", " (DJ)", " (herec)", " (herečka)", " (komik)"],
-  cs: ["", " (skupina)", " (hudební skupina)", " (zpěvák)", " (zpěvačka)", " (rapper)", " (hudebník)", " (DJ)", " (herec)", " (herečka)", " (komik)"],
+  sk: [
+    "",
+    " (skupina)",
+    " (hudobná skupina)",
+    " (spevák)",
+    " (speváčka)",
+    " (raper)",
+    " (hudobník)",
+    " (DJ)",
+    " (herec)",
+    " (herečka)",
+    " (komik)",
+  ],
+  cs: [
+    "",
+    " (skupina)",
+    " (hudební skupina)",
+    " (zpěvák)",
+    " (zpěvačka)",
+    " (rapper)",
+    " (hudebník)",
+    " (DJ)",
+    " (herec)",
+    " (herečka)",
+    " (komik)",
+  ],
 };
 // Opis/úvod článku musí hovoriť o umelcovi, inak ide o iný význam mena.
-const UMELEC = /(spev|zpěv|skupin|kapel|hudob|hudeb|rap|DJ|herec|herečk|herc|komik|stand-?up|muzikant|dirigent|skladateľ|skladatel|klavír|gitar|kytar|husl|orchest|súbor|soubor|zbor|sbor|divadl|tanečn|folklór|folklor|bavič|moderátor|textár|textař|producent|band|duo|trio|kvartet|kvintet|interpret|umelec|umělec|youtuber|influencer|kúzelník|kouzelník)/i;
+const UMELEC =
+  /(spev|zpěv|skupin|kapel|hudob|hudeb|rap|DJ|herec|herečk|herc|komik|stand-?up|muzikant|dirigent|skladateľ|skladatel|klavír|gitar|kytar|husl|orchest|súbor|soubor|zbor|sbor|divadl|tanečn|folklór|folklor|bavič|moderátor|textár|textař|producent|band|duo|trio|kvartet|kvintet|interpret|umelec|umělec|youtuber|influencer|kúzelník|kouzelník)/i;
+
+// Zhody, ktoré pri kontrole 30. 12. 2026 neboli o našom umelcovi (iný význam slova).
+const VYNECHAT = new Set(["Akustika", "Katarzia", "Carmen", "Šlágr TV"]);
 
 const pauza = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function suhrn(lang, titul) {
   const u = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titul.replaceAll(" ", "_"))}?redirect=true`;
-  const r = await fetch(u, { headers: { "User-Agent": UA, Accept: "application/json" } });
-  await pauza(150);
+  let r;
+  for (let pokus = 0; ; pokus++) {
+    r = await fetch(u, { headers: { "User-Agent": UA, Accept: "application/json" } });
+    await pauza(150);
+    // Wikipédia pri náraste požiadaviek vráti 429 — počkať a skúsiť znova.
+    if (r.status !== 429 || pokus >= 4) break;
+    await pauza(5000 * (pokus + 1));
+  }
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`${lang} ${titul}: HTTP ${r.status}`);
   return r.json();
@@ -59,7 +93,9 @@ async function najdi(meno) {
       return {
         wiki_title: s.title,
         wiki_lang: lang,
-        wiki_url: s.content_urls?.desktop?.page ?? `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(s.title.replaceAll(" ", "_"))}`,
+        wiki_url:
+          s.content_urls?.desktop?.page ??
+          `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(s.title.replaceAll(" ", "_"))}`,
         wiki_extract: s.extract.trim().slice(0, 1500),
       };
     }
@@ -73,7 +109,9 @@ const { data: umelci, error } = await sb
   .eq("active", true)
   .order("name");
 if (error) throw error;
-const naSpracovanie = umelci.filter((u) => !u.wiki_title && u.name.trim().length >= 3);
+const naSpracovanie = umelci.filter(
+  (u) => !u.wiki_title && u.name.trim().length >= 3 && !VYNECHAT.has(u.name.trim()),
+);
 let najdene = 0;
 let chyby = 0;
 for (const u of naSpracovanie) {
@@ -87,7 +125,9 @@ for (const u of naSpracovanie) {
   }
   if (!w) continue;
   najdene++;
-  console.log(`${u.name} → ${w.wiki_lang}: ${w.wiki_title} | ${w.wiki_extract.slice(0, 110).replace(/\s+/g, " ")}`);
+  console.log(
+    `${u.name} → ${w.wiki_lang}: ${w.wiki_title} | ${w.wiki_extract.slice(0, 110).replace(/\s+/g, " ")}`,
+  );
   if (!NASUCHO) {
     const { error: e } = await sb
       .from("performers")
@@ -97,4 +137,6 @@ for (const u of naSpracovanie) {
     if (e) throw e;
   }
 }
-console.log(`\n${NASUCHO ? "NANEČISTO — nič nezapísané. " : ""}Prejdených ${naSpracovanie.length}, nájdených ${najdene}, chýb ${chyby}.`);
+console.log(
+  `\n${NASUCHO ? "NANEČISTO — nič nezapísané. " : ""}Prejdených ${naSpracovanie.length}, nájdených ${najdene}, chýb ${chyby}.`,
+);
