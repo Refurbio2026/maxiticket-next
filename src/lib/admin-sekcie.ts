@@ -186,6 +186,7 @@ const CESTY: Array<[string, Sekcia | null]> = [
   ["/admin/data", "data"],
   ["/admin/finance", "financie"],
   ["/admin/marketing", "marketing"],
+  ["/admin/google-analytics", "marketing"],
   ["/admin/google-ads", "marketing"],
   ["/admin/meta-ads", "marketing"],
   ["/admin/newsletter", "marketing"],

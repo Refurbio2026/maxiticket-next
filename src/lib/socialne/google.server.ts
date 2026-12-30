@@ -17,6 +17,11 @@ import {
   normalizujLokaciu,
   spracujDniGa,
   spracujZdrojeGa,
+  spracujTabulkuGa,
+  lievikZRiadkov,
+  KROKY_LIEVIKA,
+  type KrokLievika,
+  type RiadokTabulkyGa,
   type RiadokGa,
   type ZdrojGa,
 } from "./google";
@@ -405,4 +410,111 @@ export async function nacitajAnalytics(dni: number): Promise<PrehladAnalytics> {
       sucet: prazdne,
     };
   }
+}
+
+export type KampanGa = {
+  zdroj: string;
+  medium: string;
+  kampan: string;
+  navstevy: number;
+  pouzivatelia: number;
+  nakupy: number;
+  trzba: number;
+};
+export type KampanAds = {
+  kampan: string;
+  naklady: number;
+  kliky: number;
+  zobrazenia: number;
+};
+export type PodrobnostiAnalytics = {
+  nastavene: boolean;
+  /** Chyby jednotlivých častí — ostatné časti sa aj tak ukážu. */
+  chyby: string[];
+  kampane: KampanGa[];
+  reklamy: KampanAds[];
+  lievik: KrokLievika[];
+};
+
+/**
+ * Kampane, výdavky Google Ads a nákupný lievik z GA4 za posledných `dni` dní.
+ * Google Ads časť je prázdna, kým nie je Ads v GA4 prepojené; lievik, kým web
+ * neposiela e-commerce udalosti. Každá časť zlyháva samostatne.
+ */
+export async function nacitajAnalyticsPodrobne(dni: number): Promise<PodrobnostiAnalytics> {
+  await pripravPristupy();
+  const vlastnictvo = normalizujGa4(hodnota(PROVIDER, K.ga4));
+  const prazdne = { chyby: [], kampane: [], reklamy: [], lievik: lievikZRiadkov([]) };
+  if (!vlastnictvo || !hodnota(PROVIDER, K.refreshToken)) return { nastavene: false, ...prazdne };
+  const obdobie = [{ startDate: `${Math.max(1, Math.min(365, dni))}daysAgo`, endDate: "today" }];
+  const url = `https://analyticsdata.googleapis.com/v1beta/properties/${vlastnictvo}:runReport`;
+  const report = (telo: object) =>
+    volaj<Parameters<typeof spracujTabulkuGa>[0]>(url, {
+      method: "POST",
+      body: JSON.stringify({ dateRanges: obdobie, ...telo }),
+    }).then(spracujTabulkuGa);
+  const chyby: string[] = [];
+  const zachyt = (cast: string) => (e: unknown) => {
+    chyby.push(`${cast}: ${e instanceof Error ? e.message : String(e)}`);
+    return [] as RiadokTabulkyGa[];
+  };
+  const [kampane, reklamy, udalosti] = await Promise.all([
+    report({
+      dimensions: [
+        { name: "sessionSource" },
+        { name: "sessionMedium" },
+        { name: "sessionCampaignName" },
+      ],
+      metrics: [
+        { name: "sessions" },
+        { name: "activeUsers" },
+        { name: "ecommercePurchases" },
+        { name: "purchaseRevenue" },
+      ],
+      orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
+      limit: 50,
+    }).catch(zachyt("Kampane")),
+    report({
+      dimensions: [{ name: "sessionGoogleAdsCampaignName" }],
+      metrics: [
+        { name: "advertiserAdCost" },
+        { name: "advertiserAdClicks" },
+        { name: "advertiserAdImpressions" },
+      ],
+      orderBys: [{ metric: { metricName: "advertiserAdCost" }, desc: true }],
+      limit: 50,
+    }).catch(zachyt("Google Ads")),
+    report({
+      dimensions: [{ name: "eventName" }],
+      metrics: [{ name: "eventCount" }],
+      dimensionFilter: {
+        filter: {
+          fieldName: "eventName",
+          inListFilter: { values: KROKY_LIEVIKA.map((k) => k.udalost) },
+        },
+      },
+    }).catch(zachyt("Nákupný proces")),
+  ]);
+  return {
+    nastavene: true,
+    chyby,
+    kampane: kampane.map((r) => ({
+      zdroj: r.d[0],
+      medium: r.d[1],
+      kampan: r.d[2],
+      navstevy: r.m[0] ?? 0,
+      pouzivatelia: r.m[1] ?? 0,
+      nakupy: r.m[2] ?? 0,
+      trzba: r.m[3] ?? 0,
+    })),
+    reklamy: reklamy
+      .filter((r) => r.d[0] !== "(not set)" && r.d[0] !== "(neurčené)")
+      .map((r) => ({
+        kampan: r.d[0],
+        naklady: r.m[0] ?? 0,
+        kliky: r.m[1] ?? 0,
+        zobrazenia: r.m[2] ?? 0,
+      })),
+    lievik: lievikZRiadkov(udalosti),
+  };
 }

@@ -85,3 +85,30 @@ export function spracujZdrojeGa(o: OdpovedGa): ZdrojGa[] {
     }))
     .sort((a, b) => b.navstevy - a.navstevy);
 }
+
+/** Riadok všeobecného reportu GA4: hodnoty dimenzií a metrík v poradí dotazu. */
+export type RiadokTabulkyGa = { d: string[]; m: number[] };
+
+/** Všeobecný report (ľubovoľné dimenzie a metriky) → riadky. */
+export function spracujTabulkuGa(o: OdpovedGa): RiadokTabulkyGa[] {
+  return (o.rows ?? []).map((r) => ({
+    d: (r.dimensionValues ?? []).map((v) => v.value || "(neurčené)"),
+    m: (r.metricValues ?? []).map((v) => cislo(v.value)),
+  }));
+}
+
+/** Kroky nákupného procesu v poradí (štandard GA4 e-commerce). */
+export const KROKY_LIEVIKA = [
+  { udalost: "view_item", nazov: "Zobrazenie podujatia" },
+  { udalost: "add_to_cart", nazov: "Výber vstupeniek" },
+  { udalost: "begin_checkout", nazov: "Začiatok objednávky" },
+  { udalost: "add_payment_info", nazov: "Platba" },
+  { udalost: "purchase", nazov: "Nákup" },
+] as const;
+
+export type KrokLievika = { udalost: string; nazov: string; pocet: number };
+
+export function lievikZRiadkov(riadky: RiadokTabulkyGa[]): KrokLievika[] {
+  const podla = new Map(riadky.map((r) => [r.d[0], r.m[0] ?? 0]));
+  return KROKY_LIEVIKA.map((k) => ({ ...k, pocet: podla.get(k.udalost) ?? 0 }));
+}

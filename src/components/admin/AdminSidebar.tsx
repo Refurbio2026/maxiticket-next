@@ -231,6 +231,7 @@ const groups: Group[] = [
       { title: "Reklamné kampane", url: "/admin/marketing", icon: Megaphone },
       { title: "Marketing podujatí", url: "/admin/events/marketing", icon: Megaphone },
       { title: "Automatizácia", url: "/admin/marketing-automation", icon: Wand2 },
+      { title: "Google Analytics", url: "/admin/google-analytics", icon: TrendingUp },
       { title: "Google Ads", url: "/admin/google-ads", icon: TrendingUp },
       { title: "Meta Ads", url: "/admin/meta-ads", icon: Megaphone },
       { title: "Príspevky a Google", url: "/admin/socialne-prispevky", icon: Megaphone },

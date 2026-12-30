@@ -5,9 +5,12 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { pripravPristupy } from "@/lib/pristupy.server";
+import { vsetkyStrany } from "@/lib/db-davky.server";
 import { metaSocialStav } from "./meta.server";
 import {
   nacitajAnalytics,
+  nacitajAnalyticsPodrobne,
+  type PodrobnostiAnalytics,
   odkazNaSuhlasGoogle,
   odpojGoogle,
   presmerovanieGoogle,
@@ -253,3 +256,74 @@ export const analyticsPrehlad = createServerFn({ method: "POST" })
     await assertAdmin(context.userId);
     return nacitajAnalytics(data.dni);
   });
+
+export type PredajPodlaKampane = {
+  kanal: string | null;
+  platena: boolean;
+  zdroj: string | null;
+  kampan: string | null;
+  objednavky: number;
+  vstupenky: number;
+  trzba: number;
+};
+
+/**
+ * Podrobnosti z GA4 (kampane, Google Ads, nákupný lievik) a vedľa nich reálne
+ * predaje z eTicketa podľa zdroja nákupu za to isté obdobie.
+ */
+export const analyticsPodrobne = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ dni: z.number().int().min(1).max(365) }).parse(input))
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<PodrobnostiAnalytics & { predaje: PredajPodlaKampane[] }> => {
+      await assertAdmin(context.userId);
+      const od = new Date(Date.now() - (data.dni - 1) * 86_400_000);
+      od.setUTCHours(0, 0, 0, 0);
+      const [ga, objednavky] = await Promise.all([
+        nacitajAnalyticsPodrobne(data.dni),
+        vsetkyStrany<{
+          source_channel: string | null;
+          source_paid: boolean | null;
+          utm_source: string | null;
+          utm_campaign: string | null;
+          total_amount: number | null;
+          refunded_amount: number | null;
+          order_items: { quantity: number | null }[];
+        }>(
+          (a, b) =>
+            supabaseAdmin
+              .from("orders")
+              .select(
+                "source_channel, source_paid, utm_source, utm_campaign, total_amount, refunded_amount, order_items(quantity)",
+              )
+              .in("status", ["paid", "refunded"])
+              .neq("channel", "pos")
+              .gte("paid_at", od.toISOString())
+              .order("paid_at")
+              .range(a, b) as never,
+        ),
+      ]);
+      const mapa = new Map<string, PredajPodlaKampane>();
+      for (const o of objednavky) {
+        const k = [o.source_channel, !!o.source_paid, o.utm_source, o.utm_campaign].join("|");
+        const r = mapa.get(k) ?? {
+          kanal: o.source_channel,
+          platena: !!o.source_paid,
+          zdroj: o.utm_source,
+          kampan: o.utm_campaign,
+          objednavky: 0,
+          vstupenky: 0,
+          trzba: 0,
+        };
+        r.objednavky += 1;
+        r.vstupenky += (o.order_items || []).reduce((s, i) => s + (i.quantity || 0), 0);
+        r.trzba += Number(o.total_amount || 0) - Number(o.refunded_amount || 0);
+        mapa.set(k, r);
+      }
+      const predaje = [...mapa.values()].sort((a, b) => b.trzba - a.trzba);
+      return { ...ga, predaje };
+    },
+  );

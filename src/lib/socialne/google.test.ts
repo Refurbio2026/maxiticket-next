@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { normalizujGa4, normalizujLokaciu, spracujDniGa, spracujZdrojeGa } from "./google";
+import {
+  KROKY_LIEVIKA,
+  lievikZRiadkov,
+  normalizujGa4,
+  normalizujLokaciu,
+  spracujDniGa,
+  spracujTabulkuGa,
+  spracujZdrojeGa,
+} from "./google";
 
 describe("Google pomocníky", () => {
   it("lokácia Firemného profilu", () => {
@@ -53,5 +61,30 @@ describe("Google pomocníky", () => {
     });
     expect(z[0].kanal).toBe("Organic Search");
     expect(spracujZdrojeGa({})).toEqual([]);
+  });
+});
+
+describe("GA4 tabuľky a nákupný lievik", () => {
+  it("všeobecný report zachová poradie dimenzií a metrík", () => {
+    const r = spracujTabulkuGa({
+      rows: [
+        {
+          dimensionValues: [{ value: "google" }, { value: "" }],
+          metricValues: [{ value: "12" }, { value: "x" }],
+        },
+      ],
+    });
+    expect(r).toEqual([{ d: ["google", "(neurčené)"], m: [12, 0] }]);
+  });
+
+  it("lievik má všetky kroky v poradí, chýbajúci krok = 0", () => {
+    const l = lievikZRiadkov([
+      { d: ["purchase"], m: [3] },
+      { d: ["view_item"], m: [100] },
+    ]);
+    expect(l.map((k) => k.udalost)).toEqual(KROKY_LIEVIKA.map((k) => k.udalost));
+    expect(l[0].pocet).toBe(100);
+    expect(l[1].pocet).toBe(0);
+    expect(l.at(-1)!.pocet).toBe(3);
   });
 });

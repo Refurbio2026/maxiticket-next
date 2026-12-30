@@ -37,6 +37,7 @@ import { Route as WidgetDotjsRouteImport } from './routes/widget[.]js'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminDochadzkaRouteImport } from './routes/admin.dochadzka'
 import { Route as AdminGoogleAdsRouteImport } from './routes/admin.google-ads'
+import { Route as AdminGoogleAnalyticsRouteImport } from './routes/admin.google-analytics'
 import { Route as AdminGoogleDiskRouteImport } from './routes/admin.google-disk'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMarketingAutomationRouteImport } from './routes/admin.marketing-automation'
@@ -322,6 +323,11 @@ const AdminDochadzkaRoute = AdminDochadzkaRouteImport.update({
 const AdminGoogleAdsRoute = AdminGoogleAdsRouteImport.update({
   id: '/google-ads',
   path: '/google-ads',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminGoogleAnalyticsRoute = AdminGoogleAnalyticsRouteImport.update({
+  id: '/google-analytics',
+  path: '/google-analytics',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminGoogleDiskRoute = AdminGoogleDiskRouteImport.update({
@@ -1111,6 +1117,7 @@ export interface FileRoutesByFullPath {
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
+  '/admin/google-analytics': typeof AdminGoogleAnalyticsRoute
   '/admin/google-disk': typeof AdminGoogleDiskRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
@@ -1285,6 +1292,7 @@ export interface FileRoutesByTo {
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
+  '/admin/google-analytics': typeof AdminGoogleAnalyticsRoute
   '/admin/google-disk': typeof AdminGoogleDiskRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
@@ -1460,6 +1468,7 @@ export interface FileRoutesById {
   '/widget.js': typeof WidgetDotjsRoute
   '/admin/dochadzka': typeof AdminDochadzkaRoute
   '/admin/google-ads': typeof AdminGoogleAdsRoute
+  '/admin/google-analytics': typeof AdminGoogleAnalyticsRoute
   '/admin/google-disk': typeof AdminGoogleDiskRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-automation': typeof AdminMarketingAutomationRoute
@@ -1638,6 +1647,7 @@ export interface FileRouteTypes {
     | '/widget.js'
     | '/admin/dochadzka'
     | '/admin/google-ads'
+    | '/admin/google-analytics'
     | '/admin/google-disk'
     | '/admin/marketing'
     | '/admin/marketing-automation'
@@ -1812,6 +1822,7 @@ export interface FileRouteTypes {
     | '/widget.js'
     | '/admin/dochadzka'
     | '/admin/google-ads'
+    | '/admin/google-analytics'
     | '/admin/google-disk'
     | '/admin/marketing'
     | '/admin/marketing-automation'
@@ -1986,6 +1997,7 @@ export interface FileRouteTypes {
     | '/widget.js'
     | '/admin/dochadzka'
     | '/admin/google-ads'
+    | '/admin/google-analytics'
     | '/admin/google-disk'
     | '/admin/marketing'
     | '/admin/marketing-automation'
@@ -2414,6 +2426,13 @@ declare module '@tanstack/react-router' {
       path: '/google-ads'
       fullPath: '/admin/google-ads'
       preLoaderRoute: typeof AdminGoogleAdsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/google-analytics': {
+      id: '/admin/google-analytics'
+      path: '/google-analytics'
+      fullPath: '/admin/google-analytics'
+      preLoaderRoute: typeof AdminGoogleAnalyticsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/google-disk': {
@@ -3456,6 +3475,7 @@ const AdminDataCategoriesRouteWithChildren =
 interface AdminRouteChildren {
   AdminDochadzkaRoute: typeof AdminDochadzkaRoute
   AdminGoogleAdsRoute: typeof AdminGoogleAdsRoute
+  AdminGoogleAnalyticsRoute: typeof AdminGoogleAnalyticsRoute
   AdminGoogleDiskRoute: typeof AdminGoogleDiskRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminMarketingAutomationRoute: typeof AdminMarketingAutomationRoute
@@ -3526,6 +3546,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminDochadzkaRoute: AdminDochadzkaRoute,
   AdminGoogleAdsRoute: AdminGoogleAdsRoute,
+  AdminGoogleAnalyticsRoute: AdminGoogleAnalyticsRoute,
   AdminGoogleDiskRoute: AdminGoogleDiskRoute,
   AdminMarketingRoute: AdminMarketingRoute,
   AdminMarketingAutomationRoute: AdminMarketingAutomationRoute,
