@@ -7,6 +7,7 @@
 //   – rozhovor prežije prechod na inú stránku (sessionStorage),
 //   – asistent vie, kde návštevník stojí — posiela sa cesta, nie celá adresa.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import { useRouterState, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { motion, AnimatePresence } from "framer-motion";
@@ -37,6 +38,30 @@ export function SupportChat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  // Na mobile tlačidlo zakrývalo „Všetky podujatia“ a kartu v hero titulky —
+  // ukáže sa až po odscrollovaní hero (stránky bez hero ho majú hneď).
+  const [nadHero, setNadHero] = useState(false);
+  useEffect(() => {
+    const hero = document.querySelector("[data-hero]");
+    if (!hero || typeof IntersectionObserver === "undefined") {
+      setNadHero(false);
+      return;
+    }
+    const mobil = window.matchMedia("(max-width: 767px)");
+    let viditelny = true;
+    const prepocitaj = () => setNadHero(mobil.matches && viditelny);
+    const io = new IntersectionObserver(([e]) => {
+      viditelny = e.isIntersecting;
+      prepocitaj();
+    });
+    io.observe(hero);
+    mobil.addEventListener("change", prepocitaj);
+    return () => {
+      io.disconnect();
+      mobil.removeEventListener("change", prepocitaj);
+    };
+  }, [pathname]);
+  const skryte = nadHero && !open;
   const scrollRef = useRef<HTMLDivElement>(null);
   const poleRef = useRef<HTMLTextAreaElement>(null);
 
@@ -118,9 +143,14 @@ export function SupportChat() {
         onClick={() => setOpen((v) => !v)}
         aria-label={t("support.title")}
         aria-expanded={open}
-        className="fixed bottom-5 right-5 z-[60] size-14 rounded-full bg-gradient-flame text-primary-foreground shadow-glow grid place-items-center hover:opacity-90 transition-opacity"
+        aria-hidden={skryte || undefined}
+        tabIndex={skryte ? -1 : undefined}
+        className={cn(
+          "fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-[60] grid size-12 place-items-center rounded-full bg-gradient-flame text-primary-foreground shadow-glow transition-all hover:opacity-90 md:bottom-5 md:right-5 md:size-14",
+          skryte && "pointer-events-none translate-y-3 opacity-0",
+        )}
       >
-        {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
+        {open ? <X className="size-5 md:size-6" /> : <MessageCircle className="size-5 md:size-6" />}
       </button>
 
       <AnimatePresence>

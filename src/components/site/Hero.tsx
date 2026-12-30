@@ -161,14 +161,14 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
   };
 
   const pole =
-    "rounded-2xl px-5 py-3 text-left transition-colors hover:bg-white/[0.06] focus-within:bg-white/[0.06]";
+    "rounded-2xl px-4 py-2.5 text-left transition-colors hover:bg-white/[0.06] focus-within:bg-white/[0.06] md:px-5 md:py-3";
   const stitokPola = "block text-[13px] font-semibold text-[var(--hero-akcent,#ffb020)]";
   const okno =
     "absolute top-[calc(100%+10px)] z-30 box-border rounded-[20px] border border-white/15 bg-[#171726] shadow-[0_24px_60px_rgba(0,0,0,.6)]";
 
   return (
     <>
-      <section className="dark relative z-10 bg-[#05060f] text-white">
+      <section data-hero className="dark relative z-10 bg-[#05060f] text-white">
         {/* Fotka a prekrytie sú orezané zvlášť, aby otvorený kalendár či zoznam miest mohol presahovať pod hero. */}
         <div aria-hidden className="absolute inset-x-0 top-0 h-[762px] overflow-hidden">
           <img
@@ -202,9 +202,15 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                 e.preventDefault();
                 hladaj();
               }}
-              className="flex flex-wrap items-stretch gap-1 rounded-3xl border border-white/[0.18] bg-[#12121f] p-2 shadow-[0_24px_60px_rgba(0,0,0,.45)]"
+              className="grid grid-cols-2 rounded-3xl border border-white/[0.18] bg-[#12121f] p-2 shadow-[0_24px_60px_rgba(0,0,0,.45)] md:flex md:flex-wrap md:items-stretch md:gap-1"
             >
-              <label className={cn(pole, "min-w-0 flex-[2_1_280px] cursor-text")}>
+              <label
+                className={cn(
+                  pole,
+                  // Mobil: samostatný riadok s čiarou pod ním, Kde/Kedy vedľa seba pod ním.
+                  "col-span-2 min-w-0 cursor-text rounded-b-none border-b border-white/[0.14] md:flex-[2_1_280px] md:rounded-b-2xl md:border-b-0",
+                )}
+              >
                 <span className={stitokPola}>{t("ui.hero_co_hladas")}</span>
                 <input
                   ref={inputRef}
@@ -233,7 +239,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                 aria-haspopup="listbox"
                 className={cn(
                   pole,
-                  "min-w-0 flex-[1_1_170px]",
+                  "min-w-0 md:flex-[1_1_170px]",
                   otvorene === "mesto" && "bg-white/10",
                 )}
               >
@@ -250,7 +256,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                 aria-haspopup="dialog"
                 className={cn(
                   pole,
-                  "min-w-0 flex-[1_1_170px]",
+                  "min-w-0 md:flex-[1_1_170px]",
                   otvorene === "datum" && "bg-white/10",
                 )}
               >
@@ -259,9 +265,9 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
               </button>
               <button
                 type="submit"
-                className="flex min-h-[68px] flex-[0_1_150px] items-center justify-center gap-2.5 rounded-2xl bg-[image:var(--hero-tlacidlo,linear-gradient(100deg,#ff6a2b,#ffb612))] px-5 text-[17px] font-semibold text-[var(--hero-na-tlacidle,#140a02)] transition-opacity hover:opacity-90"
+                className="col-span-2 mt-2 flex h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-[image:var(--hero-tlacidlo,linear-gradient(100deg,#ff6a2b,#ffb612))] px-5 text-base font-semibold md:mt-0 md:h-auto md:min-h-[68px] md:flex-[0_1_150px] md:text-[17px] text-[var(--hero-na-tlacidle,#140a02)] transition-opacity hover:opacity-90"
               >
-                <Search className="size-5" strokeWidth={2.4} aria-hidden />
+                <Search className="size-[18px] md:size-5" strokeWidth={2.4} aria-hidden />
                 {t("ui.hladat")}
               </button>
             </form>
