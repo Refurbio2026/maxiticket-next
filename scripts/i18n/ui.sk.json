@@ -2591,5 +2591,20 @@
   "ui.zakladne_vstupne": "Základné vstupné",
   "ui.klikni_na_volne_miesto": "Klikni na voľné (zelené) miesto v mape.",
   "ui.od_cena": "od {{cena}}",
-  "ui.mapa_dotyk_napoveda": "Posúvaj prstom, zväčšuj dvoma prstami"
+  "ui.mapa_dotyk_napoveda": "Posúvaj prstom, zväčšuj dvoma prstami",
+  "ui.vyber_si_miesta": "Vyber si miesta",
+  "ui.tvoj_vyber": "Tvoj výber",
+  "ui.obsadene": "Obsadené",
+  "ui.vybrane_jedno": "Vybrané",
+  "ui.otvor_mapu_saly": "Otvor mapu sály a vyber si",
+  "ui.volne_miesta": "Voľné miesta",
+  "ui.k_dispozicii": "K dispozícii",
+  "ui.x_zmenit": "{{miesta}}, zmeniť",
+  "ui.drzanie_vyprselo": "Čas na podržanie miest vypršal. Uvoľnené miesta sme odobrali z výberu, vyber si ich prosím znova.",
+  "ui.miesta_pocet_1": "{{pocet}} miesto",
+  "ui.miesta_pocet_2_4": "{{pocet}} miesta",
+  "ui.miesta_pocet_5": "{{pocet}} miest",
+  "ui.volnych_miest_1": "{{pocet}} voľné miesto",
+  "ui.volnych_miest_2_4": "{{pocet}} voľné miesta",
+  "ui.volnych_miest_5": "{{pocet}} voľných miest"
 }

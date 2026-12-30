@@ -2591,5 +2591,20 @@
   "ui.zakladne_vstupne": "Normaler Eintritt",
   "ui.klikni_na_volne_miesto": "Klicke auf einen freien (grünen) Platz in der Karte.",
   "ui.od_cena": "ab {{cena}}",
-  "ui.mapa_dotyk_napoveda": "Mit dem Finger verschieben, mit zwei Fingern zoomen"
+  "ui.mapa_dotyk_napoveda": "Mit dem Finger verschieben, mit zwei Fingern zoomen",
+  "ui.vyber_si_miesta": "Plätze auswählen",
+  "ui.tvoj_vyber": "Deine Auswahl",
+  "ui.obsadene": "Belegt",
+  "ui.vybrane_jedno": "Ausgewählt",
+  "ui.otvor_mapu_saly": "Öffne den Saalplan und wähle aus",
+  "ui.volne_miesta": "Freie Plätze",
+  "ui.k_dispozicii": "Verfügbar",
+  "ui.x_zmenit": "{{miesta}}, ändern",
+  "ui.drzanie_vyprselo": "Die Reservierungszeit ist abgelaufen. Freigegebene Plätze wurden entfernt, bitte wähle erneut.",
+  "ui.miesta_pocet_1": "{{pocet}} Platz",
+  "ui.miesta_pocet_2_4": "{{pocet}} Plätze",
+  "ui.miesta_pocet_5": "{{pocet}} Plätze",
+  "ui.volnych_miest_1": "{{pocet}} freier Platz",
+  "ui.volnych_miest_2_4": "{{pocet}} freie Plätze",
+  "ui.volnych_miest_5": "{{pocet}} freie Plätze"
 }

@@ -2591,5 +2591,20 @@
   "ui.zakladne_vstupne": "Alapjegy",
   "ui.klikni_na_volne_miesto": "Kattints egy szabad (zöld) helyre a térképen.",
   "ui.od_cena": "{{cena}}-tól",
-  "ui.mapa_dotyk_napoveda": "Húzd az ujjaddal, két ujjal nagyíts"
+  "ui.mapa_dotyk_napoveda": "Húzd az ujjaddal, két ujjal nagyíts",
+  "ui.vyber_si_miesta": "Válaszd ki a helyeket",
+  "ui.tvoj_vyber": "A választásod",
+  "ui.obsadene": "Foglalt",
+  "ui.vybrane_jedno": "Kiválasztott",
+  "ui.otvor_mapu_saly": "Nyisd meg a terem térképét és válassz",
+  "ui.volne_miesta": "Szabad helyek",
+  "ui.k_dispozicii": "Elérhető",
+  "ui.x_zmenit": "{{miesta}}, módosítás",
+  "ui.drzanie_vyprselo": "A helyek foglalási ideje lejárt. A felszabadult helyeket eltávolítottuk, kérjük, válassz újra.",
+  "ui.miesta_pocet_1": "{{pocet}} hely",
+  "ui.miesta_pocet_2_4": "{{pocet}} hely",
+  "ui.miesta_pocet_5": "{{pocet}} hely",
+  "ui.volnych_miest_1": "{{pocet}} szabad hely",
+  "ui.volnych_miest_2_4": "{{pocet}} szabad hely",
+  "ui.volnych_miest_5": "{{pocet}} szabad hely"
 }

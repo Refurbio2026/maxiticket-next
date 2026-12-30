@@ -3627,7 +3627,22 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
   "ui.zakladne_vstupne": "Entrée standard",
   "ui.klikni_na_volne_miesto": "Clique sur une place libre (verte) sur le plan.",
   "ui.od_cena": "à partir de {{cena}}",
-  "ui.mapa_dotyk_napoveda": "Glisse pour déplacer, pince pour zoomer"
+  "ui.mapa_dotyk_napoveda": "Glisse pour déplacer, pince pour zoomer",
+  "ui.vyber_si_miesta": "Choisissez vos places",
+  "ui.tvoj_vyber": "Votre sélection",
+  "ui.obsadene": "Occupé",
+  "ui.vybrane_jedno": "Sélectionné",
+  "ui.otvor_mapu_saly": "Ouvrez le plan de salle et choisissez",
+  "ui.volne_miesta": "Places libres",
+  "ui.k_dispozicii": "Disponible",
+  "ui.x_zmenit": "{{miesta}}, modifier",
+  "ui.drzanie_vyprselo": "Le délai de réservation a expiré. Les places libérées ont été retirées, veuillez choisir à nouveau.",
+  "ui.miesta_pocet_1": "{{pocet}} place",
+  "ui.miesta_pocet_2_4": "{{pocet}} places",
+  "ui.miesta_pocet_5": "{{pocet}} places",
+  "ui.volnych_miest_1": "{{pocet}} place libre",
+  "ui.volnych_miest_2_4": "{{pocet}} places libres",
+  "ui.volnych_miest_5": "{{pocet}} places libres"
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Paiement insuffisant — billets non émis",

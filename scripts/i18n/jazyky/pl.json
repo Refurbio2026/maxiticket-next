@@ -3626,7 +3626,22 @@
   "ui.zakladne_vstupne": "Bilet normalny",
   "ui.klikni_na_volne_miesto": "Kliknij wolne (zielone) miejsce na mapie.",
   "ui.od_cena": "od {{cena}}",
-  "ui.mapa_dotyk_napoveda": "Przesuwaj palcem, powiększaj dwoma palcami"
+  "ui.mapa_dotyk_napoveda": "Przesuwaj palcem, powiększaj dwoma palcami",
+  "ui.vyber_si_miesta": "Wybierz miejsca",
+  "ui.tvoj_vyber": "Twój wybór",
+  "ui.obsadene": "Zajęte",
+  "ui.vybrane_jedno": "Wybrane",
+  "ui.otvor_mapu_saly": "Otwórz mapę sali i wybierz",
+  "ui.volne_miesta": "Wolne miejsca",
+  "ui.k_dispozicii": "Dostępne",
+  "ui.x_zmenit": "{{miesta}}, zmień",
+  "ui.drzanie_vyprselo": "Czas rezerwacji miejsc minął. Zwolnione miejsca usunęliśmy z wyboru, wybierz je ponownie.",
+  "ui.miesta_pocet_1": "{{pocet}} miejsce",
+  "ui.miesta_pocet_2_4": "{{pocet}} miejsca",
+  "ui.miesta_pocet_5": "{{pocet}} miejsc",
+  "ui.volnych_miest_1": "{{pocet}} wolne miejsce",
+  "ui.volnych_miest_2_4": "{{pocet}} wolne miejsca",
+  "ui.volnych_miest_5": "{{pocet}} wolnych miejsc"
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Niedopłata — bilety nie zostały wydane",

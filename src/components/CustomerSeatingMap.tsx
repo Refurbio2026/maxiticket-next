@@ -52,7 +52,15 @@ type Props = {
   popisVybranych?: string;
   /** Mapa vyplní výšku rodiča (okno výberu miest) namiesto pevných 520 px. */
   plnaVyska?: boolean;
+  /**
+   * Zákaznícky vzhľad v okne výberu miest: tmavá plocha, farby kategórií,
+   * vybrané oranžové s číslom, obsadené jednou farbou, legenda mimo mapy.
+   * Bez neho (pokladňa, blokovanie miest v admine) ostáva pôvodný vzhľad.
+   */
+  vzhlad?: VzhladMapy;
 };
+
+import { farbyVzhladu, klucZony, type VzhladMapy } from "@/lib/farby-mapy";
 
 const COLORS = {
   available: "#22c55e",
@@ -82,6 +90,7 @@ export function CustomerSeatingMap({
   customerSeatMapMode = true,
   popisVybranych = "Vybrané",
   plnaVyska = false,
+  vzhlad,
 }: Props) {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -122,6 +131,35 @@ export function CustomerSeatingMap({
   const canPan = panMode || spaceDown || dotyk;
   const stageCanDrag = customerSeatMapMode ? canPan : true;
   const stip = useRef<{ vzdialenost: number; scale: number } | null>(null);
+  const fv = vzhlad ? farbyVzhladu(vzhlad.tmavy) : null;
+  /** Farba voľného miesta. */
+  const farbaVolneho = (priceCategory: string | undefined, isVip: boolean) =>
+    vzhlad
+      ? (vzhlad.farbyZon[klucZony(priceCategory, isVip, zonePrices)] ?? "#22b45a")
+      : isVip
+        ? COLORS.vipAvailable
+        : COLORS.available;
+  // Na dotyku prvé ťuknutie na oddialenú mapu priblíži (sedadlo aspoň 32 px),
+  // až ďalšie vyberá — malé sedadlá sa inak trafiť nedajú.
+  const MIN_SEDADLO_PX = 32;
+  const klikNaMiesto = (
+    e: Konva.KonvaEventObject<MouseEvent | TouchEvent>,
+    velkost: number,
+    vyber: () => void,
+  ) => {
+    if (dotyk && velkost * scale < MIN_SEDADLO_PX) {
+      const stage = e.target.getStage();
+      const ptr = stage?.getPointerPosition();
+      if (stage && ptr) {
+        const ns = Math.min(4, (MIN_SEDADLO_PX + 4) / velkost);
+        const mp = { x: (ptr.x - pos.x) / scale, y: (ptr.y - pos.y) / scale };
+        setScale(ns);
+        setPos(getBoundedPosition({ x: ptr.x - mp.x * ns, y: ptr.y - mp.y * ns }, ns));
+        return;
+      }
+    }
+    vyber();
+  };
 
   // Znovu po návrate z 3D pohľadu — 2D plátno sa vtedy vytvára nanovo.
   useEffect(() => {
@@ -302,9 +340,10 @@ export function CustomerSeatingMap({
   return (
     <div
       ref={containerRef}
-      className={`relative w-full touch-none overflow-hidden rounded-xl border border-border/40 bg-[#f8fafc] ${
-        plnaVyska ? "h-full min-h-[360px]" : "h-[520px]"
-      }`}
+      className={`relative w-full touch-none overflow-hidden rounded-xl border border-border/40 ${
+        fv ? "" : "bg-[#f8fafc]"
+      } ${plnaVyska ? "h-full min-h-[360px]" : "h-[520px]"}`}
+      style={fv ? { background: fv.plocha } : undefined}
     >
       <div
         ref={listaRef}
@@ -404,7 +443,7 @@ export function CustomerSeatingMap({
               text={p.text}
               align={p.zarovnanie}
               fontSize={p.velkost}
-              fill="#64748b"
+              fill={fv?.textSlaby ?? "#64748b"}
               listening={false}
             />
           ))}
@@ -433,7 +472,7 @@ export function CustomerSeatingMap({
                     text={s.label}
                     fontSize={11}
                     fontStyle="bold"
-                    fill="#0f172a"
+                    fill={fv?.text ?? "#0f172a"}
                   />,
                 );
               }
@@ -449,17 +488,21 @@ export function CustomerSeatingMap({
                     vipPrice,
                     zonePrices,
                   );
-                  let fill = isVip ? COLORS.vipAvailable : COLORS.available;
+                  let fill = farbaVolneho(s.priceCategory, isVip);
                   let status: "available" | "reserved" | "sold" | "selected" = "available";
                   if (inv?.status === "sold") {
-                    fill = COLORS.sold;
+                    fill = fv?.obsadene ?? COLORS.sold;
                     status = "sold";
                   } else if (inv?.status === "reserved") {
-                    fill = COLORS.reserved;
+                    fill = fv?.obsadene ?? COLORS.reserved;
                     status = "reserved";
+                  } else if (fv && inv?.status && inv.status !== "available") {
+                    // zablokované a iné stavy sú pre zákazníka tiež „Obsadené“
+                    fill = fv.obsadene;
+                    status = "sold";
                   }
                   if (selectedSet.has(seatId)) {
-                    fill = COLORS.selected;
+                    fill = fv?.vybrane ?? COLORS.selected;
                     status = "selected";
                   }
                   const clickable = status === "available" || status === "selected";
@@ -473,8 +516,12 @@ export function CustomerSeatingMap({
                       height={ss}
                       fill={fill}
                       cornerRadius={3}
-                      stroke={status === "selected" ? "#1d4ed8" : "rgba(0,0,0,0.18)"}
-                      strokeWidth={status === "selected" ? 1.6 : 0.5}
+                      stroke={
+                        status === "selected"
+                          ? (fv?.okrajVybraneho ?? "#1d4ed8")
+                          : (fv?.okrajVolneho ?? "rgba(0,0,0,0.18)")
+                      }
+                      strokeWidth={status === "selected" ? (fv ? 2 : 1.6) : 0.5}
                       onMouseEnter={(e) => {
                         if (!clickable) return;
                         const stage = e.target.getStage();
@@ -484,26 +531,48 @@ export function CustomerSeatingMap({
                         const stage = e.target.getStage();
                         if (stage) stage.container().style.cursor = "default";
                       }}
-                      onClick={() => {
+                      onClick={(e) => {
                         if (!clickable) return;
-                        onToggle({
-                          seat_id: seatId,
-                          label,
-                          price: unitPrice,
-                          is_vip: isVip,
-                        });
+                        klikNaMiesto(e, ss, () =>
+                          onToggle({
+                            seat_id: seatId,
+                            label,
+                            price: unitPrice,
+                            is_vip: isVip,
+                          }),
+                        );
                       }}
-                      onTap={() => {
+                      onTap={(e) => {
                         if (!clickable) return;
-                        onToggle({
-                          seat_id: seatId,
-                          label,
-                          price: unitPrice,
-                          is_vip: isVip,
-                        });
+                        klikNaMiesto(e, ss, () =>
+                          onToggle({
+                            seat_id: seatId,
+                            label,
+                            price: unitPrice,
+                            is_vip: isVip,
+                          }),
+                        );
                       }}
                     />,
                   );
+                  if (fv && status === "selected") {
+                    nodes.push(
+                      <KText
+                        key={`cislo-${seatId}`}
+                        x={padX + c * (ss + gap)}
+                        y={padY + r * (ss + gap)}
+                        width={ss}
+                        height={ss}
+                        text={String(startSeat + c)}
+                        align="center"
+                        verticalAlign="middle"
+                        fontSize={Math.max(7, Math.round(ss * 0.45))}
+                        fontStyle="bold"
+                        fill={fv.cisloVybraneho}
+                        listening={false}
+                      />,
+                    );
+                  }
                 }
                 nodes.push(
                   <KText
@@ -512,7 +581,7 @@ export function CustomerSeatingMap({
                     y={padY + r * (ss + gap) + ss / 2 - 6}
                     text={rowLabel(r)}
                     fontSize={10}
-                    fill="#64748b"
+                    fill={fv?.textSlaby ?? "#64748b"}
                   />,
                 );
               }
@@ -527,19 +596,23 @@ export function CustomerSeatingMap({
               const inv = invMap.get(s.id);
               const isVip = !!inv?.is_vip || s.priceCategory === "VIP";
               const unitPrice = seatPrice(s.priceCategory, isVip, basePrice, vipPrice, zonePrices);
-              let fill = isVip ? COLORS.vipAvailable : COLORS.available;
+              let fill = farbaVolneho(s.priceCategory, isVip);
               let status: "available" | "reserved" | "sold" | "selected" = "available";
               if (inv?.status === "sold") {
-                fill = COLORS.sold;
+                fill = fv?.obsadene ?? COLORS.sold;
                 status = "sold";
               } else if (inv?.status === "reserved") {
-                fill = COLORS.reserved;
+                fill = fv?.obsadene ?? COLORS.reserved;
                 status = "reserved";
+              } else if (fv && inv?.status && inv.status !== "available") {
+                fill = fv.obsadene;
+                status = "sold";
               }
               if (selectedSet.has(s.id)) {
-                fill = COLORS.selected;
+                fill = fv?.vybrane ?? COLORS.selected;
                 status = "selected";
               }
+              const velkostMiesta = Math.min(s.width, s.height);
               const clickable = status === "available" || status === "selected";
               return (
                 <Group
@@ -557,23 +630,27 @@ export function CustomerSeatingMap({
                     const stage = e.target.getStage();
                     if (stage) stage.container().style.cursor = "default";
                   }}
-                  onClick={() => {
+                  onClick={(e) => {
                     if (!clickable) return;
-                    onToggle({
-                      seat_id: s.id,
-                      label: seatLabel(s),
-                      price: unitPrice,
-                      is_vip: isVip,
-                    });
+                    klikNaMiesto(e, velkostMiesta, () =>
+                      onToggle({
+                        seat_id: s.id,
+                        label: seatLabel(s),
+                        price: unitPrice,
+                        is_vip: isVip,
+                      }),
+                    );
                   }}
-                  onTap={() => {
+                  onTap={(e) => {
                     if (!clickable) return;
-                    onToggle({
-                      seat_id: s.id,
-                      label: seatLabel(s),
-                      price: unitPrice,
-                      is_vip: isVip,
-                    });
+                    klikNaMiesto(e, velkostMiesta, () =>
+                      onToggle({
+                        seat_id: s.id,
+                        label: seatLabel(s),
+                        price: unitPrice,
+                        is_vip: isVip,
+                      }),
+                    );
                   }}
                 >
                   <Rect
@@ -581,9 +658,26 @@ export function CustomerSeatingMap({
                     height={s.height}
                     fill={fill}
                     cornerRadius={3}
-                    stroke={status === "selected" ? "#1d4ed8" : "rgba(0,0,0,0.15)"}
+                    stroke={
+                      status === "selected"
+                        ? (fv?.okrajVybraneho ?? "#1d4ed8")
+                        : (fv?.okrajVolneho ?? "rgba(0,0,0,0.15)")
+                    }
                     strokeWidth={status === "selected" ? 2 : 0.5}
                   />
+                  {fv && status === "selected" && s.seatNumber != null && (
+                    <KText
+                      width={s.width}
+                      height={s.height}
+                      text={String(s.seatNumber)}
+                      align="center"
+                      verticalAlign="middle"
+                      fontSize={Math.max(7, Math.round(velkostMiesta * 0.45))}
+                      fontStyle="bold"
+                      fill={fv.cisloVybraneho}
+                      listening={false}
+                    />
+                  )}
                 </Group>
               );
             }
@@ -706,7 +800,7 @@ export function CustomerSeatingMap({
                       s.kind === "vip" ||
                       s.kind === "tech"
                         ? "#fff"
-                        : "#0f172a"
+                        : (fv?.text ?? "#0f172a")
                     }
                   />
                 )}
@@ -721,11 +815,15 @@ export function CustomerSeatingMap({
         ref={legendaRef}
         className="absolute bottom-2 left-2 right-2 flex flex-wrap gap-3 rounded-lg bg-background/90 backdrop-blur px-3 py-2 text-[11px] border border-border/40"
       >
-        <LegendDot color={COLORS.available} label={t("ui.volne")} />
-        <LegendDot color={COLORS.selected} label={popisVybranych} />
-        <LegendDot color={COLORS.reserved} label={t("ui.rezervovane")} />
-        <LegendDot color={COLORS.sold} label={t("ui.predane")} />
-        <LegendDot color={COLORS.vipAvailable} label={t("ui.vip")} />
+        {!fv && (
+          <>
+            <LegendDot color={COLORS.available} label={t("ui.volne")} />
+            <LegendDot color={COLORS.selected} label={popisVybranych} />
+            <LegendDot color={COLORS.reserved} label={t("ui.rezervovane")} />
+            <LegendDot color={COLORS.sold} label={t("ui.predane")} />
+            <LegendDot color={COLORS.vipAvailable} label={t("ui.vip")} />
+          </>
+        )}
         <span className="ml-auto text-muted-foreground">
           {dotyk
             ? t("ui.mapa_dotyk_napoveda")

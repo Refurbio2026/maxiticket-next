@@ -14567,6 +14567,96 @@
    "en": "Drag to move, pinch to zoom",
    "de": "Mit dem Finger verschieben, mit zwei Fingern zoomen",
    "hu": "Húzd az ujjaddal, két ujjal nagyíts"
+  },
+  "ui.vyber_si_miesta": {
+   "sk": "Vyber si miesta",
+   "en": "Choose your seats",
+   "de": "Plätze auswählen",
+   "hu": "Válaszd ki a helyeket"
+  },
+  "ui.tvoj_vyber": {
+   "sk": "Tvoj výber",
+   "en": "Your selection",
+   "de": "Deine Auswahl",
+   "hu": "A választásod"
+  },
+  "ui.obsadene": {
+   "sk": "Obsadené",
+   "en": "Taken",
+   "de": "Belegt",
+   "hu": "Foglalt"
+  },
+  "ui.vybrane_jedno": {
+   "sk": "Vybrané",
+   "en": "Selected",
+   "de": "Ausgewählt",
+   "hu": "Kiválasztott"
+  },
+  "ui.otvor_mapu_saly": {
+   "sk": "Otvor mapu sály a vyber si",
+   "en": "Open the seating map and pick your seats",
+   "de": "Öffne den Saalplan und wähle aus",
+   "hu": "Nyisd meg a terem térképét és válassz"
+  },
+  "ui.volne_miesta": {
+   "sk": "Voľné miesta",
+   "en": "Available seats",
+   "de": "Freie Plätze",
+   "hu": "Szabad helyek"
+  },
+  "ui.k_dispozicii": {
+   "sk": "K dispozícii",
+   "en": "Available",
+   "de": "Verfügbar",
+   "hu": "Elérhető"
+  },
+  "ui.x_zmenit": {
+   "sk": "{{miesta}}, zmeniť",
+   "en": "{{miesta}}, change",
+   "de": "{{miesta}}, ändern",
+   "hu": "{{miesta}}, módosítás"
+  },
+  "ui.drzanie_vyprselo": {
+   "sk": "Čas na podržanie miest vypršal. Uvoľnené miesta sme odobrali z výberu, vyber si ich prosím znova.",
+   "en": "Your seat hold has expired. We removed the released seats from your selection, please choose again.",
+   "de": "Die Reservierungszeit ist abgelaufen. Freigegebene Plätze wurden entfernt, bitte wähle erneut.",
+   "hu": "A helyek foglalási ideje lejárt. A felszabadult helyeket eltávolítottuk, kérjük, válassz újra."
+  },
+  "ui.miesta_pocet_1": {
+   "sk": "{{pocet}} miesto",
+   "en": "{{pocet}} seat",
+   "de": "{{pocet}} Platz",
+   "hu": "{{pocet}} hely"
+  },
+  "ui.miesta_pocet_2_4": {
+   "sk": "{{pocet}} miesta",
+   "en": "{{pocet}} seats",
+   "de": "{{pocet}} Plätze",
+   "hu": "{{pocet}} hely"
+  },
+  "ui.miesta_pocet_5": {
+   "sk": "{{pocet}} miest",
+   "en": "{{pocet}} seats",
+   "de": "{{pocet}} Plätze",
+   "hu": "{{pocet}} hely"
+  },
+  "ui.volnych_miest_1": {
+   "sk": "{{pocet}} voľné miesto",
+   "en": "{{pocet}} seat left",
+   "de": "{{pocet}} freier Platz",
+   "hu": "{{pocet}} szabad hely"
+  },
+  "ui.volnych_miest_2_4": {
+   "sk": "{{pocet}} voľné miesta",
+   "en": "{{pocet}} seats left",
+   "de": "{{pocet}} freie Plätze",
+   "hu": "{{pocet}} szabad hely"
+  },
+  "ui.volnych_miest_5": {
+   "sk": "{{pocet}} voľných miest",
+   "en": "{{pocet}} seats left",
+   "de": "{{pocet}} freie Plätze",
+   "hu": "{{pocet}} szabad hely"
   }
  },
  "texty": {

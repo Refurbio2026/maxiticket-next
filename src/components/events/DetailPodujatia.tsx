@@ -3,7 +3,7 @@ import { BurzaPodujatia } from "@/components/events/BurzaPodujatia";
 import { formatCena } from "@/lib/meny";
 import { Plagat } from "@/components/events/Plagat";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { zapocitajZobrazenie } from "@/lib/navstevnost/navstevnost.functions";
@@ -73,7 +73,8 @@ import {
   Layers,
   Armchair,
 } from "lucide-react";
-import { OknoVyberuMiest } from "@/components/events/OknoVyberuMiest";
+import { HLAVNE_TLACIDLO, OknoVyberuMiest } from "@/components/events/OknoVyberuMiest";
+import { tvarPoctu, zonyLegendy } from "@/lib/farby-mapy";
 import { ZdielatPodujatie } from "@/components/events/ZdielatPodujatie";
 import { toast } from "sonner";
 import { useI18n } from "@/hooks/use-i18n";
@@ -442,24 +443,27 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
   // Okno s mapou sály (mapa je na stránke len tam, načíta sa až pri otvorení).
   const [oknoMapy, setOknoMapy] = useState(false);
   const otvorMapu = () => setOknoMapy(true);
-  // Legenda cien v okne — tie isté ceny, ktoré mapa a server účtujú.
-  const cenyZon = useMemo(() => {
-    if (!isMap || !layout) return [];
-    const m = new Map<string, number>();
-    for (const shape of layout.shapes) {
-      if (shape.kind !== "seats" && shape.kind !== "standing" && shape.kind !== "vip") continue;
-      const zona = shape.priceCategory?.trim();
-      const zonal = zona ? zonePrices[zona.toLowerCase()] : undefined;
-      const jeVip = shape.kind === "vip" || zona?.toLowerCase() === "vip";
-      const nazov = zonal !== undefined && zona ? zona : jeVip ? "VIP" : tr("ui.zakladne_vstupne");
-      const c = zonal ?? (jeVip ? vipPrice : basePrice);
-      if (!m.has(nazov)) m.set(nazov, c);
-    }
-    return [...m.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .map(([nazov, c]) => ({ nazov, cena: cena(c) }));
+  // Legenda cien v okne — tie isté ceny a farby, ktoré mapa kreslí a server účtuje.
+  const zony = useMemo(
+    () =>
+      isMap && layout
+        ? zonyLegendy(layout.shapes, zonePrices, basePrice, vipPrice, tr("ui.zakladne_vstupne"))
+        : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMap, layout, zonePrices, basePrice, vipPrice, lang]);
+    [isMap, layout, zonePrices, basePrice, vipPrice, lang],
+  );
+  // Okno a košík sa farbia podľa témy (tmavá je predvolená).
+  const [tmava, setTmava] = useState(true);
+  useEffect(() => {
+    const zisti = () => setTmava(document.documentElement.classList.contains("dark"));
+    zisti();
+    const mo = new MutationObserver(zisti);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => mo.disconnect();
+  }, []);
+  /** „1 miesto / 2 miesta / 5 miest“ */
+  const pocetMiest = (n: number) => tr(`ui.miesta_pocet_${tvarPoctu(n)}`, { pocet: n });
+  const pocetVolnych = (n: number) => tr(`ui.volnych_miest_${tvarPoctu(n)}`, { pocet: n });
 
   // Dostupnosť: pri mape sedadiel je kapacita počet sedadiel v rozložení,
   // inak kapacita termínu (a až keď nie je nastavená, kapacita podujatia).
@@ -578,18 +582,54 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
   // v hlavičke má prežiť prechod na inú stránku, a uvoľnenie by ho zmazalo
   // v okamihu, keď sa naň človek chce pozrieť. Teraz držanie vyprší samo po
   // `DRZANIE_MINUT` a kupujúci vidí odpočet; vyhodiť sa dá z košíka.
+  //
+  // Pred predĺžením sa overí, čo databáza naozaj drží: keď držanie medzitým
+  // vypršalo (uspaný počítač, karta na pozadí), miesto mohol kúpiť niekto iný.
+  // Také miesta z výberu odoberieme a povieme to — predĺženie by inak „oživilo“
+  // aj vypršané riadky, ktoré ešte neupratal `expire_stale_orders`.
+  const vyberRefDrz = useRef(selected);
+  vyberRefDrz.current = selected;
+  const kosikRef = useRef(nacitajKosik);
+  kosikRef.current = nacitajKosik;
+  const trRef = useRef(tr);
+  trRef.current = tr;
+  const refetchRef = useRef(availability.refetch);
+  refetchRef.current = availability.refetch;
   useEffect(() => {
     if (!activeDate || selected.length === 0) return;
     const held = activeDate.id;
     const sid = getCartSessionId();
-    const t = setInterval(
-      () =>
-        void drzanieRef.current.predlzDrzanie({
-          data: { event_date_id: held, session: sid, minutes: DRZANIE_MINUT },
-        }),
-      60_000,
-    );
-    return () => clearInterval(t);
+    const over = async () => {
+      if (vyberRefDrz.current.length === 0) return;
+      try {
+        const kosik = await kosikRef.current({ data: { session: sid } });
+        const drzane = new Set(
+          (kosik.groups.find((g) => g.event_date_id === held)?.seats ?? []).map((x) => x.seat_id),
+        );
+        const stratene = vyberRefDrz.current.filter((x) => !drzane.has(x.seat_id));
+        if (stratene.length > 0) {
+          setSelected((prev) => prev.filter((x) => drzane.has(x.seat_id)));
+          toast.error(trRef.current("ui.drzanie_vyprselo"));
+          void refetchRef.current();
+        }
+        if (drzane.size > 0) {
+          await drzanieRef.current.predlzDrzanie({
+            data: { event_date_id: held, session: sid, minutes: DRZANIE_MINUT },
+          });
+        }
+      } catch {
+        /* Ďalší pokus o minútu. */
+      }
+    };
+    const t = setInterval(() => void over(), 60_000);
+    const priNavrate = () => {
+      if (document.visibilityState === "visible") void over();
+    };
+    document.addEventListener("visibilitychange", priNavrate);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", priNavrate);
+    };
   }, [activeDate, selected.length]);
 
   const total = isMap
@@ -760,105 +800,103 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
           </Card>
         ) : (
           <>
-            {/* Plagát 4:5 celý (formát Instagramu), vedľa neho údaje. Predtým
-            pás 21:9 z plagátu na výšku nechal len úzky prúžok zo stredu. */}
-            <div className="mb-8 grid gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:items-end lg:grid-cols-[320px_minmax(0,1fr)]">
-              <Plagat
-                src={event.image_url}
-                alt={event.title}
-                eager
-                className="mx-auto w-full max-w-[420px] rounded-2xl border border-border/50 md:max-w-none"
-              />
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <Badge className="bg-primary text-primary-foreground border-0">
-                    {event.category}
-                  </Badge>
-                  {lowAvailability && availableCount > 0 && (
-                    <Badge variant="destructive" className="border-0">
-                      {tr("ui.posledne_vstupenky")}
-                    </Badge>
-                  )}
-                  {vypredane && (
-                    <Badge variant="secondary" className="border-0">
-                      {tr("ui.vypredane")}
-                    </Badge>
-                  )}
-                  {stavMimo && stavMimo !== "sold_out" && (
-                    <Badge variant="secondary" className="border-0">
-                      {STAV_TERMINU_TEXT[stavMimo]}
-                    </Badge>
-                  )}
-                </div>
-                <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">
-                  {event.title}
-                </h1>
-                <div className="flex flex-wrap gap-4 mt-3 text-sm text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="size-4" />
-                    {activeDate ? formatLongDate(activeDate.event_date) : event.event_date}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="size-4" /> {activeDate?.event_time ?? event.event_time}
-                  </span>
-                  {sellableDates.length > 1 && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Ticket className="size-4" /> {sellableDates.length}{" "}
-                      {sellableDates.length <= 4 ? tr("ui.terminy_8627") : tr("ui.terminov")}
-                    </span>
-                  )}
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="size-4" /> {event.venue}, {event.city}
-                  </span>
-                  {event.facebook_event_url && (
-                    <a
-                      href={event.facebook_event_url}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"
-                    >
-                      <Facebook className="size-4" /> {tr("ui.udalost_na_facebooku")}
-                    </a>
-                  )}
-                  <ZdielatPodujatie nazov={event.title} />
-                </div>
-                {/* Key info strip */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
-                  <InfoTile
-                    icon={<Ticket className="size-4" />}
-                    label={tr("ui.cena_od")}
-                    value={cena(priceFrom)}
-                  />
-                  <InfoTile
-                    icon={<Info className="size-4" />}
-                    label={tr("ui.dostupnost")}
-                    value={
-                      stavMimo && stavMimo !== "sold_out"
-                        ? STAV_TERMINU_TEXT[stavMimo]
-                        : vypredane
-                          ? "Vypredané"
-                          : totalCapacity > 0
-                            ? `${availableCount} voľných`
-                            : "K dispozícii"
-                    }
-                    accent={lowAvailability ? "warn" : undefined}
-                  />
-                  <InfoTile
-                    icon={<User className="size-4" />}
-                    label={tr("ui.organizator_c9f9")}
-                    value={event.organizer_name || "eticketo.eu partner"}
-                  />
-                  <InfoTile
-                    icon={<MapPin className="size-4" />}
-                    label={tr("ui.miesto")}
-                    value={event.venue}
-                  />
-                </div>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
               <div className="min-w-0 space-y-6">
+                {/* Plagát 4:5 celý (formát Instagramu), vedľa neho údaje. Predtým
+            pás 21:9 z plagátu na výšku nechal len úzky prúžok zo stredu. */}
+                <div className="mb-2 grid gap-6 md:grid-cols-[240px_minmax(0,1fr)] md:items-start">
+                  <div className="min-w-0">
+                    <Plagat
+                      src={event.image_url}
+                      alt={event.title}
+                      eager
+                      className="mx-auto w-full max-w-[420px] rounded-2xl border border-border/50 md:max-w-none"
+                    />
+                    {/* Voľné miesta, organizátor a miesto v jednom paneli — text sa
+                zalomí na dva riadky, neoreže sa. */}
+                    <dl className="mt-4 divide-y divide-border/60 rounded-[20px] border border-border bg-card/60 text-sm dark:divide-white/[0.1] dark:border-white/[0.18] dark:bg-[#12121f]">
+                      <InfoRiadok
+                        icon={<Info className="size-4" />}
+                        label={tr("ui.volne_miesta")}
+                        value={
+                          stavMimo && stavMimo !== "sold_out"
+                            ? STAV_TERMINU_TEXT[stavMimo]
+                            : vypredane
+                              ? tr("ui.vypredane")
+                              : totalCapacity > 0
+                                ? pocetVolnych(availableCount)
+                                : tr("ui.k_dispozicii")
+                        }
+                        warn={lowAvailability || vypredane}
+                      />
+                      <InfoRiadok
+                        icon={<User className="size-4" />}
+                        label={tr("ui.organizator_c9f9")}
+                        value={event.organizer_name || "eticketo.eu partner"}
+                      />
+                      <InfoRiadok
+                        icon={<MapPin className="size-4" />}
+                        label={tr("ui.miesto")}
+                        value={[event.venue, event.city].filter(Boolean).join(", ")}
+                      />
+                    </dl>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
+                      <Badge className="bg-primary text-primary-foreground border-0">
+                        {event.category}
+                      </Badge>
+                      {lowAvailability && availableCount > 0 && (
+                        <Badge variant="destructive" className="border-0">
+                          {tr("ui.posledne_vstupenky")}
+                        </Badge>
+                      )}
+                      {vypredane && (
+                        <Badge variant="secondary" className="border-0">
+                          {tr("ui.vypredane")}
+                        </Badge>
+                      )}
+                      {stavMimo && stavMimo !== "sold_out" && (
+                        <Badge variant="secondary" className="border-0">
+                          {STAV_TERMINU_TEXT[stavMimo]}
+                        </Badge>
+                      )}
+                    </div>
+                    <h1 className="font-display text-3xl md:text-4xl lg:text-[42px] font-bold tracking-tight [overflow-wrap:anywhere]">
+                      {event.title}
+                    </h1>
+                    <div className="flex flex-wrap gap-4 mt-3 text-sm text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="size-4" />
+                        {activeDate ? formatLongDate(activeDate.event_date) : event.event_date}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="size-4" /> {activeDate?.event_time ?? event.event_time}
+                      </span>
+                      {sellableDates.length > 1 && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Ticket className="size-4" /> {sellableDates.length}{" "}
+                          {sellableDates.length <= 4 ? tr("ui.terminy_8627") : tr("ui.terminov")}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="size-4" /> {event.venue}, {event.city}
+                      </span>
+                      {event.facebook_event_url && (
+                        <a
+                          href={event.facebook_event_url}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"
+                        >
+                          <Facebook className="size-4" /> {tr("ui.udalost_na_facebooku")}
+                        </a>
+                      )}
+                      <ZdielatPodujatie nazov={event.title} />
+                    </div>
+                  </div>
+                </div>
+
                 {event.description && (
                   <div>
                     <h2 className="font-display font-semibold text-lg mb-2">
@@ -997,18 +1035,27 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 ) : isMap && layout ? (
                   // Mapa je len v okne (otvorí sa tlačidlom); na mobile tu je
                   // prehľad vybraných miest, košík vpravo je len na desktope.
-                  <Card className="p-5 bg-card/60 border-border/50 lg:hidden">
+                  <Card className="p-5 lg:hidden rounded-[24px] border border-border bg-card dark:border-white/[0.18] dark:bg-[#12121f]">
                     <h2 className="font-display font-semibold text-lg mb-3">
-                      {tr("ui.vybrane_miesta")}
+                      {tr("ui.vstupenky")}
                     </h2>
                     {selected.length === 0 ? (
-                      <button
-                        type="button"
-                        onClick={otvorMapu}
-                        className="w-full rounded-lg border border-dashed border-border/60 p-4 text-left text-sm text-muted-foreground"
-                      >
-                        {tr("ui.zatial_nemas_vybrane_miesto")}
-                      </button>
+                      vypredane ? (
+                        <p className="text-sm text-muted-foreground">{tr("ui.vypredane")}</p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={otvorMapu}
+                          className="w-full rounded-2xl border border-dashed border-border p-4 text-left dark:border-white/[0.22]"
+                        >
+                          <span className="block text-sm font-medium">
+                            {tr("ui.zatial_nemas_vybrane_miesto")}
+                          </span>
+                          <span className="block text-xs text-muted-foreground">
+                            {tr("ui.otvor_mapu_saly")}
+                          </span>
+                        </button>
+                      )
                     ) : (
                       <>
                         {zoznamMiest}
@@ -1207,12 +1254,26 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 </div>
               </div>
 
-              <Card className="hidden lg:block p-6 bg-card/60 border-border/50 h-fit lg:sticky lg:top-[120px]">
+              <Card
+                className={`hidden lg:block p-6 h-fit lg:sticky lg:top-[120px] ${
+                  isMap
+                    ? "rounded-[24px] border border-border bg-card dark:border-white/[0.18] dark:bg-[#12121f]"
+                    : "bg-card/60 border-border/50"
+                }`}
+              >
                 <div className="flex items-center justify-between mb-1">
-                  <h2 className="font-display font-semibold text-xl">{tr("ui.kosik")}</h2>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                    {isMap ? selected.length : pocetKusov} {tr("ui.ks_05f3")}
-                  </span>
+                  <h2 className="font-display font-semibold text-xl">
+                    {isMap ? tr("ui.vstupenky") : tr("ui.kosik")}
+                  </h2>
+                  {isMap ? (
+                    <span className="text-sm text-muted-foreground">
+                      {tr("ui.od_cena", { cena: cena(priceFrom) })}
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                      {pocetKusov} {tr("ui.ks_05f3")}
+                    </span>
+                  )}
                 </div>
                 <div className="text-xs text-muted-foreground mb-4">
                   <div className="line-clamp-1">{event.title}</div>
@@ -1225,15 +1286,30 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
 
                 {isMap ? (
                   selected.length === 0 ? (
-                    <button
-                      type="button"
-                      onClick={otvorMapu}
-                      className="w-full rounded-lg border border-dashed border-border/60 p-4 text-left text-sm text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
-                    >
-                      {tr("ui.zatial_nemas_vybrane_miesto")}
-                    </button>
+                    vypredane || stavMimo ? null : (
+                      <button
+                        type="button"
+                        onClick={otvorMapu}
+                        className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-border p-4 text-left transition-colors hover:border-primary/60 dark:border-white/[0.22]"
+                      >
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                          <Armchair className="size-5" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-medium">
+                            {tr("ui.zatial_nemas_vybrane_miesto")}
+                          </span>
+                          <span className="block text-xs text-muted-foreground">
+                            {tr("ui.otvor_mapu_saly")}
+                          </span>
+                        </span>
+                      </button>
+                    )
                   ) : (
                     <div>
+                      <div className="mb-2 text-sm text-muted-foreground">
+                        {pocetMiest(selected.length)}
+                      </div>
                       {zoznamMiest}
                       <button
                         type="button"
@@ -1299,47 +1375,67 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   </div>
                 )}
 
-                <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">{tr("ui.celkova_cena")}</span>
-                  <span className="font-display text-2xl font-bold">{cena(total)}</span>
-                </div>
-                <div className="text-[11px] text-muted-foreground text-right mt-0.5">
-                  {tr("ui.vratane_dph_ziadne_skryte_poplatky")}
-                </div>
+                {!(isMap && selected.length === 0) && (
+                  <>
+                    <div className="mt-4 pt-4 border-t border-border/40 flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">{tr("ui.celkova_cena")}</span>
+                      <span className="font-display text-2xl font-bold">{cena(total)}</span>
+                    </div>
+                    <div className="text-[11px] text-muted-foreground text-right mt-0.5">
+                      {tr("ui.vratane_dph_ziadne_skryte_poplatky")}
+                    </div>
+                  </>
+                )}
 
                 {stavMimo && stavMimo !== "sold_out" ? (
                   <p className="mt-5 rounded-lg border border-dashed border-border/60 p-4 text-sm text-muted-foreground">
                     {STAV_TERMINU_ZAKAZNIK[stavMimo]}
                   </p>
                 ) : vypredane ? (
-                  <CakackaBox
-                    eventId={event.id}
-                    eventDateId={activeDate?.id ?? null}
-                    className="mt-5"
-                  />
+                  <>
+                    {isMap && (
+                      <button type="button" disabled className={`${HLAVNE_TLACIDLO} mt-5 w-full`}>
+                        {tr("ui.vypredane")}
+                      </button>
+                    )}
+                    <CakackaBox
+                      eventId={event.id}
+                      eventDateId={activeDate?.id ?? null}
+                      className="mt-5"
+                    />
+                  </>
                 ) : isMap && selected.length === 0 ? (
-                  <Button
+                  <button
+                    type="button"
                     data-navrat-fokusu
                     onClick={otvorMapu}
                     disabled={!activeDate || !layout}
-                    className="w-full mt-5 bg-gradient-flame text-primary-foreground shadow-glow"
-                    size="lg"
+                    className={`${HLAVNE_TLACIDLO} mt-4 w-full`}
                   >
-                    <Armchair className="size-4 mr-2" />
+                    <Armchair className="size-5" />
                     {tr("ui.vybrat_miesta")}
-                  </Button>
+                  </button>
+                ) : isMap ? (
+                  <button
+                    type="button"
+                    data-navrat-fokusu
+                    onClick={checkout}
+                    disabled={submitting || !activeDate}
+                    className={`${HLAVNE_TLACIDLO} mt-5 w-full`}
+                  >
+                    <Ticket className="size-5" />
+                    {tr("ui.kupit_vstupenky")}
+                  </button>
                 ) : (
                   <Button
                     data-navrat-fokusu
                     onClick={checkout}
-                    disabled={submitting || !activeDate || (isMap && selected.length === 0)}
+                    disabled={submitting || !activeDate}
                     className="w-full mt-5 bg-gradient-flame text-primary-foreground shadow-glow"
                     size="lg"
                   >
                     <Ticket className="size-4 mr-2" />
-                    {isMap
-                      ? tr("ui.kupit_vstupenky_za", { suma: cena(total) })
-                      : tr("ui.kupit_vstupenky")}
+                    {tr("ui.kupit_vstupenky")}
                   </Button>
                 )}
 
@@ -1361,69 +1457,133 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
               {event?.id && <BurzaPodujatia eventId={event.id} />}
             </div>
 
-            {/* Mobile sticky bottom bar */}
-            <div
-              data-spodna-lista
-              className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] flex items-center gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]"
-            >
-              <div className="flex-1 min-w-0">
-                {!(isMap && selected.length === 0) && (
-                  <div className="text-[11px] text-muted-foreground">
-                    {isMap
-                      ? tr("ui.vybrane_x", { pocet: selected.length })
-                      : tr("ui.x_ks_vstupeniek", { pocetKusov: pocetKusov })}
-                  </div>
-                )}
-                <div className="font-display text-xl font-bold leading-none">
-                  {isMap && selected.length === 0
-                    ? tr("ui.od_cena", { cena: cena(priceFrom) })
-                    : cena(total)}
-                </div>
-              </div>
-              {isMap && !stavMimo && !vypredane && (
-                <Button
-                  data-navrat-fokusu
-                  variant={selected.length === 0 ? "default" : "outline"}
-                  onClick={otvorMapu}
-                  disabled={!activeDate || !layout}
-                  className={
-                    selected.length === 0
-                      ? "bg-gradient-flame text-primary-foreground shadow-glow"
-                      : ""
-                  }
-                >
+            {/* Mobilná spodná lišta. Pri mape sály: od X €, voľné miesta a Vybrať
+            miesta; s výberom suma, „2 miesta, zmeniť“ a Kúpiť vstupenky. */}
+            {isMap ? (
+              <div
+                data-spodna-lista
+                className="lg:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-border bg-background/95 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.15)] backdrop-blur dark:border-white/[0.18] dark:bg-[#12121f]/95"
+              >
+                <div className="min-w-0 flex-1">
                   {selected.length === 0 ? (
                     <>
-                      <Armchair className="size-4 mr-2" />
-                      {tr("ui.vybrat_miesta")}
+                      <div className="font-display text-xl font-bold leading-tight">
+                        {tr("ui.od_cena", { cena: cena(priceFrom) })}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {stavMimo && stavMimo !== "sold_out"
+                          ? STAV_TERMINU_TEXT[stavMimo]
+                          : vypredane
+                            ? tr("ui.vypredane")
+                            : pocetVolnych(availableCount)}
+                      </div>
                     </>
                   ) : (
-                    tr("ui.zmenit")
+                    <>
+                      <div className="font-display text-xl font-bold leading-tight">
+                        {cena(total)}
+                      </div>
+                      <button
+                        type="button"
+                        data-navrat-fokusu
+                        onClick={otvorMapu}
+                        className="text-xs font-medium text-primary underline-offset-2 hover:underline"
+                      >
+                        {tr("ui.x_zmenit", { miesta: pocetMiest(selected.length) })}
+                      </button>
+                    </>
                   )}
-                </Button>
-              )}
-              {!(isMap && selected.length === 0) && (
-                <Button
-                  onClick={checkout}
-                  disabled={
-                    submitting || !activeDate || !!stavMimo || (isMap && selected.length === 0)
-                  }
-                  className="bg-gradient-flame text-primary-foreground shadow-glow"
-                >
-                  <Ticket className="size-4 mr-2" />
-                  {tr("ui.do_checkoutu")}
-                </Button>
-              )}
-            </div>
+                </div>
+                {selected.length === 0 ? (
+                  <button
+                    type="button"
+                    data-navrat-fokusu
+                    onClick={otvorMapu}
+                    disabled={!activeDate || !layout || vypredane || !!stavMimo}
+                    className={`${HLAVNE_TLACIDLO} shrink-0`}
+                  >
+                    {vypredane ? (
+                      tr("ui.vypredane")
+                    ) : (
+                      <>
+                        <Armchair className="size-5" />
+                        {tr("ui.vybrat_miesta")}
+                      </>
+                    )}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={checkout}
+                    disabled={submitting || !activeDate || !!stavMimo}
+                    className={`${HLAVNE_TLACIDLO} shrink-0`}
+                  >
+                    {tr("ui.kupit_vstupenky")}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div
+                data-spodna-lista
+                className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] flex items-center gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]"
+              >
+                <div className="flex-1 min-w-0">
+                  {!(isMap && selected.length === 0) && (
+                    <div className="text-[11px] text-muted-foreground">
+                      {isMap
+                        ? tr("ui.vybrane_x", { pocet: selected.length })
+                        : tr("ui.x_ks_vstupeniek", { pocetKusov: pocetKusov })}
+                    </div>
+                  )}
+                  <div className="font-display text-xl font-bold leading-none">
+                    {isMap && selected.length === 0
+                      ? tr("ui.od_cena", { cena: cena(priceFrom) })
+                      : cena(total)}
+                  </div>
+                </div>
+                {isMap && !stavMimo && !vypredane && (
+                  <Button
+                    data-navrat-fokusu
+                    variant={selected.length === 0 ? "default" : "outline"}
+                    onClick={otvorMapu}
+                    disabled={!activeDate || !layout}
+                    className={
+                      selected.length === 0
+                        ? "bg-gradient-flame text-primary-foreground shadow-glow"
+                        : ""
+                    }
+                  >
+                    {selected.length === 0 ? (
+                      <>
+                        <Armchair className="size-4 mr-2" />
+                        {tr("ui.vybrat_miesta")}
+                      </>
+                    ) : (
+                      tr("ui.zmenit")
+                    )}
+                  </Button>
+                )}
+                {!(isMap && selected.length === 0) && (
+                  <Button
+                    onClick={checkout}
+                    disabled={
+                      submitting || !activeDate || !!stavMimo || (isMap && selected.length === 0)
+                    }
+                    className="bg-gradient-flame text-primary-foreground shadow-glow"
+                  >
+                    <Ticket className="size-4 mr-2" />
+                    {tr("ui.do_checkoutu")}
+                  </Button>
+                )}
+              </div>
+            )}
             {isMap && layout && activeDate && (
               <OknoVyberuMiest
                 open={oknoMapy}
                 onOpenChange={setOknoMapy}
                 nazov={event.title}
-                podnazov={[
-                  `${formatLongDate(activeDate.event_date)} · ${activeDate.event_time}`,
-                  [event.venue, event.city].filter(Boolean).join(", "),
-                ].join(" · ")}
+                datum={`${formatLongDate(activeDate.event_date)} · ${activeDate.event_time}`}
+                miesto={[event.venue, event.city].filter(Boolean).join(", ")}
                 mapa={{
                   layout,
                   basePrice,
@@ -1433,9 +1593,12 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   selected: selected.map((x) => x.seat_id),
                   onToggle: toggleSeat,
                 }}
-                ceny={cenyZon}
+                zony={zony}
+                formatCeny={cena}
+                tmavy={tmava}
                 zoznam={zoznamMiest}
                 pocet={selected.length}
+                pocetText={pocetMiest(selected.length)}
                 suma={cena(total)}
               />
             )}
@@ -1447,32 +1610,27 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
   );
 }
 
-function InfoTile({
+function InfoRiadok({
   icon,
   label,
   value,
-  accent,
+  warn,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   value: string;
-  accent?: "warn";
+  warn?: boolean;
 }) {
   return (
-    <div
-      className={`rounded-xl border bg-card/50 p-3 ${
-        accent === "warn" ? "border-amber-500/50" : "border-border/50"
-      }`}
-    >
-      <div className="text-[10px] uppercase tracking-widest text-muted-foreground inline-flex items-center gap-1.5">
-        <span className="text-primary">{icon}</span> {label}
-      </div>
-      <div
-        className={`font-display font-semibold text-base md:text-lg mt-1 line-clamp-2 break-words ${
-          accent === "warn" ? "text-amber-600 dark:text-amber-400" : ""
-        }`}
-      >
-        {value}
+    <div className="flex items-start gap-3 px-4 py-3">
+      <span className="mt-0.5 text-muted-foreground">{icon}</span>
+      <div className="min-w-0">
+        <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</dt>
+        <dd
+          className={`mt-0.5 line-clamp-2 break-words font-medium ${warn ? "text-amber-500" : ""}`}
+        >
+          {value}
+        </dd>
       </div>
     </div>
   );
