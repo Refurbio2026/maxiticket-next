@@ -2,7 +2,12 @@
 // slovenčina. Jazyk zvolený návštevníkom (localStorage) má vždy prednosť.
 import type { Lang } from "./i18n";
 
-export function jazykDomeny(host: string | null | undefined): Lang {
+/** eticketo.com (aj subdomény) — anglická verzia s letenkami na úvode. */
+export function jeEticketoCom(host: string | null | undefined): boolean {
   const h = (host ?? "").trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
-  return h === "eticketo.com" || h.endsWith(".eticketo.com") ? "en" : "sk";
+  return h === "eticketo.com" || h.endsWith(".eticketo.com");
+}
+
+export function jazykDomeny(host: string | null | undefined): Lang {
+  return jeEticketoCom(host) ? "en" : "sk";
 }

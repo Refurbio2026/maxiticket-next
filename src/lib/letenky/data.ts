@@ -190,6 +190,17 @@ export const PRAZDNA_ODPOVED: OdpovedLetov = {
   destinations: [],
 };
 
+/**
+ * Názov mesta z číselníka Travelpayouts (anglicky). Zlúčené mestá sa hľadajú aj
+ * pod kódmi letísk a mesta (FCO → ROM „Rome“). Slovenský názov dopĺňa až
+ * prehliadač podľa jazyka (`NAZVY_SK`).
+ */
+export function nazovMesta(kod: string, mesta: Record<string, string>): string {
+  if (mesta[kod]) return mesta[kod];
+  for (const alias of ZLUCENIE[kod] ?? []) if (mesta[alias]) return mesta[alias];
+  return kod;
+}
+
 export function naPolozku(
   p: Ponuka,
   mesta: Record<string, string>,
@@ -199,7 +210,7 @@ export function naPolozku(
   return {
     origin: p.origin,
     destination: p.destination,
-    city: NAZVY_SK[p.destination] ?? mesta[p.destination] ?? p.destination,
+    city: nazovMesta(p.destination, mesta),
     price: Math.round(p.price),
     currency: "EUR",
     roundTrip: !!p.return_at,

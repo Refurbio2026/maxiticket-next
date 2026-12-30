@@ -5,7 +5,7 @@
 // nikdy nič nepredával), druhá formulár, ktorý e-mail nikam neukladal a
 // sľuboval zľavové kódy a early access, ktoré neexistujú. Vrátiť ich možno
 // vtedy, keď bude čo zobraziť a kam adresu uložiť.
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { Navbar } from "@/components/site/Navbar";
 import { Hero } from "@/components/site/Hero";
@@ -75,19 +75,25 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const korenApi = getRouteApi("__root__");
+
 function Index() {
   const data = Route.useLoaderData();
+  const root = korenApi.useLoaderData();
   if (data.organizator) return <StrankaOrganizatora data={data.organizator} />;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main>
         <Hero pociatocne={data.pociatocne} />
+        {/* Letenky len na eticketo.com, hneď pod vyhľadávaním podujatí.
+        Predvolený jazyk domény je „en“ práve vtedy, keď ide o eticketo.com
+        (`jazykDomeny` stojí na `jeEticketoCom`). */}
+        {root.predvolenyJazyk === "en" && <Letenky />}
         <Odporucane pociatocne={data.pociatocne} />
         <Trending pociatocne={data.pociatocne} />
         <Categories />
         <Cities />
-        <Letenky />
         <Organizers />
         <Faq />
       </main>

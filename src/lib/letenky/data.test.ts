@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { hlavnyKod, odkazNaLet, rozbalOdpoved, vyberAkcie, vyberDestinacie } from "./data";
+import {
+  hlavnyKod,
+  nazovMesta,
+  odkazNaLet,
+  rozbalOdpoved,
+  vyberAkcie,
+  vyberDestinacie,
+} from "./data";
 
 const NOW = new Date("2027-01-01T00:00:00Z");
 const p = (price: number, dep = "2027-02-10T08:00:00Z", extra: Record<string, unknown> = {}) => ({
@@ -121,5 +128,15 @@ describe("odkaz na let", () => {
     ).toBe(
       "https://fly.maxisky.eu/flights/?origin_iata=BTS&destination_iata=BCN&adults=1&currency=eur&depart_date=2027-02-10&return_date=2027-02-14",
     );
+  });
+});
+
+describe("názov mesta", () => {
+  it("hľadá aj pod kódom zlúčeného mesta, inak vráti kód", () => {
+    const m = { ROM: "Rome", MIL: "Milan", BCN: "Barcelona" };
+    expect(nazovMesta("FCO", m)).toBe("Rome");
+    expect(nazovMesta("MXP", m)).toBe("Milan");
+    expect(nazovMesta("BCN", m)).toBe("Barcelona");
+    expect(nazovMesta("XYZ", m)).toBe("XYZ");
   });
 });

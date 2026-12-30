@@ -40,7 +40,10 @@ describe("obnova leteniek", () => {
   it("stiahne ceny, token pošle len v hlavičke a zostaví sekcie", async () => {
     const { f, volania } = fakeFetch((url) => {
       if (url.includes("/data/cities.json"))
-        return ok([{ code: "BCN", name: "Barcelona", name_translations: { en: "Barcelona" } }]);
+        return ok([
+          { code: "BCN", name: "Barcelona", name_translations: { en: "Barcelona" } },
+          { code: "LON", name: "London", name_translations: { en: "London" } },
+        ]);
       if (url.includes("/data/airlines.json"))
         return ok([{ code: "FR", name: "Ryanair", is_lowcost: true }]);
       if (url.includes("origin=BTS") && !url.includes("destination="))
@@ -58,7 +61,7 @@ describe("obnova leteniek", () => {
       s.destinations.map((d) => [d.destination, d.city, d.airline.name, d.airline.lowcost]),
     ).toEqual([
       ["BCN", "Barcelona", "Ryanair", true],
-      ["LON", "Londýn", "Ryanair", true],
+      ["LON", "London", "Ryanair", true],
     ]);
     for (const v of volania) expect(v.url).not.toContain("tajny-token-123");
     const cenove = volania.filter((v) => v.url.includes("/v1/prices/cheap"));

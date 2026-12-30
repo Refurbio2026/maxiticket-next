@@ -5,7 +5,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Plane } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
-import { PRAZDNA_ODPOVED, type OdpovedLetov, type PolozkaLetu } from "@/lib/letenky/data";
+import { NAZVY_SK, PRAZDNA_ODPOVED, type OdpovedLetov, type PolozkaLetu } from "@/lib/letenky/data";
 
 async function nacitajLetenky(): Promise<OdpovedLetov> {
   try {
@@ -55,7 +55,9 @@ function KartaLetu({ l }: { l: PolozkaLetu }) {
           </span>
         )}
       </div>
-      <h3 className="mt-2 font-display text-xl font-semibold leading-tight">{l.city}</h3>
+      <h3 className="mt-2 font-display text-xl font-semibold leading-tight">
+        {lang === "sk" ? (NAZVY_SK[l.destination] ?? l.city) : l.city}
+      </h3>
       <p className="mt-1 text-sm text-muted-foreground">
         {datumKratky(l.departAt, lang)}
         {l.returnAt ? ` – ${datum(l.returnAt, lang)}` : ""}
