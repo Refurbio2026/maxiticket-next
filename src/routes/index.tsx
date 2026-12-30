@@ -81,7 +81,7 @@ function Index() {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main>
-        <Hero />
+        <Hero pociatocne={data.pociatocne} />
         <Odporucane pociatocne={data.pociatocne} />
         <Trending pociatocne={data.pociatocne} />
         <Categories />

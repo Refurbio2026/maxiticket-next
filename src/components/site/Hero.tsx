@@ -1,440 +1,632 @@
-import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import {
-  Search,
-  MapPin,
-  Calendar as CalIcon,
-  Sparkles,
-  ArrowRight,
-  ChevronDown,
-} from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { format } from "date-fns";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
-import { useEvents } from "@/hooks/use-events";
-import { getLiveBuyersCount } from "@/lib/live-stats.functions";
-import { cislo, getPublicStats } from "@/lib/public-stats.functions";
-import { HeroKolaz } from "@/components/site/HeroKolaz";
-import { nastavenieHlavnej } from "@/lib/hlavna-stranka.functions";
+// Hero titulky — variant A (predloha 30. 12. 2026).
+//
+// Všetko na stred: nadpis, podtext, vyhľadávanie (Čo hľadáš / Kde / Kedy),
+// filtre žánrov a dve karty „Najbližšie podujatia“. Naklonená koláž vpravo
+// je preč.
+//
+// Hero má stále tmavé pozadie (fotka s tmavým prekrytím), preto je obalený
+// triedou `dark` — vnútri platia tmavé farby aj vo svetlej téme a text na
+// fotke má kontrast. Spodok plynule prejde do pozadia stránky.
+//
+// Mestá, dátumy, žánre aj návrhy sú zo zverejnených budúcich podujatí.
+// Hľadá sa bez ohľadu na diakritiku a veľké písmená.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { useEvents, type EventRecord } from "@/hooks/use-events";
 import hero from "@/assets/hero-concert.jpg";
 import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
+import { kategoriaKluc, nazovKategorie } from "@/lib/kategorie";
+import {
+  bezDiakritiky,
+  dniSPodujatim,
+  isoDen,
+  kartyDoHero,
+  tentoVikend,
+  type HeroKarta,
+} from "@/lib/hero-podujatia";
 import { useI18n } from "@/hooks/use-i18n";
+import { useHeroKarty } from "@/hooks/use-hero-karty";
+import { cn } from "@/lib/utils";
 
-/**
- * Od koľkých kupujúcich sa odznak „Práve teraz" vôbec zobrazí.
- *
- * Pri jednom alebo dvoch to nie je sociálny dôkaz, ale priznanie, že je tu
- * ticho — a pri nule by to bolo smiešne.
- */
-const ODZNAK_OD = 5;
+type Otvorene = "" | "q" | "mesto" | "datum";
+type Kedy =
+  { typ: "kedykolvek" } | { typ: "dnes" } | { typ: "vikend" } | { typ: "den"; den: string };
 
-export function Hero() {
-  const { t } = useI18n();
+const LOKALIZACIA: Record<string, string> = {
+  sk: "sk-SK",
+  en: "en-GB",
+  de: "de-DE",
+  hu: "hu-HU",
+  uk: "uk-UA",
+  pl: "pl-PL",
+  fr: "fr-FR",
+};
+
+function dnesIso(): string {
+  return isoDen(new Date());
+}
+
+export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
+  const loc = LOKALIZACIA[lang] ?? "sk-SK";
+  const { data: podujatia = [] } = useEvents({ pociatocne });
+  const karty = useHeroKarty(pociatocne);
+
   const [q, setQ] = useState("");
-  const [city, setCity] = useState<string>("");
-  const [date, setDate] = useState<Date | undefined>();
-  const [navrhyOtvorene, setNavrhyOtvorene] = useState(false);
-  const nacitajNastavenie = useServerFn(nastavenieHlavnej);
-  const { data: nastavenie } = useQuery({
-    queryKey: ["nastavenie-hlavnej"],
-    queryFn: () => nacitajNastavenie(),
-    staleTime: 60_000,
-  });
+  const [mesto, setMesto] = useState("");
+  const [kedy, setKedy] = useState<Kedy>({ typ: "kedykolvek" });
+  const [otvorene, setOtvorene] = useState<Otvorene>("");
+  const [aktivny, setAktivny] = useState(-1);
+  const obal = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const mestoBtn = useRef<HTMLButtonElement>(null);
+  const datumBtn = useRef<HTMLButtonElement>(null);
 
-  const fetchBuyers = useServerFn(getLiveBuyersCount);
-  const { data: live } = useQuery({
-    queryKey: ["live-buyers"],
-    queryFn: () => fetchBuyers(),
-    refetchInterval: 30_000,
-  });
-  const kupujucich = live?.count ?? 0;
+  const dnes = dnesIso();
+  const buduce = useMemo(() => podujatia.filter((e) => e.event_date >= dnes), [podujatia, dnes]);
 
-  // Čísla pod vyhľadávaním sú z databázy. Predtým tu boli napísané naprdlo
-  // („1.2M+ predaných vstupeniek") a nesedeli s realitou ani o jeden rád.
-  const fetchStats = useServerFn(getPublicStats);
-  const { data: statistiky } = useQuery({
-    queryKey: ["public-stats"],
-    queryFn: () => fetchStats(),
-    staleTime: 5 * 60_000,
-  });
-  const cisla = useMemo(() => {
-    // Verejné čísla sú predvolene skryté; zapína ich admin (Marketing → Hlavná stránka).
-    if (!statistiky || !nastavenie?.verejneStatistiky) return [];
-    return [
-      { v: cislo(statistiky.vstupeniek), l: "vydaných vstupeniek" },
-      { v: cislo(statistiky.vPredaji), l: "podujatí v predaji" },
-      { v: cislo(statistiky.mesta.length), l: statistiky.mesta.length === 1 ? "mesto" : "miest" },
-    ].filter((x) => x.v !== "0");
-  }, [statistiky, nastavenie?.verejneStatistiky]);
-
-  // Ponuka miest vo vyhľadávaní aj koláž vychádzajú z publikovaných podujatí.
-  const { data: publishedEvents = [] } = useEvents();
-  const cities = useMemo(
-    () => Array.from(new Set(publishedEvents.map((e) => e.city).filter(Boolean))).sort(),
-    [publishedEvents],
+  const mesta = useMemo(
+    () =>
+      Array.from(new Set(buduce.map((e) => e.city).filter(Boolean))).sort((a, b) =>
+        a.localeCompare(b, "sk"),
+      ),
+    [buduce],
   );
 
-  // Do koláže idú najbližšie podujatia, prednostne tie s obrázkom — karta bez
-  // obrázka vyzerá v koláži ako chyba.
-  const doKolaze = useMemo(() => {
-    const dnes = new Date().toISOString().slice(0, 10);
-    const buduce = publishedEvents
-      .filter((e) => e.event_date >= dnes)
-      .sort((a, b) => a.event_date.localeCompare(b.event_date));
-    return [...buduce.filter((e) => e.image_url), ...buduce.filter((e) => !e.image_url)].slice(
-      0,
-      4,
-    );
-  }, [publishedEvents]);
+  const zanre = useMemo(() => {
+    const k = new Map<string, number>();
+    for (const e of buduce) {
+      const kl = kategoriaKluc(e.category);
+      if (kl) k.set(kl, (k.get(kl) ?? 0) + 1);
+    }
+    return Array.from(k.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([kl]) => kl);
+  }, [buduce]);
 
-  // Návrhy počas písania: zverejnené budúce podujatia podľa názvu, mesta,
-  // miesta a kategórie, bez ohľadu na diakritiku a veľkosť písmen.
   const navrhy = useMemo(() => {
-    const bez = (x: string) =>
-      x
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase();
-    const hladam = bez(q.trim());
-    if (hladam.length < 2) return [];
-    const dnes = new Date().toISOString().slice(0, 10);
-    return publishedEvents
-      .filter((e) => e.event_date >= dnes)
+    const hladam = bezDiakritiky(q.trim());
+    if (!hladam) return [];
+    return buduce
       .filter((e) =>
-        bez([e.title, e.city, e.venue, e.category].filter(Boolean).join(" ")).includes(hladam),
+        bezDiakritiky([e.title, e.city, e.venue, e.category].filter(Boolean).join(" ")).includes(
+          hladam,
+        ),
       )
       .sort((a, b) => a.event_date.localeCompare(b.event_date))
       .slice(0, 6);
-  }, [q, publishedEvents]);
+  }, [q, buduce]);
 
-  // Prvé tri najbližšie podujatia do štítkov pod vyhľadávaním.
-  const najblizsie = useMemo(() => doKolaze.slice(0, 3), [doKolaze]);
+  // Zatvorenie klikom mimo a cez Esc (fokus sa vráti na pole, ktoré okno otvorilo).
+  useEffect(() => {
+    if (!otvorene) return;
+    const mimo = (ev: MouseEvent) => {
+      if (obal.current && !obal.current.contains(ev.target as Node)) setOtvorene("");
+    };
+    const esc = (ev: KeyboardEvent) => {
+      if (ev.key !== "Escape") return;
+      const z = otvorene;
+      setOtvorene("");
+      (z === "q" ? inputRef : z === "mesto" ? mestoBtn : datumBtn).current?.focus();
+    };
+    document.addEventListener("mousedown", mimo);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", mimo);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [otvorene]);
 
-  const submit = () => {
+  const popisKedy = (k: Kedy) =>
+    k.typ === "kedykolvek"
+      ? t("ui.kedykolvek")
+      : k.typ === "dnes"
+        ? t("ui.hero_dnes")
+        : k.typ === "vikend"
+          ? t("ui.tento_vikend")
+          : new Date(`${k.den}T00:00:00`).toLocaleDateString(loc, {
+              day: "numeric",
+              month: "long",
+            });
+
+  const hladaj = () => {
     const search: Record<string, string> = {};
     if (q.trim()) search.q = q.trim();
-    if (city) search.city = city;
-    if (date) search.date = format(date, "yyyy-MM-dd");
+    if (mesto) search.city = mesto;
+    if (kedy.typ === "dnes") search.date = dnes;
+    if (kedy.typ === "den") search.date = kedy.den;
+    if (kedy.typ === "vikend") {
+      const v = tentoVikend(new Date());
+      search.date = v.od;
+      search.do = v.do;
+    }
+    setOtvorene("");
     navigate({ to: "/events", search });
   };
 
-  const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") submit();
+  const onKlavesQ = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown" && navrhy.length) {
+      e.preventDefault();
+      setOtvorene("q");
+      setAktivny((i) => (i + 1) % navrhy.length);
+    } else if (e.key === "ArrowUp" && navrhy.length) {
+      e.preventDefault();
+      setAktivny((i) => (i <= 0 ? navrhy.length - 1 : i - 1));
+    } else if (e.key === "Enter" && otvorene === "q" && aktivny >= 0 && navrhy[aktivny]) {
+      e.preventDefault();
+      navigate(odkazNaPodujatie(navrhy[aktivny]));
+    }
   };
 
+  const pole =
+    "rounded-2xl px-5 py-3 text-left transition-colors hover:bg-white/[0.06] focus-within:bg-white/[0.06]";
+  const stitokPola = "block text-[13px] font-semibold text-[#ffb020]";
+  const okno =
+    "absolute top-[calc(100%+10px)] z-30 box-border rounded-[20px] border border-white/15 bg-[#171726] shadow-[0_24px_60px_rgba(0,0,0,.6)]";
+
   return (
-    <section className="relative overflow-hidden pt-24 pb-8 md:pt-28 md:pb-10 noise">
-      <div className="absolute inset-0 bg-hero" />
-      <img
-        src={hero}
-        alt=""
-        aria-hidden
-        className="absolute inset-0 size-full object-cover opacity-30 mix-blend-screen"
-        width={1920}
-        height={1080}
-      />
-      <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-b from-transparent to-background" />
+    <>
+      <section className="dark relative overflow-hidden bg-[#05060f] text-white">
+        <img
+          src={hero}
+          alt=""
+          aria-hidden
+          width={1920}
+          height={1080}
+          className="absolute inset-x-0 top-0 h-[760px] w-full object-cover object-[50%_40%]"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-[762px] bg-[linear-gradient(180deg,rgba(5,6,15,.62)_0%,rgba(5,6,15,.66)_45%,rgba(5,6,15,.86)_75%,#05060f_100%)]"
+        />
 
-      <div className="relative mx-auto max-w-7xl px-4">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.75fr)] lg:gap-10">
-          {/* --- text --- */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {/*
-              Riadky sú `inline-block` s drobným vnútorným odsadením. Dôvod:
-              `leading-[1.06]` je tesné a pri slovenčine by chvost „ý“ alebo „j“
-              z prvého riadku sadol na mäkčeň či dĺžeň druhého. Odsadenie zväčší
-              inline box, takže sa riadky nedotknú, a pritom zostáva presne to
-              riadkovanie, ktoré má byť.
-            */}
-            <h1 className="font-display text-[clamp(2.25rem,5vw,4.5rem)] font-bold leading-[1.06] tracking-[-0.02em]">
-              <span className="inline-block py-[0.045em]">{t("ui.kazdy_zazitok")}</span>
-              <br />
-              <span className="inline-block py-[0.045em]">
-                {t("ui.ma_svoj")} <span className="text-gradient-flame">{t("ui.vstup_8af6")}</span>
-              </span>
-            </h1>
+        <div className="relative mx-auto flex max-w-[1088px] flex-col items-center px-6 pb-14 pt-32 md:pt-[188px]">
+          <h1 className="text-balance text-center font-display text-[clamp(40px,5.2vw,76px)] font-bold leading-[1.05] tracking-[-0.025em] lg:whitespace-nowrap">
+            {t("ui.kazdy_zazitok")} {t("ui.ma_svoj")}{" "}
+            <span className="text-[#ffa01f]">{t("ui.vstup_8af6")}</span>
+          </h1>
+          <p className="mt-5 text-balance text-center text-lg leading-normal text-[#e4e0ec] md:text-xl">
+            {t("ui.hero_podtext")}
+          </p>
 
-            <p className="mt-5 max-w-[52ch] text-base md:text-lg leading-relaxed text-muted-foreground">
-              {t("ui.koncerty_festivaly_sport_divadlo_stand_up_ku")}
-            </p>
-
-            {/* vyhľadávanie */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.7 }}
-              className="relative mt-7 flex max-w-3xl flex-col gap-2 rounded-2xl border border-border bg-background/90 p-2 shadow-card-premium ring-1 ring-primary/20 backdrop-blur md:flex-row"
+          {/* --- vyhľadávanie --- */}
+          <div ref={obal} className="relative z-20 mt-11 w-full max-w-[1040px]">
+            <form
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                hladaj();
+              }}
+              className="flex flex-wrap items-stretch gap-1 rounded-3xl border border-white/[0.18] bg-[#12121f] p-2 shadow-[0_24px_60px_rgba(0,0,0,.45)]"
             >
-              <div className="relative flex min-h-14 min-w-0 flex-1 items-center gap-3 px-4 md:min-w-[15rem]">
-                <Search className="size-5 shrink-0 text-foreground/70" />
+              <label className={cn(pole, "min-w-0 flex-[2_1_280px] cursor-text")}>
+                <span className={stitokPola}>{t("ui.hero_co_hladas")}</span>
                 <input
+                  ref={inputRef}
                   value={q}
                   onChange={(e) => {
                     setQ(e.target.value);
-                    setNavrhyOtvorene(true);
+                    setOtvorene("q");
+                    setAktivny(-1);
                   }}
-                  onKeyDown={onKey}
-                  onFocus={() => setNavrhyOtvorene(true)}
-                  onBlur={() => setTimeout(() => setNavrhyOtvorene(false), 150)}
-                  placeholder={t("ui.hladaj_koncert_festival_klub")}
-                  aria-label={t("ui.hladaj_koncert_festival_klub")}
+                  onFocus={() => q.trim() && setOtvorene("q")}
+                  onKeyDown={onKlavesQ}
+                  placeholder={t("ui.hero_placeholder")}
+                  role="combobox"
+                  aria-expanded={otvorene === "q"}
+                  aria-controls="hero-navrhy"
                   aria-autocomplete="list"
-                  className="w-full bg-transparent text-base font-medium text-foreground outline-none placeholder:text-foreground/55"
+                  aria-activedescendant={aktivny >= 0 ? `hero-navrh-${aktivny}` : undefined}
+                  className="mt-1 w-full bg-transparent text-[17px] leading-6 text-white outline-none placeholder:text-[#b9b4c6]"
                 />
-              </div>
-              {navrhyOtvorene && navrhy.length > 0 && (
-                <ul
-                  role="listbox"
-                  className="absolute inset-x-2 top-[calc(100%+0.25rem)] z-50 overflow-hidden rounded-xl border border-border bg-popover shadow-card-premium md:right-auto md:w-[min(100%,32rem)]"
-                >
-                  {navrhy.map((e) => (
-                    <li key={e.id}>
-                      <button
-                        type="button"
-                        onMouseDown={(ev) => ev.preventDefault()}
-                        onClick={() => navigate(odkazNaPodujatie(e))}
-                        className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-accent/40"
+              </label>
+              <button
+                ref={mestoBtn}
+                type="button"
+                onClick={() => setOtvorene((o) => (o === "mesto" ? "" : "mesto"))}
+                aria-expanded={otvorene === "mesto"}
+                aria-haspopup="listbox"
+                className={cn(
+                  pole,
+                  "min-w-0 flex-[1_1_170px]",
+                  otvorene === "mesto" && "bg-white/10",
+                )}
+              >
+                <span className={stitokPola}>{t("ui.hero_kde")}</span>
+                <span className="mt-1 block truncate text-[17px] leading-6">
+                  {mesto || t("ui.vsetky_mesta")}
+                </span>
+              </button>
+              <button
+                ref={datumBtn}
+                type="button"
+                onClick={() => setOtvorene((o) => (o === "datum" ? "" : "datum"))}
+                aria-expanded={otvorene === "datum"}
+                aria-haspopup="dialog"
+                className={cn(
+                  pole,
+                  "min-w-0 flex-[1_1_170px]",
+                  otvorene === "datum" && "bg-white/10",
+                )}
+              >
+                <span className={stitokPola}>{t("ui.hero_kedy")}</span>
+                <span className="mt-1 block truncate text-[17px] leading-6">{popisKedy(kedy)}</span>
+              </button>
+              <button
+                type="submit"
+                className="flex min-h-[68px] flex-[0_1_150px] items-center justify-center gap-2.5 rounded-2xl bg-[linear-gradient(100deg,#ff6a2b,#ffb612)] px-5 text-[17px] font-semibold text-[#140a02] transition-opacity hover:opacity-90"
+              >
+                <Search className="size-5" strokeWidth={2.4} aria-hidden />
+                {t("ui.hladat")}
+              </button>
+            </form>
+
+            {otvorene === "q" && q.trim() && (
+              <div className={cn(okno, "left-0 w-[min(520px,100%)] p-2.5")}>
+                {navrhy.length > 0 ? (
+                  <ul id="hero-navrhy" role="listbox">
+                    {navrhy.map((e, i) => (
+                      <li
+                        key={e.id}
+                        id={`hero-navrh-${i}`}
+                        role="option"
+                        aria-selected={i === aktivny}
                       >
-                        {e.image_url ? (
-                          <img
-                            src={e.image_url}
-                            alt=""
-                            className="size-9 shrink-0 rounded-md object-cover"
-                          />
-                        ) : (
-                          <div className="size-9 shrink-0 rounded-md bg-gradient-to-br from-primary/30 to-accent/20" />
-                        )}
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium">{e.title}</span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {[
-                              format(new Date(`${e.event_date}T00:00:00`), "d. M. yyyy"),
-                              e.city,
-                              e.venue,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
+                        <Link
+                          {...odkazNaPodujatie(e)}
+                          className={cn(
+                            "flex items-center gap-3.5 rounded-xl p-2.5 text-white hover:bg-white/[0.09]",
+                            i === aktivny && "bg-white/[0.09]",
+                          )}
+                        >
+                          {e.image_url ? (
+                            <img
+                              src={e.image_url}
+                              alt=""
+                              className="size-[52px] shrink-0 rounded-[10px] object-cover"
+                            />
+                          ) : (
+                            <span className="size-[52px] shrink-0 rounded-[10px] bg-gradient-to-br from-primary/30 to-accent/20" />
+                          )}
+                          <span className="flex min-w-0 flex-col gap-0.5">
+                            <span className="truncate text-base font-semibold">{e.title}</span>
+                            <span className="truncate text-sm text-[#c3bed0]">
+                              {[
+                                new Date(`${e.event_date}T00:00:00`).toLocaleDateString(loc, {
+                                  day: "numeric",
+                                  month: "long",
+                                }),
+                                e.city,
+                              ]
+                                .filter(Boolean)
+                                .join(", ")}
+                            </span>
                           </span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="p-3.5 text-[15px] text-[#c3bed0]">{t("ui.hero_nic")}</p>
+                )}
+              </div>
+            )}
 
-              <CityPicker city={city} setCity={setCity} cities={cities} />
-
-              <Popover>
-                <PopoverTrigger asChild>
+            {otvorene === "mesto" && (
+              <div
+                role="listbox"
+                aria-label={t("ui.hero_kde")}
+                className={cn(
+                  okno,
+                  "left-0 grid max-h-[340px] w-[380px] max-w-full grid-cols-2 gap-1 overflow-y-auto p-2.5 md:left-[max(0px,min(413px,calc(100%-380px)))]",
+                )}
+              >
+                {["", ...mesta].map((m) => (
                   <button
+                    key={m || "vsetky"}
                     type="button"
-                    className="hidden min-h-12 items-center gap-2 border-l border-border px-3 text-sm transition-colors hover:text-foreground md:flex"
+                    role="option"
+                    aria-selected={mesto === m}
+                    autoFocus={mesto === m}
+                    onClick={() => {
+                      setMesto(m);
+                      setOtvorene("");
+                      mestoBtn.current?.focus();
+                    }}
+                    className={cn(
+                      "min-h-12 truncate rounded-xl px-3.5 text-left text-base",
+                      mesto === m
+                        ? "bg-[#ffb020] text-[#140a02]"
+                        : "text-white hover:bg-white/[0.09]",
+                    )}
                   >
-                    <CalIcon className="size-4 text-muted-foreground" />
-                    <span className={cn(date ? "text-foreground" : "text-muted-foreground")}>
-                      {date ? format(date, "d. M. yyyy") : t("ui.vyber_datum")}
-                    </span>
-                    <ChevronDown className="size-3.5 text-muted-foreground" />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={date}
-                    onSelect={setDate}
-                    initialFocus
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                  {date && (
-                    <div className="border-t border-border p-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="w-full text-xs"
-                        onClick={() => setDate(undefined)}
-                      >
-                        {t("ui.vycistit")}
-                      </Button>
-                    </div>
-                  )}
-                </PopoverContent>
-              </Popover>
-
-              <Button
-                onClick={submit}
-                className="h-14 rounded-xl bg-gradient-flame px-7 text-base text-primary-foreground hover:opacity-90"
-              >
-                {t("ui.najst")}
-                <ArrowRight className="size-4" />
-              </Button>
-            </motion.div>
-
-            {/* filtre na mobile — na desktope ich nahrádza riadok vyhľadávania */}
-            <div className="mt-3 flex flex-wrap gap-2 md:hidden">
-              <CityPicker city={city} setCity={setCity} cities={cities} mobile />
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" size="sm" className="gap-1.5">
-                    <CalIcon className="size-3.5" />
-                    {date ? format(date, "d. M.") : t("ui.datum_1d71")}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={date}
-                    onSelect={setDate}
-                    initialFocus
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-            {/*
-              Štítky sú skutočné najbližšie podujatia. Predtým tu boli napísané
-              naprdlo názvy („Pohoda 2026", „HC Slovan"), ktoré sme nepredávali —
-              klik na ne viedol na prázdne vyhľadávanie.
-            */}
-            {najblizsie.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                <span className="mr-1 text-muted-foreground">{t("ui.najblizsie")}</span>
-                {najblizsie.map((e) => (
-                  <button
-                    key={e.id}
-                    onClick={() => navigate(odkazNaPodujatie(e))}
-                    className="max-w-[16rem] truncate rounded-full border border-border px-3 py-1 transition-colors hover:border-primary hover:text-primary"
-                    title={e.title}
-                  >
-                    {e.title}
+                    {m || t("ui.vsetky_mesta")}
                   </button>
                 ))}
               </div>
             )}
 
-            {/* Čísla sú podradené nadpisu a sú z databázy; nulu nezobrazujeme. */}
-            {cisla.length > 0 && (
-              <div className="mt-10 grid max-w-xl grid-cols-3 gap-6 border-t border-black/5 pt-8 dark:border-white/10">
-                {cisla.map((x) => (
-                  <div key={x.l}>
-                    <div className="font-display text-4xl font-semibold tracking-tight text-foreground/90">
-                      {x.v}
-                    </div>
-                    <div className="mt-1 text-xs text-muted-foreground">{x.l}</div>
-                  </div>
-                ))}
-              </div>
+            {otvorene === "datum" && (
+              <Kalendar
+                loc={loc}
+                kedy={kedy}
+                dni={dniSPodujatim(buduce, dnes)}
+                className={cn(okno, "right-0 w-[400px] max-w-full p-[18px]")}
+                onVyber={(k) => {
+                  setKedy(k);
+                  setOtvorene("");
+                  datumBtn.current?.focus();
+                }}
+              />
             )}
-          </motion.div>
-
-          {/* --- koláž --- */}
-          <div className="relative hidden lg:block">
-            {/*
-              Odznak je vnútri kontajnera, nie pri okraji obrazovky — predtým
-              visel na `right-[8%]` a pri úzkom okne sa orezal.
-            */}
-            {kupujucich >= ODZNAK_OD && (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="absolute right-0 top-0 z-40 animate-float"
-              >
-                <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
-                  <div className="grid size-10 place-items-center rounded-xl bg-accent/20">
-                    <Sparkles className="size-5 text-accent" />
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">{t("ui.prave_teraz")}</div>
-                    <div className="text-sm font-medium">
-                      {t("ui.x_ludi_kupuje_listky", { kupujucich: kupujucich })}
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            <div className="pt-4">
-              <HeroKolaz podujatia={doKolaze} />
-            </div>
           </div>
+
+          {/* --- žánre s aktívnymi podujatiami --- */}
+          {zanre.length > 0 && (
+            <nav
+              aria-label={t("ui.hero_zanre")}
+              className="mt-5 flex flex-wrap justify-center gap-2.5"
+            >
+              {zanre.map((kl) => (
+                <Link
+                  key={kl}
+                  to="/events"
+                  search={{ category: kl }}
+                  className="inline-flex min-h-11 items-center rounded-full border border-white/[0.28] bg-[rgba(8,8,18,.6)] px-[18px] text-[15px] font-medium text-white transition-colors hover:border-[#ffb020] hover:text-[#ffb020]"
+                >
+                  {t(nazovKategorie(kl))}
+                </Link>
+              ))}
+            </nav>
+          )}
+
+          {/* --- najbližšie podujatia --- */}
+          {karty.length > 0 && (
+            <section className="w-full max-w-[1040px] pt-16 md:pt-[72px]">
+              <div className="mb-4 flex items-baseline justify-between gap-4">
+                <h2 className="font-display text-[22px] font-semibold">
+                  {t("ui.najblizsie_podujatia")}
+                </h2>
+                <Link
+                  to="/events"
+                  className="shrink-0 text-[15px] font-medium text-white hover:text-[#ffb020]"
+                >
+                  {t("ui.vsetky_podujatia")}
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-5">
+                {karty.map((k) => (
+                  <KartaHero key={k.ids.join(",")} k={k} loc={loc} />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
-      </div>
-    </section>
+      </section>
+      {/* Prechod do pozadia stránky — mimo `dark`, aby vo svetlej téme končil bielou. */}
+      <div aria-hidden className="h-16 bg-gradient-to-b from-[#05060f] to-background" />
+    </>
   );
 }
 
-function CityPicker({
-  city,
-  setCity,
-  cities,
-  mobile = false,
+function KartaHero({ k, loc }: { k: HeroKarta; loc: string }) {
+  const { t } = useI18n();
+  const cena =
+    k.cenaOd == null
+      ? null
+      : k.cenaOd === 0
+        ? t("ui.hero_zdarma")
+        : t("ui.hero_od", {
+            cena: (Number.isInteger(k.cenaOd) ? String(k.cenaOd) : k.cenaOd.toFixed(2)).replace(
+              ".",
+              ",",
+            ),
+          });
+  const meta = k.hodnoty.length
+    ? [
+        k.mesto,
+        t("ui.hero_v_hodnote", {
+          hodnoty:
+            k.hodnoty.length > 1
+              ? `${k.hodnoty.slice(0, -1).join(", ")} ${t("ui.hero_alebo")} ${k.hodnoty.at(-1)}`
+              : String(k.hodnoty[0]),
+        }),
+      ]
+    : [
+        new Date(`${k.datum}T00:00:00`).toLocaleDateString(loc, { day: "numeric", month: "long" }),
+        k.mesto,
+      ];
+  return (
+    <Link
+      {...odkazNaPodujatie(k.podujatie)}
+      className="flex min-w-0 flex-[1_1_400px] items-center gap-[18px] rounded-[20px] border border-white/[0.12] bg-[#12121f] p-3 text-white transition-colors hover:border-white/25"
+    >
+      {k.podujatie.image_url ? (
+        <img
+          src={k.podujatie.image_url}
+          alt={k.nazov}
+          loading="lazy"
+          className="size-[104px] shrink-0 rounded-xl object-cover"
+        />
+      ) : (
+        <span className="size-[104px] shrink-0 rounded-xl bg-gradient-to-br from-primary/30 to-accent/20" />
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="line-clamp-2 text-lg font-semibold leading-[1.3]">{k.nazov}</span>
+        <span className="text-[15px] text-[#c3bed0]">{meta.filter(Boolean).join(", ")}</span>
+        {cena && <span className="text-base font-semibold text-[#ffb020]">{cena}</span>}
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * Kalendár: otvorí sa na aktuálnom mesiaci (alebo na vybranom dni), dá sa
+ * listovať, minulé dni sú vypnuté. Šípky posúvajú fokus po dňoch, Enter vyberie.
+ */
+function Kalendar({
+  loc,
+  kedy,
+  dni,
+  className,
+  onVyber,
 }: {
-  city: string;
-  setCity: (v: string) => void;
-  cities: string[];
-  mobile?: boolean;
+  loc: string;
+  kedy: Kedy;
+  dni: Set<string>;
+  className?: string;
+  onVyber: (k: Kedy) => void;
 }) {
   const { t } = useI18n();
-  const triggerDesktop = (
-    <button
-      type="button"
-      className="hidden md:flex items-center gap-2 px-3 border-l border-border min-h-12 text-sm hover:text-foreground transition-colors"
-    >
-      <MapPin className="size-4 text-muted-foreground" />
-      <span className={cn(city ? "text-foreground" : "text-muted-foreground")}>
-        {city || t("ui.vsetky_mesta")}
-      </span>
-      <ChevronDown className="size-3.5 text-muted-foreground" />
-    </button>
+  const dnes = new Date();
+  const dnesStr = isoDen(dnes);
+  const start = kedy.typ === "den" ? new Date(`${kedy.den}T00:00:00`) : dnes;
+  const [mesiac, setMesiac] = useState(new Date(start.getFullYear(), start.getMonth(), 1));
+  const [fokus, setFokus] = useState<string>(kedy.typ === "den" ? kedy.den : dnesStr);
+  const mriezka = useRef<HTMLDivElement>(null);
+
+  const jeAktualny =
+    mesiac.getFullYear() === dnes.getFullYear() && mesiac.getMonth() === dnes.getMonth();
+  const pocetDni = new Date(mesiac.getFullYear(), mesiac.getMonth() + 1, 0).getDate();
+  const posun = (new Date(mesiac.getFullYear(), mesiac.getMonth(), 1).getDay() + 6) % 7; // pondelok = 0
+  const nazovMesiaca = mesiac.toLocaleDateString(loc, { month: "long", year: "numeric" });
+  const dniTyzdna = Array.from({ length: 7 }, (_, i) =>
+    new Date(2024, 0, 1 + i).toLocaleDateString(loc, { weekday: "short" }).replace(".", ""),
   );
-  const triggerMobile = (
-    <Button variant="outline" size="sm" className="gap-1.5">
-      <MapPin className="size-3.5" />
-      {city || t("ui.mesto_3eab")}
-    </Button>
-  );
+
+  useEffect(() => {
+    mriezka.current?.querySelector<HTMLButtonElement>(`[data-den="${fokus}"]`)?.focus();
+  }, [fokus, mesiac]);
+
+  const presunFokus = (o: number) => {
+    const d = new Date(`${fokus}T00:00:00`);
+    d.setDate(d.getDate() + o);
+    const nove = isoDen(d);
+    if (nove < dnesStr) return;
+    if (d.getMonth() !== mesiac.getMonth() || d.getFullYear() !== mesiac.getFullYear())
+      setMesiac(new Date(d.getFullYear(), d.getMonth(), 1));
+    setFokus(nove);
+  };
+
+  const predvolby: { k: Kedy; popis: string }[] = [
+    { k: { typ: "kedykolvek" }, popis: t("ui.kedykolvek") },
+    { k: { typ: "dnes" }, popis: t("ui.hero_dnes") },
+    { k: { typ: "vikend" }, popis: t("ui.tento_vikend") },
+  ];
+
   return (
-    <Popover>
-      <PopoverTrigger asChild>{mobile ? triggerMobile : triggerDesktop}</PopoverTrigger>
-      <PopoverContent className="w-56 p-1" align="start">
-        <button
-          onClick={() => setCity("")}
-          className={cn(
-            "w-full text-left text-sm px-3 py-2 rounded hover:bg-accent",
-            !city && "bg-accent/50 font-medium",
-          )}
-        >
-          {t("ui.vsetky_mesta")}
-        </button>
-        <div className="max-h-72 overflow-y-auto">
-          {cities.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-muted-foreground">{t("ui.ziadne_mesta")}</div>
-          ) : (
-            cities.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCity(c)}
-                className={cn(
-                  "w-full text-left text-sm px-3 py-2 rounded hover:bg-accent",
-                  city === c && "bg-accent/50 font-medium",
-                )}
-              >
-                {c}
-              </button>
-            ))
-          )}
+    <div role="dialog" aria-label={t("ui.hero_kedy")} className={className}>
+      <div className="flex flex-wrap gap-2">
+        {predvolby.map(({ k, popis }) => {
+          const zvolene = kedy.typ === k.typ;
+          return (
+            <button
+              key={k.typ}
+              type="button"
+              onClick={() => onVyber(k)}
+              aria-pressed={zvolene}
+              className={cn(
+                "min-h-11 rounded-full border border-white/[0.22] px-3.5 text-sm font-medium",
+                zvolene ? "bg-[#ffb020] text-[#140a02]" : "text-white hover:bg-white/[0.09]",
+              )}
+            >
+              {popis}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mb-1.5 mt-3.5 flex items-center justify-between">
+        <div className="text-base font-semibold first-letter:uppercase">{nazovMesiaca}</div>
+        <div className="flex gap-1">
+          <button
+            type="button"
+            disabled={jeAktualny}
+            onClick={() => setMesiac(new Date(mesiac.getFullYear(), mesiac.getMonth() - 1, 1))}
+            aria-label={t("ui.hero_predosly_mesiac")}
+            className="grid size-9 place-items-center rounded-lg text-white hover:bg-white/[0.09] disabled:opacity-30 disabled:hover:bg-transparent"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMesiac(new Date(mesiac.getFullYear(), mesiac.getMonth() + 1, 1))}
+            aria-label={t("ui.hero_dalsi_mesiac")}
+            className="grid size-9 place-items-center rounded-lg text-white hover:bg-white/[0.09]"
+          >
+            <ChevronRight className="size-4" />
+          </button>
         </div>
-      </PopoverContent>
-    </Popover>
+      </div>
+      <div
+        ref={mriezka}
+        role="grid"
+        className="grid grid-cols-7 gap-0.5 text-center"
+        onKeyDown={(e) => {
+          const o =
+            e.key === "ArrowLeft"
+              ? -1
+              : e.key === "ArrowRight"
+                ? 1
+                : e.key === "ArrowUp"
+                  ? -7
+                  : e.key === "ArrowDown"
+                    ? 7
+                    : 0;
+          if (o) {
+            e.preventDefault();
+            presunFokus(o);
+          }
+        }}
+      >
+        {dniTyzdna.map((w) => (
+          <span key={w} className="py-1.5 text-[13px] text-[#b9b4c6]">
+            {w}
+          </span>
+        ))}
+        {Array.from({ length: posun }, (_, i) => (
+          <span key={`p${i}`} />
+        ))}
+        {Array.from({ length: pocetDni }, (_, i) => {
+          const d = isoDen(new Date(mesiac.getFullYear(), mesiac.getMonth(), i + 1));
+          const minuly = d < dnesStr;
+          const zvoleny = kedy.typ === "den" && kedy.den === d;
+          const maPodujatie = dni.has(d);
+          return (
+            <button
+              key={d}
+              type="button"
+              data-den={d}
+              disabled={minuly}
+              tabIndex={d === fokus ? 0 : -1}
+              onClick={() => onVyber({ typ: "den", den: d })}
+              aria-pressed={zvoleny}
+              aria-label={new Date(`${d}T00:00:00`).toLocaleDateString(loc, {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })}
+              className={cn(
+                "relative h-10 rounded-[10px] text-[15px]",
+                zvoleny
+                  ? "bg-[#ffb020] font-semibold text-[#140a02]"
+                  : minuly
+                    ? "cursor-not-allowed text-white/30"
+                    : "text-white hover:bg-white/[0.09]",
+              )}
+            >
+              {i + 1}
+              {maPodujatie && !minuly && !zvoleny && (
+                <span
+                  aria-hidden
+                  className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-[#ffb020]"
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

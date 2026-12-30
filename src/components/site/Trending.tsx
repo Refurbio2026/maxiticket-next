@@ -19,6 +19,7 @@ import { useEvents, type EventRecord } from "@/hooks/use-events";
 import { odznakKategorie } from "@/lib/kategorie";
 import { odkazNaPodujatie } from "@/lib/adresa-podujatia";
 import { useI18n } from "@/hooks/use-i18n";
+import { useHeroKarty } from "@/hooks/use-hero-karty";
 
 const MotionLink = motion(Link);
 
@@ -82,11 +83,14 @@ export function Odporucane({ pociatocne }: { pociatocne?: EventRecord[] } = {}) 
 export function Trending({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
   const { t } = useI18n();
   const { data: podujatia = [] } = useEvents({ pociatocne });
+  // Podujatia z dvoch kariet v hero sa tu neopakujú (vrátane zlúčených poukazov).
+  const heroKarty = useHeroKarty(pociatocne);
+  const vHero = useMemo(() => new Set(heroKarty.flatMap((k) => k.ids)), [heroKarty]);
 
   const karty = useMemo(() => {
     const dnes = new Date().toISOString().slice(0, 10);
     const buduce = podujatia
-      .filter((e) => e.event_date >= dnes)
+      .filter((e) => e.event_date >= dnes && !vHero.has(e.id))
       .sort((a, b) => a.event_date.localeCompare(b.event_date));
     // Prednosť majú podujatia s obrázkom — karta s prázdnym miestom na obrázok
     // vyzerá v mriežke ako chyba. Bez obrázka sa doplní farebná plocha.
@@ -94,17 +98,12 @@ export function Trending({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
       0,
       4,
     );
-  }, [podujatia]);
+  }, [podujatia, vHero]);
 
   if (karty.length === 0) return null;
 
   return (
-    <SekciaPodujati
-      ikona={<Flame className="size-4" />}
-      nadtitul={t("ui.v_predaji")}
-      nadpis={t("ui.najblizsie_podujatia")}
-      karty={karty}
-    />
+    <SekciaPodujati ikona={<Flame className="size-4" />} nadpis={t("ui.v_predaji")} karty={karty} />
   );
 }
 
@@ -115,7 +114,7 @@ function SekciaPodujati({
   karty,
 }: {
   ikona: React.ReactNode;
-  nadtitul: string;
+  nadtitul?: string;
   nadpis: string;
   karty: EventRecord[];
 }) {
@@ -125,9 +124,11 @@ function SekciaPodujati({
       <div className="mx-auto max-w-7xl px-4">
         <div className="flex items-end justify-between mb-8">
           <div>
-            <div className="inline-flex items-center gap-2 text-accent text-sm font-medium mb-3">
-              {ikona} {nadtitul}
-            </div>
+            {nadtitul && (
+              <div className="inline-flex items-center gap-2 text-accent text-sm font-medium mb-3">
+                {ikona} {nadtitul}
+              </div>
+            )}
             <h2 className="font-display text-3xl md:text-5xl font-bold tracking-tight">{nadpis}</h2>
           </div>
           <Link

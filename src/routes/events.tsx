@@ -65,6 +65,8 @@ function EventsPage() {
     category?: string;
     group?: string;
     date?: string;
+    /** Koniec rozsahu (napr. „Tento víkend“ z hero na titulke). */
+    do?: string;
   };
   // Katalóg číta publikované podujatia z databázy (server ich už radí podľa dátumu).
   const { pociatocne } = Route.useLoaderData();
@@ -78,7 +80,7 @@ function EventsPage() {
   );
   const [group, setGroup] = useState<string>(search.group || ALL);
   const [dateFrom, setDateFrom] = useState(search.date ?? "");
-  const [dateTo, setDateTo] = useState(search.date ?? "");
+  const [dateTo, setDateTo] = useState(search.do ?? search.date ?? "");
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
@@ -91,9 +93,9 @@ function EventsPage() {
     if (search.group !== undefined) setGroup(search.group || ALL);
     if (search.date !== undefined) {
       setDateFrom(search.date);
-      setDateTo(search.date);
+      setDateTo(search.do ?? search.date);
     }
-  }, [search.q, search.city, search.category, search.group, search.date]);
+  }, [search.q, search.city, search.category, search.group, search.date, search.do]);
 
   const { cities, categories, groups, priceCeiling } = useMemo(() => {
     const c = new Set<string>();
@@ -120,9 +122,16 @@ function EventsPage() {
   }, [events]);
 
   const filtered = useMemo(() => {
-    const qq = q.trim().toLowerCase();
+    // Bez ohľadu na diakritiku — „bratislavske babkove“ nájde aj „Bratislavské bábkové“.
+    const bez = (x: string) =>
+      x
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    const qq = bez(q.trim());
     return events.filter((e) => {
-      if (qq && !`${e.title} ${e.venue} ${e.city}`.toLowerCase().includes(qq)) return false;
+      if (qq && !bez(`${e.title} ${e.venue} ${e.city} ${e.category ?? ""}`).includes(qq))
+        return false;
       if (city !== ALL && e.city !== city) return false;
       if (category !== ALL && kategoriaKluc(e.category) !== kategoriaKluc(category)) return false;
       if (group !== ALL && e.group_name !== group) return false;

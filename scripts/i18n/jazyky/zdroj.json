@@ -6229,8 +6229,10 @@
    "en": "Drafts"
   },
   "ui.koncerty_divadlo_festivaly_aj_kultura_v_tvoj": {
-   "sk": "Koncerty, divadlo, festivaly aj kultúra v tvojom okolí — na jednom mieste.",
-   "en": "Concerts, theatre, festivals and culture near you — in one place."
+   "sk": "Koncerty, divadlo, festivaly aj kultúra v tvojom okolí. Všetko na jednom mieste.",
+   "en": "Concerts, theatre, festivals and culture near you. All in one place.",
+   "de": "Konzerte, Theater, Festivals und Kultur in deiner Nähe. Alles an einem Ort.",
+   "hu": "Koncertek, színház, fesztiválok és kultúra a közeledben. Minden egy helyen."
   },
   "ui.koncerty_festivaly_sport_divadlo_stand_up_ku": {
    "sk": "Koncerty, festivaly, šport, divadlo, stand-up — kupuj vstupenky bezpečne, okamžite a bez skrytých poplatkov.",
@@ -12282,7 +12284,9 @@
   },
   "ui.vsetky_podujatia": {
    "sk": "Všetky podujatia",
-   "en": "All events"
+   "en": "All events",
+   "de": "Alle Veranstaltungen",
+   "hu": "Összes esemény"
   },
   "ui.vsetky_podujatia_bb59": {
    "sk": "Všetky podujatia →",
@@ -14399,6 +14403,102 @@
   "ui.zdroj_wikipedia": {
    "sk": "Zdroj: Wikipédia, článok",
    "en": "Source: Wikipedia, article"
+  },
+  "ui.hero_podtext": {
+   "sk": "Vstupenky na koncerty, divadlo aj šport. Bez skrytých poplatkov.",
+   "en": "Tickets for concerts, theatre and sport. No hidden fees.",
+   "de": "Tickets für Konzerte, Theater und Sport. Ohne versteckte Gebühren.",
+   "hu": "Jegyek koncertekre, színházba és sporteseményekre. Rejtett díjak nélkül."
+  },
+  "ui.hero_co_hladas": {
+   "sk": "Čo hľadáš",
+   "en": "What are you looking for",
+   "de": "Was suchst du",
+   "hu": "Mit keresel"
+  },
+  "ui.hero_kde": {
+   "sk": "Kde",
+   "en": "Where",
+   "de": "Wo",
+   "hu": "Hol"
+  },
+  "ui.hero_kedy": {
+   "sk": "Kedy",
+   "en": "When",
+   "de": "Wann",
+   "hu": "Mikor"
+  },
+  "ui.hero_placeholder": {
+   "sk": "Podujatie, umelec alebo miesto",
+   "en": "Event, artist or venue",
+   "de": "Veranstaltung, Künstler oder Ort",
+   "hu": "Esemény, előadó vagy helyszín"
+  },
+  "ui.kedykolvek": {
+   "sk": "Kedykoľvek",
+   "en": "Any time",
+   "de": "Jederzeit",
+   "hu": "Bármikor"
+  },
+  "ui.hero_dnes": {
+   "sk": "Dnes",
+   "en": "Today",
+   "de": "Heute",
+   "hu": "Ma"
+  },
+  "ui.tento_vikend": {
+   "sk": "Tento víkend",
+   "en": "This weekend",
+   "de": "Dieses Wochenende",
+   "hu": "Ezen a hétvégén"
+  },
+  "ui.hero_nic": {
+   "sk": "Nič sme nenašli. Skús iný názov alebo mesto.",
+   "en": "Nothing found. Try another name or city.",
+   "de": "Nichts gefunden. Versuch einen anderen Namen oder eine andere Stadt.",
+   "hu": "Nincs találat. Próbálj másik nevet vagy várost."
+  },
+  "ui.hero_v_hodnote": {
+   "sk": "v hodnote {{hodnoty}} €",
+   "en": "worth {{hodnoty}} €",
+   "de": "im Wert von {{hodnoty}} €",
+   "hu": "{{hodnoty}} € értékben"
+  },
+  "ui.hero_alebo": {
+   "sk": "alebo",
+   "en": "or",
+   "de": "oder",
+   "hu": "vagy"
+  },
+  "ui.hero_od": {
+   "sk": "od {{cena}} €",
+   "en": "from {{cena}} €",
+   "de": "ab {{cena}} €",
+   "hu": "{{cena}} €-tól"
+  },
+  "ui.hero_zdarma": {
+   "sk": "vstup zdarma",
+   "en": "free entry",
+   "de": "Eintritt frei",
+   "hu": "ingyenes belépés"
+  },
+  "ui.hero_predosly_mesiac": {
+   "sk": "Predchádzajúci mesiac",
+   "en": "Previous month",
+   "de": "Vorheriger Monat",
+   "hu": "Előző hónap"
+  },
+  "ui.hero_dalsi_mesiac": {
+   "sk": "Ďalší mesiac",
+   "en": "Next month",
+   "de": "Nächster Monat",
+   "hu": "Következő hónap"
+  },
+  "ui.hero_zanre": {
+   "sk": "Žánre",
+   "en": "Genres",
+   "de": "Genres",
+   "hu": "Műfajok"
   }
  },
  "texty": {
