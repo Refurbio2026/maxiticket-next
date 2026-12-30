@@ -40,6 +40,7 @@ export function OknoVyberuMiest({
   pocet,
   pocetText,
   suma,
+  hlaska,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -56,6 +57,8 @@ export function OknoVyberuMiest({
   /** „2 miesta“ — skloňované. */
   pocetText: string;
   suma: string;
+  /** Hláška pri výbere (miesto obsadené iným, vypršané držanie). */
+  hlaska?: string | null;
 }) {
   const { t } = useI18n();
   const fv = farbyVzhladu(tmavy);
@@ -158,6 +161,14 @@ export function OknoVyberuMiest({
           <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_340px]">
             <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 md:p-5">
               <div className="overflow-x-auto px-1">{legenda}</div>
+              {hlaska && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300"
+                >
+                  {hlaska}
+                </p>
+              )}
               <div className="min-h-0 flex-1">
                 <Suspense fallback={<div className="h-full rounded-xl bg-muted animate-pulse" />}>
                   <CustomerSeatingMap

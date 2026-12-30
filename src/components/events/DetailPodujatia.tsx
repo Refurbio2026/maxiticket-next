@@ -74,6 +74,7 @@ import {
   Armchair,
 } from "lucide-react";
 import { HLAVNE_TLACIDLO, OknoVyberuMiest } from "@/components/events/OknoVyberuMiest";
+import { Toaster } from "@/components/ui/sonner";
 import { tvarPoctu, zonyLegendy } from "@/lib/farby-mapy";
 import { ZdielatPodujatie } from "@/components/events/ZdielatPodujatie";
 import { toast } from "sonner";
@@ -490,6 +491,19 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
   // Výber sedadla ho hneď podrží v databáze, takže ho ostatní vidia obsadené.
   // Kým to bolo v localStorage, o vybranom mieste nikto iný nevedel a druhý
   // kupujúci narazil až pri odosielaní objednávky.
+  // Hláška pri výbere miest: toast na stránke aj riadok priamo v okne s mapou
+  // (okno prekrýva stránku a čítačka obrazovky vidí len jeho obsah).
+  const [hlaskaOkna, setHlaskaOkna] = useState<string | null>(null);
+  const hlaskaCas = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const oznam = (text: string) => {
+    toast.error(text);
+    setHlaskaOkna(text);
+    if (hlaskaCas.current) clearTimeout(hlaskaCas.current);
+    hlaskaCas.current = setTimeout(() => setHlaskaOkna(null), 7000);
+  };
+  const oznamRef = useRef(oznam);
+  oznamRef.current = oznam;
+
   const toggleSeat = async (s: Selected) => {
     if (!event || !activeDate) return;
     const already = selected.some((x) => x.seat_id === s.seat_id);
@@ -516,12 +530,12 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
         },
       });
       if (!held.includes(s.seat_id)) {
-        toast.error(tr("ui.sedadlo_si_prave_berie_iny_kupujuci_vyber_pr"));
+        oznam(tr("ui.sedadlo_si_prave_berie_iny_kupujuci_vyber_pr"));
         availability.refetch();
         return;
       }
     } catch {
-      toast.error(tr("ui.sedadlo_sa_nepodarilo_podrzat_skus_to_prosim"));
+      oznam(tr("ui.sedadlo_sa_nepodarilo_podrzat_skus_to_prosim"));
       return;
     }
     setSelected((prev) => [...prev, s]);
@@ -609,7 +623,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
         const stratene = vyberRefDrz.current.filter((x) => !drzane.has(x.seat_id));
         if (stratene.length > 0) {
           setSelected((prev) => prev.filter((x) => drzane.has(x.seat_id)));
-          toast.error(trRef.current("ui.drzanie_vyprselo"));
+          oznamRef.current(trRef.current("ui.drzanie_vyprselo"));
           void refetchRef.current();
         }
         if (drzane.size > 0) {
@@ -784,6 +798,9 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
     <div className="min-h-screen bg-background text-foreground">
       {/* Meracie kódy organizátora — len po súhlase s cookies. */}
       <MeraniaOrganizatora eventId={publikovane ? id : undefined} />
+      {/* Verejný web nemá spoločný Toaster — bez neho sa hlášky pri výbere
+      miest (obsadené iným, vypršané držanie) nezobrazili nikdy. */}
+      <Toaster position="top-center" richColors closeButton />
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 pt-28 pb-20">
         <Link
@@ -1599,6 +1616,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 zoznam={zoznamMiest}
                 pocet={selected.length}
                 pocetText={pocetMiest(selected.length)}
+                hlaska={hlaskaOkna}
                 suma={cena(total)}
               />
             )}
