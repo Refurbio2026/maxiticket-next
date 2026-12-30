@@ -2606,5 +2606,11 @@
   "ui.miesta_pocet_5": "{{pocet}} Plätze",
   "ui.volnych_miest_1": "{{pocet}} freier Platz",
   "ui.volnych_miest_2_4": "{{pocet}} freie Plätze",
-  "ui.volnych_miest_5": "{{pocet}} freie Plätze"
+  "ui.volnych_miest_5": "{{pocet}} freie Plätze",
+  "ui.akciove_letenky": "Flug-Angebote",
+  "ui.oblubene_destinacie_z_bratislavy": "Beliebte Ziele ab Bratislava",
+  "ui.priamy_let": "Direktflug",
+  "ui.zobrazit_let": "Flug ansehen",
+  "ui.ceny_su_momentalne_nedostupne": "Preise sind derzeit nicht verfügbar",
+  "ui.orientacna_spiatocna_cena": "Richtpreis für Hin- und Rückflug zum {{datum}}. Der Endpreis kann abweichen."
 }

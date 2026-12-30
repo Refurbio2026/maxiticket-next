@@ -598,6 +598,7 @@ Server kód navyše potrebuje (inak hodí runtime error):
 | `RECONCILE_SECRET`                                                        | odomkne cron routu `/api/public/payments/reconcile` (bez neho 404)                 |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_WEBHOOK_SECRET` | Telegram skupina (`/api/public/telegram/webhook`); bez tajomstva je routa 404 |
 | `JIRA_URL` / `JIRA_PROJECT` / `JIRA_EMAIL` / `JIRA_API_TOKEN` | `scripts/jira.mjs` — zápis práce do Jiry (len skript, appka ich nepotrebuje) |
+| `TRAVELPAYOUTS_API_TOKEN` / `FLIGHTS_REFRESH_SECRET` (+ `FLIGHTS_CACHE_DIR`) | letenky na homepage (`lib/letenky/`, `/api/flights/homepage`, ručná obnova `POST /api/flights/refresh` s `x-refresh-secret`); bez tokenu sekcie ukážu „Ceny sú momentálne nedostupné“ |
 | `GOOGLE_ADS_DEVELOPER_TOKEN` / `_CLIENT_ID` / `_CLIENT_SECRET` / `_REFRESH_TOKEN` / `_CUSTOMER_ID` (+ `_LOGIN_CUSTOMER_ID` pri MCC, `_API_VERSION`) | čítanie výsledkov kampaní na `/admin/google-ads`; bez nich stránka ukáže „nenastavené“ |
 
 ## Platobné brány

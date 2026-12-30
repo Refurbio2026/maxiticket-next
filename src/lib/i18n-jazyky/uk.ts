@@ -3642,7 +3642,13 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
   "ui.miesta_pocet_5": "{{pocet}} місць",
   "ui.volnych_miest_1": "{{pocet}} вільне місце",
   "ui.volnych_miest_2_4": "{{pocet}} вільні місця",
-  "ui.volnych_miest_5": "{{pocet}} вільних місць"
+  "ui.volnych_miest_5": "{{pocet}} вільних місць",
+  "ui.akciove_letenky": "Акційні авіаквитки",
+  "ui.oblubene_destinacie_z_bratislavy": "Популярні напрямки з Братислави",
+  "ui.priamy_let": "прямий рейс",
+  "ui.zobrazit_let": "Переглянути рейс",
+  "ui.ceny_su_momentalne_nedostupne": "Ціни зараз недоступні",
+  "ui.orientacna_spiatocna_cena": "Орієнтовна ціна в обидва боки станом на {{datum}}. Кінцева ціна може відрізнятися."
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Недоплата — квитки не видано",

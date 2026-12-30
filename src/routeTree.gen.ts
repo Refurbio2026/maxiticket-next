@@ -137,6 +137,8 @@ import { Route as AdminSystemWalletRouteImport } from './routes/admin.system.wal
 import { Route as AdminWhitelabelTenantiRouteImport } from './routes/admin.whitelabel_.tenanti'
 import { Route as ApiAppPodujatiaRouteImport } from './routes/api.app.podujatia'
 import { Route as ApiAppVstupenkyRouteImport } from './routes/api.app.vstupenky'
+import { Route as ApiFlightsHomepageRouteImport } from './routes/api.flights.homepage'
+import { Route as ApiFlightsRefreshRouteImport } from './routes/api.flights.refresh'
 import { Route as ApiPublicCspReportRouteImport } from './routes/api.public.csp-report'
 import { Route as ApiSkenerBalikRouteImport } from './routes/api.skener.balik'
 import { Route as ApiSkenerPodujatiaRouteImport } from './routes/api.skener.podujatia'
@@ -836,6 +838,16 @@ const ApiAppVstupenkyRoute = ApiAppVstupenkyRouteImport.update({
   path: '/api/app/vstupenky',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFlightsHomepageRoute = ApiFlightsHomepageRouteImport.update({
+  id: '/api/flights/homepage',
+  path: '/api/flights/homepage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFlightsRefreshRoute = ApiFlightsRefreshRouteImport.update({
+  id: '/api/flights/refresh',
+  path: '/api/flights/refresh',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCspReportRoute = ApiPublicCspReportRouteImport.update({
   id: '/api/public/csp-report',
   path: '/api/public/csp-report',
@@ -1217,6 +1229,8 @@ export interface FileRoutesByFullPath {
   '/admin/whitelabel/tenanti': typeof AdminWhitelabelTenantiRoute
   '/api/app/podujatia': typeof ApiAppPodujatiaRoute
   '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
+  '/api/flights/homepage': typeof ApiFlightsHomepageRoute
+  '/api/flights/refresh': typeof ApiFlightsRefreshRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
@@ -1390,6 +1404,8 @@ export interface FileRoutesByTo {
   '/admin/whitelabel/tenanti': typeof AdminWhitelabelTenantiRoute
   '/api/app/podujatia': typeof ApiAppPodujatiaRoute
   '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
+  '/api/flights/homepage': typeof ApiFlightsHomepageRoute
+  '/api/flights/refresh': typeof ApiFlightsRefreshRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
@@ -1568,6 +1584,8 @@ export interface FileRoutesById {
   '/admin/whitelabel_/tenanti': typeof AdminWhitelabelTenantiRoute
   '/api/app/podujatia': typeof ApiAppPodujatiaRoute
   '/api/app/vstupenky': typeof ApiAppVstupenkyRoute
+  '/api/flights/homepage': typeof ApiFlightsHomepageRoute
+  '/api/flights/refresh': typeof ApiFlightsRefreshRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
@@ -1747,6 +1765,8 @@ export interface FileRouteTypes {
     | '/admin/whitelabel/tenanti'
     | '/api/app/podujatia'
     | '/api/app/vstupenky'
+    | '/api/flights/homepage'
+    | '/api/flights/refresh'
     | '/api/public/csp-report'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
@@ -1920,6 +1940,8 @@ export interface FileRouteTypes {
     | '/admin/whitelabel/tenanti'
     | '/api/app/podujatia'
     | '/api/app/vstupenky'
+    | '/api/flights/homepage'
+    | '/api/flights/refresh'
     | '/api/public/csp-report'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
@@ -2097,6 +2119,8 @@ export interface FileRouteTypes {
     | '/admin/whitelabel_/tenanti'
     | '/api/app/podujatia'
     | '/api/app/vstupenky'
+    | '/api/flights/homepage'
+    | '/api/flights/refresh'
     | '/api/public/csp-report'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
@@ -2196,6 +2220,8 @@ export interface RootRouteChildren {
   ZazitkyIndexRoute: typeof ZazitkyIndexRoute
   ApiAppPodujatiaRoute: typeof ApiAppPodujatiaRoute
   ApiAppVstupenkyRoute: typeof ApiAppVstupenkyRoute
+  ApiFlightsHomepageRoute: typeof ApiFlightsHomepageRoute
+  ApiFlightsRefreshRoute: typeof ApiFlightsRefreshRoute
   ApiPublicCspReportRoute: typeof ApiPublicCspReportRoute
   ApiSkenerBalikRoute: typeof ApiSkenerBalikRoute
   ApiSkenerPodujatiaRoute: typeof ApiSkenerPodujatiaRoute
@@ -3128,6 +3154,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppVstupenkyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/flights/homepage': {
+      id: '/api/flights/homepage'
+      path: '/api/flights/homepage'
+      fullPath: '/api/flights/homepage'
+      preLoaderRoute: typeof ApiFlightsHomepageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/flights/refresh': {
+      id: '/api/flights/refresh'
+      path: '/api/flights/refresh'
+      fullPath: '/api/flights/refresh'
+      preLoaderRoute: typeof ApiFlightsRefreshRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/csp-report': {
       id: '/api/public/csp-report'
       path: '/api/public/csp-report'
@@ -3764,6 +3804,8 @@ const rootRouteChildren: RootRouteChildren = {
   ZazitkyIndexRoute: ZazitkyIndexRoute,
   ApiAppPodujatiaRoute: ApiAppPodujatiaRoute,
   ApiAppVstupenkyRoute: ApiAppVstupenkyRoute,
+  ApiFlightsHomepageRoute: ApiFlightsHomepageRoute,
+  ApiFlightsRefreshRoute: ApiFlightsRefreshRoute,
   ApiPublicCspReportRoute: ApiPublicCspReportRoute,
   ApiSkenerBalikRoute: ApiSkenerBalikRoute,
   ApiSkenerPodujatiaRoute: ApiSkenerPodujatiaRoute,

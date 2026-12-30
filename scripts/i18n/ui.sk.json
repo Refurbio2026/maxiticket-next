@@ -2606,5 +2606,11 @@
   "ui.miesta_pocet_5": "{{pocet}} miest",
   "ui.volnych_miest_1": "{{pocet}} voľné miesto",
   "ui.volnych_miest_2_4": "{{pocet}} voľné miesta",
-  "ui.volnych_miest_5": "{{pocet}} voľných miest"
+  "ui.volnych_miest_5": "{{pocet}} voľných miest",
+  "ui.akciove_letenky": "Akciové letenky",
+  "ui.oblubene_destinacie_z_bratislavy": "Obľúbené destinácie z Bratislavy",
+  "ui.priamy_let": "priamy let",
+  "ui.zobrazit_let": "Zobraziť let",
+  "ui.ceny_su_momentalne_nedostupne": "Ceny sú momentálne nedostupné",
+  "ui.orientacna_spiatocna_cena": "Orientačná spiatočná cena k {{datum}}. Konečná cena sa môže líšiť."
 }

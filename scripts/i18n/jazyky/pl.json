@@ -3641,7 +3641,13 @@
   "ui.miesta_pocet_5": "{{pocet}} miejsc",
   "ui.volnych_miest_1": "{{pocet}} wolne miejsce",
   "ui.volnych_miest_2_4": "{{pocet}} wolne miejsca",
-  "ui.volnych_miest_5": "{{pocet}} wolnych miejsc"
+  "ui.volnych_miest_5": "{{pocet}} wolnych miejsc",
+  "ui.akciove_letenky": "Promocyjne bilety lotnicze",
+  "ui.oblubene_destinacie_z_bratislavy": "Popularne kierunki z Bratysławy",
+  "ui.priamy_let": "lot bezpośredni",
+  "ui.zobrazit_let": "Zobacz lot",
+  "ui.ceny_su_momentalne_nedostupne": "Ceny są obecnie niedostępne",
+  "ui.orientacna_spiatocna_cena": "Orientacyjna cena w obie strony na dzień {{datum}}. Cena końcowa może się różnić."
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Niedopłata — bilety nie zostały wydane",

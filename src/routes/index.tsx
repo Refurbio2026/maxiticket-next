@@ -12,6 +12,7 @@ import { Hero } from "@/components/site/Hero";
 import { Odporucane, Trending } from "@/components/site/Trending";
 import { Categories } from "@/components/site/Categories";
 import { Cities } from "@/components/site/Cities";
+import { Letenky } from "@/components/site/Letenky";
 import { Organizers } from "@/components/site/Organizers";
 import { Faq } from "@/components/site/Faq";
 import { Footer } from "@/components/site/Footer";
@@ -86,6 +87,7 @@ function Index() {
         <Trending pociatocne={data.pociatocne} />
         <Categories />
         <Cities />
+        <Letenky />
         <Organizers />
         <Faq />
       </main>

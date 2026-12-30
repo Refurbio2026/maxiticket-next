@@ -2606,5 +2606,11 @@
   "ui.miesta_pocet_5": "{{pocet}} seats",
   "ui.volnych_miest_1": "{{pocet}} seat left",
   "ui.volnych_miest_2_4": "{{pocet}} seats left",
-  "ui.volnych_miest_5": "{{pocet}} seats left"
+  "ui.volnych_miest_5": "{{pocet}} seats left",
+  "ui.akciove_letenky": "Flight deals",
+  "ui.oblubene_destinacie_z_bratislavy": "Popular destinations from Bratislava",
+  "ui.priamy_let": "direct flight",
+  "ui.zobrazit_let": "View flight",
+  "ui.ceny_su_momentalne_nedostupne": "Prices are currently unavailable",
+  "ui.orientacna_spiatocna_cena": "Indicative return fare as of {{datum}}. The final price may differ."
 }

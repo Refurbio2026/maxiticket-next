@@ -39,6 +39,16 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   });
 }
 
+// Ceny leteniek na homepage: obnova pri štarte a potom každých 45 minút.
+// Načíta sa dynamicky, aby vstupný bod servera ostal ľahký.
+if (typeof process !== "undefined" && !process.env.VITEST) {
+  setTimeout(() => {
+    void import("./lib/letenky/letenky.server")
+      .then((m) => m.spustPlanovacLeteniek())
+      .catch((e) => console.warn("[letenky] plánovač sa nespustil:", (e as Error).message));
+  }, 0);
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {

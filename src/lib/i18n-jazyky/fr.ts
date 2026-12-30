@@ -3642,7 +3642,13 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
   "ui.miesta_pocet_5": "{{pocet}} places",
   "ui.volnych_miest_1": "{{pocet}} place libre",
   "ui.volnych_miest_2_4": "{{pocet}} places libres",
-  "ui.volnych_miest_5": "{{pocet}} places libres"
+  "ui.volnych_miest_5": "{{pocet}} places libres",
+  "ui.akciove_letenky": "Billets d'avion en promo",
+  "ui.oblubene_destinacie_z_bratislavy": "Destinations populaires depuis Bratislava",
+  "ui.priamy_let": "vol direct",
+  "ui.zobrazit_let": "Voir le vol",
+  "ui.ceny_su_momentalne_nedostupne": "Les prix sont momentanément indisponibles",
+  "ui.orientacna_spiatocna_cena": "Prix aller-retour indicatif au {{datum}}. Le prix final peut varier."
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Paiement insuffisant — billets non émis",

@@ -2606,5 +2606,11 @@
   "ui.miesta_pocet_5": "{{pocet}} hely",
   "ui.volnych_miest_1": "{{pocet}} szabad hely",
   "ui.volnych_miest_2_4": "{{pocet}} szabad hely",
-  "ui.volnych_miest_5": "{{pocet}} szabad hely"
+  "ui.volnych_miest_5": "{{pocet}} szabad hely",
+  "ui.akciove_letenky": "Akciós repülőjegyek",
+  "ui.oblubene_destinacie_z_bratislavy": "Népszerű úti célok Pozsonyból",
+  "ui.priamy_let": "közvetlen járat",
+  "ui.zobrazit_let": "Járat megtekintése",
+  "ui.ceny_su_momentalne_nedostupne": "Az árak jelenleg nem elérhetők",
+  "ui.orientacna_spiatocna_cena": "Tájékoztató retúr ár {{datum}} szerint. A végső ár eltérhet."
 }

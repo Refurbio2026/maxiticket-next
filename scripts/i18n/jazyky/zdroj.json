@@ -14657,6 +14657,42 @@
    "en": "{{pocet}} seats left",
    "de": "{{pocet}} freie Plätze",
    "hu": "{{pocet}} szabad hely"
+  },
+  "ui.akciove_letenky": {
+   "sk": "Akciové letenky",
+   "en": "Flight deals",
+   "de": "Flug-Angebote",
+   "hu": "Akciós repülőjegyek"
+  },
+  "ui.oblubene_destinacie_z_bratislavy": {
+   "sk": "Obľúbené destinácie z Bratislavy",
+   "en": "Popular destinations from Bratislava",
+   "de": "Beliebte Ziele ab Bratislava",
+   "hu": "Népszerű úti célok Pozsonyból"
+  },
+  "ui.priamy_let": {
+   "sk": "priamy let",
+   "en": "direct flight",
+   "de": "Direktflug",
+   "hu": "közvetlen járat"
+  },
+  "ui.zobrazit_let": {
+   "sk": "Zobraziť let",
+   "en": "View flight",
+   "de": "Flug ansehen",
+   "hu": "Járat megtekintése"
+  },
+  "ui.ceny_su_momentalne_nedostupne": {
+   "sk": "Ceny sú momentálne nedostupné",
+   "en": "Prices are currently unavailable",
+   "de": "Preise sind derzeit nicht verfügbar",
+   "hu": "Az árak jelenleg nem elérhetők"
+  },
+  "ui.orientacna_spiatocna_cena": {
+   "sk": "Orientačná spiatočná cena k {{datum}}. Konečná cena sa môže líšiť.",
+   "en": "Indicative return fare as of {{datum}}. The final price may differ.",
+   "de": "Richtpreis für Hin- und Rückflug zum {{datum}}. Der Endpreis kann abweichen.",
+   "hu": "Tájékoztató retúr ár {{datum}} szerint. A végső ár eltérhet."
   }
  },
  "texty": {
