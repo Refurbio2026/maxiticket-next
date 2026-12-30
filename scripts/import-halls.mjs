@@ -83,11 +83,16 @@ export function convertHall(src) {
   // --- javisko, popisky a dekorácie ---------------------------------------
   for (const e of elements) {
     const text = nonEmpty(e.text);
+    // Starý systém ukladá polohu prvku ako jeho STRED (overené 30. 12. 2026 na
+    // sálach 821 a 2232: pódium aj nadpisy sedia nad stredom sedadiel), náš
+    // editor ako ľavý horný roh. Bez prepočtu bolo pódium o pol šírky vpravo.
+    const sirka = Math.max(1, e.w ?? 1);
+    const vyska = Math.max(1, e.h ?? 1);
     const common = {
-      x: e.x ?? 0,
-      y: e.y ?? 0,
-      width: Math.max(1, e.w ?? 1),
-      height: Math.max(1, e.h ?? 1),
+      x: Math.max(0, (e.x ?? 0) - sirka / 2),
+      y: Math.max(0, (e.y ?? 0) - vyska / 2),
+      width: sirka,
+      height: vyska,
       rotation: e.ang || undefined,
       label: text,
     };
@@ -103,12 +108,17 @@ export function convertHall(src) {
       // 1 × 1; náš editor kreslí text do rámu tvaru, takže by sa orezal na nulu.
       // Preto rám dorovnáme na to, čo sa do neho pri 16 px reálne zmestí.
       if (!text) continue;
+      // Rám dorovnaný na text — stred ostáva tam, kde ho mal starý systém.
+      const w = Math.max(sirka, text.length * 9);
+      const h = Math.max(vyska, 20);
       shapes.push({
         id: shortId("e", n++),
         kind: "label",
         ...common,
-        width: Math.max(common.width, text.length * 9),
-        height: Math.max(common.height, 20),
+        x: Math.max(0, (e.x ?? 0) - w / 2),
+        y: Math.max(0, (e.y ?? 0) - h / 2),
+        width: w,
+        height: h,
         color: nonEmpty(e.fc),
       });
     } else {
