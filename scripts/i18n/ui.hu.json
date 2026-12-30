@@ -2109,7 +2109,7 @@
   "ui.vyberte_sedadlo_z_mapy": "Válasszon helyet a térképről",
   "ui.vyberte_termin": "Válasszon időpontot",
   "ui.vybrane_vstupenky": "Kiválasztott jegyek",
-  "ui.vybrane_x": "Kiválasztva {{size}}",
+  "ui.vybrane_x": "Kiválasztva: {{pocet}}",
   "ui.vybranych_x": "{{length}} kiválasztva",
   "ui.vybrat": "Kiválasztás",
   "ui.vybrat_mesto": "Város kiválasztása",
@@ -2580,5 +2580,14 @@
   "ui.hero_zdarma": "ingyenes belépés",
   "ui.hero_predosly_mesiac": "Előző hónap",
   "ui.hero_dalsi_mesiac": "Következő hónap",
-  "ui.hero_zanre": "Műfajok"
+  "ui.hero_zanre": "Műfajok",
+  "ui.vybrat_miesta": "Helyek kiválasztása",
+  "ui.zatial_nemas_vybrane_miesto": "Még nem választottál helyet",
+  "ui.zmenit_miesta": "Helyek módosítása",
+  "ui.zmenit": "Módosítás",
+  "ui.kupit_vstupenky_za": "Jegyvásárlás · {{suma}}",
+  "ui.vybrane_miesta": "Kiválasztott helyek",
+  "ui.ceny": "Árak",
+  "ui.zakladne_vstupne": "Alapjegy",
+  "ui.klikni_na_volne_miesto": "Kattints egy szabad (zöld) helyre a térképen."
 }

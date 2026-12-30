@@ -62,6 +62,25 @@ export function SupportChat() {
     };
   }, [pathname]);
   const skryte = nadHero && !open;
+  // Pevná lišta dole (detail podujatia na mobile: „od 15 € · Vybrať miesta“) —
+  // chat sa posunie nad ňu, aby ju nezakrýval.
+  const [nadListou, setNadListou] = useState(0);
+  useEffect(() => {
+    const lista = document.querySelector<HTMLElement>("[data-spodna-lista]");
+    if (!lista || typeof ResizeObserver === "undefined") {
+      setNadListou(0);
+      return;
+    }
+    const zmeraj = () => setNadListou(lista.offsetHeight);
+    zmeraj();
+    const ro = new ResizeObserver(zmeraj);
+    ro.observe(lista);
+    window.addEventListener("resize", zmeraj);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", zmeraj);
+    };
+  }, [pathname]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const poleRef = useRef<HTMLTextAreaElement>(null);
 
@@ -145,6 +164,7 @@ export function SupportChat() {
         aria-expanded={open}
         aria-hidden={skryte || undefined}
         tabIndex={skryte ? -1 : undefined}
+        style={nadListou ? { bottom: `${nadListou + 16}px` } : undefined}
         className={cn(
           "fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-[60] grid size-12 place-items-center rounded-full bg-gradient-flame text-primary-foreground shadow-glow transition-all hover:opacity-90 md:bottom-5 md:right-5 md:size-14",
           skryte && "pointer-events-none translate-y-3 opacity-0",

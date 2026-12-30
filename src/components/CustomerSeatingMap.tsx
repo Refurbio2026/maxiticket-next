@@ -50,6 +50,8 @@ type Props = {
   customerSeatMapMode?: boolean;
   /** Popis vybraných miest v legende — v blokovaní miest „Zablokované“. */
   popisVybranych?: string;
+  /** Mapa vyplní výšku rodiča (okno výberu miest) namiesto pevných 520 px. */
+  plnaVyska?: boolean;
 };
 
 const COLORS = {
@@ -79,6 +81,7 @@ export function CustomerSeatingMap({
   onToggle,
   customerSeatMapMode = true,
   popisVybranych = "Vybrané",
+  plnaVyska = false,
 }: Props) {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -110,8 +113,15 @@ export function CustomerSeatingMap({
   const [panMode, setPanMode] = useState(false);
   const [spaceDown, setSpaceDown] = useState(false);
   const [pohlad3d, setPohlad3d] = useState(false);
-  const canPan = panMode || spaceDown;
+  // Dotyková obrazovka: jeden prst posúva mapu, dva prsty ju zväčšujú.
+  // Ťuknutie na sedadlo funguje aj tak — Konva drag začne až po pár pixeloch.
+  const [dotyk, setDotyk] = useState(false);
+  useEffect(() => {
+    setDotyk(window.matchMedia("(pointer: coarse)").matches);
+  }, []);
+  const canPan = panMode || spaceDown || dotyk;
   const stageCanDrag = customerSeatMapMode ? canPan : true;
+  const stip = useRef<{ vzdialenost: number; scale: number } | null>(null);
 
   // Znovu po návrate z 3D pohľadu — 2D plátno sa vtedy vytvára nanovo.
   useEffect(() => {
@@ -261,7 +271,11 @@ export function CustomerSeatingMap({
 
   if (pohlad3d) {
     return (
-      <div className="relative w-full h-[560px] rounded-xl overflow-hidden border border-border/40 bg-[#0a0a0f]">
+      <div
+        className={`relative w-full overflow-hidden rounded-xl border border-border/40 bg-[#0a0a0f] ${
+          plnaVyska ? "h-full min-h-[360px]" : "h-[560px]"
+        }`}
+      >
         <Suspense
           fallback={
             <div className="grid h-full place-items-center text-sm text-white/70">
@@ -288,7 +302,9 @@ export function CustomerSeatingMap({
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[520px] rounded-xl overflow-hidden border border-border/40 bg-[#f8fafc]"
+      className={`relative w-full touch-none overflow-hidden rounded-xl border border-border/40 bg-[#f8fafc] ${
+        plnaVyska ? "h-full min-h-[360px]" : "h-[520px]"
+      }`}
     >
       <div
         ref={listaRef}
@@ -332,6 +348,33 @@ export function CustomerSeatingMap({
         scaleX={scale}
         scaleY={scale}
         onWheel={onWheel}
+        onTouchMove={(e) => {
+          const t = e.evt.touches;
+          if (t.length !== 2) return;
+          e.evt.preventDefault();
+          const stage = e.target.getStage();
+          if (!stage) return;
+          if (stage.isDragging()) stage.stopDrag();
+          const rect = stage.container().getBoundingClientRect();
+          const a = { x: t[0].clientX - rect.left, y: t[0].clientY - rect.top };
+          const b = { x: t[1].clientX - rect.left, y: t[1].clientY - rect.top };
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (!stip.current) {
+            stip.current = { vzdialenost: d, scale };
+            return;
+          }
+          const ns = Math.max(
+            0.3,
+            Math.min(4, stip.current.scale * (d / stip.current.vzdialenost)),
+          );
+          const stred = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          const mp = { x: (stred.x - pos.x) / scale, y: (stred.y - pos.y) / scale };
+          setScale(ns);
+          setPos(getBoundedPosition({ x: stred.x - mp.x * ns, y: stred.y - mp.y * ns }, ns));
+        }}
+        onTouchEnd={() => {
+          stip.current = null;
+        }}
         onMouseEnter={(e) => {
           const stage = e.target.getStage();
           if (stage) stage.container().style.cursor = stageCanDrag ? "grab" : "default";

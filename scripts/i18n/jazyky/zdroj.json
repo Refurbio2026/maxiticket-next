@@ -12581,8 +12581,10 @@
    "en": "Selected tickets"
   },
   "ui.vybrane_x": {
-   "sk": "Vybrané {{size}}",
-   "en": "Selected {{size}}"
+   "sk": "Vybrané: {{pocet}}",
+   "en": "Selected: {{pocet}}",
+   "de": "Gewählt: {{pocet}}",
+   "hu": "Kiválasztva: {{pocet}}"
   },
   "ui.vybranych_x": {
    "sk": "Vybraných {{length}}",
@@ -14499,6 +14501,60 @@
    "en": "Genres",
    "de": "Genres",
    "hu": "Műfajok"
+  },
+  "ui.vybrat_miesta": {
+   "sk": "Vybrať miesta",
+   "en": "Choose seats",
+   "de": "Plätze wählen",
+   "hu": "Helyek kiválasztása"
+  },
+  "ui.zatial_nemas_vybrane_miesto": {
+   "sk": "Zatiaľ nemáš vybrané miesto",
+   "en": "You haven't chosen a seat yet",
+   "de": "Du hast noch keinen Platz gewählt",
+   "hu": "Még nem választottál helyet"
+  },
+  "ui.zmenit_miesta": {
+   "sk": "Zmeniť miesta",
+   "en": "Change seats",
+   "de": "Plätze ändern",
+   "hu": "Helyek módosítása"
+  },
+  "ui.zmenit": {
+   "sk": "Zmeniť",
+   "en": "Change",
+   "de": "Ändern",
+   "hu": "Módosítás"
+  },
+  "ui.kupit_vstupenky_za": {
+   "sk": "Kúpiť vstupenky · {{suma}}",
+   "en": "Buy tickets · {{suma}}",
+   "de": "Tickets kaufen · {{suma}}",
+   "hu": "Jegyvásárlás · {{suma}}"
+  },
+  "ui.vybrane_miesta": {
+   "sk": "Vybrané miesta",
+   "en": "Selected seats",
+   "de": "Gewählte Plätze",
+   "hu": "Kiválasztott helyek"
+  },
+  "ui.ceny": {
+   "sk": "Ceny",
+   "en": "Prices",
+   "de": "Preise",
+   "hu": "Árak"
+  },
+  "ui.zakladne_vstupne": {
+   "sk": "Základné vstupné",
+   "en": "Standard admission",
+   "de": "Normaler Eintritt",
+   "hu": "Alapjegy"
+  },
+  "ui.klikni_na_volne_miesto": {
+   "sk": "Klikni na voľné (zelené) miesto v mape.",
+   "en": "Click a free (green) seat on the map.",
+   "de": "Klicke auf einen freien (grünen) Platz in der Karte.",
+   "hu": "Kattints egy szabad (zöld) helyre a térképen."
   }
  },
  "texty": {

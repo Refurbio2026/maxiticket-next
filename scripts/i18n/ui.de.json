@@ -2109,7 +2109,7 @@
   "ui.vyberte_sedadlo_z_mapy": "Platz auf dem Plan wählen",
   "ui.vyberte_termin": "Termin wählen",
   "ui.vybrane_vstupenky": "Ausgewählte Tickets",
-  "ui.vybrane_x": "Ausgewählt {{size}}",
+  "ui.vybrane_x": "Gewählt: {{pocet}}",
   "ui.vybranych_x": "{{length}} ausgewählt",
   "ui.vybrat": "Auswählen",
   "ui.vybrat_mesto": "Stadt wählen",
@@ -2580,5 +2580,14 @@
   "ui.hero_zdarma": "Eintritt frei",
   "ui.hero_predosly_mesiac": "Vorheriger Monat",
   "ui.hero_dalsi_mesiac": "Nächster Monat",
-  "ui.hero_zanre": "Genres"
+  "ui.hero_zanre": "Genres",
+  "ui.vybrat_miesta": "Plätze wählen",
+  "ui.zatial_nemas_vybrane_miesto": "Du hast noch keinen Platz gewählt",
+  "ui.zmenit_miesta": "Plätze ändern",
+  "ui.zmenit": "Ändern",
+  "ui.kupit_vstupenky_za": "Tickets kaufen · {{suma}}",
+  "ui.vybrane_miesta": "Gewählte Plätze",
+  "ui.ceny": "Preise",
+  "ui.zakladne_vstupne": "Normaler Eintritt",
+  "ui.klikni_na_volne_miesto": "Klicke auf einen freien (grünen) Platz in der Karte."
 }

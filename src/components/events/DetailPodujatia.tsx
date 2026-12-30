@@ -3,7 +3,7 @@ import { BurzaPodujatia } from "@/components/events/BurzaPodujatia";
 import { formatCena } from "@/lib/meny";
 import { Plagat } from "@/components/events/Plagat";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { zapocitajZobrazenie } from "@/lib/navstevnost/navstevnost.functions";
@@ -71,15 +71,13 @@ import {
   Info,
   Music,
   Layers,
+  Armchair,
 } from "lucide-react";
+import { OknoVyberuMiest } from "@/components/events/OknoVyberuMiest";
 import { ZdielatPodujatie } from "@/components/events/ZdielatPodujatie";
 import { toast } from "sonner";
 import { useI18n } from "@/hooks/use-i18n";
 import { metaPixelUdalost } from "@/lib/merania/prehliadac";
-
-const CustomerSeatingMap = lazy(() =>
-  import("@/components/CustomerSeatingMap").then((m) => ({ default: m.CustomerSeatingMap })),
-);
 
 type Selected = { seat_id: string; label: string; price: number; is_vip: boolean };
 
@@ -198,7 +196,7 @@ function hasSelectableSeats(layout?: HallLayout | null): layout is HallLayout {
  * Podujatie načíta loader routy (SSR), komponent si ho drží cez `useEvent`.
  */
 export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: EventRecord | null }) {
-  const { t: tr } = useI18n();
+  const { t: tr, lang } = useI18n();
   const navigate = useNavigate();
   // Podujatie prichádza z databázy; rozloženie sály a obsadenosť sedadiel
   // zatiaľ ostávajú v localStorage (migrujú sa v neskoršej fáze).
@@ -441,6 +439,29 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
     return positive.length > 0 ? Math.min(...positive) : basePrice;
   }, [isMap, layout, zonePrices, basePrice, vipPrice]);
 
+  // Okno s mapou sály (mapa je na stránke len tam, načíta sa až pri otvorení).
+  const [oknoMapy, setOknoMapy] = useState(false);
+  const tlacidloMapyRef = useRef<HTMLButtonElement | null>(null);
+  const otvorMapu = () => setOknoMapy(true);
+  // Legenda cien v okne — tie isté ceny, ktoré mapa a server účtujú.
+  const cenyZon = useMemo(() => {
+    if (!isMap || !layout) return [];
+    const m = new Map<string, number>();
+    for (const shape of layout.shapes) {
+      if (shape.kind !== "seats" && shape.kind !== "standing" && shape.kind !== "vip") continue;
+      const zona = shape.priceCategory?.trim();
+      const zonal = zona ? zonePrices[zona.toLowerCase()] : undefined;
+      const jeVip = shape.kind === "vip" || zona?.toLowerCase() === "vip";
+      const nazov = zonal !== undefined && zona ? zona : jeVip ? "VIP" : tr("ui.zakladne_vstupne");
+      const c = zonal ?? (jeVip ? vipPrice : basePrice);
+      if (!m.has(nazov)) m.set(nazov, c);
+    }
+    return [...m.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([nazov, c]) => ({ nazov, cena: cena(c) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMap, layout, zonePrices, basePrice, vipPrice, lang]);
+
   // Dostupnosť: pri mape sedadiel je kapacita počet sedadiel v rozložení,
   // inak kapacita termínu (a až keď nie je nastavená, kapacita podujatia).
   // POZOR na `?? 1`: sála naimportovaná zo starého systému drží každé sedadlo
@@ -658,6 +679,66 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
   const sortedSelected = useMemo(
     () => [...selected].sort((a, b) => a.label.localeCompare(b.label)),
     [selected],
+  );
+
+  // Zoznam vybraných miest — rovnaký v košíku, v okne s mapou aj na mobile.
+  const zoznamMiest = (
+    <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+      {sortedSelected.map((s) => {
+        const meta = parseSeatLabel(s.label);
+        return (
+          <div key={s.seat_id} className="rounded-md border border-border/40 bg-muted/20 p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 text-sm">
+                <div className="font-medium truncate">{meta.sector}</div>
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {jeMiestoPlochy(s.seat_id)
+                    ? tr("ui.miesto_bez_cisla")
+                    : tr("ui.rad_x_sedadlo_x", {
+                        row: meta.row,
+                        number: meta.number,
+                      })}
+                </div>
+                {s.is_vip && (
+                  <div className="mt-1 text-[10px] font-semibold text-yellow-500">
+                    {tr("ui.vip")}
+                  </div>
+                )}
+              </div>
+              <button
+                aria-label={tr("ui.odstranit_sedadlo")}
+                onClick={() => toggleSeat(s)}
+                className="size-7 inline-flex shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            {typyPreSedadla.length > 0 && (
+              <select
+                aria-label={tr("ui.druh_vstupenky")}
+                className="mt-2 h-8 w-full rounded-md border border-border/60 bg-background px-2 text-sm"
+                value={typSedadla[s.seat_id] ?? ""}
+                onChange={(e) => setTypSedadla((m) => ({ ...m, [s.seat_id]: e.target.value }))}
+              >
+                <option value="">{tr("ui.plne_vstupne_x", { p1: s.price.toFixed(2) })}</option>
+                {typyPreSedadla.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} · {cena(cenaTypu(t, s.price))}
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="mt-2 flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">
+                {typPreSedadlo(s.seat_id)?.name ??
+                  (jeMiestoPlochy(s.seat_id) ? tr("ui.cena") : tr("ui.cena_sedadla"))}
+              </span>
+              <span className="font-display font-semibold">{cena(cenaSedadla(s))}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 
   return (
@@ -915,25 +996,33 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                     )}
                   </Card>
                 ) : isMap && layout ? (
-                  <div className="min-w-0">
+                  // Mapa je len v okne (otvorí sa tlačidlom); na mobile tu je
+                  // prehľad vybraných miest, košík vpravo je len na desktope.
+                  <Card className="p-5 bg-card/60 border-border/50 lg:hidden">
                     <h2 className="font-display font-semibold text-lg mb-3">
-                      {tr("ui.vyber_sedadla_v_hale")}
+                      {tr("ui.vybrane_miesta")}
                     </h2>
-                    <Suspense
-                      fallback={<div className="h-[520px] rounded-xl bg-muted animate-pulse" />}
-                    >
-                      <CustomerSeatingMap
-                        layout={layout}
-                        basePrice={basePrice}
-                        vipPrice={vipPrice}
-                        zonePrices={zonePrices}
-                        inventory={inventory}
-                        selected={selected.map((s) => s.seat_id)}
-                        onToggle={toggleSeat}
-                        customerSeatMapMode
-                      />
-                    </Suspense>
-                  </div>
+                    {selected.length === 0 ? (
+                      <button
+                        type="button"
+                        onClick={otvorMapu}
+                        className="w-full rounded-lg border border-dashed border-border/60 p-4 text-left text-sm text-muted-foreground"
+                      >
+                        {tr("ui.zatial_nemas_vybrane_miesto")}
+                      </button>
+                    ) : (
+                      <>
+                        {zoznamMiest}
+                        <button
+                          type="button"
+                          onClick={otvorMapu}
+                          className="mt-2 text-sm font-medium text-primary hover:underline"
+                        >
+                          {tr("ui.zmenit_miesta")}
+                        </button>
+                      </>
+                    )}
+                  </Card>
                 ) : (
                   <Card
                     ref={vyberRef}
@@ -1137,76 +1226,23 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
 
                 {isMap ? (
                   selected.length === 0 ? (
-                    <p className="rounded-lg border border-dashed border-border/60 p-4 text-sm text-muted-foreground">
-                      {tr("ui.vyberte_sedadlo_z_mapy")}
-                    </p>
+                    <button
+                      type="button"
+                      onClick={otvorMapu}
+                      className="w-full rounded-lg border border-dashed border-border/60 p-4 text-left text-sm text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
+                    >
+                      {tr("ui.zatial_nemas_vybrane_miesto")}
+                    </button>
                   ) : (
-                    <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                      {sortedSelected.map((s) => {
-                        const meta = parseSeatLabel(s.label);
-                        return (
-                          <div
-                            key={s.seat_id}
-                            className="rounded-md border border-border/40 bg-muted/20 p-3"
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0 text-sm">
-                                <div className="font-medium truncate">{meta.sector}</div>
-                                <div className="mt-1 text-xs text-muted-foreground">
-                                  {jeMiestoPlochy(s.seat_id)
-                                    ? tr("ui.miesto_bez_cisla")
-                                    : tr("ui.rad_x_sedadlo_x", {
-                                        row: meta.row,
-                                        number: meta.number,
-                                      })}
-                                </div>
-                                {s.is_vip && (
-                                  <div className="mt-1 text-[10px] font-semibold text-yellow-500">
-                                    {tr("ui.vip")}
-                                  </div>
-                                )}
-                              </div>
-                              <button
-                                aria-label={tr("ui.odstranit_sedadlo")}
-                                onClick={() => toggleSeat(s)}
-                                className="size-7 inline-flex shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                              >
-                                <X className="size-4" />
-                              </button>
-                            </div>
-                            {typyPreSedadla.length > 0 && (
-                              <select
-                                aria-label={tr("ui.druh_vstupenky")}
-                                className="mt-2 h-8 w-full rounded-md border border-border/60 bg-background px-2 text-sm"
-                                value={typSedadla[s.seat_id] ?? ""}
-                                onChange={(e) =>
-                                  setTypSedadla((m) => ({ ...m, [s.seat_id]: e.target.value }))
-                                }
-                              >
-                                <option value="">
-                                  {tr("ui.plne_vstupne_x", { p1: s.price.toFixed(2) })}
-                                </option>
-                                {typyPreSedadla.map((t) => (
-                                  <option key={t.id} value={t.id}>
-                                    {t.name} · {cena(cenaTypu(t, s.price))}
-                                  </option>
-                                ))}
-                              </select>
-                            )}
-                            <div className="mt-2 flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">
-                                {typPreSedadlo(s.seat_id)?.name ??
-                                  (jeMiestoPlochy(s.seat_id)
-                                    ? tr("ui.cena")
-                                    : tr("ui.cena_sedadla"))}
-                              </span>
-                              <span className="font-display font-semibold">
-                                {cena(cenaSedadla(s))}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
+                    <div>
+                      {zoznamMiest}
+                      <button
+                        type="button"
+                        onClick={otvorMapu}
+                        className="mt-2 text-sm font-medium text-primary hover:underline"
+                      >
+                        {tr("ui.zmenit_miesta")}
+                      </button>
                     </div>
                   )
                 ) : (
@@ -1282,6 +1318,17 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                     eventDateId={activeDate?.id ?? null}
                     className="mt-5"
                   />
+                ) : isMap && selected.length === 0 ? (
+                  <Button
+                    ref={tlacidloMapyRef}
+                    onClick={otvorMapu}
+                    disabled={!activeDate || !layout}
+                    className="w-full mt-5 bg-gradient-flame text-primary-foreground shadow-glow"
+                    size="lg"
+                  >
+                    <Armchair className="size-4 mr-2" />
+                    {tr("ui.vybrat_miesta")}
+                  </Button>
                 ) : (
                   <Button
                     onClick={checkout}
@@ -1290,7 +1337,9 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                     size="lg"
                   >
                     <Ticket className="size-4 mr-2" />
-                    {tr("ui.kupit_vstupenky")}
+                    {isMap
+                      ? tr("ui.kupit_vstupenky_za", { suma: cena(total) })
+                      : tr("ui.kupit_vstupenky")}
                   </Button>
                 )}
 
@@ -1313,26 +1362,80 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
             </div>
 
             {/* Mobile sticky bottom bar */}
-            <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur px-4 py-3 flex items-center gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]">
+            <div
+              data-spodna-lista
+              className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] flex items-center gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]"
+            >
               <div className="flex-1 min-w-0">
                 <div className="text-[11px] text-muted-foreground">
                   {isMap
-                    ? tr("ui.x_sedadiel_vybranych", { length: selected.length })
+                    ? selected.length === 0
+                      ? tr("ui.cena_od")
+                      : tr("ui.vybrane_x", { pocet: selected.length })
                     : tr("ui.x_ks_vstupeniek", { pocetKusov: pocetKusov })}
                 </div>
-                <div className="font-display text-xl font-bold leading-none">{cena(total)}</div>
+                <div className="font-display text-xl font-bold leading-none">
+                  {isMap && selected.length === 0 ? cena(priceFrom) : cena(total)}
+                </div>
               </div>
-              <Button
-                onClick={checkout}
-                disabled={
-                  submitting || !activeDate || !!stavMimo || (isMap && selected.length === 0)
-                }
-                className="bg-gradient-flame text-primary-foreground shadow-glow"
-              >
-                <Ticket className="size-4 mr-2" />
-                {tr("ui.do_checkoutu")}
-              </Button>
+              {isMap && !stavMimo && !vypredane && (
+                <Button
+                  variant={selected.length === 0 ? "default" : "outline"}
+                  onClick={otvorMapu}
+                  disabled={!activeDate || !layout}
+                  className={
+                    selected.length === 0
+                      ? "bg-gradient-flame text-primary-foreground shadow-glow"
+                      : ""
+                  }
+                >
+                  {selected.length === 0 ? (
+                    <>
+                      <Armchair className="size-4 mr-2" />
+                      {tr("ui.vybrat_miesta")}
+                    </>
+                  ) : (
+                    tr("ui.zmenit")
+                  )}
+                </Button>
+              )}
+              {!(isMap && selected.length === 0) && (
+                <Button
+                  onClick={checkout}
+                  disabled={
+                    submitting || !activeDate || !!stavMimo || (isMap && selected.length === 0)
+                  }
+                  className="bg-gradient-flame text-primary-foreground shadow-glow"
+                >
+                  <Ticket className="size-4 mr-2" />
+                  {tr("ui.do_checkoutu")}
+                </Button>
+              )}
             </div>
+            {isMap && layout && activeDate && (
+              <OknoVyberuMiest
+                open={oknoMapy}
+                onOpenChange={setOknoMapy}
+                nazov={event.title}
+                podnazov={[
+                  `${formatLongDate(activeDate.event_date)} · ${activeDate.event_time}`,
+                  [event.venue, event.city].filter(Boolean).join(", "),
+                ].join(" · ")}
+                mapa={{
+                  layout,
+                  basePrice,
+                  vipPrice,
+                  zonePrices,
+                  inventory,
+                  selected: selected.map((x) => x.seat_id),
+                  onToggle: toggleSeat,
+                }}
+                ceny={cenyZon}
+                zoznam={zoznamMiest}
+                pocet={selected.length}
+                suma={cena(total)}
+              />
+            )}
           </>
         )}
       </main>
@@ -1362,7 +1465,7 @@ function InfoTile({
         <span className="text-primary">{icon}</span> {label}
       </div>
       <div
-        className={`font-display font-semibold text-base md:text-lg mt-1 truncate ${
+        className={`font-display font-semibold text-base md:text-lg mt-1 line-clamp-2 break-words ${
           accent === "warn" ? "text-amber-600 dark:text-amber-400" : ""
         }`}
       >

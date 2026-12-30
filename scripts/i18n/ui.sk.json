@@ -2109,7 +2109,7 @@
   "ui.vyberte_sedadlo_z_mapy": "Vyberte sedadlo z mapy",
   "ui.vyberte_termin": "Vyberte termín",
   "ui.vybrane_vstupenky": "Vybrané vstupenky",
-  "ui.vybrane_x": "Vybrané {{size}}",
+  "ui.vybrane_x": "Vybrané: {{pocet}}",
   "ui.vybranych_x": "Vybraných {{length}}",
   "ui.vybrat": "Vybrať",
   "ui.vybrat_mesto": "Vybrať mesto",
@@ -2580,5 +2580,14 @@
   "ui.hero_zdarma": "vstup zdarma",
   "ui.hero_predosly_mesiac": "Predchádzajúci mesiac",
   "ui.hero_dalsi_mesiac": "Ďalší mesiac",
-  "ui.hero_zanre": "Žánre"
+  "ui.hero_zanre": "Žánre",
+  "ui.vybrat_miesta": "Vybrať miesta",
+  "ui.zatial_nemas_vybrane_miesto": "Zatiaľ nemáš vybrané miesto",
+  "ui.zmenit_miesta": "Zmeniť miesta",
+  "ui.zmenit": "Zmeniť",
+  "ui.kupit_vstupenky_za": "Kúpiť vstupenky · {{suma}}",
+  "ui.vybrane_miesta": "Vybrané miesta",
+  "ui.ceny": "Ceny",
+  "ui.zakladne_vstupne": "Základné vstupné",
+  "ui.klikni_na_volne_miesto": "Klikni na voľné (zelené) miesto v mape."
 }

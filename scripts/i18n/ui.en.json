@@ -2109,7 +2109,7 @@
   "ui.vyberte_sedadlo_z_mapy": "Select a seat from the map",
   "ui.vyberte_termin": "Select a date",
   "ui.vybrane_vstupenky": "Selected tickets",
-  "ui.vybrane_x": "Selected {{size}}",
+  "ui.vybrane_x": "Selected: {{pocet}}",
   "ui.vybranych_x": "{{length}} selected",
   "ui.vybrat": "Select",
   "ui.vybrat_mesto": "Select city",
@@ -2580,5 +2580,14 @@
   "ui.hero_zdarma": "free entry",
   "ui.hero_predosly_mesiac": "Previous month",
   "ui.hero_dalsi_mesiac": "Next month",
-  "ui.hero_zanre": "Genres"
+  "ui.hero_zanre": "Genres",
+  "ui.vybrat_miesta": "Choose seats",
+  "ui.zatial_nemas_vybrane_miesto": "You haven't chosen a seat yet",
+  "ui.zmenit_miesta": "Change seats",
+  "ui.zmenit": "Change",
+  "ui.kupit_vstupenky_za": "Buy tickets · {{suma}}",
+  "ui.vybrane_miesta": "Selected seats",
+  "ui.ceny": "Prices",
+  "ui.zakladne_vstupne": "Standard admission",
+  "ui.klikni_na_volne_miesto": "Click a free (green) seat on the map."
 }

@@ -3145,7 +3145,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
   "ui.vyberte_sedadlo_z_mapy": "Виберіть місце на мапі",
   "ui.vyberte_termin": "Виберіть дату",
   "ui.vybrane_vstupenky": "Вибрані квитки",
-  "ui.vybrane_x": "Вибрано {{size}}",
+  "ui.vybrane_x": "Обрано: {{pocet}}",
   "ui.vybranych_x": "Вибрано: {{length}}",
   "ui.vybrat": "Вибрати",
   "ui.vybrat_mesto": "Вибрати місто",
@@ -3616,7 +3616,16 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
   "ui.hero_zdarma": "вхід вільний",
   "ui.hero_predosly_mesiac": "Попередній місяць",
   "ui.hero_dalsi_mesiac": "Наступний місяць",
-  "ui.hero_zanre": "Жанри"
+  "ui.hero_zanre": "Жанри",
+  "ui.vybrat_miesta": "Обрати місця",
+  "ui.zatial_nemas_vybrane_miesto": "Ти ще не обрав місце",
+  "ui.zmenit_miesta": "Змінити місця",
+  "ui.zmenit": "Змінити",
+  "ui.kupit_vstupenky_za": "Купити квитки · {{suma}}",
+  "ui.vybrane_miesta": "Обрані місця",
+  "ui.ceny": "Ціни",
+  "ui.zakladne_vstupne": "Стандартний вхід",
+  "ui.klikni_na_volne_miesto": "Натисни на вільне (зелене) місце на мапі."
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Недоплата — квитки не видано",
