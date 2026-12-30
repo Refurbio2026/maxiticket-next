@@ -46,6 +46,10 @@ export function Merania() {
     staleTime: 60 * 60_000,
   });
 
+  const cesta = useRouterState({ select: (s) => s.location.pathname });
+  // Admin a rozhranie organizátora sa nemerajú (interná práca, nie návštevnosť webu).
+  const interne = /^\/(admin|organizer)(\/|$)/.test(cesta);
+
   const [suhlas, setSuhlas] = useState<Suhlas | null>(null);
   useEffect(() => {
     setSuhlas(nacitajSuhlas());
@@ -56,11 +60,11 @@ export function Merania() {
 
   // Impact nezávisí od nastavení meracích kódov v admine — len od súhlasu.
   useEffect(() => {
-    if (smieSa(suhlas, "marketing")) vlozSkript("impact", { kod: impactSkript() });
-  }, [suhlas]);
+    if (!interne && smieSa(suhlas, "marketing")) vlozSkript("impact", { kod: impactSkript() });
+  }, [suhlas, interne]);
 
   useEffect(() => {
-    if (!data) return;
+    if (!data || interne) return;
     // Značky len na webe (http/https) — nie vo vloženom zobrazení appky.
     if (!/^https?:$/.test(window.location.protocol)) return;
     const ids: MeraniaIds = data;
@@ -111,11 +115,10 @@ export function Merania() {
       document.head.appendChild(el);
       el.remove();
     }
-  }, [data, suhlas]);
+  }, [data, suhlas, interne]);
 
   // PageView pri prechode na inú stránku webu bez nového načítania. Prvé
   // zobrazenie posiela už samotný kód pixelu (`metaSkript`).
-  const cesta = useRouterState({ select: (s) => s.location.pathname });
   const predosla = useRef<string | null>(null);
   useEffect(() => {
     if (predosla.current === null) {
