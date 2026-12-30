@@ -162,7 +162,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
 
   const pole =
     "rounded-2xl px-5 py-3 text-left transition-colors hover:bg-white/[0.06] focus-within:bg-white/[0.06]";
-  const stitokPola = "block text-[13px] font-semibold text-[#ffb020]";
+  const stitokPola = "block text-[13px] font-semibold text-[var(--hero-akcent,#ffb020)]";
   const okno =
     "absolute top-[calc(100%+10px)] z-30 box-border rounded-[20px] border border-white/15 bg-[#171726] shadow-[0_24px_60px_rgba(0,0,0,.6)]";
 
@@ -188,7 +188,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
         <div className="relative mx-auto flex max-w-[1088px] flex-col items-center px-6 pb-14 pt-32 md:pt-[188px]">
           <h1 className="text-balance text-center font-display text-[clamp(40px,5.2vw,76px)] font-bold leading-[1.05] tracking-[-0.025em] lg:whitespace-nowrap">
             {t("ui.kazdy_zazitok")} {t("ui.ma_svoj")}{" "}
-            <span className="text-[#ffa01f]">{t("ui.vstup_8af6")}</span>
+            <span className="text-[var(--hero-akcent,#ffa01f)]">{t("ui.vstup_8af6")}</span>
           </h1>
           <p className="mt-5 text-balance text-center text-lg leading-normal text-[#e4e0ec] md:text-xl">
             {t("ui.hero_podtext")}
@@ -259,7 +259,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
               </button>
               <button
                 type="submit"
-                className="flex min-h-[68px] flex-[0_1_150px] items-center justify-center gap-2.5 rounded-2xl bg-[linear-gradient(100deg,#ff6a2b,#ffb612)] px-5 text-[17px] font-semibold text-[#140a02] transition-opacity hover:opacity-90"
+                className="flex min-h-[68px] flex-[0_1_150px] items-center justify-center gap-2.5 rounded-2xl bg-[image:var(--hero-tlacidlo,linear-gradient(100deg,#ff6a2b,#ffb612))] px-5 text-[17px] font-semibold text-[var(--hero-na-tlacidle,#140a02)] transition-opacity hover:opacity-90"
               >
                 <Search className="size-5" strokeWidth={2.4} aria-hidden />
                 {t("ui.hladat")}
@@ -341,7 +341,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                     className={cn(
                       "min-h-12 truncate rounded-xl px-3.5 text-left text-base",
                       mesto === m
-                        ? "bg-[#ffb020] text-[#140a02]"
+                        ? "bg-[var(--hero-akcent,#ffb020)] text-[var(--hero-na-akcente,#140a02)]"
                         : "text-white hover:bg-white/[0.09]",
                     )}
                   >
@@ -377,7 +377,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                   key={kl}
                   to="/events"
                   search={{ category: kl }}
-                  className="inline-flex min-h-11 items-center rounded-full border border-white/[0.28] bg-[rgba(8,8,18,.6)] px-[18px] text-[15px] font-medium text-white transition-colors hover:border-[#ffb020] hover:text-[#ffb020]"
+                  className="inline-flex min-h-11 items-center rounded-full border border-white/[0.28] bg-[rgba(8,8,18,.6)] px-[18px] text-[15px] font-medium text-white transition-colors hover:border-[var(--hero-akcent,#ffb020)] hover:text-[var(--hero-akcent,#ffb020)]"
                 >
                   {t(nazovKategorie(kl))}
                 </Link>
@@ -394,7 +394,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                 </h2>
                 <Link
                   to="/events"
-                  className="shrink-0 text-[15px] font-medium text-white hover:text-[#ffb020]"
+                  className="shrink-0 text-[15px] font-medium text-white hover:text-[var(--hero-akcent,#ffb020)]"
                 >
                   {t("ui.vsetky_podujatia")}
                 </Link>
@@ -459,7 +459,9 @@ function KartaHero({ k, loc }: { k: HeroKarta; loc: string }) {
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="line-clamp-2 text-lg font-semibold leading-[1.3]">{k.nazov}</span>
         <span className="text-[15px] text-[#c3bed0]">{meta.filter(Boolean).join(", ")}</span>
-        {cena && <span className="text-base font-semibold text-[#ffb020]">{cena}</span>}
+        {cena && (
+          <span className="text-base font-semibold text-[var(--hero-akcent,#ffb020)]">{cena}</span>
+        )}
       </span>
     </Link>
   );
@@ -532,7 +534,9 @@ function Kalendar({
               aria-pressed={zvolene}
               className={cn(
                 "min-h-11 rounded-full border border-white/[0.22] px-3.5 text-sm font-medium",
-                zvolene ? "bg-[#ffb020] text-[#140a02]" : "text-white hover:bg-white/[0.09]",
+                zvolene
+                  ? "bg-[var(--hero-akcent,#ffb020)] text-[var(--hero-na-akcente,#140a02)]"
+                  : "text-white hover:bg-white/[0.09]",
               )}
             >
               {popis}
@@ -613,7 +617,7 @@ function Kalendar({
               className={cn(
                 "relative h-10 rounded-[10px] text-[15px]",
                 zvoleny
-                  ? "bg-[#ffb020] font-semibold text-[#140a02]"
+                  ? "bg-[var(--hero-akcent,#ffb020)] font-semibold text-[var(--hero-na-akcente,#140a02)]"
                   : minuly
                     ? "cursor-not-allowed text-white/30"
                     : "text-white hover:bg-white/[0.09]",
@@ -623,7 +627,7 @@ function Kalendar({
               {maPodujatie && !minuly && !zvoleny && (
                 <span
                   aria-hidden
-                  className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-[#ffb020]"
+                  className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-[var(--hero-akcent,#ffb020)]"
                 />
               )}
             </button>

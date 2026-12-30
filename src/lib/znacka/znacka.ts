@@ -60,6 +60,45 @@ export function textNaFarbe(hex: string): string {
   return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? "#111111" : "#ffffff";
 }
 
+function jas(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const k = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2];
+}
+
+/** Kontrast dvoch farieb podľa WCAG. */
+export function kontrast(a: string, b: string): number {
+  const [x, y] = [jas(a), jas(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+/**
+ * Farba značky použiteľná ako text na tmavom pozadí hero (#12121f): tmavú
+ * farbu (napr. modrú MaxiTicketu) zosvetlí miešaním s bielou, kým kontrast
+ * nedosiahne 4,5 : 1.
+ */
+export function farbaNaTmave(hex: string, pozadie = "#12121f"): string {
+  const n = parseInt(hex.slice(1), 16);
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    const c =
+      "#" +
+      rgb
+        .map((v) =>
+          Math.round(v + (255 - v) * t)
+            .toString(16)
+            .padStart(2, "0"),
+        )
+        .join("");
+    if (kontrast(c, pozadie) >= 4.5) return c;
+  }
+  return "#ffffff";
+}
+
 /**
  * CSS, ktoré prepíše farby eTicketa farbami tenanta. Hodnoty sú overené
  * regulárnym výrazom, takže sa do štýlu nedá vložiť nič iné než farba.
@@ -70,9 +109,13 @@ export function cssZnacky(z: Znacka | null): string {
   if (!p) return "";
   const a = z.farbaAkcent && FARBA.test(z.farbaAkcent) ? z.farbaAkcent : p;
   const t = textNaFarbe(p);
+  const hk = farbaNaTmave(a);
   return (
     `:root,:root.dark,:root.light{` +
     `--primary:${p};--ring:${p};--accent:${a};--primary-foreground:${t};` +
-    `--gradient-flame:linear-gradient(135deg,${p},${a});}`
+    `--gradient-flame:linear-gradient(135deg,${p},${a});` +
+    // Hero titulky je vždy tmavý — vlastné premenné, ktoré trieda .dark neprepíše.
+    `--hero-akcent:${hk};--hero-na-akcente:${textNaFarbe(hk)};` +
+    `--hero-tlacidlo:linear-gradient(100deg,${p},${a});--hero-na-tlacidle:${t};}`
   );
 }

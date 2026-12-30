@@ -65,3 +65,19 @@ describe("Whitelabel — vzhľad", () => {
     expect(textNaFarbe("#1A1A6E")).toBe("#ffffff");
   });
 });
+
+describe("hero farby tenanta", () => {
+  it("tmavú modrú zosvetlí na čitateľný text", async () => {
+    const { farbaNaTmave, kontrast } = await import("./znacka");
+    const c = farbaNaTmave("#0f4b8e");
+    expect(kontrast(c, "#12121f")).toBeGreaterThanOrEqual(4.5);
+    expect(c).not.toBe("#0f4b8e");
+    expect(farbaNaTmave("#ffb020")).toBe("#ffb020");
+  });
+  it("cssZnacky nastaví premenné hero", () => {
+    const css = cssZnacky(z({ farbaPrimarna: "#0f4b8e", farbaAkcent: null }));
+    expect(css).toContain("--hero-akcent:#");
+    expect(css).toContain("--hero-tlacidlo:linear-gradient(100deg,#0f4b8e,#0f4b8e)");
+    expect(css).toContain("--hero-na-tlacidle:#ffffff");
+  });
+});
