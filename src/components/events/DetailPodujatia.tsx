@@ -407,6 +407,21 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
     return typ ? cenaTypu(typ, s.price) : s.price;
   };
   const pocetKusov = maTypy ? typyVPredaji.reduce((sum, t) => sum + (qtyTypu[t.id] ?? 0), 0) : qty;
+  // Jediný druh vstupenky: rovno 1 ks v košíku, nech zákazník nemusí hľadať „+“.
+  // Len kým výber nikto nezmenil (prázdny objekt) — obnovený košík ho prepíše.
+  const jedinyTyp = maTypy && typyVPredaji.length === 1 ? typyVPredaji[0].id : null;
+  useEffect(() => {
+    if (jedinyTyp) setQtyTypu((q) => (Object.keys(q).length === 0 ? { [jedinyTyp]: 1 } : q));
+  }, [jedinyTyp]);
+  const vyberRef = useRef<HTMLDivElement | null>(null);
+  const [zvyrazniVyber, setZvyrazniVyber] = useState(false);
+  const ukazVyber = () => {
+    vyberRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setZvyrazniVyber(true);
+    window.setTimeout(() => setZvyrazniVyber(false), 2000);
+  };
+  const nastavTyp = (id: string, v: number) =>
+    setQtyTypu((q) => ({ ...q, [id]: Math.max(0, Math.min(20, v)) }));
   const vipPrice = event?.vip_price ?? basePrice;
   // „Cena od" musí rátať aj s cenami zón — sála so zónami (typicky prenesená zo
   // starého systému) nemusí predať ani jedno sedadlo za základnú cenu.
@@ -571,6 +586,11 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
     }
     if (stavMimo) {
       toast.error(STAV_TERMINU_ZAKAZNIK[stavMimo]);
+      return;
+    }
+    if (maTypy && pocetKusov === 0) {
+      toast.error(tr("ui.vyber_aspon_jednu_vstupenku"));
+      ukazVyber();
       return;
     }
     setSubmitting(true);
@@ -915,7 +935,12 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                     </Suspense>
                   </div>
                 ) : (
-                  <Card className="p-6 bg-card/60 border-border/50">
+                  <Card
+                    ref={vyberRef}
+                    className={`p-6 bg-card/60 border-border/50 transition-shadow ${
+                      zvyrazniVyber ? "ring-2 ring-primary shadow-glow" : ""
+                    }`}
+                  >
                     <h2 className="font-display font-semibold text-lg mb-3">
                       {tr("ui.vstupenky")}
                     </h2>
@@ -928,8 +953,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                         )}
                         {typyVPredaji.map((t) => {
                           const n = qtyTypu[t.id] ?? 0;
-                          const nastav = (v: number) =>
-                            setQtyTypu((q) => ({ ...q, [t.id]: Math.max(0, Math.min(20, v)) }));
+                          const nastav = (v: number) => nastavTyp(t.id, v);
                           return (
                             <div key={t.id} className="flex items-center justify-between gap-3">
                               <div className="min-w-0">
@@ -1194,18 +1218,43 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                       <span className="font-semibold">{pocetKusov}</span>
                     </div>
                     {maTypy ? (
-                      typyVPredaji
-                        .filter((t) => (qtyTypu[t.id] ?? 0) > 0)
-                        .map((t) => (
-                          <div key={t.id} className="mt-2 flex items-center justify-between gap-2">
-                            <span className="min-w-0 truncate text-muted-foreground">
-                              {qtyTypu[t.id]} × {t.name}
-                            </span>
-                            <span className="font-display font-semibold">
-                              {cena((qtyTypu[t.id] ?? 0) * cenaTypu(t, basePrice))}
-                            </span>
+                      // Výber priamo v košíku — skôr bol len súhrn a „+“ bolo ďaleko
+                      // v obsahu stránky, zákazník ho prehliadol (30. 12. 2026).
+                      typyVPredaji.map((t) => {
+                        const n = qtyTypu[t.id] ?? 0;
+                        return (
+                          <div key={t.id} className="mt-3 flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="truncate font-medium">{t.name}</div>
+                              <div className="text-xs text-muted-foreground">
+                                {cena(cenaTypu(t, basePrice))}
+                              </div>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <Button
+                                size="icon"
+                                variant="outline"
+                                className="size-8"
+                                onClick={() => nastavTyp(t.id, n - 1)}
+                                disabled={n === 0}
+                                aria-label={tr("ui.ubrat_x", { name: t.name })}
+                              >
+                                <Minus className="size-3.5" />
+                              </Button>
+                              <div className="w-6 text-center font-semibold">{n}</div>
+                              <Button
+                                size="icon"
+                                variant="outline"
+                                className="size-8"
+                                onClick={() => nastavTyp(t.id, n + 1)}
+                                aria-label={tr("ui.pridat_x", { name: t.name })}
+                              >
+                                <Plus className="size-3.5" />
+                              </Button>
+                            </div>
                           </div>
-                        ))
+                        );
+                      })
                     ) : (
                       <div className="mt-2 flex items-center justify-between">
                         <span className="text-muted-foreground">{tr("ui.cena_za_kus")}</span>
