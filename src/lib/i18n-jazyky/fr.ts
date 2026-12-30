@@ -3625,7 +3625,9 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
   "ui.vybrane_miesta": "Places choisies",
   "ui.ceny": "Prix",
   "ui.zakladne_vstupne": "Entrée standard",
-  "ui.klikni_na_volne_miesto": "Clique sur une place libre (verte) sur le plan."
+  "ui.klikni_na_volne_miesto": "Clique sur une place libre (verte) sur le plan.",
+  "ui.od_cena": "à partir de {{cena}}",
+  "ui.mapa_dotyk_napoveda": "Glisse pour déplacer, pince pour zoomer"
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Paiement insuffisant — billets non émis",

@@ -2589,5 +2589,7 @@
   "ui.vybrane_miesta": "Selected seats",
   "ui.ceny": "Prices",
   "ui.zakladne_vstupne": "Standard admission",
-  "ui.klikni_na_volne_miesto": "Click a free (green) seat on the map."
+  "ui.klikni_na_volne_miesto": "Click a free (green) seat on the map.",
+  "ui.od_cena": "from {{cena}}",
+  "ui.mapa_dotyk_napoveda": "Drag to move, pinch to zoom"
 }

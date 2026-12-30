@@ -3624,7 +3624,9 @@
   "ui.vybrane_miesta": "Обрані місця",
   "ui.ceny": "Ціни",
   "ui.zakladne_vstupne": "Стандартний вхід",
-  "ui.klikni_na_volne_miesto": "Натисни на вільне (зелене) місце на мапі."
+  "ui.klikni_na_volne_miesto": "Натисни на вільне (зелене) місце на мапі.",
+  "ui.od_cena": "від {{cena}}",
+  "ui.mapa_dotyk_napoveda": "Перетягуй пальцем, масштабуй двома пальцями"
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Недоплата — квитки не видано",

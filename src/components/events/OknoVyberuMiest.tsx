@@ -85,6 +85,17 @@ export function OknoVyberuMiest({
         <DialogPrimitive.Overlay className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          // Fokus späť na tlačidlo košíka — po výbere miesta sa „Vybrať miesta“
+          // zmení na „Kúpiť vstupenky“, takže pôvodné tlačidlo už neexistuje.
+          onCloseAutoFocus={(e) => {
+            const ciel = [...document.querySelectorAll<HTMLElement>("[data-navrat-fokusu]")].find(
+              (el) => el.offsetParent !== null,
+            );
+            if (ciel) {
+              e.preventDefault();
+              ciel.focus();
+            }
+          }}
           className="fixed inset-0 z-[70] flex flex-col bg-background outline-none md:inset-auto md:left-1/2 md:top-1/2 md:h-[90vh] md:w-[min(1280px,calc(100vw-48px))] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-hidden md:rounded-2xl md:border md:border-border/60 md:shadow-2xl"
         >
           <div className="flex items-start gap-3 border-b border-border/60 px-4 py-3 md:px-6 md:py-4">

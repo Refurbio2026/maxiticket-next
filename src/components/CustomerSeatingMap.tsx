@@ -319,17 +319,20 @@ export function CustomerSeatingMap({
         >
           {t("ui.reset_zobrazenia")}
         </button>
-        <button
-          type="button"
-          onClick={() => setPanMode((v) => !v)}
-          className={`h-8 rounded-md border px-3 text-xs font-medium transition-colors ${
-            canPan
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border/60 bg-background text-foreground hover:bg-muted"
-          }`}
-        >
-          {t("ui.presun_mapy")}
-        </button>
+        {/* Na dotykovej obrazovke sa mapa posúva prstom vždy — prepínač netreba. */}
+        {!dotyk && (
+          <button
+            type="button"
+            onClick={() => setPanMode((v) => !v)}
+            className={`h-8 rounded-md border px-3 text-xs font-medium transition-colors ${
+              canPan
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border/60 bg-background text-foreground hover:bg-muted"
+            }`}
+          >
+            {t("ui.presun_mapy")}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setPohlad3d(true)}
@@ -724,7 +727,9 @@ export function CustomerSeatingMap({
         <LegendDot color={COLORS.sold} label={t("ui.predane")} />
         <LegendDot color={COLORS.vipAvailable} label={t("ui.vip")} />
         <span className="ml-auto text-muted-foreground">
-          {t("ui.scroll_zoom_posun_len_cez_presun_mapy_alebo_")}
+          {dotyk
+            ? t("ui.mapa_dotyk_napoveda")
+            : t("ui.scroll_zoom_posun_len_cez_presun_mapy_alebo_")}
         </span>
       </div>
     </div>

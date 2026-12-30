@@ -441,7 +441,6 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
 
   // Okno s mapou sály (mapa je na stránke len tam, načíta sa až pri otvorení).
   const [oknoMapy, setOknoMapy] = useState(false);
-  const tlacidloMapyRef = useRef<HTMLButtonElement | null>(null);
   const otvorMapu = () => setOknoMapy(true);
   // Legenda cien v okne — tie isté ceny, ktoré mapa a server účtujú.
   const cenyZon = useMemo(() => {
@@ -1320,7 +1319,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   />
                 ) : isMap && selected.length === 0 ? (
                   <Button
-                    ref={tlacidloMapyRef}
+                    data-navrat-fokusu
                     onClick={otvorMapu}
                     disabled={!activeDate || !layout}
                     className="w-full mt-5 bg-gradient-flame text-primary-foreground shadow-glow"
@@ -1331,6 +1330,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   </Button>
                 ) : (
                   <Button
+                    data-navrat-fokusu
                     onClick={checkout}
                     disabled={submitting || !activeDate || (isMap && selected.length === 0)}
                     className="w-full mt-5 bg-gradient-flame text-primary-foreground shadow-glow"
@@ -1367,19 +1367,22 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
               className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] flex items-center gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]"
             >
               <div className="flex-1 min-w-0">
-                <div className="text-[11px] text-muted-foreground">
-                  {isMap
-                    ? selected.length === 0
-                      ? tr("ui.cena_od")
-                      : tr("ui.vybrane_x", { pocet: selected.length })
-                    : tr("ui.x_ks_vstupeniek", { pocetKusov: pocetKusov })}
-                </div>
+                {!(isMap && selected.length === 0) && (
+                  <div className="text-[11px] text-muted-foreground">
+                    {isMap
+                      ? tr("ui.vybrane_x", { pocet: selected.length })
+                      : tr("ui.x_ks_vstupeniek", { pocetKusov: pocetKusov })}
+                  </div>
+                )}
                 <div className="font-display text-xl font-bold leading-none">
-                  {isMap && selected.length === 0 ? cena(priceFrom) : cena(total)}
+                  {isMap && selected.length === 0
+                    ? tr("ui.od_cena", { cena: cena(priceFrom) })
+                    : cena(total)}
                 </div>
               </div>
               {isMap && !stavMimo && !vypredane && (
                 <Button
+                  data-navrat-fokusu
                   variant={selected.length === 0 ? "default" : "outline"}
                   onClick={otvorMapu}
                   disabled={!activeDate || !layout}

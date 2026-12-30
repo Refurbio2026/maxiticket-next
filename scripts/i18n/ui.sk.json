@@ -2589,5 +2589,7 @@
   "ui.vybrane_miesta": "Vybrané miesta",
   "ui.ceny": "Ceny",
   "ui.zakladne_vstupne": "Základné vstupné",
-  "ui.klikni_na_volne_miesto": "Klikni na voľné (zelené) miesto v mape."
+  "ui.klikni_na_volne_miesto": "Klikni na voľné (zelené) miesto v mape.",
+  "ui.od_cena": "od {{cena}}",
+  "ui.mapa_dotyk_napoveda": "Posúvaj prstom, zväčšuj dvoma prstami"
 }
