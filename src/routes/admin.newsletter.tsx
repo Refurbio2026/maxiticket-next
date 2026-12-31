@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -14,6 +14,9 @@ import {
   Trash2,
   Upload,
   Users,
+  ImagePlus,
+  Film,
+  Youtube,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
@@ -32,7 +35,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
-import { vykresliNewsletter } from "@/lib/newsletter/sablona";
+import { giphyGif, vykresliNewsletter, youtubeId } from "@/lib/newsletter/sablona";
+import { pripravNahratieObrazka } from "@/lib/event-images.functions";
+import { nahrajObrazok } from "@/lib/event-images";
 import { parsujKontakty } from "@/lib/newsletter/import";
 import {
   importujOdberatelov,
@@ -423,6 +428,42 @@ function Editor({
   const [pracuje, setPracuje] = useState<"" | "uloz" | "test">("");
   const zmen = (p: Partial<Form>) => setForm({ ...form, ...p });
 
+  // Vloženie fotky, GIFu alebo videa — vždy na samostatný riadok na mieste kurzora.
+  const poleRef = useRef<HTMLTextAreaElement>(null);
+  const pripravFn = useServerFn(pripravNahratieObrazka);
+  const [nahrava, setNahrava] = useState(false);
+  const [vklad, setVklad] = useState<null | "gif" | "video">(null);
+  const [vkladOdkaz, setVkladOdkaz] = useState("");
+  const vlozRiadok = (riadok: string) => {
+    const el = poleRef.current;
+    const text = form.obsah;
+    const kde = el ? el.selectionStart : text.length;
+    const pred = text.slice(0, kde);
+    const po = text.slice(kde);
+    const novy = `${pred}${pred && !pred.endsWith("\n") ? "\n" : ""}${riadok}\n${po.startsWith("\n") ? po.slice(1) : po}`;
+    zmen({ obsah: novy.slice(0, 20000) });
+  };
+  const vlozFotku = async (subor: File | undefined) => {
+    if (!subor) return;
+    setNahrava(true);
+    try {
+      const url = await nahrajObrazok(pripravFn, subor);
+      vlozRiadok(`![${subor.name.replace(/\.[^.]+$/, "").slice(0, 80)}](${url})`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setNahrava(false);
+    }
+  };
+  const vlozOdkaz = () => {
+    const u = vkladOdkaz.trim();
+    const ok = vklad === "video" ? youtubeId(u) : giphyGif(u);
+    if (!ok) return toast.error(t("ui.nl_neplatny_odkaz"));
+    vlozRiadok(u);
+    setVklad(null);
+    setVkladOdkaz("");
+  };
+
   const zvolene = form.podujatia
     .map((id) => podujatia.find((p) => p.id === id))
     .filter((p): p is (typeof podujatia)[number] => !!p);
@@ -526,7 +567,66 @@ function Editor({
             </div>
             <div className="grid gap-1.5">
               <Label>{t("ui.text")}</Label>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="sm" variant="outline" asChild disabled={nahrava}>
+                  <label className="cursor-pointer">
+                    {nahrava ? <Loader2 className="animate-spin" /> : <ImagePlus />}
+                    {nahrava ? t("ui.nl_nahravam") : t("ui.nl_vlozit_fotku")}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                      className="sr-only"
+                      disabled={nahrava}
+                      onChange={(e) => {
+                        void vlozFotku(e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={vklad === "gif" ? "secondary" : "outline"}
+                  onClick={() => setVklad(vklad === "gif" ? null : "gif")}
+                >
+                  <Film /> {t("ui.nl_vlozit_gif")}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={vklad === "video" ? "secondary" : "outline"}
+                  onClick={() => setVklad(vklad === "video" ? null : "video")}
+                >
+                  <Youtube /> {t("ui.nl_vlozit_video")}
+                </Button>
+              </div>
+              {vklad && (
+                <div className="flex gap-2">
+                  <Input
+                    autoFocus
+                    placeholder={
+                      vklad === "gif"
+                        ? "https://giphy.com/gifs/…"
+                        : "https://www.youtube.com/watch?v=…"
+                    }
+                    aria-label={vklad === "gif" ? t("ui.nl_odkaz_giphy") : t("ui.nl_odkaz_youtube")}
+                    value={vkladOdkaz}
+                    onChange={(e) => setVkladOdkaz(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        vlozOdkaz();
+                      }
+                    }}
+                  />
+                  <Button type="button" size="sm" className="h-9" onClick={vlozOdkaz}>
+                    {t("ui.nl_vlozit")}
+                  </Button>
+                </div>
+              )}
               <Textarea
+                ref={poleRef}
                 rows={9}
                 maxLength={20000}
                 value={form.obsah}
@@ -535,7 +635,8 @@ function Editor({
               <p className="text-xs text-muted-foreground">
                 {t("ui.prazdny_riadok_novy_odsek")} <code>## Nadpis</code> · <code>- odrážka</code>{" "}
                 · <code>**tučné**</code> · <code>[text](https://…)</code> ·{" "}
-                <code>{"{{meno}}"}</code> {t("ui.krstne_meno_odberatela")}
+                <code>{"{{meno}}"}</code> {t("ui.krstne_meno_odberatela")} ·{" "}
+                {t("ui.nl_napoveda_media")}
               </p>
             </div>
             <div className="grid gap-1.5">

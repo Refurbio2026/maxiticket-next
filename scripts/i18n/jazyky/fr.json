@@ -3647,7 +3647,16 @@
   "ui.priamy_let": "vol direct",
   "ui.zobrazit_let": "Voir le vol",
   "ui.ceny_su_momentalne_nedostupne": "Les prix sont momentanément indisponibles",
-  "ui.orientacna_spiatocna_cena": "Prix aller-retour indicatif au {{datum}}. Le prix final peut varier."
+  "ui.orientacna_spiatocna_cena": "Prix aller-retour indicatif au {{datum}}. Le prix final peut varier.",
+  "ui.nl_vlozit_fotku": "Photo",
+  "ui.nl_vlozit_gif": "GIF de GIPHY",
+  "ui.nl_vlozit_video": "Vidéo YouTube",
+  "ui.nl_vlozit": "Insérer",
+  "ui.nl_nahravam": "Envoi…",
+  "ui.nl_odkaz_giphy": "Lien vers un GIF sur giphy.com",
+  "ui.nl_odkaz_youtube": "Lien vers une vidéo YouTube",
+  "ui.nl_neplatny_odkaz": "Lien non reconnu — colle un lien de giphy.com ou youtube.com.",
+  "ui.nl_napoveda_media": "photo, GIF ou vidéo sur sa propre ligne (dans l’e-mail, la vidéo apparaît en aperçu avec un lien)"
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Paiement insuffisant — billets non émis",

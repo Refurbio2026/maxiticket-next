@@ -3647,7 +3647,16 @@
   "ui.priamy_let": "прямий рейс",
   "ui.zobrazit_let": "Переглянути рейс",
   "ui.ceny_su_momentalne_nedostupne": "Ціни зараз недоступні",
-  "ui.orientacna_spiatocna_cena": "Орієнтовна ціна в обидва боки станом на {{datum}}. Кінцева ціна може відрізнятися."
+  "ui.orientacna_spiatocna_cena": "Орієнтовна ціна в обидва боки станом на {{datum}}. Кінцева ціна може відрізнятися.",
+  "ui.nl_vlozit_fotku": "Фото",
+  "ui.nl_vlozit_gif": "GIF з GIPHY",
+  "ui.nl_vlozit_video": "Відео з YouTube",
+  "ui.nl_vlozit": "Вставити",
+  "ui.nl_nahravam": "Завантаження…",
+  "ui.nl_odkaz_giphy": "Посилання на GIF з giphy.com",
+  "ui.nl_odkaz_youtube": "Посилання на відео з YouTube",
+  "ui.nl_neplatny_odkaz": "Це посилання не розпізнано — встав посилання з giphy.com або youtube.com.",
+  "ui.nl_napoveda_media": "фото, GIF або відео в окремому рядку (відео в листі показується як прев’ю з посиланням)"
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Недоплата — квитки не видано",

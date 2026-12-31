@@ -80,3 +80,39 @@ describe("šablóna newslettera", () => {
     expect(r.html).toContain("Ahoj, ahoj.");
   });
 });
+
+describe("obrázky, GIFy a videá", () => {
+  it("rozozná odkaz na YouTube a GIPHY", async () => {
+    const { youtubeId, giphyGif } = await import("./sablona");
+    expect(youtubeId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10")).toBe("dQw4w9WgXcQ");
+    expect(youtubeId("https://youtu.be/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+    expect(youtubeId("https://youtube.com/shorts/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+    expect(youtubeId("https://evil.com/watch?v=dQw4w9WgXcQ")).toBeNull();
+    expect(giphyGif("https://giphy.com/gifs/happy-dance-3o7TKSjRrfIPjeiVyM")).toBe(
+      "https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif",
+    );
+    expect(giphyGif("https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif")).toBe(
+      "https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif",
+    );
+    expect(giphyGif("https://i.giphy.com/3o7TKSjRrfIPjeiVyM.gif")).toBe(
+      "https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif",
+    );
+    expect(giphyGif("https://example.com/x.gif")).toBeNull();
+  });
+  it("vykreslí obrázok, GIF a náhľad videa na samostatnom riadku; javascript: nepustí", async () => {
+    const { obsahNaHtml, obsahNaText } = await import("./sablona");
+    const h = obsahNaHtml(
+      "Úvod\n![Plagát](https://eticketo.eu/a.jpg)\nhttps://youtu.be/dQw4w9WgXcQ\nhttps://giphy.com/gifs/x-abc123\n![zlé](javascript:alert(1))",
+    );
+    expect(h).toContain('<img src="https://eticketo.eu/a.jpg" alt="Plagát"');
+    expect(h).toContain("https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
+    expect(h).toContain("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    expect(h).toContain("https://media.giphy.com/media/abc123/giphy.gif");
+    expect(h).toContain("Úvod");
+    expect(h).not.toContain('javascript:alert(1)"');
+    expect(h).not.toMatch(/<img[^>]+javascript:/);
+    expect(obsahNaText("![Plagát](https://eticketo.eu/a.jpg)")).toBe(
+      "Plagát: https://eticketo.eu/a.jpg",
+    );
+  });
+});

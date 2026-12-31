@@ -2612,5 +2612,14 @@
   "ui.priamy_let": "direct flight",
   "ui.zobrazit_let": "View flight",
   "ui.ceny_su_momentalne_nedostupne": "Prices are currently unavailable",
-  "ui.orientacna_spiatocna_cena": "Indicative return fare as of {{datum}}. The final price may differ."
+  "ui.orientacna_spiatocna_cena": "Indicative return fare as of {{datum}}. The final price may differ.",
+  "ui.nl_vlozit_fotku": "Photo",
+  "ui.nl_vlozit_gif": "GIF from GIPHY",
+  "ui.nl_vlozit_video": "YouTube video",
+  "ui.nl_vlozit": "Insert",
+  "ui.nl_nahravam": "Uploading…",
+  "ui.nl_odkaz_giphy": "Link to a GIF on giphy.com",
+  "ui.nl_odkaz_youtube": "Link to a YouTube video",
+  "ui.nl_neplatny_odkaz": "We don't recognise this link — paste a link from giphy.com or youtube.com.",
+  "ui.nl_napoveda_media": "a photo, GIF or video on its own line (in the email a video shows as a preview with a link)"
 }

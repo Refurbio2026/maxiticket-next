@@ -14697,6 +14697,60 @@
    "en": "Indicative return fare as of {{datum}}. The final price may differ.",
    "de": "Richtpreis für Hin- und Rückflug zum {{datum}}. Der Endpreis kann abweichen.",
    "hu": "Tájékoztató retúr ár {{datum}} szerint. A végső ár eltérhet."
+  },
+  "ui.nl_vlozit_fotku": {
+   "sk": "Fotka",
+   "en": "Photo",
+   "de": "Foto",
+   "hu": "Fotó"
+  },
+  "ui.nl_vlozit_gif": {
+   "sk": "GIF z GIPHY",
+   "en": "GIF from GIPHY",
+   "de": "GIF von GIPHY",
+   "hu": "GIF a GIPHY-ről"
+  },
+  "ui.nl_vlozit_video": {
+   "sk": "Video z YouTube",
+   "en": "YouTube video",
+   "de": "YouTube-Video",
+   "hu": "YouTube-videó"
+  },
+  "ui.nl_vlozit": {
+   "sk": "Vložiť",
+   "en": "Insert",
+   "de": "Einfügen",
+   "hu": "Beszúrás"
+  },
+  "ui.nl_nahravam": {
+   "sk": "Nahrávam…",
+   "en": "Uploading…",
+   "de": "Wird hochgeladen…",
+   "hu": "Feltöltés…"
+  },
+  "ui.nl_odkaz_giphy": {
+   "sk": "Odkaz na GIF z giphy.com",
+   "en": "Link to a GIF on giphy.com",
+   "de": "Link zu einem GIF auf giphy.com",
+   "hu": "Link egy giphy.com GIF-re"
+  },
+  "ui.nl_odkaz_youtube": {
+   "sk": "Odkaz na video z YouTube",
+   "en": "Link to a YouTube video",
+   "de": "Link zu einem YouTube-Video",
+   "hu": "Link egy YouTube-videóra"
+  },
+  "ui.nl_neplatny_odkaz": {
+   "sk": "Tento odkaz nepoznáme — vlož odkaz z giphy.com alebo youtube.com.",
+   "en": "We don't recognise this link — paste a link from giphy.com or youtube.com.",
+   "de": "Diesen Link kennen wir nicht – füge einen Link von giphy.com oder youtube.com ein.",
+   "hu": "Ezt a linket nem ismerjük — illessz be egy giphy.com vagy youtube.com linket."
+  },
+  "ui.nl_napoveda_media": {
+   "sk": "fotka, GIF alebo video na samostatnom riadku (video sa v e-maile ukáže ako náhľad s odkazom)",
+   "en": "a photo, GIF or video on its own line (in the email a video shows as a preview with a link)",
+   "de": "Foto, GIF oder Video in eigener Zeile (ein Video erscheint in der E-Mail als Vorschau mit Link)",
+   "hu": "fotó, GIF vagy videó külön sorban (a videó az e-mailben előnézetként, linkkel jelenik meg)"
   }
  },
  "texty": {

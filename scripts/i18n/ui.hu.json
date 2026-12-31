@@ -2612,5 +2612,14 @@
   "ui.priamy_let": "közvetlen járat",
   "ui.zobrazit_let": "Járat megtekintése",
   "ui.ceny_su_momentalne_nedostupne": "Az árak jelenleg nem elérhetők",
-  "ui.orientacna_spiatocna_cena": "Tájékoztató retúr ár {{datum}} szerint. A végső ár eltérhet."
+  "ui.orientacna_spiatocna_cena": "Tájékoztató retúr ár {{datum}} szerint. A végső ár eltérhet.",
+  "ui.nl_vlozit_fotku": "Fotó",
+  "ui.nl_vlozit_gif": "GIF a GIPHY-ről",
+  "ui.nl_vlozit_video": "YouTube-videó",
+  "ui.nl_vlozit": "Beszúrás",
+  "ui.nl_nahravam": "Feltöltés…",
+  "ui.nl_odkaz_giphy": "Link egy giphy.com GIF-re",
+  "ui.nl_odkaz_youtube": "Link egy YouTube-videóra",
+  "ui.nl_neplatny_odkaz": "Ezt a linket nem ismerjük — illessz be egy giphy.com vagy youtube.com linket.",
+  "ui.nl_napoveda_media": "fotó, GIF vagy videó külön sorban (a videó az e-mailben előnézetként, linkkel jelenik meg)"
 }

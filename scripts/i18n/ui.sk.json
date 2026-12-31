@@ -2612,5 +2612,14 @@
   "ui.priamy_let": "priamy let",
   "ui.zobrazit_let": "Zobraziť let",
   "ui.ceny_su_momentalne_nedostupne": "Ceny sú momentálne nedostupné",
-  "ui.orientacna_spiatocna_cena": "Orientačná spiatočná cena k {{datum}}. Konečná cena sa môže líšiť."
+  "ui.orientacna_spiatocna_cena": "Orientačná spiatočná cena k {{datum}}. Konečná cena sa môže líšiť.",
+  "ui.nl_vlozit_fotku": "Fotka",
+  "ui.nl_vlozit_gif": "GIF z GIPHY",
+  "ui.nl_vlozit_video": "Video z YouTube",
+  "ui.nl_vlozit": "Vložiť",
+  "ui.nl_nahravam": "Nahrávam…",
+  "ui.nl_odkaz_giphy": "Odkaz na GIF z giphy.com",
+  "ui.nl_odkaz_youtube": "Odkaz na video z YouTube",
+  "ui.nl_neplatny_odkaz": "Tento odkaz nepoznáme — vlož odkaz z giphy.com alebo youtube.com.",
+  "ui.nl_napoveda_media": "fotka, GIF alebo video na samostatnom riadku (video sa v e-maile ukáže ako náhľad s odkazom)"
 }

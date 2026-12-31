@@ -2612,5 +2612,14 @@
   "ui.priamy_let": "Direktflug",
   "ui.zobrazit_let": "Flug ansehen",
   "ui.ceny_su_momentalne_nedostupne": "Preise sind derzeit nicht verfügbar",
-  "ui.orientacna_spiatocna_cena": "Richtpreis für Hin- und Rückflug zum {{datum}}. Der Endpreis kann abweichen."
+  "ui.orientacna_spiatocna_cena": "Richtpreis für Hin- und Rückflug zum {{datum}}. Der Endpreis kann abweichen.",
+  "ui.nl_vlozit_fotku": "Foto",
+  "ui.nl_vlozit_gif": "GIF von GIPHY",
+  "ui.nl_vlozit_video": "YouTube-Video",
+  "ui.nl_vlozit": "Einfügen",
+  "ui.nl_nahravam": "Wird hochgeladen…",
+  "ui.nl_odkaz_giphy": "Link zu einem GIF auf giphy.com",
+  "ui.nl_odkaz_youtube": "Link zu einem YouTube-Video",
+  "ui.nl_neplatny_odkaz": "Diesen Link kennen wir nicht – füge einen Link von giphy.com oder youtube.com ein.",
+  "ui.nl_napoveda_media": "Foto, GIF oder Video in eigener Zeile (ein Video erscheint in der E-Mail als Vorschau mit Link)"
 }

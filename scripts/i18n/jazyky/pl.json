@@ -3647,7 +3647,16 @@
   "ui.priamy_let": "lot bezpośredni",
   "ui.zobrazit_let": "Zobacz lot",
   "ui.ceny_su_momentalne_nedostupne": "Ceny są obecnie niedostępne",
-  "ui.orientacna_spiatocna_cena": "Orientacyjna cena w obie strony na dzień {{datum}}. Cena końcowa może się różnić."
+  "ui.orientacna_spiatocna_cena": "Orientacyjna cena w obie strony na dzień {{datum}}. Cena końcowa może się różnić.",
+  "ui.nl_vlozit_fotku": "Zdjęcie",
+  "ui.nl_vlozit_gif": "GIF z GIPHY",
+  "ui.nl_vlozit_video": "Film z YouTube",
+  "ui.nl_vlozit": "Wstaw",
+  "ui.nl_nahravam": "Przesyłanie…",
+  "ui.nl_odkaz_giphy": "Link do GIF-a z giphy.com",
+  "ui.nl_odkaz_youtube": "Link do filmu z YouTube",
+  "ui.nl_neplatny_odkaz": "Nie rozpoznajemy tego linku — wklej link z giphy.com lub youtube.com.",
+  "ui.nl_napoveda_media": "zdjęcie, GIF lub film w osobnej linii (film w e-mailu pokaże się jako podgląd z linkiem)"
  },
  "texty": {
   "Nedoplatok — vstupenky sa nevydali": "Niedopłata — bilety nie zostały wydane",
