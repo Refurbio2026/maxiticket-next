@@ -3,6 +3,7 @@
 // karty, partner len s odkazom (bez kľúča k API, Classictic, tickadoo) blok
 // s odkazom na vyhľadávanie. Všetko cez /go so zápisom kliku.
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { lazy, Suspense } from "react";
 import { ArrowLeft, ExternalLink, Star } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
@@ -91,7 +92,7 @@ function MestoPage() {
                   <div className="aspect-[4/3] bg-muted overflow-hidden">
                     {x.image_url && (
                       <img
-                        src={x.image_url}
+                        src={zmensenyObrazok(x.image_url, 700)}
                         alt=""
                         loading="lazy"
                         referrerPolicy="no-referrer"

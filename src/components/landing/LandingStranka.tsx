@@ -1,6 +1,7 @@
 // Vstupná stránka pre vyhľadávače: nadpis, úvod, celý zoznam podujatí
 // v HTML zo servera a odkazy na súvisiace mestá, kategórie a miesta.
 import { Link } from "@tanstack/react-router";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { Calendar, MapPin } from "lucide-react";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
@@ -91,7 +92,7 @@ export function LandingStranka({ d }: { d: LandingData }) {
                   className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <Plagat
-                    src={e.image_url}
+                    src={zmensenyObrazok(e.image_url, 700)}
                     alt={e.title}
                     imgClassName="group-hover:scale-[1.02] transition-transform"
                   />

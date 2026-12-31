@@ -9,6 +9,7 @@
 // Neschválený ani skrytý organizátor tu neexistuje: server ho nevráti (pozri
 // pohľad `public_organizers`), takže sa nedá nájsť ani uhádnutím adresy.
 import { Plagat } from "@/components/events/Plagat";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { SledovatOrganizatora } from "@/components/organizer/SledovatOrganizatora";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Calendar, ExternalLink, Globe, MapPin, ShieldQuestion } from "lucide-react";
@@ -244,7 +245,7 @@ export function StrankaOrganizatora({ data }: { data: PublicOrganizerPage }) {
                     className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <Plagat
-                      src={e.image_url}
+                      src={zmensenyObrazok(e.image_url, 700)}
                       alt={e.title}
                       imgClassName="transition-transform group-hover:scale-[1.02]"
                     />

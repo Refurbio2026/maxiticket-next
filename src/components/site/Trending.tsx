@@ -9,6 +9,7 @@
 // karta vedie na svoje podujatie. Keď nie je čo predávať, sekcia sa nezobrazí
 // — prázdna mriežka je lepšia správa než štyri cudzie značky.
 import { useMemo } from "react";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { Calendar, MapPin, Flame, Star } from "lucide-react";
@@ -170,7 +171,7 @@ function KartaPodujatia({ e, i }: { e: EventRecord; i: number }) {
       <div className="relative aspect-[4/5] overflow-hidden">
         {e.image_url ? (
           <img
-            src={e.image_url}
+            src={zmensenyObrazok(e.image_url, 700)}
             alt={e.title}
             loading="lazy"
             className="size-full object-cover transition-transform duration-700 group-hover:scale-110"

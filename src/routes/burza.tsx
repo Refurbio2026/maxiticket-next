@@ -2,6 +2,7 @@
 // vstupenku za pôvodnú cenu (ET-170). Zoznam je v HTML zo servera (loader),
 // samotný nákup prebieha v bloku burzy na stránke podujatia (#burza).
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { CalendarDays, MapPin, Repeat } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { Card } from "@/components/ui/card";
@@ -56,7 +57,7 @@ function BurzaPage() {
               <Card className="flex h-full flex-col overflow-hidden">
                 {e.image_url && (
                   <img
-                    src={e.image_url}
+                    src={zmensenyObrazok(e.image_url, 700)}
                     alt=""
                     loading="lazy"
                     className="aspect-[16/9] w-full object-cover"

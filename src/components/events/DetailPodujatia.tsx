@@ -1,5 +1,6 @@
 import { vlnyPredaja } from "@/lib/vlny-predaja.functions";
 import { BurzaPodujatia } from "@/components/events/BurzaPodujatia";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { formatCena } from "@/lib/meny";
 import { Plagat } from "@/components/events/Plagat";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -824,7 +825,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                 <div className="mb-2 grid gap-6 md:grid-cols-[240px_minmax(0,1fr)] md:items-start">
                   <div className="min-w-0">
                     <Plagat
-                      src={event.image_url}
+                      src={zmensenyObrazok(event.image_url, 1400)}
                       alt={event.title}
                       eager
                       className="mx-auto w-full max-w-[420px] rounded-2xl border border-border/50 md:max-w-none"
@@ -953,7 +954,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                         >
                           {p.image_url ? (
                             <img
-                              src={p.image_url}
+                              src={zmensenyObrazok(p.image_url, 400)}
                               alt=""
                               className="size-8 rounded-full object-cover"
                             />

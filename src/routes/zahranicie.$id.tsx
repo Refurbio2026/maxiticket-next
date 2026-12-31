@@ -8,6 +8,7 @@
 // vyhľadávač bral ako duplicitný obsah a mohlo by to poškodiť celú doménu.
 // Indexuje sa zoznam /zahranicie.
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { ArrowLeft, CalendarDays, ExternalLink, MapPin, Ticket } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { Card } from "@/components/ui/card";
@@ -88,7 +89,7 @@ function Detail() {
         <div className="lg:col-span-2 space-y-6">
           {ev.image_url && (
             <img
-              src={ev.image_url}
+              src={zmensenyObrazok(ev.image_url, 1400)}
               alt=""
               referrerPolicy="no-referrer"
               className="w-full rounded-2xl border border-border/50 object-cover max-h-[460px]"

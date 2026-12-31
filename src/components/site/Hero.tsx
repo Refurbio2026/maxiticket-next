@@ -11,6 +11,7 @@
 // Mestá, dátumy, žánre aj návrhy sú zo zverejnených budúcich podujatí.
 // Hľadá sa bez ohľadu na diakritiku a veľké písmená.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useEvents, type EventRecord } from "@/hooks/use-events";
@@ -300,7 +301,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                         >
                           {e.image_url ? (
                             <img
-                              src={e.image_url}
+                              src={zmensenyObrazok(e.image_url, 480)}
                               alt=""
                               className="size-[52px] shrink-0 rounded-[10px] object-cover"
                             />
@@ -462,7 +463,7 @@ function KartaHero({ k, loc }: { k: HeroKarta; loc: string }) {
     >
       {k.podujatie.image_url ? (
         <img
-          src={k.podujatie.image_url}
+          src={zmensenyObrazok(k.podujatie.image_url, 480)}
           alt={k.nazov}
           loading="lazy"
           className="size-[104px] shrink-0 rounded-xl object-cover"

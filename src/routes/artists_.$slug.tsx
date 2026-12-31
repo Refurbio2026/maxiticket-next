@@ -1,6 +1,7 @@
 // Detail umelca: fotka, popis, úvod z Wikipédie (s uvedením zdroja a licencie)
 // a jeho vystúpenia. Verejné, vykreslené na serveri kvôli vyhľadávačom.
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { ArrowLeft, CalendarDays, ExternalLink, Globe, MapPin } from "lucide-react";
 import { verejnaAdresa } from "@/lib/site-url.server";
 import { getPerformerBySlug, type PerformerEventRef } from "@/lib/performers.functions";
@@ -102,7 +103,11 @@ function DetailUmelca() {
         <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/60">
             {u.image_url ? (
-              <img src={u.image_url} alt={u.name} className="aspect-square w-full object-cover" />
+              <img
+                src={zmensenyObrazok(u.image_url, 600)}
+                alt={u.name}
+                className="aspect-square w-full object-cover"
+              />
             ) : (
               <div className="grid aspect-square w-full place-items-center bg-gradient-flame font-display text-6xl font-bold text-primary-foreground">
                 {u.name.slice(0, 1)}

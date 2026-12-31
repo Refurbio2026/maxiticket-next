@@ -1,5 +1,6 @@
 import { Plagat } from "@/components/events/Plagat";
 import { verejnaAdresa } from "@/lib/site-url.server";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { createFileRoute, Link, Outlet, useRouterState, useSearch } from "@tanstack/react-router";
 import { den, popisTerminov, rozsah, vRozsahu } from "@/lib/terminy-popis";
 import { pocetMiest, popisMiest, zoskupPodujatia } from "@/lib/serie";
@@ -331,7 +332,7 @@ function EventsPage() {
                           className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         >
                           <Plagat
-                            src={e.image_url}
+                            src={zmensenyObrazok(e.image_url, 700)}
                             alt={e.title}
                             imgClassName="group-hover:scale-[1.02] transition-transform"
                           />

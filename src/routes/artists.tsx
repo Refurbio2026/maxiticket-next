@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { verejnaAdresa } from "@/lib/site-url.server";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
@@ -188,7 +189,7 @@ function ArtistsPage() {
               {withPhoto.map((p) => (
                 <img
                   key={p.id}
-                  src={p.image_url as string}
+                  src={zmensenyObrazok(p.image_url as string, 600)}
                   alt={p.name}
                   loading="lazy"
                   className="aspect-square w-full rounded-xl object-cover opacity-80 hover:opacity-100 transition-opacity"
@@ -217,7 +218,7 @@ function ArtistCard({ artist }: { artist: PerformerRecord }) {
       >
         {artist.image_url && (
           <img
-            src={artist.image_url}
+            src={zmensenyObrazok(artist.image_url, 600)}
             alt={artist.name}
             loading="lazy"
             className="absolute inset-0 size-full object-cover"

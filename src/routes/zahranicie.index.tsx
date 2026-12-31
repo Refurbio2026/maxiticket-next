@@ -7,6 +7,7 @@
 // porovnávanie jeho cien s inými predajcami na jednej stránke. Cena je len
 // na detaile, kde je vždy jediný predajca.
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { zmensenyObrazok } from "@/lib/zmenseny-obrazok";
 import { lazy, Suspense, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { CalendarDays, MapPin } from "lucide-react";
@@ -270,7 +271,7 @@ function ZahraniciePage() {
               <div className="aspect-[16/9] bg-muted overflow-hidden">
                 {ev.image_url && (
                   <img
-                    src={ev.image_url}
+                    src={zmensenyObrazok(ev.image_url, 700)}
                     alt=""
                     loading="lazy"
                     referrerPolicy="no-referrer"
