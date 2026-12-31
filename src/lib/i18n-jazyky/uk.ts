@@ -4144,6 +4144,15 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
       "Це посилання не розпізнано — встав посилання з giphy.com або youtube.com.",
     "ui.nl_napoveda_media":
       "фото, GIF або відео в окремому рядку (відео в листі показується як прев’ю з посиланням)",
+    "ui.odstranit": "Видалити",
+    "ui.pridat_fotky": "Додати фото",
+    "ui.prave_na_webe": "Зараз на сайті",
+    "ui.prezeraju_web": "Переглядають сайт",
+    "ui.vyberaju_podujatie": "Обирають подію",
+    "ui.v_kosiku_so_sedadlami": "У кошику (місця)",
+    "ui.v_pokladni_alebo_pri_platbe": "Оформлення / оплата",
+    "ui.obnovuje_sa_kazdych_15_s": "оновлюється кожні 15 с",
+    "ui.prave_si_prezeraju": "Зараз переглядають",
   },
   texty: {
     "Nedoplatok — vstupenky sa nevydali": "Недоплата — квитки не видано",

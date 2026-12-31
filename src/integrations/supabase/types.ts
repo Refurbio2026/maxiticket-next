@@ -301,6 +301,7 @@ export type Database = {
       };
       dochadzka: {
         Row: {
+          fotky: Json;
           created_at: string;
           den: string;
           id: string;
@@ -313,6 +314,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          fotky?: Json;
           created_at?: string;
           den: string;
           id?: string;
@@ -325,6 +327,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          fotky?: Json;
           created_at?: string;
           den?: string;
           id?: string;
@@ -340,6 +343,7 @@ export type Database = {
       };
       zamestnanci: {
         Row: {
+          veduci: boolean;
           aktivny: boolean;
           created_at: string;
           pozicia: string | null;
@@ -347,6 +351,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          veduci?: boolean;
           aktivny?: boolean;
           created_at?: string;
           pozicia?: string | null;
@@ -354,6 +359,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          veduci?: boolean;
           aktivny?: boolean;
           created_at?: string;
           pozicia?: string | null;
@@ -776,7 +782,7 @@ export type Database = {
       };
       events: {
         Row: {
-          genre: string | null
+          genre: string | null;
           sledujucim_oznamene_at: string | null;
           menne_vstupenky: boolean;
           facebook_event_url: string | null;
@@ -817,7 +823,7 @@ export type Database = {
           vip_price: number | null;
         };
         Insert: {
-          genre?: string | null
+          genre?: string | null;
           sledujucim_oznamene_at?: string | null;
           menne_vstupenky?: boolean;
           facebook_event_url?: string | null;
@@ -858,7 +864,7 @@ export type Database = {
           vip_price?: number | null;
         };
         Update: {
-          genre?: string | null
+          genre?: string | null;
           sledujucim_oznamene_at?: string | null;
           menne_vstupenky?: boolean;
           facebook_event_url?: string | null;
@@ -4264,8 +4270,8 @@ export type Database = {
       };
       venues: {
         Row: {
-          country: string | null
-          region: string | null
+          country: string | null;
+          region: string | null;
           geo_at: string | null;
           geo_zdroj: string | null;
           lat: number | null;
@@ -4280,8 +4286,8 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
-          country?: string | null
-          region?: string | null
+          country?: string | null;
+          region?: string | null;
           geo_at?: string | null;
           geo_zdroj?: string | null;
           lat?: number | null;
@@ -4296,8 +4302,8 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
-          country?: string | null
-          region?: string | null
+          country?: string | null;
+          region?: string | null;
           geo_at?: string | null;
           geo_zdroj?: string | null;
           lat?: number | null;

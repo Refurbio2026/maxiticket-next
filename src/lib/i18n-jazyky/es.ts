@@ -4175,6 +4175,15 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
       "No reconocemos este enlace: pega un enlace de giphy.com o youtube.com.",
     "ui.nl_napoveda_media":
       "foto, GIF o vídeo en su propia línea (en el correo el vídeo se muestra como vista previa con enlace)",
+    "ui.odstranit": "Eliminar",
+    "ui.pridat_fotky": "Añadir fotos",
+    "ui.prave_na_webe": "Ahora en la web",
+    "ui.prezeraju_web": "Navegando",
+    "ui.vyberaju_podujatie": "Eligiendo evento",
+    "ui.v_kosiku_so_sedadlami": "En el carrito (asientos)",
+    "ui.v_pokladni_alebo_pri_platbe": "En caja / pagando",
+    "ui.obnovuje_sa_kazdych_15_s": "se actualiza cada 15 s",
+    "ui.prave_si_prezeraju": "Viendo ahora",
   },
   texty: {
     "Nedoplatok — vstupenky sa nevydali": "Pago insuficiente: no se emitieron las entradas",

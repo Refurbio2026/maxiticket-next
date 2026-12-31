@@ -2621,5 +2621,14 @@
   "ui.nl_odkaz_giphy": "Link to a GIF on giphy.com",
   "ui.nl_odkaz_youtube": "Link to a YouTube video",
   "ui.nl_neplatny_odkaz": "We don't recognise this link — paste a link from giphy.com or youtube.com.",
-  "ui.nl_napoveda_media": "a photo, GIF or video on its own line (in the email a video shows as a preview with a link)"
+  "ui.nl_napoveda_media": "a photo, GIF or video on its own line (in the email a video shows as a preview with a link)",
+  "ui.odstranit": "Remove",
+  "ui.pridat_fotky": "Add photos",
+  "ui.prave_na_webe": "On the site now",
+  "ui.prezeraju_web": "Browsing",
+  "ui.vyberaju_podujatie": "Choosing an event",
+  "ui.v_kosiku_so_sedadlami": "In cart (seats)",
+  "ui.v_pokladni_alebo_pri_platbe": "At checkout / paying",
+  "ui.obnovuje_sa_kazdych_15_s": "refreshes every 15 s",
+  "ui.prave_si_prezeraju": "Viewing right now"
 }

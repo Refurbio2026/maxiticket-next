@@ -4160,6 +4160,15 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.nl_neplatny_odkaz": "Nie rozpoznajemy tego linku — wklej link z giphy.com lub youtube.com.",
     "ui.nl_napoveda_media":
       "zdjęcie, GIF lub film w osobnej linii (film w e-mailu pokaże się jako podgląd z linkiem)",
+    "ui.odstranit": "Usuń",
+    "ui.pridat_fotky": "Dodaj zdjęcia",
+    "ui.prave_na_webe": "Teraz na stronie",
+    "ui.prezeraju_web": "Przeglądają",
+    "ui.vyberaju_podujatie": "Wybierają wydarzenie",
+    "ui.v_kosiku_so_sedadlami": "W koszyku (miejsca)",
+    "ui.v_pokladni_alebo_pri_platbe": "Przy kasie / płatności",
+    "ui.obnovuje_sa_kazdych_15_s": "odświeża się co 15 s",
+    "ui.prave_si_prezeraju": "Teraz oglądają",
   },
   texty: {
     "Nedoplatok — vstupenky sa nevydali": "Niedopłata — bilety nie zostały wydane",

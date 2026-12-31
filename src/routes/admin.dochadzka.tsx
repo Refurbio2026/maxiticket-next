@@ -83,7 +83,10 @@ function DochadzkaPage() {
         <NieSomZamestnanec />
       )}
 
-      {smiePrehlad && <PrehladZamestnancov mesiac={mesiac} setMesiac={setMesiac} />}
+      {/* Zamestnanci medzi sebou dochádzku nevidia — prehľad len pre vedúceho. */}
+      {smiePrehlad && data?.vidiVsetkych && (
+        <PrehladZamestnancov mesiac={mesiac} setMesiac={setMesiac} />
+      )}
     </div>
   );
 }
@@ -232,6 +235,20 @@ function TabulkaZaznamov({
               </td>
               <td className="py-2 pr-3 min-w-64">
                 <div className="whitespace-pre-wrap">{z.suhrn || "—"}</div>
+                {(z.fotkyUrl ?? []).length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {(z.fotkyUrl ?? []).map((u) => (
+                      <a key={u} href={u} target="_blank" rel="noreferrer">
+                        <img
+                          src={u}
+                          alt=""
+                          loading="lazy"
+                          className="size-14 rounded-md object-cover"
+                        />
+                      </a>
+                    ))}
+                  </div>
+                )}
                 {(z.poznamka || z.upravil) && (
                   <div className="mt-1 text-xs text-muted-foreground">
                     {z.upravil ? t("ui.upravil_admin") : ""}
@@ -281,19 +298,23 @@ function PrehladZamestnancov({
   const uloz = useServerFn(upravZaznamDochadzky);
   const qc = useQueryClient();
   const [kto, setKto] = useState("");
+  const [denFilter, setDenFilter] = useState("");
   const [uprava, setUprava] = useState<Uprava | null>(null);
   const { data, isLoading } = useQuery({
     queryKey: ["dochadzka-prehlad", mesiac],
     queryFn: () => nacitaj({ data: { mesiac } }),
   });
   const zaznamy = useMemo(
-    () => (data?.zaznamy ?? []).filter((z) => !kto || z.user_id === kto),
-    [data, kto],
+    () =>
+      (data?.zaznamy ?? []).filter(
+        (z) => (!kto || z.user_id === kto) && (!denFilter || z.den === denFilter),
+      ),
+    [data, kto, denFilter],
   );
   const suctyPodlaLudi = useMemo(() => {
-    const m = new Map<string, { meno: string; dni: number; hodiny: number }>();
+    const m = new Map<string, { user_id: string; meno: string; dni: number; hodiny: number }>();
     for (const z of data?.zaznamy ?? []) {
-      const r = m.get(z.user_id) ?? { meno: z.meno, dni: 0, hodiny: 0 };
+      const r = m.get(z.user_id) ?? { user_id: z.user_id, meno: z.meno, dni: 0, hodiny: 0 };
       r.dni += 1;
       r.hodiny += hodiny(z.prichod_at, z.odchod_at) ?? 0;
       m.set(z.user_id, r);
@@ -372,6 +393,26 @@ function PrehladZamestnancov({
               </option>
             ))}
           </select>
+          <input
+            type="date"
+            aria-label={t("ui.den")}
+            className="h-9 rounded-md border bg-background px-2 text-sm"
+            value={denFilter}
+            min={`${mesiac}-01`}
+            max={`${mesiac}-31`}
+            onChange={(e) => setDenFilter(e.target.value)}
+          />
+          {(kto || denFilter) && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setKto("");
+                setDenFilter("");
+              }}
+            >
+              {t("ui.zrusit_filter")}
+            </Button>
+          )}
           <Button
             variant="outline"
             onClick={() =>
@@ -406,12 +447,17 @@ function PrehladZamestnancov({
           {suctyPodlaLudi.length > 0 && (
             <div className="flex flex-wrap gap-3">
               {suctyPodlaLudi.map((s) => (
-                <div key={s.meno} className="rounded-md border px-3 py-2 text-sm">
+                <button
+                  type="button"
+                  key={s.user_id}
+                  onClick={() => setKto(kto === s.user_id ? "" : s.user_id)}
+                  className={`rounded-md border px-3 py-2 text-left text-sm transition-colors hover:bg-muted/40 ${kto === s.user_id ? "border-primary bg-primary/5" : ""}`}
+                >
                   <div className="font-medium">{s.meno}</div>
                   <div className="text-muted-foreground">
                     {t("ui.x_dni_x", { dni: s.dni, hodiny: popisHodin(s.hodiny) })}
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}

@@ -4193,6 +4193,15 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.nl_neplatny_odkaz": "Lien non reconnu — colle un lien de giphy.com ou youtube.com.",
     "ui.nl_napoveda_media":
       "photo, GIF ou vidéo sur sa propre ligne (dans l’e-mail, la vidéo apparaît en aperçu avec un lien)",
+    "ui.odstranit": "Supprimer",
+    "ui.pridat_fotky": "Ajouter des photos",
+    "ui.prave_na_webe": "Sur le site maintenant",
+    "ui.prezeraju_web": "Naviguent",
+    "ui.vyberaju_podujatie": "Choisissent un événement",
+    "ui.v_kosiku_so_sedadlami": "Dans le panier (places)",
+    "ui.v_pokladni_alebo_pri_platbe": "Au paiement",
+    "ui.obnovuje_sa_kazdych_15_s": "actualisé toutes les 15 s",
+    "ui.prave_si_prezeraju": "Consultés en ce moment",
   },
   texty: {
     "Nedoplatok — vstupenky sa nevydali": "Paiement insuffisant — billets non émis",

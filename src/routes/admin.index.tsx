@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getAdminOverview, getScanStatsAll } from "@/lib/admin-stats.functions";
 import { PrehladPodujati } from "@/components/stats/PrehladPodujati";
+import { PraveNaWebe } from "@/components/admin/PraveNaWebe";
 import { useI18n } from "@/hooks/use-i18n";
 
 export const Route = createFileRoute("/admin/")({
@@ -151,6 +152,8 @@ function AdminDashboard() {
           </Link>
         </Button>
       </div>
+
+      <PraveNaWebe />
 
       {overview.isError && (
         <Card className="border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">

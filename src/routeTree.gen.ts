@@ -140,6 +140,7 @@ import { Route as ApiAppVstupenkyRouteImport } from './routes/api.app.vstupenky'
 import { Route as ApiFlightsHomepageRouteImport } from './routes/api.flights.homepage'
 import { Route as ApiFlightsRefreshRouteImport } from './routes/api.flights.refresh'
 import { Route as ApiPublicCspReportRouteImport } from './routes/api.public.csp-report'
+import { Route as ApiPublicPritomnostRouteImport } from './routes/api.public.pritomnost'
 import { Route as ApiSkenerBalikRouteImport } from './routes/api.skener.balik'
 import { Route as ApiSkenerPodujatiaRouteImport } from './routes/api.skener.podujatia'
 import { Route as ApiSkenerSkenRouteImport } from './routes/api.skener.sken'
@@ -853,6 +854,11 @@ const ApiPublicCspReportRoute = ApiPublicCspReportRouteImport.update({
   path: '/api/public/csp-report',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPritomnostRoute = ApiPublicPritomnostRouteImport.update({
+  id: '/api/public/pritomnost',
+  path: '/api/public/pritomnost',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSkenerBalikRoute = ApiSkenerBalikRouteImport.update({
   id: '/api/skener/balik',
   path: '/api/skener/balik',
@@ -1232,6 +1238,7 @@ export interface FileRoutesByFullPath {
   '/api/flights/homepage': typeof ApiFlightsHomepageRoute
   '/api/flights/refresh': typeof ApiFlightsRefreshRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
+  '/api/public/pritomnost': typeof ApiPublicPritomnostRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
   '/api/skener/sken': typeof ApiSkenerSkenRoute
@@ -1407,6 +1414,7 @@ export interface FileRoutesByTo {
   '/api/flights/homepage': typeof ApiFlightsHomepageRoute
   '/api/flights/refresh': typeof ApiFlightsRefreshRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
+  '/api/public/pritomnost': typeof ApiPublicPritomnostRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
   '/api/skener/sken': typeof ApiSkenerSkenRoute
@@ -1587,6 +1595,7 @@ export interface FileRoutesById {
   '/api/flights/homepage': typeof ApiFlightsHomepageRoute
   '/api/flights/refresh': typeof ApiFlightsRefreshRoute
   '/api/public/csp-report': typeof ApiPublicCspReportRoute
+  '/api/public/pritomnost': typeof ApiPublicPritomnostRoute
   '/api/skener/balik': typeof ApiSkenerBalikRoute
   '/api/skener/podujatia': typeof ApiSkenerPodujatiaRoute
   '/api/skener/sken': typeof ApiSkenerSkenRoute
@@ -1768,6 +1777,7 @@ export interface FileRouteTypes {
     | '/api/flights/homepage'
     | '/api/flights/refresh'
     | '/api/public/csp-report'
+    | '/api/public/pritomnost'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
     | '/api/skener/sken'
@@ -1943,6 +1953,7 @@ export interface FileRouteTypes {
     | '/api/flights/homepage'
     | '/api/flights/refresh'
     | '/api/public/csp-report'
+    | '/api/public/pritomnost'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
     | '/api/skener/sken'
@@ -2122,6 +2133,7 @@ export interface FileRouteTypes {
     | '/api/flights/homepage'
     | '/api/flights/refresh'
     | '/api/public/csp-report'
+    | '/api/public/pritomnost'
     | '/api/skener/balik'
     | '/api/skener/podujatia'
     | '/api/skener/sken'
@@ -2223,6 +2235,7 @@ export interface RootRouteChildren {
   ApiFlightsHomepageRoute: typeof ApiFlightsHomepageRoute
   ApiFlightsRefreshRoute: typeof ApiFlightsRefreshRoute
   ApiPublicCspReportRoute: typeof ApiPublicCspReportRoute
+  ApiPublicPritomnostRoute: typeof ApiPublicPritomnostRoute
   ApiSkenerBalikRoute: typeof ApiSkenerBalikRoute
   ApiSkenerPodujatiaRoute: typeof ApiSkenerPodujatiaRoute
   ApiSkenerSkenRoute: typeof ApiSkenerSkenRoute
@@ -3175,6 +3188,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCspReportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/pritomnost': {
+      id: '/api/public/pritomnost'
+      path: '/api/public/pritomnost'
+      fullPath: '/api/public/pritomnost'
+      preLoaderRoute: typeof ApiPublicPritomnostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/skener/balik': {
       id: '/api/skener/balik'
       path: '/api/skener/balik'
@@ -3807,6 +3827,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFlightsHomepageRoute: ApiFlightsHomepageRoute,
   ApiFlightsRefreshRoute: ApiFlightsRefreshRoute,
   ApiPublicCspReportRoute: ApiPublicCspReportRoute,
+  ApiPublicPritomnostRoute: ApiPublicPritomnostRoute,
   ApiSkenerBalikRoute: ApiSkenerBalikRoute,
   ApiSkenerPodujatiaRoute: ApiSkenerPodujatiaRoute,
   ApiSkenerSkenRoute: ApiSkenerSkenRoute,

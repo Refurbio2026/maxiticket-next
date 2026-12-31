@@ -126,7 +126,6 @@ export function AdminTopbar() {
         otvorene={oknoOdchodu}
         onOpenChange={setOknoOdchodu}
         poUlozeni={() => void odhlas()}
-        bezZaznamu={() => void odhlas()}
       />
       <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border/40 bg-background/80 px-4 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60 md:px-6">
         <SidebarTrigger className="-ml-1" />

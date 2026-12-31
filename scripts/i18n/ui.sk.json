@@ -2621,5 +2621,14 @@
   "ui.nl_odkaz_giphy": "Odkaz na GIF z giphy.com",
   "ui.nl_odkaz_youtube": "Odkaz na video z YouTube",
   "ui.nl_neplatny_odkaz": "Tento odkaz nepoznáme — vlož odkaz z giphy.com alebo youtube.com.",
-  "ui.nl_napoveda_media": "fotka, GIF alebo video na samostatnom riadku (video sa v e-maile ukáže ako náhľad s odkazom)"
+  "ui.nl_napoveda_media": "fotka, GIF alebo video na samostatnom riadku (video sa v e-maile ukáže ako náhľad s odkazom)",
+  "ui.odstranit": "Odstrániť",
+  "ui.pridat_fotky": "Pridať fotky",
+  "ui.prave_na_webe": "Práve na webe",
+  "ui.prezeraju_web": "Prezerajú web",
+  "ui.vyberaju_podujatie": "Vyberajú podujatie",
+  "ui.v_kosiku_so_sedadlami": "V košíku (sedadlá)",
+  "ui.v_pokladni_alebo_pri_platbe": "V pokladni / pri platbe",
+  "ui.obnovuje_sa_kazdych_15_s": "obnovuje sa každých 15 s",
+  "ui.prave_si_prezeraju": "Práve si prezerajú"
 }

@@ -14751,6 +14751,60 @@
    "en": "a photo, GIF or video on its own line (in the email a video shows as a preview with a link)",
    "de": "Foto, GIF oder Video in eigener Zeile (ein Video erscheint in der E-Mail als Vorschau mit Link)",
    "hu": "fotó, GIF vagy videó külön sorban (a videó az e-mailben előnézetként, linkkel jelenik meg)"
+  },
+  "ui.odstranit": {
+   "sk": "Odstrániť",
+   "en": "Remove",
+   "de": "Entfernen",
+   "hu": "Eltávolítás"
+  },
+  "ui.pridat_fotky": {
+   "sk": "Pridať fotky",
+   "en": "Add photos",
+   "de": "Fotos hinzufügen",
+   "hu": "Fotók hozzáadása"
+  },
+  "ui.prave_na_webe": {
+   "sk": "Práve na webe",
+   "en": "On the site now",
+   "de": "Gerade auf der Website",
+   "hu": "Most az oldalon"
+  },
+  "ui.prezeraju_web": {
+   "sk": "Prezerajú web",
+   "en": "Browsing",
+   "de": "Surfen",
+   "hu": "Böngésznek"
+  },
+  "ui.vyberaju_podujatie": {
+   "sk": "Vyberajú podujatie",
+   "en": "Choosing an event",
+   "de": "Wählen ein Event",
+   "hu": "Eseményt választanak"
+  },
+  "ui.v_kosiku_so_sedadlami": {
+   "sk": "V košíku (sedadlá)",
+   "en": "In cart (seats)",
+   "de": "Im Warenkorb (Plätze)",
+   "hu": "Kosárban (helyek)"
+  },
+  "ui.v_pokladni_alebo_pri_platbe": {
+   "sk": "V pokladni / pri platbe",
+   "en": "At checkout / paying",
+   "de": "An der Kasse / beim Bezahlen",
+   "hu": "Pénztárnál / fizetésnél"
+  },
+  "ui.obnovuje_sa_kazdych_15_s": {
+   "sk": "obnovuje sa každých 15 s",
+   "en": "refreshes every 15 s",
+   "de": "aktualisiert alle 15 s",
+   "hu": "15 mp-enként frissül"
+  },
+  "ui.prave_si_prezeraju": {
+   "sk": "Práve si prezerajú",
+   "en": "Viewing right now",
+   "de": "Gerade angesehen",
+   "hu": "Most nézik"
   }
  },
  "texty": {

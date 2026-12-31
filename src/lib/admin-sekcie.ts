@@ -54,6 +54,7 @@ export const SEKCIA_SUBORU: Record<string, Mapovanie> = {
     getFinanceStats: "financie",
   },
   "prehlad-podujati.functions.ts": "prehlad",
+  "pritomnost/pritomnost.functions.ts": "prehlad",
   "statistiky-podujatia.functions.ts": "prehlad",
 
   "accounting-checks.functions.ts": "eticketo",

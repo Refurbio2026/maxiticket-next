@@ -93,4 +93,8 @@ export type ZaznamDochadzky = {
   suhrn: string | null;
   poznamka: string | null;
   upravil: string | null;
+  /** Cesty fotiek v súkromnom buckete `dochadzka-fotky`. */
+  fotky: string[];
+  /** Podpísané odkazy na fotky (platia 15 min), len v odpovedi servera. */
+  fotkyUrl?: string[];
 };

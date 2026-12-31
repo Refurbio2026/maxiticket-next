@@ -2621,5 +2621,14 @@
   "ui.nl_odkaz_giphy": "Link egy giphy.com GIF-re",
   "ui.nl_odkaz_youtube": "Link egy YouTube-videóra",
   "ui.nl_neplatny_odkaz": "Ezt a linket nem ismerjük — illessz be egy giphy.com vagy youtube.com linket.",
-  "ui.nl_napoveda_media": "fotó, GIF vagy videó külön sorban (a videó az e-mailben előnézetként, linkkel jelenik meg)"
+  "ui.nl_napoveda_media": "fotó, GIF vagy videó külön sorban (a videó az e-mailben előnézetként, linkkel jelenik meg)",
+  "ui.odstranit": "Eltávolítás",
+  "ui.pridat_fotky": "Fotók hozzáadása",
+  "ui.prave_na_webe": "Most az oldalon",
+  "ui.prezeraju_web": "Böngésznek",
+  "ui.vyberaju_podujatie": "Eseményt választanak",
+  "ui.v_kosiku_so_sedadlami": "Kosárban (helyek)",
+  "ui.v_pokladni_alebo_pri_platbe": "Pénztárnál / fizetésnél",
+  "ui.obnovuje_sa_kazdych_15_s": "15 mp-enként frissül",
+  "ui.prave_si_prezeraju": "Most nézik"
 }

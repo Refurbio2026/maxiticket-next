@@ -1,5 +1,6 @@
 import { odstranTokenSkript } from "@/lib/token-z-adresy";
 import { jazykDomeny } from "@/lib/jazyk-domeny";
+import { HlaseniePritomnosti } from "@/components/site/HlaseniePritomnosti";
 import { getZnackaDomeny } from "@/lib/znacka/znacka.functions";
 import { COOKIE_NAHLADU, cssZnacky, nahradZnackuVTexte, type Znacka } from "@/lib/znacka/znacka";
 import { ZnackaKontext } from "@/components/site/znacka-kontext";
@@ -263,6 +264,7 @@ function RootComponent() {
         {/* Whitelabel: farby a ikona tenanta. CSS skladá cssZnacky len z overených
           farieb; React <link> presunie do <head>. */}
         {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
+        <HlaseniePritomnosti />
         {znacka?.nahlad && (
           <div className="fixed bottom-3 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-black/85 px-4 py-2 text-xs text-white shadow-lg">
             Náhľad vzhľadu {znacka.nazov} ·{" "}

@@ -2621,5 +2621,14 @@
   "ui.nl_odkaz_giphy": "Link zu einem GIF auf giphy.com",
   "ui.nl_odkaz_youtube": "Link zu einem YouTube-Video",
   "ui.nl_neplatny_odkaz": "Diesen Link kennen wir nicht – füge einen Link von giphy.com oder youtube.com ein.",
-  "ui.nl_napoveda_media": "Foto, GIF oder Video in eigener Zeile (ein Video erscheint in der E-Mail als Vorschau mit Link)"
+  "ui.nl_napoveda_media": "Foto, GIF oder Video in eigener Zeile (ein Video erscheint in der E-Mail als Vorschau mit Link)",
+  "ui.odstranit": "Entfernen",
+  "ui.pridat_fotky": "Fotos hinzufügen",
+  "ui.prave_na_webe": "Gerade auf der Website",
+  "ui.prezeraju_web": "Surfen",
+  "ui.vyberaju_podujatie": "Wählen ein Event",
+  "ui.v_kosiku_so_sedadlami": "Im Warenkorb (Plätze)",
+  "ui.v_pokladni_alebo_pri_platbe": "An der Kasse / beim Bezahlen",
+  "ui.obnovuje_sa_kazdych_15_s": "aktualisiert alle 15 s",
+  "ui.prave_si_prezeraju": "Gerade angesehen"
 }
