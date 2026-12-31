@@ -69,5 +69,13 @@ export function zakladneMesto(nazov: string): string {
 export function fotkaMesta(nazov: string): FotkaMesta | null {
   const m = zakladneMesto(nazov);
   if (VLASTNE[m]) return { src: VLASTNE[m], kredit: null };
-  return COMMONS.get(kluc(m)) ?? null;
+  const f = COMMONS.get(kluc(m));
+  if (f) return f;
+  // Časť obce („Žilina-Bytčica“, „Častá-Červený Kameň“) dostane fotku obce.
+  const zaklad = m.split(/\s*-\s*/)[0];
+  if (zaklad && zaklad !== m) {
+    if (VLASTNE[zaklad]) return { src: VLASTNE[zaklad], kredit: null };
+    return COMMONS.get(kluc(zaklad)) ?? null;
+  }
+  return null;
 }

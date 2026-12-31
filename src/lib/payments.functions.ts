@@ -9,7 +9,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { clientIp, ipBucket } from "./client-ip.server";
 import { zabudni } from "./cache.server";
-import { siteUrl } from "./site-url.server";
+import { adresaPreHost, hostPoziadavky, siteUrl } from "./site-url.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { signOrderAccess, signReturnUrl, verifyOrderAccess } from "./order-access.server";
 import { sendTicketsEmail } from "./ticket-mail.server";
@@ -831,6 +831,14 @@ export const startPaymentForOrder = createServerFn({ method: "POST" })
       .eq("order_id", order.id);
 
     const origin = siteUrl();
+    // Zákazník sa po zaplatení vráti na doménu, z ktorej nakupoval
+    // (maxiticket.sk ostane maxiticket.sk). Notifikácia o zaplatení ide
+    // vždy na hlavnú adresu. GP webpay a tatrapay+ majú návratovú adresu
+    // zaregistrovanú v portáli banky, tie ostávajú na hlavnej adrese.
+    const navratOrigin =
+      brana.id === "gpwebpay" || brana.id === "tatrapayplus"
+        ? origin
+        : await adresaPreHost(hostPoziadavky(getRequest()?.headers)).catch(() => origin);
     // GP webpay chce číselné ORDERNUMBER, ktoré sa nesmie opakovať, tatrapay+
     // číselný variabilný symbol. UUID objednávky ani jedno nespĺňa, preto
     // sekvencia v databáze.
@@ -868,7 +876,7 @@ export const startPaymentForOrder = createServerFn({ method: "POST" })
           unitPrice: Number(it.unit_price),
           quantity: it.quantity || 1,
         })),
-        returnUrl: navratovaAdresa(brana.id, origin, order.id),
+        returnUrl: navratovaAdresa(brana.id, navratOrigin, order.id),
         notifyUrl: `${origin}/api/public/payments/${brana.id}/webhook?orderId=${order.id}`,
         // Bránam ide IP platiteľa (používajú ju na vyhodnocovanie rizika).
         // Kým perimeter prepisuje zdrojovú adresu, dostanú `192.168.1.1` —
