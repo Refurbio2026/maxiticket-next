@@ -186,7 +186,15 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
         </div>
 
         <div className="relative mx-auto flex max-w-[1088px] flex-col items-center px-6 pb-14 pt-32 md:pt-[188px]">
-          <h1 className="text-balance text-center font-display text-[clamp(40px,5.2vw,76px)] font-bold leading-[1.05] tracking-[-0.025em] lg:whitespace-nowrap">
+          {/* Na jednom riadku len krátke znenie (SK, EN…); dlhšie preklady (DE, HU)
+          by na desktope vytlačili stránku do strán — tie sa vyvážene zalomia. */}
+          <h1
+            className={`text-balance text-center font-display text-[clamp(40px,5.2vw,76px)] font-bold leading-[1.05] tracking-[-0.025em] ${
+              `${t("ui.kazdy_zazitok")} ${t("ui.ma_svoj")} ${t("ui.vstup_8af6")}`.length <= 37
+                ? "lg:whitespace-nowrap"
+                : ""
+            }`}
+          >
             {t("ui.kazdy_zazitok")} {t("ui.ma_svoj")}{" "}
             <span className="text-[var(--hero-akcent,#ffa01f)]">{t("ui.vstup_8af6")}</span>
           </h1>
