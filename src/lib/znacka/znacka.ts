@@ -119,3 +119,22 @@ export function cssZnacky(z: Znacka | null): string {
     `--hero-tlacidlo:linear-gradient(100deg,${p},${a});--hero-na-tlacidle:${t};}`
   );
 }
+
+/**
+ * Na doméne tenanta nahradí značku eTicketa v titulku stránky a v meta
+ * značkách (titulok, popis, Open Graph, Twitter) jeho názvom. Odkazy, skripty
+ * ani text stránky sa nemenia.
+ */
+export function nahradZnackuVTexte(text: string, nazov: string): string {
+  return text.replace(/eticketo\.eu|eTicketo/g, nazov);
+}
+
+export function prepisZnackuVHtml(html: string, nazov: string): string {
+  const n = (t: string) => nahradZnackuVTexte(t, nazov.replace(/[<>"&]/g, ""));
+  return html
+    .replace(/<title>([^<]*)<\/title>/g, (_, t: string) => `<title>${n(t)}</title>`)
+    .replace(
+      /<meta\s+(?:name|property)="(?:description|og:title|og:description|og:site_name|twitter:title|twitter:description)"\s+content="[^"]*"[^>]*>/g,
+      (m) => m.replace(/content="([^"]*)"/, (_, c: string) => `content="${n(c)}"`),
+    );
+}

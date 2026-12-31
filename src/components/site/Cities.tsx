@@ -29,10 +29,10 @@ export function Cities() {
   return (
     <section className="py-24">
       <div className="mx-auto max-w-7xl px-4">
-        <div className="flex items-end justify-between mb-12">
-          <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tight max-w-lg">
-            {t("ui.tvoje_mesto")} <br />
-            {t("ui.tvoja_scena")}
+        <div className="mb-12 flex items-end justify-between gap-6">
+          {/* Na jednom riadku — na telefóne sa písmo zmenší podľa šírky. */}
+          <h2 className="whitespace-nowrap font-display text-[clamp(20px,6vw,48px)] font-bold tracking-tight">
+            {t("ui.tvoje_mesto")} {t("ui.tvoja_scena")}
           </h2>
           <p className="text-muted-foreground max-w-xs hidden md:block">
             {t("ui.objav_co_sa_deje_vo_tvojom_okoli_od_malych_k")}

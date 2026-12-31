@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 // Verejná adresa webu.
 //
 // Skladajú sa z nej všetky odkazy, ktoré opúšťajú server: návrat zákazníka
@@ -31,4 +32,20 @@ export function siteUrl(): string {
  * Adresa webu pre klientské použitie. Server ju vie z konfigurácie, prehliadač
  * ju musí dostať — preto samostatná serverová funkcia.
  */
-export const verejnaAdresa = createServerFn({ method: "GET" }).handler(async () => siteUrl());
+export const verejnaAdresa = createServerFn({ method: "GET" }).handler(async () =>
+  adresaPreHost(hostPoziadavky(getRequest()?.headers)),
+);
+
+/**
+ * Adresa pre kanonické odkazy, mapu stránok a robots.txt: na doméne
+ * whitelabel tenanta jeho doména, inak `siteUrl()`. Platby a e-maily ostávajú
+ * na `siteUrl()`.
+ */
+export async function adresaPreHost(host: string | null | undefined): Promise<string> {
+  const { adresaTenanta } = await import("@/lib/znacka/znacka.server");
+  return (await adresaTenanta(host).catch(() => null)) ?? siteUrl();
+}
+
+export function hostPoziadavky(h: Headers | null | undefined): string | null {
+  return h?.get("x-forwarded-host") || h?.get("host") || null;
+}

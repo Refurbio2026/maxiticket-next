@@ -4,6 +4,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { jeOdpojenyKlient } from "./lib/odpojeny-klient";
 import { pridajBezpecnostneHlavicky } from "./lib/bezpecnostne-hlavicky";
+import { prepisZnackuVHtml } from "./lib/znacka/znacka";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -49,6 +50,24 @@ if (typeof process !== "undefined" && !process.env.VITEST) {
   }, 0);
 }
 
+/** Na doméne whitelabel tenanta názov tenanta v titulku a meta značkách. */
+async function znackaVTitulku(response: Response, request: Request): Promise<Response> {
+  if (request.method !== "GET" || response.status !== 200) return response;
+  if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const { znackaPreHost } = await import("./lib/znacka/znacka.server");
+  const z = await znackaPreHost(host).catch(() => null);
+  if (!z || z.nahlad) return response;
+  const html = prepisZnackuVHtml(await response.text(), z.nazov);
+  const hlavicky = new Headers(response.headers);
+  hlavicky.delete("content-length");
+  return new Response(html, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: hlavicky,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
@@ -56,7 +75,10 @@ export default {
       const response = await handler.fetch(request, env, ctx);
       // Hlavičky sa pridávajú tu, na jedinom mieste, kadiaľ prejde každá
       // odpoveď aplikácie — vrátane chybových stránok nižšie.
-      return pridajBezpecnostneHlavicky(await normalizeCatastrophicSsrResponse(response), request);
+      return pridajBezpecnostneHlavicky(
+        await znackaVTitulku(await normalizeCatastrophicSsrResponse(response), request),
+        request,
+      );
     } catch (error) {
       if (jeOdpojenyKlient(error)) {
         // Odpovedať sa nekomu — klient je dávno inde. 499 je nginxov zvyk pre

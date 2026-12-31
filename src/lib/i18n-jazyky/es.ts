@@ -2652,7 +2652,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.predaj_po_dnoch": "Ventas por día",
     "ui.predaj_pri_vchode_aj_v_hotovosti_s_pokladnik":
       "Venta en la entrada y en efectivo, con cajeros, resumen de ventas y cierre de turno.",
-    "ui.predaj_viac": "Vende más.",
+    "ui.predaj_viac": "Vende más",
     "ui.predaj_vstupeniek_pokladna_check_in_a_vyucto":
       "Venta de entradas, taquilla, control de acceso y liquidación en un solo lugar. Encontrarás las condiciones de colaboración en la página Colaboración.",
     "ui.predaj_vstupeniek_vlastna_adresa_profilu": "Venta de entradas, dirección de perfil propia.",
@@ -3106,7 +3106,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.stranok_caka": "páginas pendientes",
     "ui.strateny_telefon_iny_admin_ti_overenie_zrusi":
       "¿Has perdido el teléfono? Otro administrador te restablecerá la verificación en Sistema → Usuarios y la vuelves a configurar.",
-    "ui.stresuj_menej": "Estrésate menos.",
+    "ui.stresuj_menej": "Estrésate menos",
     "ui.stripe_od_vas_este_potrebuje": "Stripe todavía necesita de ti:",
     "ui.stvorcove_vyjde_najlepsie_zobrazuje_sa_na_pr":
       "Cuadrado queda mejor. Se muestra en el perfil y en los e-mails.",
@@ -3217,7 +3217,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.tvoj_ucet_este_nie_je_zamestnanec_dochadzku_":
       'Tu cuenta aún no es de empleado, así que no registras asistencia. Actívalo para otros en Sistema → Usuarios (botón "Empleado" o el rol al crear la cuenta).',
     "ui.tvoj_verejny_profil": "Tu perfil público:",
-    "ui.tvoja_scena": "— tu escena.",
+    "ui.tvoja_scena": "— tu escena",
     "ui.tvoje_mesto": "Tu ciudad",
     "ui.tvoje_udaje_su_chranene_sifrovanim": "Tus datos están protegidos con cifrado.",
     "ui.tvoje_vstupenky_boli_vytvorene_cislo_objedna":
@@ -3501,7 +3501,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
       "Todos los eventos publicados y fechas a la venta, en tres formatos. El feed se actualiza solo: un evento nuevo aparece en el portal la próxima vez que se carga.",
     "ui.vstup": "entrada",
     "ui.vstup_33fd": "Entrada",
-    "ui.vstup_8af6": "entrada.",
+    "ui.vstup_8af6": "entrada",
     "ui.vstup_a694": "Entr.",
     "ui.vstup_je_povoleny_od_16_rokov_deti_do_12_rok":
       "• Entrada permitida a partir de 16 años; menores de 12 acompañados de un adulto.",

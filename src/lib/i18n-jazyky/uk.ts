@@ -2641,7 +2641,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.predaj_po_dnoch": "Продажі за днями",
     "ui.predaj_pri_vchode_aj_v_hotovosti_s_pokladnik":
       "Продаж на вході й готівкою, з касирами, оглядом продажів і закриттям зміни.",
-    "ui.predaj_viac": "Продавай більше.",
+    "ui.predaj_viac": "Продавай більше",
     "ui.predaj_vstupeniek_pokladna_check_in_a_vyucto":
       "Продаж квитків, каса, check-in і розрахунок в одному місці. Умови співпраці знайдеш на сторінці Співпраця.",
     "ui.predaj_vstupeniek_vlastna_adresa_profilu": "Продаж квитків, власна адреса профілю.",
@@ -3089,7 +3089,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.stranok_caka": "сторінок очікує",
     "ui.strateny_telefon_iny_admin_ti_overenie_zrusi":
       "Загубив телефон? Інший адміністратор скине тобі перевірку в Система → Користувачі, і ти налаштуєш її знову.",
-    "ui.stresuj_menej": "Менше стресу.",
+    "ui.stresuj_menej": "Менше стресу",
     "ui.stripe_od_vas_este_potrebuje": "Stripe ще потребує від вас:",
     "ui.stvorcove_vyjde_najlepsie_zobrazuje_sa_na_pr":
       "Найкраще — квадратне. Відображається в профілі та в e-mailі.",
@@ -3198,7 +3198,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.tvoj_ucet_este_nie_je_zamestnanec_dochadzku_":
       "Твій акаунт ще не є працівником, тому відвідуваність ти не записуєш. Іншим це вмикається в Система → Користувачі (кнопка «Працівник» або роль при створенні акаунта).",
     "ui.tvoj_verejny_profil": "Твій публічний профіль:",
-    "ui.tvoja_scena": "— твоя сцена.",
+    "ui.tvoja_scena": "— твоя сцена",
     "ui.tvoje_mesto": "Твоє місто",
     "ui.tvoje_udaje_su_chranene_sifrovanim": "Твої дані захищені шифруванням.",
     "ui.tvoje_vstupenky_boli_vytvorene_cislo_objedna": "Твої квитки створено. Номер замовлення:",
@@ -3479,7 +3479,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
       "Усі опубліковані події та дати в продажу у трьох форматах. Стрічка оновлюється сама — нова подія з’явиться на порталі під час наступного завантаження.",
     "ui.vstup": "вхід",
     "ui.vstup_33fd": "Вхід",
-    "ui.vstup_8af6": "вхід.",
+    "ui.vstup_8af6": "вхід",
     "ui.vstup_a694": "Вх.",
     "ui.vstup_je_povoleny_od_16_rokov_deti_do_12_rok":
       "• Вхід дозволено з 16 років, діти до 12 років — у супроводі дорослого.",

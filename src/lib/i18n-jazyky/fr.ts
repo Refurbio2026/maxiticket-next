@@ -2670,7 +2670,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.predaj_po_dnoch": "Ventes par jour",
     "ui.predaj_pri_vchode_aj_v_hotovosti_s_pokladnik":
       "Vente à l'entrée et en espèces, avec caissiers, aperçu des ventes et clôture de service.",
-    "ui.predaj_viac": "Vends davantage.",
+    "ui.predaj_viac": "Vends davantage",
     "ui.predaj_vstupeniek_pokladna_check_in_a_vyucto":
       "Vente de billets, caisse, contrôle d'accès et décompte au même endroit. Les conditions de partenariat se trouvent sur la page Partenariat.",
     "ui.predaj_vstupeniek_vlastna_adresa_profilu": "Vente de billets, ta propre adresse de profil.",
@@ -3127,7 +3127,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.stranok_caka": "pages en attente",
     "ui.strateny_telefon_iny_admin_ti_overenie_zrusi":
       "Téléphone perdu ? Un autre admin réinitialisera ta vérification dans Système → Utilisateurs et tu la configureras à nouveau.",
-    "ui.stresuj_menej": "Stresse moins.",
+    "ui.stresuj_menej": "Stresse moins",
     "ui.stripe_od_vas_este_potrebuje": "Stripe a encore besoin de votre part :",
     "ui.stvorcove_vyjde_najlepsie_zobrazuje_sa_na_pr":
       "Un format carré est idéal. Affiché sur le profil et dans les e-mails.",
@@ -3238,7 +3238,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.tvoj_ucet_este_nie_je_zamestnanec_dochadzku_":
       "Ton compte n'est pas encore un compte employé, tu n'enregistres donc pas de présence. Active-le pour d'autres dans Système → Utilisateurs (bouton « Employé » ou le rôle lors de la création du compte).",
     "ui.tvoj_verejny_profil": "Ton profil public :",
-    "ui.tvoja_scena": "— ta scène.",
+    "ui.tvoja_scena": "— ta scène",
     "ui.tvoje_mesto": "Ta ville",
     "ui.tvoje_udaje_su_chranene_sifrovanim": "Tes données sont protégées par chiffrement.",
     "ui.tvoje_vstupenky_boli_vytvorene_cislo_objedna":
@@ -3522,7 +3522,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
       "Tous les événements publiés et les dates en vente, en trois formats. Le flux s'actualise tout seul — un nouvel événement apparaît sur le portail au prochain chargement.",
     "ui.vstup": "entrée",
     "ui.vstup_33fd": "Entrée",
-    "ui.vstup_8af6": "entrée.",
+    "ui.vstup_8af6": "entrée",
     "ui.vstup_a694": "Entr.",
     "ui.vstup_je_povoleny_od_16_rokov_deti_do_12_rok":
       "• Entrée autorisée à partir de 16 ans, enfants de moins de 12 ans accompagnés d'un adulte.",

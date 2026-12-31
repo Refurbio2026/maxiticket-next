@@ -9445,8 +9445,8 @@
    "en": "Sales at the entrance and in cash, with cashiers, sales overview and shift closing."
   },
   "ui.predaj_viac": {
-   "sk": "Predaj viac.",
-   "en": "Sell more."
+   "sk": "Predaj viac",
+   "en": "Sell more"
   },
   "ui.predaj_vstupeniek_pokladna_check_in_a_vyucto": {
    "sk": "Predaj vstupeniek, pokladňa, check-in a vyúčtovanie na jednom mieste. Podmienky spolupráce nájdeš na stránke Spolupráca.",
@@ -11001,8 +11001,8 @@
    "en": "Lost your phone? Another admin will reset your verification in System → Users and you set it up again."
   },
   "ui.stresuj_menej": {
-   "sk": "Stresuj menej.",
-   "en": "Stress less."
+   "sk": "Stresuj menej",
+   "en": "Stress less"
   },
   "ui.stripe_od_vas_este_potrebuje": {
    "sk": "Stripe od vás ešte potrebuje:",
@@ -11357,8 +11357,8 @@
    "en": "Your public profile:"
   },
   "ui.tvoja_scena": {
-   "sk": "— tvoja scéna.",
-   "en": "— your scene."
+   "sk": "— tvoja scéna",
+   "en": "— your scene"
   },
   "ui.tvoje_mesto": {
    "sk": "Tvoje mesto",
@@ -12359,10 +12359,10 @@
    "en": "Entry"
   },
   "ui.vstup_8af6": {
-   "sk": "vstup.",
-   "en": "entry.",
-   "de": "Eingang.",
-   "hu": "bejárata."
+   "sk": "vstup",
+   "en": "entry",
+   "de": "Eingang",
+   "hu": "bejárata"
   },
   "ui.vstup_a694": {
    "sk": "Vstup.",

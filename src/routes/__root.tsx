@@ -1,7 +1,7 @@
 import { odstranTokenSkript } from "@/lib/token-z-adresy";
 import { jazykDomeny } from "@/lib/jazyk-domeny";
 import { getZnackaDomeny } from "@/lib/znacka/znacka.functions";
-import { COOKIE_NAHLADU, cssZnacky, type Znacka } from "@/lib/znacka/znacka";
+import { COOKIE_NAHLADU, cssZnacky, nahradZnackuVTexte, type Znacka } from "@/lib/znacka/znacka";
 import { ZnackaKontext } from "@/components/site/znacka-kontext";
 import { getJazykDomeny } from "@/lib/jazyk-domeny.functions";
 import type { Lang } from "@/lib/i18n";
@@ -221,6 +221,20 @@ function RootComponent() {
   useEffect(() => {
     zachytZdroj();
   }, []);
+
+  // Na doméne tenanta jeho názov v titulku aj po prechode na inú stránku
+  // (server to robí pri prvom načítaní, v prehliadači titulok mení router).
+  useEffect(() => {
+    if (!znacka || znacka.nahlad) return;
+    const oprav = () => {
+      const t = nahradZnackuVTexte(document.title, znacka.nazov);
+      if (t !== document.title) document.title = t;
+    };
+    oprav();
+    const mo = new MutationObserver(oprav);
+    mo.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
+  }, [znacka]);
 
   // Náhľad vzhľadu whitelabel tenanta: ?nahlad=<slug> zapne, ?nahlad=0 vypne.
   useEffect(() => {

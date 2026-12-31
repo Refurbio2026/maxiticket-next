@@ -81,3 +81,17 @@ describe("hero farby tenanta", () => {
     expect(css).toContain("--hero-na-tlacidle:#ffffff");
   });
 });
+
+describe("značka tenanta v titulku", () => {
+  it("prepíše titulok a meta značky, nie odkazy", async () => {
+    const { prepisZnackuVHtml } = await import("./znacka");
+    const h = prepisZnackuVHtml(
+      '<title>Koncert | eticketo.eu</title><meta property="og:site_name" content="eTicketo"><link rel="canonical" href="https://eticketo.eu/x"><a href="https://eticketo.eu">eticketo.eu</a>',
+      "MaxiTicket",
+    );
+    expect(h).toContain("<title>Koncert | MaxiTicket</title>");
+    expect(h).toContain('content="MaxiTicket"');
+    expect(h).toContain('href="https://eticketo.eu/x"');
+    expect(h).toContain(">eticketo.eu</a>");
+  });
+});

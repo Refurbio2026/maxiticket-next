@@ -2650,7 +2650,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.predaj_po_dnoch": "Sprzedaż według dni",
     "ui.predaj_pri_vchode_aj_v_hotovosti_s_pokladnik":
       "Sprzedaż przy wejściu, także za gotówkę, z kasjerami, przeglądem sprzedaży i zamknięciem zmiany.",
-    "ui.predaj_viac": "Sprzedawaj więcej.",
+    "ui.predaj_viac": "Sprzedawaj więcej",
     "ui.predaj_vstupeniek_pokladna_check_in_a_vyucto":
       "Sprzedaż biletów, kasa, check-in i rozliczenia w jednym miejscu. Warunki współpracy znajdziesz na stronie Współpraca.",
     "ui.predaj_vstupeniek_vlastna_adresa_profilu": "Sprzedaż biletów, własny adres profilu.",
@@ -3102,7 +3102,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.stranok_caka": "stron czeka",
     "ui.strateny_telefon_iny_admin_ti_overenie_zrusi":
       "Zgubiony telefon? Inny admin zresetuje ci weryfikację w System → Użytkownicy, a ty ustawisz ją ponownie.",
-    "ui.stresuj_menej": "Mniej stresu.",
+    "ui.stresuj_menej": "Mniej stresu",
     "ui.stripe_od_vas_este_potrebuje": "Stripe potrzebuje od ciebie jeszcze:",
     "ui.stvorcove_vyjde_najlepsie_zobrazuje_sa_na_pr":
       "Najlepiej kwadratowe. Wyświetla się na profilu i w e-mailu.",
@@ -3211,7 +3211,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
     "ui.tvoj_ucet_este_nie_je_zamestnanec_dochadzku_":
       "Twoje konto nie jest jeszcze pracownikiem, więc nie rejestrujesz obecności. Innym włączysz to w System → Użytkownicy (przycisk „Pracownik” lub rola przy tworzeniu konta).",
     "ui.tvoj_verejny_profil": "Twój profil publiczny:",
-    "ui.tvoja_scena": "— twoja scena.",
+    "ui.tvoja_scena": "— twoja scena",
     "ui.tvoje_mesto": "Twoje miasto",
     "ui.tvoje_udaje_su_chranene_sifrovanim": "Twoje dane są chronione szyfrowaniem.",
     "ui.tvoje_vstupenky_boli_vytvorene_cislo_objedna":
@@ -3494,7 +3494,7 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
       "Wszystkie opublikowane wydarzenia i terminy w sprzedaży, w trzech formatach. Źródło odświeża się samo — nowe wydarzenie pojawi się na portalu przy jego najbliższym wczytaniu.",
     "ui.vstup": "wejście",
     "ui.vstup_33fd": "Wejście",
-    "ui.vstup_8af6": "wejście.",
+    "ui.vstup_8af6": "wejście",
     "ui.vstup_a694": "Wej.",
     "ui.vstup_je_povoleny_od_16_rokov_deti_do_12_rok":
       "• Wstęp od 16 lat, dzieci do 12 lat pod opieką dorosłego.",

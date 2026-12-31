@@ -6,7 +6,7 @@
 // návštevnosti, aký existuje.
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { siteUrl } from "@/lib/site-url.server";
+import { adresaPreHost, siteUrl } from "@/lib/site-url.server";
 import { kontextZHosta, subdomenySCertifikatom } from "@/lib/subdomena.server";
 import { adresaSubdomeny } from "@/lib/subdomena";
 import { podujatiaSBuducimTerminom } from "@/lib/podujatia-v-predaji.server";
@@ -51,7 +51,7 @@ async function handler({ request }: { request: Request }) {
     if (!kontext.organizer_id) return new Response("Not found", { status: 404 });
     return mapaSubdomeny(kontext.subdomena);
   }
-  const origin = siteUrl();
+  const origin = await adresaPreHost(host);
   const certifikovane = await subdomenySCertifikatom();
 
   // `/account` ani `/checkout` sem nepatria — sú za prihlásením a robots.txt

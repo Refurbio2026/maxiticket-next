@@ -69,6 +69,17 @@ export async function znackaPreHost(host: string | null | undefined): Promise<Zn
   }
 }
 
+/**
+ * Verejná adresa ostrej domény tenanta (https://maxiticket.sk), inak null.
+ * Kanonické adresy, mapa stránok a robots.txt na nej majú ukazovať na ňu,
+ * nie na eticketo.eu — inak by vyhľadávač pozície preniesol na eTicketo.
+ */
+export async function adresaTenanta(host: string | null | undefined): Promise<string | null> {
+  const z = await znackaPreHost(host);
+  if (!z || z.nahlad) return null;
+  return `https://${normalizujDomenu(host ?? "")}`;
+}
+
 /** Po zmene v admine, aby sa nový vzhľad ukázal hneď. */
 export function vymazCacheZnacky() {
   cache.clear();
