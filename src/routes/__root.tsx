@@ -91,7 +91,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -142,11 +142,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // SVG pre prehliadače, PNG pre Google a ostatné služby (Google chce ikonu
       // s rozmerom násobku 48 px, SVG nečíta každý). `/favicon.ico` existuje
       // tiež — roboty si ho pýtajú naslepo a 404 znamenalo „bez loga".
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "icon", type: "image/png", sizes: "192x192", href: "/ikona-192.png" },
-      { rel: "icon", type: "image/png", sizes: "512x512", href: "/ikona-512.png" },
-      // iOS SVG ikonu nevie, na plochu aj do náhľadov chce PNG 180×180.
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+      // Na doméne whitelabel tenanta len jeho ikona — inak by prehliadač
+      // zobral SVG eTicketa a na karte by svietilo logo eTicketa.
+      ...(loaderData?.znacka?.favicon
+        ? [
+            { rel: "icon", href: loaderData.znacka.favicon },
+            { rel: "apple-touch-icon", href: loaderData.znacka.favicon },
+          ]
+        : [
+            { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+            { rel: "icon", type: "image/png", sizes: "192x192", href: "/ikona-192.png" },
+            { rel: "icon", type: "image/png", sizes: "512x512", href: "/ikona-512.png" },
+            // iOS SVG ikonu nevie, na plochu aj do náhľadov chce PNG 180×180.
+            { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+          ]),
     ],
     scripts: [
       {
@@ -254,7 +263,6 @@ function RootComponent() {
         {/* Whitelabel: farby a ikona tenanta. CSS skladá cssZnacky len z overených
           farieb; React <link> presunie do <head>. */}
         {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
-        {znacka?.favicon && <link rel="icon" href={znacka.favicon} />}
         {znacka?.nahlad && (
           <div className="fixed bottom-3 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-black/85 px-4 py-2 text-xs text-white shadow-lg">
             Náhľad vzhľadu {znacka.nazov} ·{" "}

@@ -10,6 +10,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { PREVADZKOVATEL } from "@/lib/kontakt";
 import { nazovKategorie } from "@/lib/kategorie";
 import { znalostiText } from "./temy";
+import manualOrganizatora from "@/content/manualy/organizator.md?raw";
 
 type Zaznam = { text: string; nacitane: number };
 let cache: Zaznam | null = null;
@@ -28,6 +29,37 @@ function datum(iso: string): string {
   }
 }
 
+// Dlhšie texty (obchodné podmienky, reklamačný poriadok, manuál organizátora)
+// sa menia zriedka — obnovujú sa raz denne, nech asistent pozná aktuálne znenie.
+let dlhodobe: Zaznam | null = null;
+const PLATNOST_DLHODOBYCH_MS = 24 * 60 * 60_000;
+const NAZVY_STRANOK: Record<string, string> = {
+  "obchodne-podmienky": "OBCHODNÉ PODMIENKY",
+  "reklamacny-poriadok": "REKLAMAČNÝ PORIADOK",
+  "ochrana-osobnych-udajov": "OCHRANA OSOBNÝCH ÚDAJOV",
+};
+
+async function zostavDlhodobe(): Promise<string> {
+  if (dlhodobe && Date.now() - dlhodobe.nacitane < PLATNOST_DLHODOBYCH_MS) return dlhodobe.text;
+  const { data } = await supabaseAdmin
+    .from("site_pages")
+    .select("slug, title, body")
+    .eq("published", true);
+  const stranky = (data ?? [])
+    .filter((p) => (p.body ?? "").trim())
+    .map(
+      (p) =>
+        `${NAZVY_STRANOK[p.slug] ?? String(p.title).toUpperCase()} (stránka /p/${p.slug})\n${String(p.body).trim()}`,
+    );
+  const text = [
+    ...stranky,
+    "MANUÁL PRE ORGANIZÁTOROV (ako založiť podujatie, pokladňa, skener, výplaty — používaj pri otázkach organizátorov)",
+    manualOrganizatora.trim(),
+  ].join("\n\n");
+  dlhodobe = { text, nacitane: Date.now() };
+  return text;
+}
+
 async function zostav(): Promise<string> {
   const dnes = new Date().toISOString().slice(0, 10);
   const [podujatia, nastavenia] = await Promise.all([
@@ -38,7 +70,7 @@ async function zostav(): Promise<string> {
       .is("cancelled_at", null)
       .gte("event_date", dnes)
       .order("event_date", { ascending: true })
-      .limit(25),
+      .limit(60),
     supabaseAdmin.from("platform_settings").select("default_commission_rate").maybeSingle(),
   ]);
 
@@ -53,6 +85,11 @@ async function zostav(): Promise<string> {
   });
 
   const provizia = Number(nastavenia.data?.default_commission_rate ?? 10);
+  const dlhe = await zostavDlhodobe().catch((e) => {
+    console.error("Asistent: dlhodobé znalosti", e instanceof Error ? e.message : e);
+    return dlhodobe?.text ?? "";
+  });
+  const mesta = [...new Set(zoznam.map((e) => e.city).filter(Boolean))].join(", ");
 
   return [
     znalostiText(),
@@ -60,12 +97,18 @@ async function zostav(): Promise<string> {
     "PREVÁDZKOVATEĽ",
     `${PREVADZKOVATEL.nazov}, ${PREVADZKOVATEL.ulica}, ${PREVADZKOVATEL.psc} ${PREVADZKOVATEL.mesto}, IČO ${PREVADZKOVATEL.ico}. E-mail ${PREVADZKOVATEL.email}, telefón ${PREVADZKOVATEL.telefon}.`,
     "",
+    "DOMÉNY",
+    "eTicketo beží na eticketo.eu (Slovensko a Česko) a eticketo.com (medzinárodne, v angličtine). MaxiTicket je od 31. 12. 2026 súčasťou eTicketa: maxiticket.sk beží na tom istom systéme — rovnaké podujatia, nákup aj vstupenky. Staré adresy vstupenky.maxiticket.sk a www.maxiticket.sk sa presmerujú na maxiticket.sk. Vstupenky kúpené v starom systéme MaxiTicket platia a skener eTicketa ich načíta.",
+    "",
+    `DNEŠNÝ DÁTUM: ${datum(dnes)}${mesta ? `. Mestá s podujatiami v predaji: ${mesta}.` : "."}`,
+    "",
     "PROVÍZIA PRE ORGANIZÁTOROV",
     `Štandardne ${provizia} % z ceny predanej vstupenky, bez mesačných poplatkov.`,
     "",
     riadky.length
       ? `PODUJATIA PRÁVE V PREDAJI (${zoznam.length}, od najbližšieho)\n${riadky.join("\n")}`
       : "PODUJATIA PRÁVE V PREDAJI\nMomentálne nie je v predaji žiadne podujatie. Nevymýšľaj si žiadne — povedz to priamo.",
+    ...(dlhe ? ["", dlhe] : []),
   ].join("\n");
 }
 
@@ -84,6 +127,7 @@ export async function zostavZnalosti(): Promise<string> {
 
 export function zabudniZnalosti(): void {
   cache = null;
+  dlhodobe = null;
 }
 
 /**

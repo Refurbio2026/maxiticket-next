@@ -138,7 +138,13 @@ export async function odpovedz(
     const odpoved = await client.messages.create({
       model: p.model,
       max_tokens: MAX_TOKENOV,
-      system: systemovaSprava(znalosti, jazyk, kontext),
+      system: [
+        {
+          type: "text",
+          text: systemovaSprava(znalosti, jazyk, kontext),
+          cache_control: { type: "ephemeral" },
+        },
+      ],
       // Otázky o vstupenkách nepotrebujú hlboké uvažovanie; nižšie úsilie
       // znamená rýchlejšiu odpoveď aj nižší účet.
       output_config: { effort: "low" },

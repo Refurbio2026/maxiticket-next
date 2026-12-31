@@ -9,7 +9,13 @@ import {
   type ReactNode,
 } from "react";
 import { Stage, Layer, Rect, Text as KText, Group } from "react-konva";
-import type Konva from "konva";
+import Konva from "konva";
+
+// Telefóny s rozlíšením 3× by kreslili plátno s 9× viac bodmi — na mape sály
+// stačí 2×, približovanie je potom plynulé.
+if (typeof window !== "undefined") {
+  Konva.pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+}
 import {
   formatRowLabel,
   seatGridSize,
@@ -402,20 +408,33 @@ export function CustomerSeatingMap({
           const b = { x: t[1].clientX - rect.left, y: t[1].clientY - rect.top };
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (!stip.current) {
-            stip.current = { vzdialenost: d, scale };
+            stip.current = { vzdialenost: d, scale: stage.scaleX() };
             return;
           }
+          // Počas približovania sa mení len plátno, nie stav Reactu — inak sa
+          // pri každom pohybe prstov znova vykreslia všetky sedadlá a mapa
+          // na mobile seká. Stav sa uloží až po zdvihnutí prstov.
           const ns = Math.max(
             0.3,
             Math.min(4, stip.current.scale * (d / stip.current.vzdialenost)),
           );
+          const os = stage.scaleX();
+          const op = stage.position();
           const stred = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-          const mp = { x: (stred.x - pos.x) / scale, y: (stred.y - pos.y) / scale };
-          setScale(ns);
-          setPos(getBoundedPosition({ x: stred.x - mp.x * ns, y: stred.y - mp.y * ns }, ns));
+          const mp = { x: (stred.x - op.x) / os, y: (stred.y - op.y) / os };
+          stage.scale({ x: ns, y: ns });
+          stage.position(
+            getBoundedPosition({ x: stred.x - mp.x * ns, y: stred.y - mp.y * ns }, ns),
+          );
+          stage.batchDraw();
         }}
-        onTouchEnd={() => {
+        onTouchEnd={(e) => {
+          if (!stip.current) return;
           stip.current = null;
+          const stage = e.target.getStage();
+          if (!stage) return;
+          setScale(stage.scaleX());
+          setPos(stage.position());
         }}
         onMouseEnter={(e) => {
           const stage = e.target.getStage();
@@ -509,6 +528,7 @@ export function CustomerSeatingMap({
                   const label = `${s.label || "Sektor"} · Rad ${rowLabel(r)} · ${startSeat + c}`;
                   nodes.push(
                     <Rect
+                      perfectDrawEnabled={false}
                       key={seatId}
                       x={padX + c * (ss + gap)}
                       y={padY + r * (ss + gap)}
@@ -654,6 +674,7 @@ export function CustomerSeatingMap({
                   }}
                 >
                   <Rect
+                    perfectDrawEnabled={false}
                     width={s.width}
                     height={s.height}
                     fill={fill}
@@ -730,6 +751,7 @@ export function CustomerSeatingMap({
                   onTap={pridaj}
                 >
                   <Rect
+                    perfectDrawEnabled={false}
                     width={s.width}
                     height={s.height}
                     fill={
@@ -776,6 +798,7 @@ export function CustomerSeatingMap({
             return (
               <Group key={s.id} x={s.x} y={s.y} rotation={s.rotation ?? 0}>
                 <Rect
+                  perfectDrawEnabled={false}
                   width={s.width}
                   height={s.height}
                   fill={fill}
