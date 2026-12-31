@@ -7,7 +7,7 @@ const DIR = "scripts/i18n/jazyky";
 const OUT = "src/lib/i18n-jazyky";
 const premenne = (t) => (String(t).match(/\{\{\w+\}\}/g) || []).sort().join(",");
 const zdroj = JSON.parse(fs.readFileSync(`${DIR}/zdroj.json`, "utf8"));
-for (const lang of ["uk", "pl", "fr"]) {
+for (const lang of ["uk", "pl", "fr", "es"]) {
   const f = `${DIR}/${lang}.json`;
   if (!fs.existsSync(f)) {
     console.log(`${lang}: preklad chýba, preskočené`);

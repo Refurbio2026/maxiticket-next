@@ -90,7 +90,7 @@ function Filter({
       type="button"
       onClick={onClick}
       aria-pressed={aktivne}
-      className={`rounded-full border px-3 py-1 text-sm ${aktivne ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted"}`}
+      className={`rounded-tlacidlo border px-3 py-1 text-sm ${aktivne ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted"}`}
     >
       {children}
     </button>

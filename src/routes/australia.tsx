@@ -87,7 +87,7 @@ function AustraliaPage() {
             type="button"
             onClick={() => setStat("")}
             aria-pressed={!stat}
-            className={`rounded-full border px-3 py-1 text-sm ${!stat ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted"}`}
+            className={`rounded-tlacidlo border px-3 py-1 text-sm ${!stat ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted"}`}
           >
             All ({DIVADLA.length})
           </button>
@@ -98,7 +98,7 @@ function AustraliaPage() {
               onClick={() => setStat(s)}
               aria-pressed={stat === s}
               title={STATY[s]}
-              className={`rounded-full border px-3 py-1 text-sm ${stat === s ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted"}`}
+              className={`rounded-tlacidlo border px-3 py-1 text-sm ${stat === s ? "bg-primary text-primary-foreground border-primary" : "hover:bg-muted"}`}
             >
               {s} ({pocty[s]})
             </button>

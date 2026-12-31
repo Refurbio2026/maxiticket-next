@@ -7,7 +7,7 @@
 // HOW TO EXTEND: add the key to every language object below. Missing keys fall
 // back to Slovak, then to the raw key, so the app never shows blank text.
 
-export const LANGS = ["sk", "en", "de", "hu", "uk", "pl", "fr"] as const;
+export const LANGS = ["sk", "en", "de", "hu", "uk", "pl", "fr", "es"] as const;
 export type Lang = (typeof LANGS)[number];
 
 /**
@@ -15,7 +15,7 @@ export type Lang = (typeof LANGS)[number];
  * každý návštevník sťahoval stovky kB textov, ktoré nepoužije. Kým slovník nie je
  * načítaný alebo mu kľúč chýba, ukáže sa anglický text.
  */
-export const NESKORE_JAZYKY = ["uk", "pl", "fr"] as const;
+export const NESKORE_JAZYKY = ["uk", "pl", "fr", "es"] as const;
 type NeskoryJazyk = (typeof NESKORE_JAZYKY)[number];
 export const jeNeskoryJazyk = (l: string): l is NeskoryJazyk =>
   (NESKORE_JAZYKY as readonly string[]).includes(l);
@@ -28,6 +28,7 @@ export const LANG_LABELS: Record<Lang, string> = {
   uk: "Українська",
   pl: "Polski",
   fr: "Français",
+  es: "Español",
 };
 
 export const LANG_FLAGS: Record<Lang, string> = {
@@ -38,6 +39,7 @@ export const LANG_FLAGS: Record<Lang, string> = {
   uk: "🇺🇦",
   pl: "🇵🇱",
   fr: "🇫🇷",
+  es: "🇪🇸",
 };
 
 type Dict = Record<string, string>;
@@ -1809,6 +1811,7 @@ export const translations: Record<Lang, Dict> = {
   uk: {},
   pl: {},
   fr: {},
+  es: {},
 };
 
 // Texty definované mimo komponentov (slovenské znenie → preklad) pre neskoré jazyky.
@@ -1822,6 +1825,7 @@ const SLOVNIKY: Record<
   uk: () => import("./i18n-jazyky/uk").then((m) => m.slovnik),
   pl: () => import("./i18n-jazyky/pl").then((m) => m.slovnik),
   fr: () => import("./i18n-jazyky/fr").then((m) => m.slovnik),
+  es: () => import("./i18n-jazyky/es").then((m) => m.slovnik),
 };
 
 export function jeNacitany(lang: Lang): boolean {

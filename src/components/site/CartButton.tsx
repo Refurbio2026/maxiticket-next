@@ -82,7 +82,7 @@ export function CartButton({ className }: { className?: string }) {
         <PopoverTrigger asChild>
           <Button
             variant="outline"
-            className={`relative hidden rounded-xl text-sm sm:inline-flex ${className ?? ""}`}
+            className={`relative hidden rounded-tlacidlo text-sm sm:inline-flex ${className ?? ""}`}
             aria-label={tr("Košík je prázdny")}
             title={tr("Košík je prázdny")}
           >
@@ -96,7 +96,7 @@ export function CartButton({ className }: { className?: string }) {
           </p>
           <Link
             to="/events"
-            className="mt-3 inline-flex rounded-lg bg-gradient-flame px-3 py-1.5 text-xs font-semibold text-primary-foreground"
+            className="mt-3 inline-flex rounded-tlacidlo bg-gradient-flame px-3 py-1.5 text-xs font-semibold text-primary-foreground"
           >
             {tr("ui.vsetky_podujatia_bb59")}
           </Link>
@@ -110,7 +110,7 @@ export function CartButton({ className }: { className?: string }) {
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className={`relative rounded-xl text-sm ${className ?? ""}`}
+          className={`relative rounded-tlacidlo text-sm ${className ?? ""}`}
           aria-label={tr("ui.kosik_x_vstupeniek", { count: data.count })}
         >
           <ShoppingCart className="size-4" />

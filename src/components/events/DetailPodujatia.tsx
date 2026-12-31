@@ -933,7 +933,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                   <Link
                     to="/events"
                     search={{ group: event.group_name }}
-                    className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-4 py-2 text-sm hover:border-primary/50 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-tlacidlo border border-border/60 bg-card/60 px-4 py-2 text-sm hover:border-primary/50 transition-colors"
                   >
                     <Layers className="size-4 text-primary" />
                     {tr("ui.sucast_serie")} <strong>{event.group_name}</strong>
@@ -949,7 +949,7 @@ export function EventDetail({ id, pociatocne }: { id: string; pociatocne?: Event
                         <Link
                           key={p.id}
                           to="/artists"
-                          className="flex items-center gap-2.5 rounded-full border border-border/60 bg-card/60 pl-1.5 pr-4 py-1.5 hover:border-primary/50 transition-colors"
+                          className="flex items-center gap-2.5 rounded-tlacidlo border border-border/60 bg-card/60 pl-1.5 pr-4 py-1.5 hover:border-primary/50 transition-colors"
                         >
                           {p.image_url ? (
                             <img

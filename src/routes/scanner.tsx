@@ -459,10 +459,10 @@ function ScannerPage() {
                   value={tokenInput}
                   onChange={(e) => setTokenInput(e.target.value)}
                   placeholder={tr("ui.napr_k7f_9bx2")}
-                  className="rounded-xl"
+                  className="rounded-tlacidlo"
                 />
                 <Button
-                  className="w-full rounded-xl"
+                  className="w-full rounded-tlacidlo"
                   onClick={() => tokenInput.trim() && setEventToken(tokenInput.trim())}
                   disabled={!tokenInput.trim()}
                 >
@@ -534,7 +534,7 @@ function ScannerPage() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-xl"
+              className="rounded-tlacidlo"
               onClick={() => {
                 setEvent(null);
                 setEventToken("");
@@ -577,7 +577,7 @@ function ScannerPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-xl"
+                  className="rounded-tlacidlo"
                   onClick={() => setScanning((v) => !v)}
                 >
                   <Camera className="size-4 mr-1.5" /> {scanning ? tr("ui.stop") : tr("ui.start")}
@@ -585,7 +585,7 @@ function ScannerPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-xl"
+                  className="rounded-tlacidlo"
                   onClick={() => setFacing((f) => (f === "environment" ? "user" : "environment"))}
                 >
                   <RefreshCcw className="size-4 mr-1.5" /> {tr("ui.kamera")}
@@ -594,7 +594,7 @@ function ScannerPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-xl"
+                className="rounded-tlacidlo"
                 onClick={() => setManualOpen((v) => !v)}
               >
                 <Keyboard className="size-4 mr-1.5" /> {tr("ui.rucne_8c0d")}
@@ -606,10 +606,10 @@ function ScannerPage() {
                   placeholder={tr("ui.mt2_xxxxx_yyyyy_alebo_703625741380")}
                   value={manualCode}
                   onChange={(e) => setManualCode(e.target.value)}
-                  className="rounded-xl"
+                  className="rounded-tlacidlo"
                 />
                 <Button
-                  className="rounded-xl"
+                  className="rounded-tlacidlo"
                   onClick={() => {
                     if (manualCode.trim()) submitScan(manualCode.trim());
                   }}
@@ -781,7 +781,7 @@ function ScannerPage() {
                           {last.result === "duplicate" && last.ticket?.id && (
                             <Button
                               size="sm"
-                              className="rounded-xl"
+                              className="rounded-tlacidlo"
                               onClick={() =>
                                 submitScan(lastTokenRef.current, { allowReentry: true })
                               }
@@ -792,7 +792,7 @@ function ScannerPage() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="rounded-xl"
+                            className="rounded-tlacidlo"
                             onClick={() => setLast(null)}
                           >
                             {tr("ui.zavriet")}

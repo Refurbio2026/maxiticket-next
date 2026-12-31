@@ -302,7 +302,7 @@ function OnboardingPage() {
               key={k.cislo}
               type="button"
               onClick={() => setKrok(k.cislo)}
-              className={`rounded-lg px-3 py-1.5 text-xs transition ${
+              className={`rounded-tlacidlo px-3 py-1.5 text-xs transition ${
                 k.cislo === krok
                   ? "bg-primary/15 text-foreground"
                   : "text-muted-foreground hover:text-foreground"

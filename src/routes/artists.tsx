@@ -129,7 +129,7 @@ function ArtistsPage() {
                   <button
                     key={c.id}
                     onClick={() => setGenre(c.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold border transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-tlacidlo px-3.5 py-2 text-xs font-semibold border transition-colors ${
                       active
                         ? "bg-primary text-primary-foreground border-primary shadow-glow"
                         : "bg-card/60 text-muted-foreground border-border/60 hover:text-foreground"

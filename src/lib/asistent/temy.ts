@@ -11,7 +11,7 @@
 // s úplnou istotou.
 import { PREVADZKOVATEL } from "@/lib/kontakt";
 
-export type Jazyk = "sk" | "en" | "de" | "hu" | "uk" | "pl" | "fr";
+export type Jazyk = "sk" | "en" | "de" | "hu" | "uk" | "pl" | "fr" | "es";
 
 export type Tema = {
   id: string;

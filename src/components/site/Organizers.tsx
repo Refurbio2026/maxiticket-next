@@ -53,14 +53,18 @@ export function Organizers() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Button
                 asChild
-                className="rounded-xl bg-gradient-flame text-primary-foreground hover:opacity-90 h-12 px-6 shadow-glow"
+                className="rounded-tlacidlo bg-gradient-flame text-primary-foreground hover:opacity-90 h-12 px-6 shadow-glow"
               >
                 <Link to="/onboarding">
                   {t("ui.chcem_predavat_vstupenky")}
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="rounded-xl h-12 px-6 border-border">
+              <Button
+                asChild
+                variant="outline"
+                className="rounded-tlacidlo h-12 px-6 border-border"
+              >
                 <Link to="/contact">{t("ui.mam_otazku")}</Link>
               </Button>
             </div>

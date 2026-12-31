@@ -183,7 +183,7 @@ export function Navbar() {
           ) : (
             <Link
               to="/login"
-              className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground sm:inline-flex"
+              className="hidden whitespace-nowrap rounded-tlacidlo px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground sm:inline-flex"
             >
               {t("common.login")}
             </Link>
@@ -192,7 +192,7 @@ export function Navbar() {
           <Link
             to="/events"
             onClick={zavri}
-            className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-gradient-flame px-4 text-sm font-semibold text-primary-foreground shadow-glow transition-opacity hover:opacity-90 sm:h-10 sm:px-5"
+            className="inline-flex h-9 items-center whitespace-nowrap rounded-tlacidlo bg-gradient-flame px-4 text-sm font-semibold text-primary-foreground shadow-glow transition-opacity hover:opacity-90 sm:h-10 sm:px-5"
           >
             <span className="hidden sm:inline">{t("nav2.buyTickets")}</span>
             <span className="sm:hidden">{t("nav2.buyShort")}</span>
@@ -465,7 +465,7 @@ function HladanieVMenu({ className }: { className?: string }) {
           />
           <button
             type="submit"
-            className="h-9 shrink-0 rounded-lg bg-gradient-flame px-3 text-sm font-medium text-primary-foreground"
+            className="h-9 shrink-0 rounded-tlacidlo bg-gradient-flame px-3 text-sm font-medium text-primary-foreground"
           >
             {t("ui.najst")}
           </button>

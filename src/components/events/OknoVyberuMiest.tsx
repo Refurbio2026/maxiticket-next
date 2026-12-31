@@ -24,7 +24,7 @@ type MapaProps = Omit<
 
 /** Hlavné tlačidlo podľa návrhu: gradient, tmavý text, 54 px, radius 15 px. */
 export const HLAVNE_TLACIDLO =
-  "inline-flex h-[54px] items-center justify-center gap-2 rounded-[15px] bg-[linear-gradient(100deg,#ff6a2b,#ffb612)] px-5 text-base font-semibold text-[#140a02] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-[54px] items-center justify-center gap-2 rounded-tlacidlo bg-[linear-gradient(100deg,#ff6a2b,#ffb612)] px-5 text-base font-semibold text-[#140a02] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40";
 
 export function OknoVyberuMiest({
   open,

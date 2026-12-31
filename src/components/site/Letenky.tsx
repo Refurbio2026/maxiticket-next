@@ -67,7 +67,7 @@ function KartaLetu({ l }: { l: PolozkaLetu }) {
         <div className="font-display text-2xl font-bold">
           {t("ui.od_cena", { cena: `${l.price} €` })}
         </div>
-        <span className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[linear-gradient(100deg,#ff6a2b,#ffb612)] px-4 text-sm font-semibold text-[#140a02]">
+        <span className="inline-flex h-10 items-center gap-1.5 rounded-tlacidlo bg-[linear-gradient(100deg,#ff6a2b,#ffb612)] px-4 text-sm font-semibold text-[#140a02]">
           {t("ui.zobrazit_let")}
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </span>

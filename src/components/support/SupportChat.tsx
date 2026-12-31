@@ -38,30 +38,26 @@ export function SupportChat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  // Na mobile tlačidlo zakrývalo „Všetky podujatia“ a kartu v hero titulky —
-  // ukáže sa až po odscrollovaní hero (stránky bez hero ho majú hneď).
-  const [nadHero, setNadHero] = useState(false);
+  // Na telefóne je chat otvorený na celú obrazovku — plávajúce tlačidlo by
+  // ležalo cez pole na písanie, preto sa vtedy skryje (zavrieť sa dá v hlavičke).
+  const skryte = false;
+  const [mobil, setMobil] = useState(false);
   useEffect(() => {
-    const hero = document.querySelector("[data-hero]");
-    if (!hero || typeof IntersectionObserver === "undefined") {
-      setNadHero(false);
-      return;
-    }
-    const mobil = window.matchMedia("(max-width: 767px)");
-    let viditelny = true;
-    const prepocitaj = () => setNadHero(mobil.matches && viditelny);
-    const io = new IntersectionObserver(([e]) => {
-      viditelny = e.isIntersecting;
-      prepocitaj();
-    });
-    io.observe(hero);
-    mobil.addEventListener("change", prepocitaj);
+    const mq = window.matchMedia("(max-width: 767px)");
+    const zmena = () => setMobil(mq.matches);
+    zmena();
+    mq.addEventListener("change", zmena);
+    return () => mq.removeEventListener("change", zmena);
+  }, []);
+  // Otvorený chat na telefóne: stránka pod ním nescrolluje.
+  useEffect(() => {
+    if (!open || !mobil) return;
+    const predtym = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      io.disconnect();
-      mobil.removeEventListener("change", prepocitaj);
+      document.body.style.overflow = predtym;
     };
-  }, [pathname]);
-  const skryte = nadHero && !open;
+  }, [open, mobil]);
   // Pevná lišta dole (detail podujatia na mobile: „od 15 € · Vybrať miesta“) —
   // chat sa posunie nad ňu, aby ju nezakrýval.
   const [nadListou, setNadListou] = useState(0);
@@ -108,7 +104,7 @@ export function SupportChat() {
     if (open && messages.length === 0) {
       setMessages([{ role: "assistant", content: t("support.greeting"), greeting: true }]);
     }
-    if (open) poleRef.current?.focus();
+    if (open && window.matchMedia("(pointer: fine)").matches) poleRef.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -162,12 +158,12 @@ export function SupportChat() {
         onClick={() => setOpen((v) => !v)}
         aria-label={t("support.title")}
         aria-expanded={open}
-        aria-hidden={skryte || undefined}
-        tabIndex={skryte ? -1 : undefined}
+        aria-hidden={skryte || (open && mobil) || undefined}
+        tabIndex={skryte || (open && mobil) ? -1 : undefined}
         style={nadListou ? { bottom: `${nadListou + 16}px` } : undefined}
         className={cn(
           "fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-[60] grid size-12 place-items-center rounded-full bg-gradient-flame text-primary-foreground shadow-glow transition-all hover:opacity-90 md:bottom-5 md:right-5 md:size-14",
-          skryte && "pointer-events-none translate-y-3 opacity-0",
+          (skryte || (open && mobil)) && "pointer-events-none translate-y-3 opacity-0",
         )}
       >
         {open ? <X className="size-5 md:size-6" /> : <MessageCircle className="size-5 md:size-6" />}
@@ -182,9 +178,10 @@ export function SupportChat() {
             transition={{ duration: 0.2 }}
             role="dialog"
             aria-label={t("support.title")}
-            className="fixed bottom-24 right-5 z-[60] w-[calc(100vw-2.5rem)] max-w-sm h-[32rem] max-h-[70vh] rounded-2xl overflow-hidden border border-border/60 bg-card/95 backdrop-blur-xl shadow-2xl flex flex-col"
+            aria-modal={mobil || undefined}
+            className="fixed inset-0 z-[70] flex h-[100dvh] w-full flex-col overflow-hidden bg-card md:inset-auto md:bottom-24 md:right-5 md:z-[60] md:h-[32rem] md:max-h-[70vh] md:w-[calc(100vw-2.5rem)] md:max-w-sm md:rounded-2xl md:border md:border-border/60 md:bg-card/95 md:shadow-2xl md:backdrop-blur-xl"
           >
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-border/50 bg-gradient-to-r from-primary/10 to-transparent">
+            <div className="flex items-center gap-3 border-b border-border/50 bg-gradient-to-r from-primary/10 to-transparent px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:pt-3">
               <div className="size-9 rounded-xl bg-gradient-flame grid place-items-center shadow-glow shrink-0">
                 <Bot className="size-5 text-primary-foreground" />
               </div>
@@ -196,6 +193,14 @@ export function SupportChat() {
                   {t("support.subtitle")}
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label={t("ui.zavriet")}
+                className="ml-auto grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted/60 hover:text-foreground md:hidden"
+              >
+                <X className="size-6" />
+              </button>
             </div>
 
             <div
@@ -233,7 +238,7 @@ export function SupportChat() {
                     <button
                       key={otazka}
                       onClick={() => void posli(otazka)}
-                      className="rounded-full border border-border/60 bg-background/60 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
+                      className="rounded-tlacidlo border border-border/60 bg-background/60 px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
                     >
                       {otazka}
                     </button>
@@ -250,7 +255,7 @@ export function SupportChat() {
               )}
             </div>
 
-            <div className="border-t border-border/50 p-3 space-y-2">
+            <div className="space-y-2 border-t border-border/50 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-3">
               <div className="flex items-end gap-2">
                 <textarea
                   ref={poleRef}
@@ -265,13 +270,13 @@ export function SupportChat() {
                   rows={1}
                   placeholder={t("support.placeholder")}
                   aria-label={t("support.placeholder")}
-                  className="flex-1 resize-none rounded-xl border border-border/60 bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40 max-h-28"
+                  className="flex-1 resize-none rounded-xl border border-border/60 bg-background px-3 py-2.5 text-base outline-none md:py-2 md:text-sm focus:ring-2 focus:ring-primary/40 max-h-28"
                 />
                 <Button
                   onClick={() => void posli(input)}
                   disabled={busy || !input.trim()}
                   size="icon"
-                  className="rounded-xl bg-gradient-flame text-primary-foreground shrink-0"
+                  className="size-11 shrink-0 rounded-tlacidlo bg-gradient-flame text-primary-foreground md:size-10"
                   aria-label={t("support.send")}
                 >
                   <Send className="size-4" />

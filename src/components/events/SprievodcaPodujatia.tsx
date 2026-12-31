@@ -108,7 +108,7 @@ export function SprievodcaPodujatia() {
             <button
               type="button"
               onClick={() => (i <= krok || hotove.slice(0, i).every(Boolean) ? setKrok(i) : null)}
-              className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${
+              className={`flex items-center gap-2 rounded-tlacidlo border px-3 py-1.5 text-sm ${
                 i === krok
                   ? "border-primary bg-primary/10 font-semibold"
                   : hotove.at(i)

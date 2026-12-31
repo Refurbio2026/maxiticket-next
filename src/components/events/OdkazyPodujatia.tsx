@@ -196,7 +196,7 @@ export function OdkazyPodujatiaVerejne({ odkazy }: { odkazy: OdkazPodujatia[] })
                 href={o.url}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/60 px-4 py-2 text-sm transition-colors hover:border-primary/50"
+                className="inline-flex items-center gap-2 rounded-tlacidlo border border-border/60 bg-card/60 px-4 py-2 text-sm transition-colors hover:border-primary/50"
               >
                 <Ikona className="h-4 w-4 text-primary" />
                 {o.nazov ||

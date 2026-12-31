@@ -82,6 +82,13 @@ export function VlajkaJazyka({
           <rect x="20" width="10" height="20" fill="#ed2939" />
         </svg>
       );
+    case "es":
+      return (
+        <svg {...spolocne}>
+          <rect width="30" height="20" fill="#aa151b" />
+          <rect y="5" width="30" height="10" fill="#f1bf00" />
+        </svg>
+      );
     default:
       return null;
   }

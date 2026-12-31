@@ -273,7 +273,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
               </button>
               <button
                 type="submit"
-                className="col-span-2 mt-2 flex h-[52px] items-center justify-center gap-2.5 rounded-[16px] md:rounded-2xl bg-[image:var(--hero-tlacidlo,linear-gradient(100deg,#ff6a2b,#ffb612))] px-5 text-base font-semibold md:mt-0 md:h-auto md:min-h-[68px] md:flex-[0_1_150px] md:text-[17px] text-[var(--hero-na-tlacidle,#140a02)] transition-opacity hover:opacity-90"
+                className="col-span-2 mt-2 flex h-[52px] items-center justify-center gap-2.5 rounded-tlacidlo bg-[image:var(--hero-tlacidlo,linear-gradient(100deg,#ff6a2b,#ffb612))] px-5 text-base font-semibold md:mt-0 md:h-auto md:min-h-[68px] md:flex-[0_1_150px] md:text-[17px] text-[var(--hero-na-tlacidle,#140a02)] transition-opacity hover:opacity-90"
               >
                 <Search className="size-[18px] md:size-5" strokeWidth={2.4} aria-hidden />
                 {t("ui.hladat")}
@@ -353,7 +353,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                       mestoBtn.current?.focus();
                     }}
                     className={cn(
-                      "min-h-12 truncate rounded-xl px-3.5 text-left text-base",
+                      "min-h-12 truncate rounded-tlacidlo px-3.5 text-left text-base",
                       mesto === m
                         ? "bg-[var(--hero-akcent,#ffb020)] text-[var(--hero-na-akcente,#140a02)]"
                         : "text-white hover:bg-white/[0.09]",
@@ -391,7 +391,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                   key={kl}
                   to="/events"
                   search={{ category: kl }}
-                  className="inline-flex min-h-11 items-center rounded-full border border-white/[0.28] bg-[rgba(8,8,18,.6)] px-[18px] text-[15px] font-medium text-white transition-colors hover:border-[var(--hero-akcent,#ffb020)] hover:text-[var(--hero-akcent,#ffb020)]"
+                  className="inline-flex min-h-11 items-center rounded-tlacidlo border border-white/[0.28] bg-[rgba(8,8,18,.6)] px-[18px] text-[15px] font-medium text-white transition-colors hover:border-[var(--hero-akcent,#ffb020)] hover:text-[var(--hero-akcent,#ffb020)]"
                 >
                   {t(nazovKategorie(kl))}
                 </Link>
@@ -547,7 +547,7 @@ function Kalendar({
               onClick={() => onVyber(k)}
               aria-pressed={zvolene}
               className={cn(
-                "min-h-11 rounded-full border border-white/[0.22] px-3.5 text-sm font-medium",
+                "min-h-11 rounded-tlacidlo border border-white/[0.22] px-3.5 text-sm font-medium",
                 zvolene
                   ? "bg-[var(--hero-akcent,#ffb020)] text-[var(--hero-na-akcente,#140a02)]"
                   : "text-white hover:bg-white/[0.09]",
@@ -566,7 +566,7 @@ function Kalendar({
             disabled={jeAktualny}
             onClick={() => setMesiac(new Date(mesiac.getFullYear(), mesiac.getMonth() - 1, 1))}
             aria-label={t("ui.hero_predosly_mesiac")}
-            className="grid size-9 place-items-center rounded-lg text-white hover:bg-white/[0.09] disabled:opacity-30 disabled:hover:bg-transparent"
+            className="grid size-9 place-items-center rounded-tlacidlo text-white hover:bg-white/[0.09] disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -574,7 +574,7 @@ function Kalendar({
             type="button"
             onClick={() => setMesiac(new Date(mesiac.getFullYear(), mesiac.getMonth() + 1, 1))}
             aria-label={t("ui.hero_dalsi_mesiac")}
-            className="grid size-9 place-items-center rounded-lg text-white hover:bg-white/[0.09]"
+            className="grid size-9 place-items-center rounded-tlacidlo text-white hover:bg-white/[0.09]"
           >
             <ChevronRight className="size-4" />
           </button>
