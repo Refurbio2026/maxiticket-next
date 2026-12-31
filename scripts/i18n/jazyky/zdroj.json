@@ -6524,7 +6524,9 @@
   },
   "ui.ma_svoj": {
    "sk": "má svoj",
-   "en": "has its own"
+   "en": "has its own",
+   "de": "hat seinen eigenen",
+   "hu": "megvan a maga"
   },
   "ui.majitel_uctu": {
    "sk": "Majiteľ účtu",
@@ -12358,7 +12360,9 @@
   },
   "ui.vstup_8af6": {
    "sk": "vstup.",
-   "en": "entr."
+   "en": "entry.",
+   "de": "Eingang.",
+   "hu": "bejárata."
   },
   "ui.vstup_a694": {
    "sk": "Vstup.",
