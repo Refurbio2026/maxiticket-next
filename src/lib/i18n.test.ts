@@ -92,7 +92,7 @@ describe("preklad podľa slovenského znenia (texty mimo komponentov)", () => {
   });
 });
 
-describe("neskoré jazyky (uk, pl, fr)", () => {
+describe("neskoré jazyky (uk, pl, fr, es)", () => {
   for (const lang of NESKORE_JAZYKY) {
     it(`${lang}: po načítaní nemá kľúč navyše a premenné sedia so slovenčinou`, async () => {
       await nacitajJazyk(lang);
