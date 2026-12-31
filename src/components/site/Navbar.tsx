@@ -53,10 +53,10 @@ function spocitaj(hodnoty: (string | null | undefined)[]): Polozka[] {
 }
 
 const ODKAZ =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 2xl:px-3 text-foreground/70 transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-tlacidlo px-2 py-2 2xl:px-3 text-foreground/70 transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
 const AKTIVNY = "bg-foreground/[0.06] text-foreground";
 const KRUH =
-  "grid size-9 place-items-center rounded-full border border-foreground/10 text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground";
+  "grid size-9 place-items-center rounded-tlacidlo border border-foreground/10 text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground";
 
 export function Navbar() {
   const { user, signOut, isAdmin, isOrganizer } = useAuth();
@@ -139,7 +139,7 @@ export function Navbar() {
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2 xl:ml-0">
           <LanguageSwitcher pill />
           <ThemeToggle className={cn(KRUH, "hidden sm:grid xl:hidden 2xl:grid")} />
-          <CartButton className="!rounded-full" />
+          <CartButton />
           <HladanieVMenu className={cn(KRUH, "hidden sm:grid")} />
 
           {user ? (
