@@ -87,7 +87,7 @@ export function Navbar() {
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-x-0 top-2 z-50 px-3 sm:top-3 sm:px-4 print:hidden"
     >
-      <div className="mx-auto flex max-w-[1280px] items-center gap-2 rounded-[var(--frame-radius)] [--frame-radius:24px] [--frame-gap:6px] [--frame-border:1px] border border-foreground/[0.09] bg-background/70 py-[var(--frame-gap)] pl-4 pr-[var(--frame-gap)] shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-[14px] supports-[backdrop-filter]:bg-background/55 sm:gap-4 sm:py-2 sm:pl-5 sm:pr-2">
+      <div className="mx-auto flex max-w-[1280px] items-center gap-2 rounded-[var(--frame-radius)] [--frame-radius:24px] [--frame-gap:8px] [--frame-border:1px] border border-foreground/[0.09] bg-background/70 py-[var(--frame-gap)] pl-4 pr-[var(--frame-gap)] shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-[14px] supports-[backdrop-filter]:bg-background/55 sm:gap-4 sm:py-2 sm:pl-5 sm:pr-2">
         <Link
           to="/"
           className="flex min-w-0 shrink items-center"

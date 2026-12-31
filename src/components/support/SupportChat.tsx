@@ -61,18 +61,27 @@ export function SupportChat() {
   // Pevná lišta dole (detail podujatia na mobile: „od 15 € · Vybrať miesta“) —
   // chat sa posunie nad ňu, aby ju nezakrýval.
   const [nadListou, setNadListou] = useState(0);
+  // Lišta sa objaví až po načítaní podujatia (a mení sa podľa výberu miest),
+  // preto ju hľadáme priebežne, nie len raz pri zmene stránky.
   useEffect(() => {
-    const lista = document.querySelector<HTMLElement>("[data-spodna-lista]");
-    if (!lista || typeof ResizeObserver === "undefined") {
-      setNadListou(0);
-      return;
-    }
-    const zmeraj = () => setNadListou(lista.offsetHeight);
-    zmeraj();
-    const ro = new ResizeObserver(zmeraj);
-    ro.observe(lista);
+    if (typeof ResizeObserver === "undefined" || typeof MutationObserver === "undefined") return;
+    let lista: HTMLElement | null = null;
+    const ro = new ResizeObserver(() => setNadListou(lista?.offsetHeight ?? 0));
+    const najdi = () => {
+      const nova = document.querySelector<HTMLElement>("[data-spodna-lista]");
+      if (nova === lista) return;
+      if (lista) ro.unobserve(lista);
+      lista = nova;
+      if (lista) ro.observe(lista);
+      setNadListou(lista?.offsetHeight ?? 0);
+    };
+    najdi();
+    const mo = new MutationObserver(najdi);
+    mo.observe(document.body, { childList: true, subtree: true });
+    const zmeraj = () => setNadListou(lista?.offsetHeight ?? 0);
     window.addEventListener("resize", zmeraj);
     return () => {
+      mo.disconnect();
       ro.disconnect();
       window.removeEventListener("resize", zmeraj);
     };
