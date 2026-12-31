@@ -211,7 +211,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                 e.preventDefault();
                 hladaj();
               }}
-              className="grid grid-cols-2 rounded-3xl border border-white/[0.18] bg-[#12121f] p-2 shadow-[0_24px_60px_rgba(0,0,0,.45)] md:flex md:flex-wrap md:items-stretch md:gap-1"
+              className="ram grid grid-cols-2 [--frame-radius:24px] [--frame-gap:8px] [--frame-border:1px] border border-white/[0.18] bg-[#12121f] shadow-[0_24px_60px_rgba(0,0,0,.45)] md:flex md:flex-wrap md:items-stretch md:gap-1"
             >
               <label
                 className={cn(
@@ -274,7 +274,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
               </button>
               <button
                 type="submit"
-                className="col-span-2 mt-2 flex h-[52px] items-center justify-center gap-2.5 rounded-tlacidlo bg-[image:var(--hero-tlacidlo,linear-gradient(100deg,#ff6a2b,#ffb612))] px-5 text-base font-semibold md:mt-0 md:h-auto md:min-h-[68px] md:flex-[0_1_150px] md:text-[17px] text-[var(--hero-na-tlacidle,#140a02)] transition-opacity hover:opacity-90"
+                className="ram-tlacidlo col-span-2 mt-2 flex h-[52px] items-center justify-center gap-2.5 bg-[image:var(--hero-tlacidlo,linear-gradient(100deg,#ff6a2b,#ffb612))] px-5 text-base font-semibold md:mt-0 md:h-auto md:min-h-[68px] md:flex-[0_1_150px] md:text-[17px] text-[var(--hero-na-tlacidle,#140a02)] transition-opacity hover:opacity-90"
               >
                 <Search className="size-[18px] md:size-5" strokeWidth={2.4} aria-hidden />
                 {t("ui.hladat")}
