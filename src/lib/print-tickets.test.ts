@@ -44,7 +44,7 @@ describe("dokumentTlace", () => {
   it("má všetky tri formáty a pamätá voľbu", () => {
     for (const f of ["termo80", "zebra", "a4"]) expect(html).toContain(`id="f-${f}"`);
     expect(html).toContain(KLUC_FORMATU);
-    expect(html).toContain("size: 79mm 152mm; margin: 0;");
+    expect(html).toContain("size: 79mm 210mm; margin: 0;");
     expect(html).toContain("size: A4; margin: 14mm;");
   });
 

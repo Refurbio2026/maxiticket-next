@@ -1,6 +1,6 @@
 // Editor dizajnu vstupenky s náhľadom všetkých výstupov naraz: PDF A6 (ide
 // zákazníkovi e-mailom) a tri formáty tlače z pokladne (termálna 80 mm,
-// Zebra 79 × 152 mm, A4). Tlačové formáty sa kreslia v prehliadači tým istým
+// Zebra 79 × 210 mm, A4). Tlačové formáty sa kreslia v prehliadači tým istým
 // kódom ako skutočná tlač, PDF vyrobí server z neuloženého návrhu.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -389,7 +389,7 @@ function PoleLoga({
 const FORMATY: { id: "pdf" | FormatTlace; nazov: string; sirkaPx: number }[] = [
   { id: "pdf", nazov: "PDF A6 — e-mail zákazníkovi", sirkaPx: 420 },
   { id: "termo80", nazov: "Termálna 80 mm", sirkaPx: 330 },
-  { id: "zebra", nazov: "Zebra 79 × 152 mm", sirkaPx: 330 },
+  { id: "zebra", nazov: "Zebra 79 × 210 mm", sirkaPx: 330 },
   { id: "a4", nazov: "A4", sirkaPx: 820 },
 ];
 

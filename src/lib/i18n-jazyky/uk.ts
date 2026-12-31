@@ -4334,10 +4334,10 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
       "Ваш логотип, логотипи партнерів і тексти на квитку — у PDF, що надсилається клієнтам e-mailом, і в друку на касі.",
     "Vyber organizátora…": "Виберіть організатора…",
     "Všetky podujatia (dizajn organizátora)": "Усі події (дизайн організатора)",
-    "Zebra 79 × 152 mm": "Zebra 79 × 152 мм",
     Zmeniť: "Змінити",
     "napr. Vstup od 18:00 · Šatňa v cene": "напр. Вхід з 18:00 · Гардероб включено",
     "napr. kontakt, pokyny pre návštevníkov": "напр. контакт, інструкції для відвідувачів",
     A4: "A4",
+    "Zebra 79 × 210 mm": "Zebra 79 × 210 мм",
   },
 };

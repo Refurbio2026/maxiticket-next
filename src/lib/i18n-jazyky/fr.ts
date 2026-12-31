@@ -4386,10 +4386,10 @@ export const slovnik: { kluce: Record<string, string>; texty: Record<string, str
       "Votre logo, les logos des partenaires et les textes du billet — dans le PDF envoyé au client par e-mail et dans l'impression en caisse.",
     "Vyber organizátora…": "Choisis un organisateur…",
     "Všetky podujatia (dizajn organizátora)": "Tous les événements (design de l'organisateur)",
-    "Zebra 79 × 152 mm": "Zebra 79 × 152 mm",
     Zmeniť: "Modifier",
     "napr. Vstup od 18:00 · Šatňa v cene": "p. ex. Entrée dès 18:00 · Vestiaire compris",
     "napr. kontakt, pokyny pre návštevníkov": "p. ex. contact, consignes pour les visiteurs",
     A4: "A4",
+    "Zebra 79 × 210 mm": "Zebra 79 × 210 mm",
   },
 };

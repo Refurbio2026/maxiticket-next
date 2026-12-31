@@ -6,7 +6,7 @@ import type { DizajnVstupenky } from "./dizajn-vstupenky";
 //
 //   termo80 — pokladničná termotlačiareň 80 mm: jeden súhrnný doklad so
 //             všetkými položkami a vstupenkami (výška strany sa dopočíta),
-//   zebra   — štítky 79 × 152 mm na výšku: každá vstupenka na vlastnom štítku,
+//   zebra   — štítky 79 × 210 mm na výšku: každá vstupenka na vlastnom štítku,
 //   a4      — súhrnný doklad na A4.
 //
 // Všetky tri sa pripravia naraz do jedného okna, prepínač len vymení obsah,
@@ -46,7 +46,7 @@ export type FormatTlace = "termo80" | "zebra" | "a4";
 
 export const FORMATY_TLACE: { id: FormatTlace; nazov: string }[] = [
   { id: "termo80", nazov: "Termálna 80 mm" },
-  { id: "zebra", nazov: "Zebra 79 × 152 mm" },
+  { id: "zebra", nazov: "Zebra 79 × 210 mm" },
   { id: "a4", nazov: "A4" },
 ];
 
@@ -252,7 +252,7 @@ function termo80(sale: PrintableSale, tickets: PrintableTicket[], s: Spolocne): 
   </article>`;
 }
 
-/** Zebra 79 × 152 mm: jedna vstupenka na štítok. */
+/** Zebra 79 × 210 mm: jedna vstupenka na štítok. */
 function zebra(sale: PrintableSale, tickets: PrintableTicket[], s: Spolocne): string {
   return tickets
     .map(
@@ -358,10 +358,10 @@ const STYL = `
   .termo .vst-hl span { white-space: nowrap; }
   .termo .pata { border-top: 1px dashed #000; margin-top: 2mm; padding-top: 2mm; text-align: center; font-size: 8pt; }
 
-  /* Zebra: štítok 79 × 152 mm, vnútri odsadenie 5 mm. Výška o pol milimetra
+  /* Zebra: štítok 79 × 210 mm, vnútri odsadenie 5 mm. Výška o pol milimetra
      menšia, nech zaokrúhlenie v prehliadači nikdy nepretečie na ďalší štítok. */
   .fmt-zebra { width: 79mm; }
-  .stitok { width: 79mm; height: calc(152mm - 0.5mm); padding: 5mm; overflow: hidden;
+  .stitok { width: 79mm; height: calc(210mm - 0.5mm); padding: 5mm; overflow: hidden;
     display: flex; flex-direction: column; gap: 2mm; break-after: page; page-break-after: always; }
   .stitok:last-child { break-after: auto; page-break-after: auto; }
   .st-hl { display: flex; justify-content: space-between; align-items: center; font-size: 8pt; border-bottom: 1px solid #000; padding-bottom: 1.5mm; }
@@ -434,7 +434,7 @@ function skript(zvoleny: FormatTlace | null, nahlad = false): string {
   }
   function strana() {
     var s = document.getElementById("strana");
-    if (f === "zebra") s.textContent = "@page { size: 79mm 152mm; margin: 0; }";
+    if (f === "zebra") s.textContent = "@page { size: 79mm 210mm; margin: 0; }";
     else if (f === "a4") s.textContent = "@page { size: A4; margin: 14mm; }";
     else {
       var px = document.querySelector("#obsah .termo").getBoundingClientRect().height;
