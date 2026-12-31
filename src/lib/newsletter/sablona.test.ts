@@ -116,3 +116,13 @@ describe("obrázky, GIFy a videá", () => {
     );
   });
 });
+
+describe("nadpis pri videu", () => {
+  it("## nad videom ostane nadpisom", async () => {
+    const { obsahNaHtml } = await import("./sablona");
+    const h = obsahNaHtml("## Video z koncertu\nhttps://youtu.be/dQw4w9WgXcQ");
+    expect(h).toContain("<h2");
+    expect(h).toContain(">Video z koncertu</h2>");
+    expect(h).not.toContain("## ");
+  });
+});

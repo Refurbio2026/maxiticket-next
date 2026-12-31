@@ -156,6 +156,17 @@ function tucne(html: string): string {
   return html.replace(/\*\*([^*]{1,300})\*\*/g, "<strong>$1</strong>");
 }
 
+/** Riadky jedného bloku bez obrázkov → nadpis, odrážky alebo odsek. */
+function textNaHtml(riadky: string[], odkaz: Odkazy): string {
+  if (riadky.length === 1 && riadky[0].startsWith("## "))
+    return `<h2 style="margin:20px 0 8px;font-size:18px;line-height:1.3;">${riadok(riadky[0].slice(3).trim(), odkaz)}</h2>`;
+  if (riadky.every((r) => /^\s*-\s+/.test(r)))
+    return `<ul style="margin:0 0 14px;padding-left:20px;color:#334155;line-height:1.6;">${riadky
+      .map((r) => `<li>${riadok(r.replace(/^\s*-\s+/, ""), odkaz)}</li>`)
+      .join("")}</ul>`;
+  return `<p style="margin:0 0 14px;color:#334155;line-height:1.6;">${riadky.map((r) => riadok(r, odkaz)).join("<br>")}</p>`;
+}
+
 /** Obsah (text) → HTML bloky. */
 export function obsahNaHtml(obsah: string, odkaz: Odkazy = (u) => u): string {
   const bloky = obsah.replace(/\r\n/g, "\n").split(/\n\s*\n/);
@@ -163,43 +174,27 @@ export function obsahNaHtml(obsah: string, odkaz: Odkazy = (u) => u): string {
   for (const b of bloky) {
     const riadky = b.split("\n").filter((r) => r.trim());
     if (!riadky.length) continue;
-    // Obrázky, GIFy a videá na vlastných riadkoch; text okolo nich ostáva odsekom.
-    const media = riadky.map((r) => mediaRiadok(r, odkaz));
-    if (media.some(Boolean)) {
-      let text: string[] = [];
-      const vypis = () => {
-        if (text.length)
-          html.push(
-            `<p style="margin:0 0 14px;color:#334155;line-height:1.6;">${text.map((r) => riadok(r, odkaz)).join("<br>")}</p>`,
-          );
-        text = [];
-      };
-      riadky.forEach((r, i) => {
-        if (media[i]) {
-          vypis();
-          html.push(media[i] as string);
-        } else text.push(r);
-      });
-      vypis();
-      continue;
+    // Obrázky, GIFy a videá na vlastných riadkoch; text medzi nimi sa vykreslí
+    // rovnako ako samostatný blok (nadpis, odrážky, odsek).
+    let text: string[] = [];
+    const vypis = () => {
+      if (!text.length) return;
+      // Nadpis na začiatku skupiny ostane nadpisom aj s textom pod ním.
+      if (text.length > 1 && text[0].startsWith("## ")) {
+        html.push(textNaHtml([text[0]], odkaz));
+        text = text.slice(1);
+      }
+      html.push(textNaHtml(text, odkaz));
+      text = [];
+    };
+    for (const r of riadky) {
+      const m = mediaRiadok(r, odkaz);
+      if (m) {
+        vypis();
+        html.push(m);
+      } else text.push(r);
     }
-    if (riadky.length === 1 && riadky[0].startsWith("## ")) {
-      html.push(
-        `<h2 style="margin:20px 0 8px;font-size:18px;line-height:1.3;">${riadok(riadky[0].slice(3).trim(), odkaz)}</h2>`,
-      );
-      continue;
-    }
-    if (riadky.every((r) => /^\s*-\s+/.test(r))) {
-      html.push(
-        `<ul style="margin:0 0 14px;padding-left:20px;color:#334155;line-height:1.6;">${riadky
-          .map((r) => `<li>${riadok(r.replace(/^\s*-\s+/, ""), odkaz)}</li>`)
-          .join("")}</ul>`,
-      );
-      continue;
-    }
-    html.push(
-      `<p style="margin:0 0 14px;color:#334155;line-height:1.6;">${riadky.map((r) => riadok(r, odkaz)).join("<br>")}</p>`,
-    );
+    vypis();
   }
   return html.join("\n");
 }
