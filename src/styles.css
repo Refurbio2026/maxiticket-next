@@ -283,5 +283,8 @@
   padding: var(--frame-gap);
 }
 .ram-tlacidlo {
-  border-radius: max(0px, calc(var(--frame-radius) - var(--frame-gap) - var(--frame-border, 0px)));
+  border-radius: max(
+    0px,
+    calc(var(--frame-radius, 0.75rem) - var(--frame-gap, 0px) - var(--frame-border, 0px))
+  );
 }

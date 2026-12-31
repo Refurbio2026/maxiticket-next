@@ -56,7 +56,7 @@ const ODKAZ =
   "inline-flex items-center gap-1 whitespace-nowrap rounded-tlacidlo px-2 py-2 2xl:px-3 text-foreground/70 transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
 const AKTIVNY = "bg-foreground/[0.06] text-foreground";
 const KRUH =
-  "grid size-9 place-items-center rounded-tlacidlo border border-foreground/10 text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground";
+  "ram-tlacidlo grid size-9 place-items-center border border-foreground/10 text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground";
 
 export function Navbar() {
   const { user, signOut, isAdmin, isOrganizer } = useAuth();
@@ -153,29 +153,32 @@ export function Navbar() {
                   <User className="size-4" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-48 rounded-2xl p-2">
+              <DropdownMenuContent
+                align="end"
+                className="ram min-w-48 [--frame-radius:16px] [--frame-gap:8px] [--frame-border:1px]"
+              >
                 {/* Späť do administrácie / portálu — inak sa admin z webu nevie vrátiť. */}
                 {isAdmin && (
-                  <DropdownMenuItem asChild className="rounded-xl">
+                  <DropdownMenuItem asChild className="ram-tlacidlo">
                     <Link to="/admin">
                       <LayoutDashboard className="size-4" /> {t("nav2.admin")}
                     </Link>
                   </DropdownMenuItem>
                 )}
                 {(isOrganizer || isAdmin) && (
-                  <DropdownMenuItem asChild className="rounded-xl">
+                  <DropdownMenuItem asChild className="ram-tlacidlo">
                     <Link to="/organizer">
                       <Building2 className="size-4" /> {t("nav2.organizer")}
                     </Link>
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem asChild className="rounded-xl">
+                <DropdownMenuItem asChild className="ram-tlacidlo">
                   <Link to="/account">
                     <Ticket className="size-4" /> {t("nav2.myTickets")}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="rounded-xl" onClick={() => signOut()}>
+                <DropdownMenuItem className="ram-tlacidlo" onClick={() => signOut()}>
                   <LogOut className="size-4" /> {t("common.logout")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -217,7 +220,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="mx-auto mt-2 max-h-[calc(100dvh-5rem)] max-w-[1280px] overflow-y-auto rounded-3xl border border-foreground/[0.09] bg-background/95 p-2 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] backdrop-blur-[14px] xl:hidden"
+            className="mx-auto mt-2 max-h-[calc(100dvh-5rem)] max-w-[1280px] overflow-y-auto ram [--frame-radius:24px] [--frame-gap:8px] [--frame-border:1px] border border-foreground/[0.09] bg-background/95 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] backdrop-blur-[14px] xl:hidden"
           >
             <MobilHladanie onHladaj={zavri} />
             <MobilOdkaz to="/events" onClick={zavri}>
@@ -227,7 +230,7 @@ export function Navbar() {
               type="button"
               onClick={() => setMobilMesta((v) => !v)}
               aria-expanded={mobilMesta}
-              className="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left text-sm font-medium hover:bg-foreground/5"
+              className="ram-tlacidlo flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium hover:bg-foreground/5"
             >
               {t("nav.cities")}
               <ChevronDown
@@ -292,7 +295,7 @@ export function Navbar() {
                     zavri();
                     signOut();
                   }}
-                  className="flex w-full items-center gap-2 rounded-2xl px-4 py-3 text-left text-sm font-medium hover:bg-foreground/5"
+                  className="ram-tlacidlo flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium hover:bg-foreground/5"
                 >
                   <LogOut className="size-4" /> {t("common.logout")}
                 </button>
@@ -341,10 +344,10 @@ function Rozbalovacie({
         />
       </Link>
       <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 translate-y-1 pt-2 opacity-0 transition-all group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-        <div className="min-w-[250px] rounded-2xl border border-border/70 bg-popover p-2 text-popover-foreground shadow-[0_20px_60px_-15px_rgba(0,0,0,0.45)]">
+        <div className="ram min-w-[250px] [--frame-radius:16px] [--frame-gap:8px] [--frame-border:1px] border border-border/70 bg-popover text-popover-foreground shadow-[0_20px_60px_-15px_rgba(0,0,0,0.45)]">
           <Link
             to={to}
-            className="block rounded-xl px-3 py-2 text-sm font-semibold text-primary hover:bg-foreground/5"
+            className="ram-tlacidlo block px-3 py-2 text-sm font-semibold text-primary hover:bg-foreground/5"
           >
             {prehlad}
           </Link>
@@ -361,7 +364,7 @@ function Rozbalovacie({
                   key={p.nazov}
                   to={to}
                   search={hladanie(p.nazov) as never}
-                  className="flex items-center justify-between gap-6 rounded-xl px-3 py-2 text-sm text-foreground/75 hover:bg-foreground/5 hover:text-foreground"
+                  className="ram-tlacidlo flex items-center justify-between gap-6 px-3 py-2 text-sm text-foreground/75 hover:bg-foreground/5 hover:text-foreground"
                 >
                   <span className="truncate">{p.stitok ?? p.nazov}</span>
                   <span className="rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[11px] tabular-nums text-muted-foreground">
@@ -409,7 +412,7 @@ function MobilOdkaz({
       search={search as never}
       onClick={onClick}
       className={cn(
-        "flex items-center gap-2 rounded-2xl px-4 hover:bg-foreground/5",
+        "ram-tlacidlo flex items-center gap-2 px-4 hover:bg-foreground/5",
         maly ? "py-2 text-sm text-foreground/75" : "py-3 text-sm font-medium",
       )}
     >

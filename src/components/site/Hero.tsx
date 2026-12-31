@@ -165,7 +165,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
     "rounded-2xl px-4 py-2.5 text-left transition-colors hover:bg-white/[0.06] focus-within:bg-white/[0.06] md:px-5 md:py-3";
   const stitokPola = "block text-[13px] font-semibold text-[var(--hero-akcent,#ffb020)]";
   const okno =
-    "absolute top-[calc(100%+10px)] z-30 box-border rounded-[20px] border border-white/15 bg-[#171726] shadow-[0_24px_60px_rgba(0,0,0,.6)]";
+    "absolute top-[calc(100%+10px)] z-30 box-border rounded-[var(--frame-radius)] [--frame-radius:20px] [--frame-border:1px] border border-white/15 bg-[#171726] shadow-[0_24px_60px_rgba(0,0,0,.6)]";
 
   return (
     <>
@@ -282,7 +282,12 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
             </form>
 
             {otvorene === "q" && q.trim() && (
-              <div className={cn(okno, "left-0 w-[min(520px,100%)] p-2.5")}>
+              <div
+                className={cn(
+                  okno,
+                  "left-0 w-[min(520px,100%)] p-[var(--frame-gap)] [--frame-gap:10px]",
+                )}
+              >
                 {navrhy.length > 0 ? (
                   <ul id="hero-navrhy" role="listbox">
                     {navrhy.map((e, i) => (
@@ -295,7 +300,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                         <Link
                           {...odkazNaPodujatie(e)}
                           className={cn(
-                            "flex items-center gap-3.5 rounded-xl p-2.5 text-white hover:bg-white/[0.09]",
+                            "ram-tlacidlo flex items-center gap-3.5 p-2.5 text-white hover:bg-white/[0.09]",
                             i === aktivny && "bg-white/[0.09]",
                           )}
                         >
@@ -338,7 +343,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                 aria-label={t("ui.hero_kde")}
                 className={cn(
                   okno,
-                  "left-0 grid max-h-[340px] w-[380px] max-w-full grid-cols-2 gap-1 overflow-y-auto p-2.5 md:left-[max(0px,min(413px,calc(100%-380px)))]",
+                  "left-0 grid max-h-[340px] w-[380px] max-w-full grid-cols-2 gap-1 overflow-y-auto p-[var(--frame-gap)] [--frame-gap:10px] md:left-[max(0px,min(413px,calc(100%-380px)))]",
                 )}
               >
                 {["", ...mesta].map((m) => (
@@ -354,7 +359,7 @@ export function Hero({ pociatocne }: { pociatocne?: EventRecord[] } = {}) {
                       mestoBtn.current?.focus();
                     }}
                     className={cn(
-                      "min-h-12 truncate rounded-tlacidlo px-3.5 text-left text-base",
+                      "ram-tlacidlo min-h-12 truncate px-3.5 text-left text-base",
                       mesto === m
                         ? "bg-[var(--hero-akcent,#ffb020)] text-[var(--hero-na-akcente,#140a02)]"
                         : "text-white hover:bg-white/[0.09]",
