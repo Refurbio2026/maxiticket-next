@@ -26,7 +26,7 @@ export function LanguageSwitcher({
         {pill ? (
           <button
             type="button"
-            className={`inline-flex h-9 items-center gap-1.5 rounded-tlacidlo border border-foreground/10 px-3 text-xs font-semibold uppercase text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground ${className ?? ""}`}
+            className={`ram-tlacidlo inline-flex h-9 items-center gap-1.5 border border-foreground/10 px-3 text-xs font-semibold uppercase text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground ${className ?? ""}`}
             aria-label={t("common.language")}
             title={t("common.language")}
           >

@@ -53,7 +53,7 @@ function spocitaj(hodnoty: (string | null | undefined)[]): Polozka[] {
 }
 
 const ODKAZ =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-tlacidlo px-2 py-2 2xl:px-3 text-foreground/70 transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
+  "ram-tlacidlo inline-flex items-center gap-1 whitespace-nowrap px-2 py-2 2xl:px-3 text-foreground/70 transition-colors hover:bg-foreground/[0.06] hover:text-foreground";
 const AKTIVNY = "bg-foreground/[0.06] text-foreground";
 const KRUH =
   "ram-tlacidlo grid size-9 place-items-center border border-foreground/10 text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground";
@@ -87,7 +87,7 @@ export function Navbar() {
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-x-0 top-2 z-50 px-3 sm:top-3 sm:px-4 print:hidden"
     >
-      <div className="mx-auto flex max-w-[1280px] items-center gap-2 rounded-full [--frame-radius:9999px] [--frame-gap:6px] [--frame-border:1px] border border-foreground/[0.09] bg-background/70 py-[var(--frame-gap)] pl-4 pr-[var(--frame-gap)] shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-[14px] supports-[backdrop-filter]:bg-background/55 sm:gap-4 sm:py-2 sm:pl-5 sm:pr-2">
+      <div className="mx-auto flex max-w-[1280px] items-center gap-2 rounded-[var(--frame-radius)] [--frame-radius:24px] [--frame-gap:6px] [--frame-border:1px] border border-foreground/[0.09] bg-background/70 py-[var(--frame-gap)] pl-4 pr-[var(--frame-gap)] shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-[14px] supports-[backdrop-filter]:bg-background/55 sm:gap-4 sm:py-2 sm:pl-5 sm:pr-2">
         <Link
           to="/"
           className="flex min-w-0 shrink items-center"
@@ -186,7 +186,7 @@ export function Navbar() {
           ) : (
             <Link
               to="/login"
-              className="hidden whitespace-nowrap rounded-tlacidlo px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground sm:inline-flex"
+              className="ram-tlacidlo hidden whitespace-nowrap px-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground sm:inline-flex"
             >
               {t("common.login")}
             </Link>
