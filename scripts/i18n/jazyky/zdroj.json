@@ -14805,6 +14805,82 @@
    "en": "Viewing right now",
    "de": "Gerade angesehen",
    "hu": "Most nézik"
+  },
+  "ui.sub_nadpis": {
+   "sk": "Subdomény organizátorov",
+   "en": "Organizer subdomains"
+  },
+  "ui.sub_popis": {
+   "sk": "Kto má vlastnú adresu <názov>.eticketo.eu a kto nie. Subdoménu vytvoríte alebo zmeníte priamo v riadku.",
+   "en": "Who has their own <name>.eticketo.eu address and who does not. Create or change a subdomain right in the row."
+  },
+  "ui.sub_organizatorov": {
+   "sk": "Organizátorov",
+   "en": "Organizers"
+  },
+  "ui.sub_so_subdomenou": {
+   "sk": "So subdoménou",
+   "en": "With subdomain"
+  },
+  "ui.sub_bez_subdomeny": {
+   "sk": "Bez subdomény",
+   "en": "Without subdomain"
+  },
+  "ui.sub_hladat": {
+   "sk": "Hľadať organizátora, e-mail alebo subdoménu",
+   "en": "Search organizer, e-mail or subdomain"
+  },
+  "ui.sub_vsetci": {
+   "sk": "Všetci",
+   "en": "All"
+  },
+  "ui.sub_nacitavam": {
+   "sk": "Načítavam…",
+   "en": "Loading…"
+  },
+  "ui.sub_nic": {
+   "sk": "Žiadny organizátor nezodpovedá filtru.",
+   "en": "No organizer matches the filter."
+  },
+  "ui.sub_organizator": {
+   "sk": "Organizátor",
+   "en": "Organizer"
+  },
+  "ui.sub_subdomena": {
+   "sk": "Subdoména",
+   "en": "Subdomain"
+  },
+  "ui.sub_podujati": {
+   "sk": "Podujatí",
+   "en": "Events"
+  },
+  "ui.sub_nema": {
+   "sk": "nemá subdoménu",
+   "en": "no subdomain"
+  },
+  "ui.sub_vytvorit": {
+   "sk": "Vytvoriť",
+   "en": "Create"
+  },
+  "ui.sub_zmenit": {
+   "sk": "Zmeniť",
+   "en": "Change"
+  },
+  "ui.sub_overit": {
+   "sk": "Overiť",
+   "en": "Check"
+  },
+  "ui.sub_ulozit": {
+   "sk": "Uložiť",
+   "en": "Save"
+  },
+  "ui.sub_ulozene": {
+   "sk": "Subdoména uložená",
+   "en": "Subdomain saved"
+  },
+  "ui.sub_profil": {
+   "sk": "Profil",
+   "en": "Profile"
   }
  },
  "texty": {

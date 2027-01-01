@@ -31,8 +31,15 @@ export type ObjednavkaKPlatbe = {
 /** Stavy, pri ktorých sa peniaze naozaj pohli. */
 export const ZAPISATELNE = new Set(["paid", "refunded"]);
 
+/**
+ * Pokladňa nie je platobná brána — hotovosť drží organizátor, karta ide cez
+ * jeho terminál. Takú platbu nezrkadlíme (a `bank_accounts.provider` ju ani
+ * nepripustí: každý pokus skončil chybou v databáze pri každom behu cronu).
+ */
+const NIE_BRANA = new Set(["pos"]);
+
 export function zapisatelna(p: PlatbaBrany): boolean {
-  return ZAPISATELNE.has(p.status) && Math.abs(p.amount) > 0;
+  return ZAPISATELNE.has(p.status) && Math.abs(p.amount) > 0 && !NIE_BRANA.has(p.provider);
 }
 
 /**

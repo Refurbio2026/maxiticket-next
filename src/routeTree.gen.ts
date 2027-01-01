@@ -102,6 +102,7 @@ import { Route as AdminEticketoPaymentsRouteImport } from './routes/admin.eticke
 import { Route as AdminEticketoProtocolsRouteImport } from './routes/admin.eticketo.protocols'
 import { Route as AdminEticketoRefundTransfersRouteImport } from './routes/admin.eticketo.refund-transfers'
 import { Route as AdminEticketoRefundTypesRouteImport } from './routes/admin.eticketo.refund-types'
+import { Route as AdminEticketoSubdomenyRouteImport } from './routes/admin.eticketo.subdomeny'
 import { Route as AdminEticketoTicketsRouteImport } from './routes/admin.eticketo.tickets'
 import { Route as AdminEventsCouponsRouteImport } from './routes/admin.events.coupons'
 import { Route as AdminEventsDatesRouteImport } from './routes/admin.events.dates'
@@ -663,6 +664,11 @@ const AdminEticketoRefundTypesRoute =
     path: '/eticketo/refund-types',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminEticketoSubdomenyRoute = AdminEticketoSubdomenyRouteImport.update({
+  id: '/eticketo/subdomeny',
+  path: '/eticketo/subdomeny',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminEticketoTicketsRoute = AdminEticketoTicketsRouteImport.update({
   id: '/eticketo/tickets',
   path: '/eticketo/tickets',
@@ -1201,6 +1207,7 @@ export interface FileRoutesByFullPath {
   '/admin/eticketo/protocols': typeof AdminEticketoProtocolsRoute
   '/admin/eticketo/refund-transfers': typeof AdminEticketoRefundTransfersRoute
   '/admin/eticketo/refund-types': typeof AdminEticketoRefundTypesRoute
+  '/admin/eticketo/subdomeny': typeof AdminEticketoSubdomenyRoute
   '/admin/eticketo/tickets': typeof AdminEticketoTicketsRoute
   '/admin/events/coupons': typeof AdminEventsCouponsRoute
   '/admin/events/dates': typeof AdminEventsDatesRoute
@@ -1377,6 +1384,7 @@ export interface FileRoutesByTo {
   '/admin/eticketo/protocols': typeof AdminEticketoProtocolsRoute
   '/admin/eticketo/refund-transfers': typeof AdminEticketoRefundTransfersRoute
   '/admin/eticketo/refund-types': typeof AdminEticketoRefundTypesRoute
+  '/admin/eticketo/subdomeny': typeof AdminEticketoSubdomenyRoute
   '/admin/eticketo/tickets': typeof AdminEticketoTicketsRoute
   '/admin/events/coupons': typeof AdminEventsCouponsRoute
   '/admin/events/dates': typeof AdminEventsDatesRoute
@@ -1558,6 +1566,7 @@ export interface FileRoutesById {
   '/admin/eticketo/protocols': typeof AdminEticketoProtocolsRoute
   '/admin/eticketo/refund-transfers': typeof AdminEticketoRefundTransfersRoute
   '/admin/eticketo/refund-types': typeof AdminEticketoRefundTypesRoute
+  '/admin/eticketo/subdomeny': typeof AdminEticketoSubdomenyRoute
   '/admin/eticketo/tickets': typeof AdminEticketoTicketsRoute
   '/admin/events/coupons': typeof AdminEventsCouponsRoute
   '/admin/events/dates': typeof AdminEventsDatesRoute
@@ -1740,6 +1749,7 @@ export interface FileRouteTypes {
     | '/admin/eticketo/protocols'
     | '/admin/eticketo/refund-transfers'
     | '/admin/eticketo/refund-types'
+    | '/admin/eticketo/subdomeny'
     | '/admin/eticketo/tickets'
     | '/admin/events/coupons'
     | '/admin/events/dates'
@@ -1916,6 +1926,7 @@ export interface FileRouteTypes {
     | '/admin/eticketo/protocols'
     | '/admin/eticketo/refund-transfers'
     | '/admin/eticketo/refund-types'
+    | '/admin/eticketo/subdomeny'
     | '/admin/eticketo/tickets'
     | '/admin/events/coupons'
     | '/admin/events/dates'
@@ -2096,6 +2107,7 @@ export interface FileRouteTypes {
     | '/admin/eticketo/protocols'
     | '/admin/eticketo/refund-transfers'
     | '/admin/eticketo/refund-types'
+    | '/admin/eticketo/subdomeny'
     | '/admin/eticketo/tickets'
     | '/admin/events/coupons'
     | '/admin/events/dates'
@@ -2922,6 +2934,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEticketoRefundTypesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/eticketo/subdomeny': {
+      id: '/admin/eticketo/subdomeny'
+      path: '/eticketo/subdomeny'
+      fullPath: '/admin/eticketo/subdomeny'
+      preLoaderRoute: typeof AdminEticketoSubdomenyRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/eticketo/tickets': {
       id: '/admin/eticketo/tickets'
       path: '/eticketo/tickets'
@@ -3568,6 +3587,7 @@ interface AdminRouteChildren {
   AdminEticketoProtocolsRoute: typeof AdminEticketoProtocolsRoute
   AdminEticketoRefundTransfersRoute: typeof AdminEticketoRefundTransfersRoute
   AdminEticketoRefundTypesRoute: typeof AdminEticketoRefundTypesRoute
+  AdminEticketoSubdomenyRoute: typeof AdminEticketoSubdomenyRoute
   AdminEticketoTicketsRoute: typeof AdminEticketoTicketsRoute
   AdminEventsCouponsRoute: typeof AdminEventsCouponsRoute
   AdminEventsDatesRoute: typeof AdminEventsDatesRoute
@@ -3639,6 +3659,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEticketoProtocolsRoute: AdminEticketoProtocolsRoute,
   AdminEticketoRefundTransfersRoute: AdminEticketoRefundTransfersRoute,
   AdminEticketoRefundTypesRoute: AdminEticketoRefundTypesRoute,
+  AdminEticketoSubdomenyRoute: AdminEticketoSubdomenyRoute,
   AdminEticketoTicketsRoute: AdminEticketoTicketsRoute,
   AdminEventsCouponsRoute: AdminEventsCouponsRoute,
   AdminEventsDatesRoute: AdminEventsDatesRoute,

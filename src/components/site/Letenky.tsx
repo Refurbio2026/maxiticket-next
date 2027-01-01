@@ -43,7 +43,7 @@ function KartaLetu({ l }: { l: PolozkaLetu }) {
       href={l.url}
       target="_blank"
       rel="noopener noreferrer sponsored"
-      className="group flex h-full flex-col rounded-[20px] border border-border bg-card p-5 transition-colors hover:border-primary/60 dark:border-white/[0.14] dark:bg-[#12121f]"
+      className="group flex h-full flex-col rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/60 dark:border-white/[0.14] dark:bg-[#12121f]"
     >
       <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground">
         <span>{l.origin}</span>
@@ -55,21 +55,21 @@ function KartaLetu({ l }: { l: PolozkaLetu }) {
           </span>
         )}
       </div>
-      <h3 className="mt-2 font-display text-xl font-semibold leading-tight">
+      <h3 className="mt-1.5 truncate font-display text-lg font-semibold leading-tight">
         {lang === "sk" ? (NAZVY_SK[l.destination] ?? l.city) : l.city}
       </h3>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p className="mt-0.5 truncate text-[13px] text-muted-foreground">
         {datumKratky(l.departAt, lang)}
         {l.returnAt ? ` – ${datum(l.returnAt, lang)}` : ""}
       </p>
-      <p className="mt-0.5 text-sm text-muted-foreground">{l.airline.name}</p>
-      <div className="mt-4 flex items-end justify-between gap-3">
-        <div className="font-display text-2xl font-bold">
+      <p className="truncate text-[13px] text-muted-foreground">{l.airline.name}</p>
+      <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+        <div className="whitespace-nowrap font-display text-xl font-bold">
           {t("ui.od_cena", { cena: `${l.price} €` })}
         </div>
-        <span className="inline-flex h-10 items-center gap-1.5 rounded-tlacidlo bg-[linear-gradient(100deg,#ff6a2b,#ffb612)] px-4 text-sm font-semibold text-[#140a02]">
+        <span className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-tlacidlo bg-[linear-gradient(100deg,#ff6a2b,#ffb612)] px-3 text-[13px] font-semibold text-[#140a02]">
           {t("ui.zobrazit_let")}
-          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </span>
       </div>
     </a>
@@ -94,7 +94,7 @@ function SekciaLetov({
       {nacitava ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="h-[196px] animate-pulse rounded-[20px] bg-muted" />
+            <div key={i} className="h-[160px] animate-pulse rounded-2xl bg-muted" />
           ))}
         </div>
       ) : polozky.length === 0 ? (
@@ -106,7 +106,7 @@ function SekciaLetov({
           {/* Mobil: vodorovné posúvanie kariet (stránka sama do strán nejde),
           od sm mriežka. */}
           <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
-            {polozky.map((l) => (
+            {polozky.slice(0, 8).map((l) => (
               <div
                 key={`${l.origin}-${l.destination}`}
                 className="w-[82%] shrink-0 snap-start sm:w-auto"

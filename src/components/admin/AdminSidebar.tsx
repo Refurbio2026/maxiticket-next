@@ -123,6 +123,7 @@ const groups: Group[] = [
       { title: "Vyúčtovacie protokoly", url: "/admin/eticketo/protocols", icon: FileText },
       { title: "Náklady organizátorov", url: "/admin/eticketo/costs", icon: Wallet },
       { title: "Organizátori", url: "/admin/eticketo/organizers", icon: Users },
+      { title: "Subdomény", url: "/admin/eticketo/subdomeny", icon: Globe },
       { title: "Nový organizátor", url: "/admin/eticketo/organizer-new", icon: UserPlus },
       {
         title: "Žiadosti organizátorov",

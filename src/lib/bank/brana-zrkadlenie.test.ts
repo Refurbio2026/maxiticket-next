@@ -20,6 +20,11 @@ describe("ktorá platba patrí do knihy", () => {
     expect(zapisatelna(platba({ status: "refunded", amount: -19 }))).toBe(true);
   });
 
+  it("pokladňa nie — nie je to platobná brána (databáza by účet odmietla)", () => {
+    expect(zapisatelna(platba({ provider: "pos" }))).toBe(false);
+    expect(zapisatelna(platba({ provider: "pos", status: "refunded", amount: -19 }))).toBe(false);
+  });
+
   it("zrušená, zlyhaná ani čakajúca nie — peniaze sa nepohli", () => {
     for (const status of ["cancelled", "failed", "pending", "authorized"]) {
       expect(zapisatelna(platba({ status }))).toBe(false);

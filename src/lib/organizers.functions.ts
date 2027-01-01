@@ -381,3 +381,80 @@ export const setOrganizerSubdomain = createServerFn({ method: "POST" })
 // `profiles.organizer_status`, takže sa dá filtrovať, auditovať a opierať
 // o neho podmienku v databáze — a fronta je jedna, v
 // `organizer-approvals.functions.ts` a na `/admin/eticketo/organizer-approvals`.
+
+export type RiadokSubdomeny = {
+  id: string;
+  nazov: string;
+  email: string | null;
+  subdomena: string | null;
+  stav: string | null;
+  podujati: number;
+};
+
+/**
+ * Prehľad subdomén všetkých organizátorov na jednom mieste — kto ju má, kto
+ * nie. Organizátor = rola `organizer` v `user_roles`. Počet podujatí je
+ * pomôcka, komu adresa chýba najviac (má čo ukázať).
+ */
+export const listSubdomeny = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<RiadokSubdomeny[]> => {
+    await assertAdmin(context.userId);
+    const { data: roly, error: chybaRol } = await supabaseAdmin
+      .from("user_roles")
+      .select("user_id")
+      .eq("role", "organizer");
+    if (chybaRol) throw new Error(chybaRol.message);
+    const idcka = [...new Set((roly ?? []).map((r) => r.user_id as string))];
+    if (!idcka.length) return [];
+
+    const profily: Array<{
+      id: string;
+      display_name: string | null;
+      company_name: string | null;
+      full_name: string | null;
+      subdomain: string | null;
+      organizer_status: string | null;
+    }> = [];
+    const podujati = new Map<string, number>();
+    for (let i = 0; i < idcka.length; i += 100) {
+      const davka = idcka.slice(i, i + 100);
+      const [{ data: p, error: e1 }, { data: ev, error: e2 }] = await Promise.all([
+        supabaseAdmin
+          .from("profiles")
+          .select("id, display_name, company_name, full_name, subdomain, organizer_status")
+          .in("id", davka),
+        supabaseAdmin.from("events").select("organizer_id").in("organizer_id", davka),
+      ]);
+      if (e1) throw new Error(e1.message);
+      if (e2) throw new Error(e2.message);
+      profily.push(...((p ?? []) as typeof profily));
+      for (const r of ev ?? []) {
+        const k = r.organizer_id as string;
+        podujati.set(k, (podujati.get(k) ?? 0) + 1);
+      }
+    }
+
+    const emaily = new Map<string, string>();
+    for (let strana = 1; strana <= 20; strana++) {
+      const { data, error } = await supabaseAdmin.auth.admin.listUsers({
+        page: strana,
+        perPage: 1000,
+      });
+      if (error) break;
+      for (const u of data.users) if (u.email) emaily.set(u.id, u.email);
+      if (data.users.length < 1000) break;
+    }
+
+    return profily
+      .map((p) => ({
+        id: p.id,
+        nazov:
+          p.display_name || p.company_name || p.full_name || emaily.get(p.id) || p.id.slice(0, 8),
+        email: emaily.get(p.id) ?? null,
+        subdomena: p.subdomain,
+        stav: p.organizer_status,
+        podujati: podujati.get(p.id) ?? 0,
+      }))
+      .sort((a, b) => a.nazov.localeCompare(b.nazov, "sk"));
+  });
